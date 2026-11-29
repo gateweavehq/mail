@@ -133,3 +133,15 @@ test("someone signs out everywhere with no password, and a copy of their cookie 
 		await copyContext.close();
 	}
 });
+
+test("a reset link keeps its token in the fragment and opens the form", async ({ page }) => {
+	const requests: string[] = [];
+	page.on("request", (request) => requests.push(request.url()));
+
+	await page.goto("/reset-password#e2e-reset-token");
+	await waitForHydration(page);
+
+	await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Change password" })).toBeEnabled();
+	expect(requests.join("\n")).not.toContain("e2e-reset-token");
+});

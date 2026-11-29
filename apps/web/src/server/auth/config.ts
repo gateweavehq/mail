@@ -17,6 +17,7 @@ import { deleteAccount } from "./delete-account";
 import { type OidcProvider, oidcDatabaseHooks, oidcSignIn } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
 import { type ProviderSettings, providerKeys } from "./provider-keys";
+import { passwordResetLink } from "./reset-link";
 import { mayMakeAccount, SIGN_UP_CLOSED } from "./sign-up";
 
 export interface AuthConfig {
@@ -116,7 +117,10 @@ export function createAuth(config: AuthConfig) {
 			revokeSessionsOnPasswordReset: true,
 			...(mailer && {
 				sendResetPassword: async ({ user, url }) => {
-					await mailer.send({ to: user.email, ...passwordResetEmail({ url }) });
+					await mailer.send({
+						to: user.email,
+						...passwordResetEmail({ url: passwordResetLink(url) }),
+					});
 				},
 			}),
 		},
