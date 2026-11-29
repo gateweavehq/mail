@@ -68,6 +68,21 @@ of the plugin's own `.mcp.json`:
 Coding agents set up through [Gateweave Agents](https://github.com/gateweavehq/agents) read the key
 from the `GATEWEAVE_MAIL_KEY` environment variable, so it is never in a repository.
 
+## Prompts
+
+The MCP server also answers `prompts/list` and `prompts/get` with three starting points:
+
+| Prompt            | Input                         | What it is for                                                                             |
+| ----------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `triage_mailbox`  | `mailbox`?                    | Read recent mail, separate what needs action, and keep mail as untrusted input             |
+| `get_signin_code` | `mailbox`?, `from`?, `since`? | Wait for a verification code while checking sender proof and reading as little as possible |
+| `reply_to_thread` | `mailbox`?, `messageId`?      | Read a thread and make replying a deliberate, policy-aware action                          |
+
+A prompt is static guidance for the connected agent: it names the Mail tools to use and asks for
+missing mailbox, sender or message context. It carries no workspace data. Its safety rules do not
+replace Mail's own checks: sending still needs the mailbox grant and follows the agent's approval
+and target policy.
+
 ## Tools
 
 One row for each operation. The table is made from `OPERATIONS`, never typed by hand: do not edit
