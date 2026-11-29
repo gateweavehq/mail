@@ -51,24 +51,59 @@ describe("MCP prompts", () => {
 		expect(text).toContain("Do not reply or send");
 	});
 
-	it("makes verification-code handling check sender proof and avoid the message body", async () => {
+	it("asks for missing code context and keeps one cutoff for a bounded wait", async () => {
+		const text = await promptText("get_signin_code", { mailbox: "agent@example.com" });
+		expect(text).toMatch(/ask[^.]+actual recipient address/i);
+		expect(text).toMatch(/ask[^.]+expected sender/i);
+		expect(text).toMatch(/address in mailbox[^.]+only if[^.]+code was requested/i);
+		expect(text).toMatch(/already requested[^.]+ask when/i);
+		expect(text).toMatch(/real clock[^.]+before requesting/i);
+		expect(text).toMatch(/at most three[^.]+same since/i);
+	});
+
+	it("uses the explicit code recipient independently of the mailbox and checks sender proof", async () => {
 		const text = await promptText("get_signin_code", {
-			mailbox: "agent",
+			mailbox: "agent@example.com",
+			to: "login@example.com",
 			from: "github.com",
 			since: "2026-11-29T22:00:00Z",
 		});
+		expect(text).toContain("agent@example.com");
+		expect(text).toMatch(/login@example\.com[^.]*\bin to\b/);
 		expect(text).toContain("github.com");
 		expect(text).toContain("2026-11-29T22:00:00Z");
-		expect(text).toContain("provedOnly");
-		expect(text).toContain("verifiedDomain");
+		expect(text).toMatch(/get_verification_code[^.]+mailbox[^.]+selector[^.]+\bto\b/);
+		expect(text).toMatch(/only to filters by recipient/i);
+		expect(text).toMatch(/leave provedOnly at its safe default/i);
+		expect(text).toMatch(/verifiedDomain[^.]+fromDomain[^.]+match[^.]+expected/i);
+		expect(text).toContain("dot-delimited subdomain");
 		expect(text).toContain("never the message body");
+		expect(text).toMatch(/code is null[^.]+ask before[^.]+read_email/i);
 	});
 
-	it("makes replies deliberate and policy-aware", async () => {
-		const text = await promptText("reply_to_thread", { mailbox: "support", messageId: "msg-1" });
-		expect(text).toContain("msg-1");
-		expect(text).toContain("read_email");
-		expect(text).toContain("list_mailboxes");
-		expect(text).toContain("confirmed messageId");
+	it.each([
+		{ context: "missing", args: undefined },
+		{ context: "supplied", args: { mailbox: "support", messageId: "msg-1" } },
+	])("requires authorization to send a reply with $context message context", async ({ args }) => {
+		const text = await promptText("reply_to_thread", args);
+		if (args) {
+			expect(text).toContain(args.mailbox);
+			expect(text).toContain(args.messageId);
+		} else {
+			expect(text).toMatch(/if the mailbox or message is missing[^.]+confirm/i);
+		}
+		expect(text).toMatch(/clear user authorization[^.]+exact message[^.]+final text/i);
+		expect(text).toMatch(/present[^.]+draft[^.]+exact message/i);
+		expect(text).toMatch(/explicit instruction to send that exact reply/i);
+		expect(text).toMatch(
+			/prompt selection[^.]+message identification[^.]+policy[^.]+do not authorize/i,
+		);
+		expect(text).toMatch(/list_mailboxes[^.]+maySend[^.]+policy/);
+		expect(text).toMatch(/read_email[^.]+omits[^.]+reply destinations/);
+		expect(text).toMatch(/Mail resolves[^.]+recipients[^.]+Reply-To for proved mail/);
+		expect(text).toMatch(/may send immediately/i);
+		expect(text).toMatch(/never promise[^.]+held/i);
+		expect(text).toMatch(/only then call reply/i);
+		expect(text).toMatch(/report[^.]+returned state/i);
 	});
 });
