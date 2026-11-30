@@ -17,6 +17,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as WorkspaceIndexRouteImport } from './routes/$workspace/index'
 import { Route as WorkspaceSettingsRouteImport } from './routes/$workspace/settings'
+import { Route as InviteIndexRouteImport } from './routes/invite.index'
 import { Route as InviteInvitationIdRouteImport } from './routes/invite.$invitationId'
 import { Route as SettingsAccountRouteImport } from './routes/settings.account'
 import { Route as WorkspaceSettingsIndexRouteImport } from './routes/$workspace/settings.index'
@@ -92,6 +93,11 @@ const WorkspaceSettingsRoute = WorkspaceSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => WorkspaceRoute,
+} as any)
+const InviteIndexRoute = InviteIndexRouteImport.update({
+  id: '/invite/',
+  path: '/invite/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const InviteInvitationIdRoute = InviteInvitationIdRouteImport.update({
   id: '/invite/$invitationId',
@@ -302,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/invite/$invitationId': typeof InviteInvitationIdRoute
   '/settings/account': typeof SettingsAccountRoute
   '/$workspace/': typeof WorkspaceIndexRoute
+  '/invite/': typeof InviteIndexRoute
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
@@ -345,6 +352,7 @@ export interface FileRoutesByTo {
   '/invite/$invitationId': typeof InviteInvitationIdRoute
   '/settings/account': typeof SettingsAccountRoute
   '/$workspace': typeof WorkspaceIndexRoute
+  '/invite': typeof InviteIndexRoute
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
@@ -391,6 +399,7 @@ export interface FileRoutesById {
   '/invite/$invitationId': typeof InviteInvitationIdRoute
   '/settings/account': typeof SettingsAccountRoute
   '/$workspace/': typeof WorkspaceIndexRoute
+  '/invite/': typeof InviteIndexRoute
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
@@ -438,6 +447,7 @@ export interface FileRouteTypes {
     | '/invite/$invitationId'
     | '/settings/account'
     | '/$workspace/'
+    | '/invite/'
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
@@ -481,6 +491,7 @@ export interface FileRouteTypes {
     | '/invite/$invitationId'
     | '/settings/account'
     | '/$workspace'
+    | '/invite'
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/invite/$invitationId'
     | '/settings/account'
     | '/$workspace/'
+    | '/invite/'
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
@@ -570,6 +582,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   InviteInvitationIdRoute: typeof InviteInvitationIdRoute
   SettingsAccountRoute: typeof SettingsAccountRoute
+  InviteIndexRoute: typeof InviteIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiDirectoryWorkspaceRoute: typeof ApiDirectoryWorkspaceRoute
   ApiImagesWorkspaceRoute: typeof ApiImagesWorkspaceRoute
@@ -649,6 +662,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$workspace/settings'
       preLoaderRoute: typeof WorkspaceSettingsRouteImport
       parentRoute: typeof WorkspaceRoute
+    }
+    '/invite/': {
+      id: '/invite/'
+      path: '/invite'
+      fullPath: '/invite/'
+      preLoaderRoute: typeof InviteIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/invite/$invitationId': {
       id: '/invite/$invitationId'
@@ -957,6 +977,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   InviteInvitationIdRoute: InviteInvitationIdRoute,
   SettingsAccountRoute: SettingsAccountRoute,
+  InviteIndexRoute: InviteIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiDirectoryWorkspaceRoute: ApiDirectoryWorkspaceRoute,
   ApiImagesWorkspaceRoute: ApiImagesWorkspaceRoute,
