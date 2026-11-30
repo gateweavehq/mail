@@ -1,5 +1,5 @@
-import { expect, test } from "./fixtures";
-import { signUp, startWorkspace, waitForHydration } from "./helpers";
+import { expect, newBrowserContext, test } from "./fixtures";
+import { newPerson, signUp, startWorkspace, waitForHydration } from "./helpers";
 
 // What every page's policy could break without any other suite noticing: `nothingRefused` in
 // fixtures.ts fails any of these if a page was refused something.
@@ -9,6 +9,36 @@ test("someone signs up, starts a workspace and sees that it has no mailboxes", a
 	await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "No mailboxes yet" })).toBeVisible();
 	await expect(page.getByText("write new mail in plain text", { exact: false })).toBeVisible();
+});
+
+test("a changed invitation fragment replaces the invitation on the page", async ({
+	page,
+	browser,
+}) => {
+	const { name, slug } = await startWorkspace(page);
+	await page.goto(`/${slug}/settings/members`);
+	await waitForHydration(page);
+	await page.getByLabel("Email address").fill(newPerson("guest").email);
+	await page.getByRole("button", { name: "Create invite link" }).click();
+	const link = await page.getByLabel("Invite link").inputValue();
+
+	const guestContext = await newBrowserContext(browser);
+	try {
+		const guestPage = await guestContext.newPage();
+		await guestPage.goto(link);
+		await waitForHydration(guestPage);
+		await expect(guestPage.getByRole("heading", { name: `Join ${name}` })).toBeVisible();
+
+		await guestPage.evaluate(() => {
+			window.location.hash = "missing-invitation";
+		});
+		await expect(
+			guestPage.getByRole("heading", { name: "This invitation is no longer valid" }),
+		).toBeVisible();
+		await expect(guestPage.getByRole("heading", { name: `Join ${name}` })).toHaveCount(0);
+	} finally {
+		await guestContext.close();
+	}
 });
 
 test("the other pages of a workspace load", async ({ page }) => {
