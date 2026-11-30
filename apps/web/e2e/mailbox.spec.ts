@@ -4,7 +4,7 @@ import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { expect, newBrowserContext, test } from "./fixtures";
-import { newPerson, signUp, startWorkspace, unique, waitForHydration } from "./helpers";
+import { newPerson, startWorkspace, unique, waitForHydration } from "./helpers";
 
 // The app reads this resolver from `DNS_RESOLVER_URL`, which `server.mjs` sets to the same port,
 // and Resend's API from `RESEND_API_URL`, the port after.
@@ -714,14 +714,30 @@ test("an owner chooses who reads a mailbox, and only they find it", async ({
 	await page.getByLabel("Email address").fill(reader.email);
 	await page.getByRole("button", { name: "Create invite link" }).click();
 	const link = await page.getByLabel("Invite link").inputValue();
+	expect(link).toContain("/invite#");
+	const invitationId = decodeURIComponent(new URL(link).hash.slice(1));
 
 	const context = await newBrowserContext(browser);
 	const theirs = await context.newPage();
-	await signUp(theirs, reader);
+	const requestUrls: string[] = [];
+	theirs.on("request", (request) => requestUrls.push(request.url()));
 	await theirs.goto(link);
 	await waitForHydration(theirs);
-	await theirs.getByRole("button", { name: /^Join / }).click();
+	expect(new URL(theirs.url()).hash).toBe("");
+	await theirs.getByRole("link", { name: "Create an account" }).click();
+	await waitForHydration(theirs);
+	await theirs.getByLabel("Name").fill(reader.name);
+	await theirs.getByLabel("Password").fill(reader.password);
+	await theirs.getByRole("button", { name: "Create account" }).click();
+	const join = theirs.getByRole("button", { name: /^Join / });
+	await expect(join).toBeEnabled();
+	expect(new URL(theirs.url()).hash).toBe("");
+	expect(requestUrls.some((url) => url.includes(invitationId))).toBe(false);
+	await join.click();
 	await expect(theirs).toHaveURL(new RegExp(`/${slug}$`));
+	expect(
+		await theirs.evaluate(() => localStorage.getItem("gateweave.mail.pendingInvitation")),
+	).toBeNull();
 	await expect(theirs.getByRole("heading", { name: "No mailboxes you can read" })).toBeVisible();
 	await expect(theirs.getByRole("link", { name: "Support" })).toHaveCount(0);
 

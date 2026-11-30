@@ -6,7 +6,7 @@ import { startMail } from "./mail-worker";
 // runs must show none unless it sets its own. These read the HTML the server sends.
 
 const origin = "https://mail.test";
-const SIGN_IN_PAGES = ["/login", "/forgot-password", "/reset-password", "/invite/none"];
+const SIGN_IN_PAGES = ["/login", "/forgot-password", "/reset-password", "/invite", "/invite/none"];
 
 type Mail = Awaited<ReturnType<typeof startMail>>;
 
