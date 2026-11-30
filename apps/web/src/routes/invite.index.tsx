@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import {
 	InvitationCard,
@@ -25,8 +25,9 @@ export const Route = createFileRoute("/invite/")({
 
 type State =
 	| { status: "loading" }
-	| { status: "missing"; verification: boolean }
-	| { status: "network-error"; invitationId: string }
+	| { status: "missing" }
+	| { status: "malformed" }
+	| { status: "network-error"; invitationId: string; handoffFailed: boolean }
 	| {
 			status: "ready";
 			invitationId: string;
@@ -43,6 +44,7 @@ function FragmentInvitePage() {
 	const { error } = Route.useSearch();
 	const [state, setState] = useState<State>({ status: "loading" });
 	const [retryCount, setRetryCount] = useState(0);
+	const retryInvitation = useRef<{ invitationId: string; handoffFailed: boolean } | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -51,26 +53,35 @@ function FragmentInvitePage() {
 		const openInvitation = () => {
 			const current = ++attempt;
 			setState({ status: "loading" });
-			const hash = window.location.hash;
-			const link = invitationForPage(hash, readPendingInvitation());
-			if (link.kind === "malformed") {
-				clearPendingInvitation();
-				window.history.replaceState(null, "", window.location.pathname + window.location.search);
-				setState({ status: "missing", verification: false });
-				return;
-			}
-			if (link.kind === "missing") {
-				setState({ status: "missing", verification: Boolean(error) });
-				return;
-			}
+			const retry = retryInvitation.current;
+			retryInvitation.current = null;
+			let invitationId: string;
 			let handoffFailed = false;
-			if (link.fromHash) {
-				handoffFailed = !rememberPendingInvitation(link.fromHash);
-				// The handoff is in storage now when the browser allows it; leave no bearer token in
-				// history or a copied address either way.
-				window.history.replaceState(null, "", window.location.pathname + window.location.search);
+			if (retry) {
+				// A retry must use the invitation already in memory: the fragment is deliberately gone
+				// and a browser that refused storage has no fallback left.
+				invitationId = retry.invitationId;
+				handoffFailed = retry.handoffFailed;
+			} else {
+				const link = invitationForPage(window.location.hash, readPendingInvitation());
+				if (link.kind === "malformed") {
+					clearPendingInvitation();
+					window.history.replaceState(null, "", window.location.pathname + window.location.search);
+					setState({ status: "malformed" });
+					return;
+				}
+				if (link.kind === "missing") {
+					setState({ status: "missing" });
+					return;
+				}
+				if (link.fromHash) {
+					handoffFailed = !rememberPendingInvitation(link.fromHash);
+					// The handoff is in storage now when the browser allows it; leave no bearer token in
+					// history or a copied address either way.
+					window.history.replaceState(null, "", window.location.pathname + window.location.search);
+				}
+				invitationId = link.invitationId;
 			}
-			const invitationId = link.invitationId;
 			previewInvitation({ data: invitationId })
 				.then((preview) => {
 					if (cancelled || current !== attempt) return;
@@ -79,7 +90,7 @@ function FragmentInvitePage() {
 				})
 				.catch(() => {
 					if (cancelled || current !== attempt) return;
-					setState({ status: "network-error", invitationId });
+					setState({ status: "network-error", invitationId, handoffFailed });
 				});
 		};
 		openInvitation();
@@ -88,7 +99,7 @@ function FragmentInvitePage() {
 			cancelled = true;
 			window.removeEventListener("hashchange", openInvitation);
 		};
-	}, [error, retryCount]);
+	}, [retryCount]);
 
 	if (state.status === "loading") {
 		return (
@@ -104,7 +115,16 @@ function FragmentInvitePage() {
 				<p className="text-sm text-muted-foreground">
 					Check your connection and try again. The invitation itself has not been answered.
 				</p>
-				<Button className="w-full" onClick={() => setRetryCount((count) => count + 1)}>
+				<Button
+					className="w-full"
+					onClick={() => {
+						retryInvitation.current = {
+							invitationId: state.invitationId,
+							handoffFailed: state.handoffFailed,
+						};
+						setRetryCount((count) => count + 1);
+					}}
+				>
 					Try again
 				</Button>
 			</InvitationCard>
@@ -112,16 +132,17 @@ function FragmentInvitePage() {
 	}
 
 	if (state.status === "missing") {
-		if (state.verification) {
-			return (
-				<InvitationCard legal={legal} title="Open your invitation link again">
-					<p className="text-sm text-muted-foreground">
-						This browser does not have the invitation that the email link belongs to. Open your
-						invitation link again in this browser, then sign in or create your account.
-					</p>
-				</InvitationCard>
-			);
-		}
+		return (
+			<InvitationCard legal={legal} title="Open your invitation link again">
+				<p className="text-sm text-muted-foreground">
+					This browser does not have the invitation. Open your invitation link again in this
+					browser, then sign in or create your account.
+				</p>
+			</InvitationCard>
+		);
+	}
+
+	if (state.status === "malformed") {
 		return (
 			<InvitationCard legal={legal} title="This invitation is no longer valid">
 				<p className="text-sm text-muted-foreground">
