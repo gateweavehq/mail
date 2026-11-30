@@ -723,6 +723,7 @@ test("an owner chooses who reads a mailbox, and only they find it", async ({
 	theirs.on("request", (request) => requestUrls.push(request.url()));
 	await theirs.goto(link);
 	await waitForHydration(theirs);
+	expect(new URL(theirs.url()).hash).toBe("");
 	await theirs.getByRole("link", { name: "Create an account" }).click();
 	await waitForHydration(theirs);
 	await theirs.getByLabel("Name").fill(reader.name);

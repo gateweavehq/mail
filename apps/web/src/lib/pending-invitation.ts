@@ -25,17 +25,40 @@ export function invitationIdFromHash(hash: string): string | undefined {
 	}
 }
 
+export type InvitationLinkState =
+	| { kind: "malformed" }
+	| { kind: "missing" }
+	| { kind: "invitation"; invitationId: string; fromHash?: string };
+
+/** The invitation a fragment-only link asks the page to open, with legacy storage as fallback. */
+export function invitationForPage(hash: string, stored: string | undefined): InvitationLinkState {
+	const fromHash = invitationIdFromHash(hash);
+	if (hash.length > 1 && !fromHash) return { kind: "malformed" };
+	const invitationId = fromHash ?? stored;
+	return invitationId ? { kind: "invitation", invitationId, fromHash } : { kind: "missing" };
+}
+
 /**
  * Keeps the browser's pending invitation while sign-in, a provider or email verification leaves
  * this page. localStorage, not sessionStorage, because an email link often opens a new tab.
  */
-export function rememberPendingInvitation(id: string, now = Date.now()): void {
+export function rememberPendingInvitation(id: string, now = Date.now()): boolean {
 	const value: StoredInvitation = { id, expiresAt: now + LIFETIME_MS };
-	storage()?.setItem(STORAGE_KEY, JSON.stringify(value));
+	try {
+		storage()?.setItem(STORAGE_KEY, JSON.stringify(value));
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 export function readPendingInvitation(now = Date.now()): string | undefined {
-	const text = storage()?.getItem(STORAGE_KEY);
+	let text: string | null = null;
+	try {
+		text = storage()?.getItem(STORAGE_KEY) ?? null;
+	} catch {
+		return undefined;
+	}
 	if (!text) return undefined;
 	try {
 		const stored = JSON.parse(text) as StoredInvitation;
@@ -49,5 +72,9 @@ export function readPendingInvitation(now = Date.now()): string | undefined {
 }
 
 export function clearPendingInvitation(): void {
-	storage()?.removeItem(STORAGE_KEY);
+	try {
+		storage()?.removeItem(STORAGE_KEY);
+	} catch {
+		// A browser that refuses storage has nothing to clear.
+	}
 }

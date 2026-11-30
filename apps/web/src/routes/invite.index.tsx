@@ -10,7 +10,7 @@ import { Button } from "#/components/ui/button";
 import { previewInvitation } from "#/lib/members";
 import {
 	clearPendingInvitation,
-	invitationIdFromHash,
+	invitationForPage,
 	readPendingInvitation,
 	rememberPendingInvitation,
 } from "#/lib/pending-invitation";
@@ -23,11 +23,16 @@ export const Route = createFileRoute("/invite/")({
 	component: FragmentInvitePage,
 });
 
-type State = {
-	invitationId?: string;
-	preview?: InvitationPreviewResult;
-	missing?: boolean;
-};
+type State =
+	| { status: "loading" }
+	| { status: "missing"; verification: boolean }
+	| { status: "network-error"; invitationId: string }
+	| {
+			status: "ready";
+			invitationId: string;
+			preview: InvitationPreviewResult;
+			handoffFailed: boolean;
+	  };
 
 /**
  * The fragment never reaches the server, so the browser first keeps it locally, then deliberately
@@ -36,49 +41,45 @@ type State = {
 function FragmentInvitePage() {
 	const legal = Route.useLoaderData();
 	const { error } = Route.useSearch();
-	const [state, setState] = useState<State>({});
+	const [state, setState] = useState<State>({ status: "loading" });
+	const [retryCount, setRetryCount] = useState(0);
 
 	useEffect(() => {
 		let cancelled = false;
-		let attempt = 0;
+		// A retry starts a later generation, so an older preview cannot win even across cleanup races.
+		let attempt = retryCount * 1_000_000;
 		const openInvitation = () => {
 			const current = ++attempt;
+			setState({ status: "loading" });
 			const hash = window.location.hash;
-			const fromHash = invitationIdFromHash(hash);
-			if (hash.length > 1 && !fromHash) {
+			const link = invitationForPage(hash, readPendingInvitation());
+			if (link.kind === "malformed") {
 				clearPendingInvitation();
 				window.history.replaceState(null, "", window.location.pathname + window.location.search);
-				setState({ missing: true });
+				setState({ status: "missing", verification: false });
 				return;
 			}
-			if (fromHash) {
-				rememberPendingInvitation(fromHash);
-				// The handoff is in storage now; leave no bearer token in history or a copied address.
+			if (link.kind === "missing") {
+				setState({ status: "missing", verification: Boolean(error) });
+				return;
+			}
+			let handoffFailed = false;
+			if (link.fromHash) {
+				handoffFailed = !rememberPendingInvitation(link.fromHash);
+				// The handoff is in storage now when the browser allows it; leave no bearer token in
+				// history or a copied address either way.
 				window.history.replaceState(null, "", window.location.pathname + window.location.search);
 			}
-			const invitationId = fromHash ?? readPendingInvitation();
-			if (!invitationId) {
-				setState({ missing: true });
-				return;
-			}
-			setState({ invitationId });
+			const invitationId = link.invitationId;
 			previewInvitation({ data: invitationId })
 				.then((preview) => {
 					if (cancelled || current !== attempt) return;
 					if (!preview.invitation) clearPendingInvitation();
-					setState({ invitationId, preview });
+					setState({ status: "ready", invitationId, preview, handoffFailed });
 				})
 				.catch(() => {
 					if (cancelled || current !== attempt) return;
-					setState({
-						invitationId,
-						preview: {
-							invitation: null,
-							viewer: null,
-							verificationRequired: false,
-							signUpClosed: false,
-						},
-					});
+					setState({ status: "network-error", invitationId });
 				});
 		};
 		openInvitation();
@@ -87,9 +88,40 @@ function FragmentInvitePage() {
 			cancelled = true;
 			window.removeEventListener("hashchange", openInvitation);
 		};
-	}, []);
+	}, [error, retryCount]);
 
-	if (state.missing || !state.invitationId) {
+	if (state.status === "loading") {
+		return (
+			<InvitationCard legal={legal} title="Invitation">
+				<p className="text-sm text-muted-foreground">Opening the invitation…</p>
+			</InvitationCard>
+		);
+	}
+
+	if (state.status === "network-error") {
+		return (
+			<InvitationCard legal={legal} title="The invitation could not be opened">
+				<p className="text-sm text-muted-foreground">
+					Check your connection and try again. The invitation itself has not been answered.
+				</p>
+				<Button className="w-full" onClick={() => setRetryCount((count) => count + 1)}>
+					Try again
+				</Button>
+			</InvitationCard>
+		);
+	}
+
+	if (state.status === "missing") {
+		if (state.verification) {
+			return (
+				<InvitationCard legal={legal} title="Open your invitation link again">
+					<p className="text-sm text-muted-foreground">
+						This browser does not have the invitation that the email link belongs to. Open your
+						invitation link again in this browser, then sign in or create your account.
+					</p>
+				</InvitationCard>
+			);
+		}
 		return (
 			<InvitationCard legal={legal} title="This invitation is no longer valid">
 				<p className="text-sm text-muted-foreground">
@@ -103,14 +135,6 @@ function FragmentInvitePage() {
 		);
 	}
 
-	if (!state.preview) {
-		return (
-			<InvitationCard legal={legal} title="Invitation">
-				<p className="text-sm text-muted-foreground">Opening the invitation…</p>
-			</InvitationCard>
-		);
-	}
-
 	return (
 		<InvitationResult
 			invitationId={state.invitationId}
@@ -118,6 +142,7 @@ function FragmentInvitePage() {
 			legal={legal}
 			linkError={error}
 			returnTo="/invite"
+			handoffFailed={state.handoffFailed}
 			onFinished={clearPendingInvitation}
 		/>
 	);

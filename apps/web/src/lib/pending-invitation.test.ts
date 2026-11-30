@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { invitationLink } from "./invitation-link";
 import {
 	clearPendingInvitation,
+	invitationForPage,
 	invitationIdFromHash,
 	readPendingInvitation,
 	rememberPendingInvitation,
@@ -25,8 +26,8 @@ afterEach(() => {
 
 describe("invitationLink", () => {
 	it("keeps the bearer id in the fragment", () => {
-		expect(invitationLink("https://mail.example", "invite id")).toBe(
-			"https://mail.example/invite#invite%20id",
+		expect(invitationLink("https://track.example", "invite id")).toBe(
+			"https://track.example/invite#invite%20id",
 		);
 	});
 });
@@ -40,6 +41,28 @@ describe("invitationIdFromHash", () => {
 	});
 });
 
+describe("invitationForPage", () => {
+	it("uses a valid fragment before the stored handoff", () => {
+		expect(invitationForPage("#fresh", "stored")).toEqual({
+			kind: "invitation",
+			invitationId: "fresh",
+			fromHash: "fresh",
+		});
+	});
+
+	it("uses the stored handoff only when there is no fragment", () => {
+		expect(invitationForPage("", "stored")).toEqual({
+			kind: "invitation",
+			invitationId: "stored",
+			fromHash: undefined,
+		});
+	});
+
+	it("treats a malformed fragment as missing rather than falling back to storage", () => {
+		expect(invitationForPage("#a/b", "stored")).toEqual({ kind: "malformed" });
+	});
+});
+
 describe("pending invitation storage", () => {
 	it("keeps, reads and clears the browser handoff", () => {
 		stubStorage();
@@ -47,6 +70,25 @@ describe("pending invitation storage", () => {
 		expect(readPendingInvitation(1_001)).toBe("invitation-1");
 		clearPendingInvitation();
 		expect(readPendingInvitation(1_001)).toBeUndefined();
+	});
+
+	it("does not throw when the browser refuses to keep the handoff", () => {
+		vi.stubGlobal("window", {
+			localStorage: {
+				setItem: () => {
+					throw new Error("full");
+				},
+				getItem: () => {
+					throw new Error("blocked");
+				},
+				removeItem: () => {
+					throw new Error("blocked");
+				},
+			},
+		});
+		expect(rememberPendingInvitation("invitation-1", 1_000)).toBe(false);
+		expect(readPendingInvitation(1_001)).toBeUndefined();
+		expect(() => clearPendingInvitation()).not.toThrow();
 	});
 
 	it("expires a stale handoff", () => {
