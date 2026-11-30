@@ -14,6 +14,13 @@ export const Route = createFileRoute("/invite/$invitationId")({
 		]);
 		return { ...preview, legal };
 	},
+	head: ({ loaderData }) => ({
+		meta: [
+			{
+				title: `${loaderData?.invitation ? `Join ${loaderData.invitation.workspaceName}` : "Invitation"} · Gateweave Mail`,
+			},
+		],
+	}),
 	component: LegacyInvitePage,
 });
 

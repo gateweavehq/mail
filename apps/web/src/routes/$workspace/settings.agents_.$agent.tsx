@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { AgentPage } from "#/components/settings/agent-page";
 import { Notice } from "#/components/workspace/notice";
 import { getAgentActivity, getAgentLog } from "#/lib/agents";
-import { useDocumentTitle } from "#/lib/title";
 
 /** How often an agent's page looks again while it is in sight, as an agent can be quick. */
 const REFRESH_MS = 15_000;
@@ -17,13 +16,15 @@ export const Route = createFileRoute("/$workspace/settings/agents_/$agent")({
 		]);
 		return activity && log ? { activity, log } : null;
 	},
+	head: ({ loaderData }) => ({
+		meta: [{ title: `${loaderData?.activity.agent.name ?? "Agent"} · Gateweave Mail` }],
+	}),
 	component: AgentRoute,
 });
 
 function AgentRoute() {
 	const found = Route.useLoaderData();
 	const router = useRouter();
-	useDocumentTitle(found ? found.activity.agent.name : "Agent");
 
 	// Fresh while someone looks: every so often, and on coming back to the tab. An agent that isn't
 	// there won't come back.

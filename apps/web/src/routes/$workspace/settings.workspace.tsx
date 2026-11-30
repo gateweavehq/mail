@@ -14,9 +14,9 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/workspace")({
+	head: () => ({ meta: [{ title: "Workspace · Gateweave Mail" }] }),
 	component: WorkspacePage,
 });
 
@@ -24,7 +24,6 @@ function WorkspacePage() {
 	const workspace = useWorkspace();
 	const owner = useMyRole() === "owner";
 	const [deleting, setDeleting] = useState(false);
-	useDocumentTitle("Workspace");
 
 	return (
 		<div className="space-y-10">

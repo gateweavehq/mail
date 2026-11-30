@@ -10,14 +10,13 @@ import {
 	imagesUrl,
 	rememberImageChoice,
 } from "#/lib/images";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/images")({
+	head: () => ({ meta: [{ title: "Images · Gateweave Mail" }] }),
 	component: ImagesSettings,
 });
 
 function ImagesSettings() {
-	useDocumentTitle("Images");
 	const heading = useRef<HTMLHeadingElement>(null);
 	return (
 		<section aria-labelledby="images-heading" className="space-y-4">

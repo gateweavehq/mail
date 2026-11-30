@@ -17,7 +17,6 @@ import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatShortDate } from "#/lib/dates";
 import { type AwaitingMessage, getThreads, type ListedThread, MAX_QUERY_SENT } from "#/lib/mailbox";
-import { useDocumentTitle } from "#/lib/title";
 
 /** What agents wrote here that waits for someone to approve it, the oldest first. */
 function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingMessage[] } }) {
@@ -94,6 +93,9 @@ export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/")({
 				query: deps.q?.trim() || null,
 			},
 		}),
+	head: ({ loaderData }) => ({
+		meta: [{ title: `${loaderData?.name ?? "Mailbox"} · Gateweave Mail` }],
+	}),
 	component: MailboxPage,
 });
 
@@ -103,7 +105,6 @@ function MailboxPage() {
 	const search = Route.useSearch();
 	const page = Route.useLoaderData();
 	const navigate = useNavigate();
-	useDocumentTitle(page?.name ?? "Mailbox");
 
 	if (!page) {
 		return (
