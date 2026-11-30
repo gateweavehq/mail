@@ -10,19 +10,28 @@ describe("passwordResetLink", () => {
 		).toBe("https://mail.example.com/reset-password#secret-token");
 	});
 
-	it("keeps a relative callback's query on this server", () => {
+	it("ignores a relative callback, so no route can carry the token onward", () => {
 		expect(
 			passwordResetLink(
 				"https://mail.example.com/api/auth/reset-password/secret-token?callbackURL=%2Freset-password%3Ffrom%3Demail",
 			),
-		).toBe("https://mail.example.com/reset-password?from=email#secret-token");
+		).toBe("");
+	});
+
+	it("ignores external and empty callbacks", () => {
+		for (const callback of ["https%3A%2F%2Felsewhere.example%2Freset-password", ""]) {
+			expect(
+				passwordResetLink(
+					`https://mail.example.com/api/auth/reset-password/secret-token?callbackURL=${callback}`,
+				),
+			).toBe("https://mail.example.com/reset-password#secret-token");
+		}
 	});
 
 	it.each([
 		"https://mail.example.com/reset-password#secret-token",
 		"https://mail.example.com/api/auth/reset-password/?callbackURL=%2Freset-password",
 		"https://mail.example.com/api/auth/reset-password/extra/part?callbackURL=%2Freset-password",
-		"https://mail.example.com/api/auth/reset-password/secret-token?callbackURL=https%3A%2F%2Felsewhere.example%2Freset-password",
 	])("refuses a link it cannot make safe: %s", (url) => {
 		expect(() => passwordResetLink(url)).toThrow();
 	});
