@@ -75,17 +75,16 @@ describe("password reset", () => {
 
 		const email = await emailTo("sam@example.com", "Reset your Gateweave Mail password");
 		expect(email.from).toEqual(EMAIL_FROM);
-		const link = /https:\/\/mail\.test\/api\/auth\/reset-password\/\S+/.exec(email.text)?.[0];
+		expect(email.text).not.toContain("/api/auth/reset-password/");
+		const link = /https:\/\/mail\.test\/reset-password#\S+/.exec(email.text)?.[0];
 		if (!link) throw new Error(`No reset link in: ${email.text}`);
 		expect(email.html).toContain(link.replaceAll("&", "&amp;"));
 		expect(await emailsTo("nobody@example.com")).toEqual([]);
 
-		// The link checks the token and hands it to the app's page.
-		const opened = await mail.fetch(link, { headers: { "cf-connecting-ip": client } });
-		expect(opened.status).toBe(302);
-		const page = new URL(opened.headers.get("location") ?? "", origin);
+		// The token is in the fragment, which no request carries; the page hands it to the reset call.
+		const page = new URL(link);
 		expect(page.pathname).toBe("/reset-password");
-		const token = page.searchParams.get("token");
+		const token = page.hash.slice(1);
 		if (!token) throw new Error(`No token in ${page.href}`);
 
 		const reset = await authApi("/reset-password", {

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { z } from "zod";
 import { AuthPage } from "#/components/auth-page";
 import { LiveButton } from "#/components/live-button";
@@ -10,8 +10,8 @@ import { authClient } from "#/lib/auth-client";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
-// Better Auth checks the emailed link and sends the browser here with the token, or with an
-// error when the link is used up or expired.
+// Old emailed links went through Better Auth with the token in the query; new ones carry it after
+// the #, which a browser sends to nobody. The error is from a link Better Auth already checked.
 const resetSearch = z.object({
 	token: z.string().optional().catch(undefined),
 	error: z.string().optional().catch(undefined),
@@ -26,13 +26,29 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPasswordPage() {
-	const { token, error: linkError } = Route.useSearch();
+	const { token: emailed, error: linkError } = Route.useSearch();
 	const legal = Route.useLoaderData();
+	// Only the browser can read the fragment, so until this has run there is nothing to say.
+	const [passedOn, setPassedOn] = useState<string | null | undefined>(undefined);
+	const token = passedOn ?? emailed;
 	const [expired, setExpired] = useState(false);
 	const [done, setDone] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
 	useDocumentTitle("Choose a new password");
+
+	useEffect(() => {
+		const readFragment = () => {
+			setPassedOn(window.location.hash.slice(1) || null);
+			// A replacement link in the same tab must not inherit the last link's outcome.
+			setExpired(false);
+			setError(null);
+			setDone(false);
+		};
+		readFragment();
+		window.addEventListener("hashchange", readFragment);
+		return () => window.removeEventListener("hashchange", readFragment);
+	}, []);
 
 	async function onSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -65,6 +81,14 @@ function ResetPasswordPage() {
 				<Button asChild className="w-full">
 					<Link to="/login">Sign in</Link>
 				</Button>
+			</AuthPage>
+		);
+	}
+
+	if (token === undefined && !linkError) {
+		return (
+			<AuthPage legal={legal} title="Choose a new password">
+				<p className="text-sm text-muted-foreground">Reading your link…</p>
 			</AuthPage>
 		);
 	}
