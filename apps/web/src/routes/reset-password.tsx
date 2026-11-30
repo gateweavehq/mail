@@ -38,7 +38,13 @@ function ResetPasswordPage() {
 	useDocumentTitle("Choose a new password");
 
 	useEffect(() => {
-		const readFragment = () => setPassedOn(window.location.hash.slice(1) || null);
+		const readFragment = () => {
+			setPassedOn(window.location.hash.slice(1) || null);
+			// A replacement link in the same tab must not inherit the last link's outcome.
+			setExpired(false);
+			setError(null);
+			setDone(false);
+		};
 		readFragment();
 		window.addEventListener("hashchange", readFragment);
 		return () => window.removeEventListener("hashchange", readFragment);
