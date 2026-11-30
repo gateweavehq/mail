@@ -99,7 +99,10 @@ describe("a server that sends no email", () => {
 			{ redirect: "manual" },
 		);
 		expect(legacy.status).toBeLessThan(400);
-		expect(legacy.headers.get("location")).toContain("/reset-password");
+		const legacyLocation = new URL(legacy.headers.get("location") ?? "", origin);
+		expect(legacyLocation.pathname).toBe("/reset-password");
+		expect(legacyLocation.searchParams.get("token")).toBe(token);
+		expect(legacyLocation.searchParams.get("error")).toBeNull();
 
 		const opened = await mail.fetch(`${origin}/reset-password?token=${token}`);
 		expect(opened.status).toBe(200);
