@@ -40,38 +40,52 @@ function FragmentInvitePage() {
 
 	useEffect(() => {
 		let cancelled = false;
-		const fromHash = invitationIdFromHash(window.location.hash);
-		if (fromHash) {
-			rememberPendingInvitation(fromHash);
-			// The handoff is in storage now; leave no bearer token in history or a copied address.
-			window.history.replaceState(null, "", window.location.pathname + window.location.search);
-		}
-		const invitationId = fromHash ?? readPendingInvitation();
-		if (!invitationId) {
-			setState({ missing: true });
-			return;
-		}
-		setState({ invitationId });
-		previewInvitation({ data: invitationId })
-			.then((preview) => {
-				if (cancelled) return;
-				if (!preview.invitation) clearPendingInvitation();
-				setState({ invitationId, preview });
-			})
-			.catch(() => {
-				if (cancelled) return;
-				setState({
-					invitationId,
-					preview: {
-						invitation: null,
-						viewer: null,
-						verificationRequired: false,
-						signUpClosed: false,
-					},
+		let attempt = 0;
+		const openInvitation = () => {
+			const current = ++attempt;
+			const hash = window.location.hash;
+			const fromHash = invitationIdFromHash(hash);
+			if (hash.length > 1 && !fromHash) {
+				clearPendingInvitation();
+				window.history.replaceState(null, "", window.location.pathname + window.location.search);
+				setState({ missing: true });
+				return;
+			}
+			if (fromHash) {
+				rememberPendingInvitation(fromHash);
+				// The handoff is in storage now; leave no bearer token in history or a copied address.
+				window.history.replaceState(null, "", window.location.pathname + window.location.search);
+			}
+			const invitationId = fromHash ?? readPendingInvitation();
+			if (!invitationId) {
+				setState({ missing: true });
+				return;
+			}
+			setState({ invitationId });
+			previewInvitation({ data: invitationId })
+				.then((preview) => {
+					if (cancelled || current !== attempt) return;
+					if (!preview.invitation) clearPendingInvitation();
+					setState({ invitationId, preview });
+				})
+				.catch(() => {
+					if (cancelled || current !== attempt) return;
+					setState({
+						invitationId,
+						preview: {
+							invitation: null,
+							viewer: null,
+							verificationRequired: false,
+							signUpClosed: false,
+						},
+					});
 				});
-			});
+		};
+		openInvitation();
+		window.addEventListener("hashchange", openInvitation);
 		return () => {
 			cancelled = true;
+			window.removeEventListener("hashchange", openInvitation);
 		};
 	}, []);
 
