@@ -30,7 +30,7 @@ function ResetPasswordPage() {
 	const legal = Route.useLoaderData();
 	// Only the browser can read the fragment, so until this has run there is nothing to say.
 	const [passedOn, setPassedOn] = useState<string | null | undefined>(undefined);
-	const token = emailed ?? passedOn;
+	const token = passedOn ?? emailed;
 	const [expired, setExpired] = useState(false);
 	const [done, setDone] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -38,7 +38,10 @@ function ResetPasswordPage() {
 	useDocumentTitle("Choose a new password");
 
 	useEffect(() => {
-		setPassedOn(window.location.hash.slice(1) || null);
+		const readFragment = () => setPassedOn(window.location.hash.slice(1) || null);
+		readFragment();
+		window.addEventListener("hashchange", readFragment);
+		return () => window.removeEventListener("hashchange", readFragment);
 	}, []);
 
 	async function onSubmit(event: FormEvent<HTMLFormElement>) {
