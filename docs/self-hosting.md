@@ -451,7 +451,7 @@ PERSON=the-id-from-that-list
 TOKEN=$(openssl rand -hex 32)
 pnpm wrangler d1 execute DB --remote --command \
   "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$TOKEN', 'reset-password:$TOKEN', '$PERSON', (unixepoch() + 3600) * 1000)"
-echo "https://your-server/reset-password?token=$TOKEN"
+echo "https://your-server/reset-password#$TOKEN"
 ```
 
 ### Sign in through an OpenID Connect provider

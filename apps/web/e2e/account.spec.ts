@@ -145,3 +145,41 @@ test("a reset link keeps its token in the fragment and opens the form", async ({
 	await expect(page.getByRole("button", { name: "Change password" })).toBeEnabled();
 	expect(requests.join("\n")).not.toContain("e2e-reset-token");
 });
+
+test("the reset form submits the current fragment, not a query token", async ({ page }) => {
+	const posts: unknown[] = [];
+	await page.route("**/api/auth/reset-password", async (route) => {
+		posts.push(route.request().postDataJSON());
+		await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+	});
+
+	await page.goto("/reset-password?token=query-token#first-fragment-token");
+	await waitForHydration(page);
+	await page.evaluate(() => {
+		window.location.hash = "current-fragment-token";
+	});
+	await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
+	await page.getByLabel("New password", { exact: true }).fill("a-new-password");
+	await page.getByLabel("Repeat it").fill("a-new-password");
+	await page.getByRole("button", { name: "Change password" }).click();
+
+	await expect.poll(() => posts.length).toBe(1);
+	expect(posts[0]).toMatchObject({ token: "current-fragment-token" });
+});
+
+test("a legacy reset link still submits its query token", async ({ page }) => {
+	const posts: unknown[] = [];
+	await page.route("**/api/auth/reset-password", async (route) => {
+		posts.push(route.request().postDataJSON());
+		await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+	});
+
+	await page.goto("/reset-password?token=legacy-query-token");
+	await waitForHydration(page);
+	await page.getByLabel("New password", { exact: true }).fill("a-new-password");
+	await page.getByLabel("Repeat it").fill("a-new-password");
+	await page.getByRole("button", { name: "Change password" }).click();
+
+	await expect.poll(() => posts.length).toBe(1);
+	expect(posts[0]).toMatchObject({ token: "legacy-query-token" });
+});
