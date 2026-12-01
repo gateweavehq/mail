@@ -1,3 +1,10 @@
+/**
+ * The interface is English, so its dates are English too: a browser set to another language
+ * must not mix "3 gün önce" into it. Pin the locale in this one place rather than trusting the
+ * runtime's, which is also the server and the browser agreeing with each other.
+ */
+const LOCALE = "en-US";
+
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["year", 365 * 24 * 60 * 60 * 1000],
 	["month", 30 * 24 * 60 * 60 * 1000],
@@ -7,7 +14,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["minute", 60 * 1000],
 ];
 
-const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+const relative = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
 
 /** "3 days ago", "yesterday", "just now". */
 export function formatRelative(time: number, now = Date.now()): string {
@@ -18,8 +25,8 @@ export function formatRelative(time: number, now = Date.now()): string {
 	return "just now";
 }
 
-const short = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const long = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const short = new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric" });
+const long = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" });
 
 /** "Oct 27". */
 export function formatShortDate(time: number): string {
@@ -33,7 +40,7 @@ export function formatDateTime(time: number): string {
 
 /** "Fri, Oct 30, 9:00 AM Europe/Istanbul": the time as a clock in that time zone reads it. */
 export function formatInZone(time: number, timeZone: string): string {
-	const clock = new Intl.DateTimeFormat(undefined, {
+	const clock = new Intl.DateTimeFormat(LOCALE, {
 		weekday: "short",
 		month: "short",
 		day: "numeric",
