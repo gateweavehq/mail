@@ -5,8 +5,7 @@ import { describe, expect, it } from "vitest";
 /**
  * A page's title belongs in its route's `head`, which the router applies on every navigation,
  * so a page without one falls back to the product's name instead of keeping the page before
- * it's. These are the pages that deliberately have none of their own: the untitled ones fall
- * back, the dynamic ones name themselves in the browser once they know what they show.
+ * it's. These are the pages that deliberately rely on the root title.
  */
 const UNTITLED = new Set([
 	"index.tsx",
@@ -45,14 +44,14 @@ describe("route titles", () => {
 		expect(missing).toEqual([]);
 	});
 
-	it("no route sets its title through the browser-only hook", () => {
+	it("only routes with document titles determined in the browser use the title hook", () => {
 		const dir = join(__dirname, "../routes");
 		const offenders: string[] = [];
 		for (const file of routeFiles(dir)) {
 			const source = readFileSync(file, "utf8");
 			if (/useDocumentTitle\(/.test(source)) offenders.push(routeKey(dir, file));
 		}
-		// settings.account names its post-action states, which no loader can know.
-		expect(offenders).toEqual(["settings.account.tsx"]);
+		// Fragment invitations and account post-action states are only available in the browser.
+		expect(offenders).toEqual(["invite.index.tsx", "settings.account.tsx"]);
 	});
 });
