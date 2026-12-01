@@ -20,6 +20,7 @@ export const Route = createFileRoute("/invite/")({
 	// A verification link that failed sends the browser back here with an error code.
 	validateSearch: z.object({ error: z.string().optional().catch(undefined) }),
 	loader: () => getLegalLinks(),
+	head: () => ({ meta: [{ title: "Invitation · Gateweave Mail" }] }),
 	component: FragmentInvitePage,
 });
 

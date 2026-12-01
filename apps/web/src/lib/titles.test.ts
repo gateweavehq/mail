@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -12,7 +12,6 @@ const UNTITLED = new Set([
 	"index.tsx",
 	"login.tsx",
 	"$workspace.tsx",
-	"invite.index.tsx",
 	// A layout whose leaves each name themselves, and a redirect that never renders.
 	"$workspace/settings.tsx",
 	"$workspace/settings.index.tsx",
@@ -28,12 +27,16 @@ function* routeFiles(dir: string): Generator<string> {
 	}
 }
 
+function routeKey(dir: string, file: string): string {
+	return relative(dir, file).split(sep).join("/");
+}
+
 describe("route titles", () => {
 	it("every page route names itself in its head or is deliberately untitled", () => {
 		const dir = join(__dirname, "../routes");
 		const missing: string[] = [];
 		for (const file of routeFiles(dir)) {
-			const name = file.slice(dir.length + 1);
+			const name = routeKey(dir, file);
 			if (name === "__root.tsx") continue;
 			const source = readFileSync(file, "utf8");
 			if (!source.includes("createFileRoute") && !source.includes("createRootRoute")) continue;
@@ -47,7 +50,7 @@ describe("route titles", () => {
 		const offenders: string[] = [];
 		for (const file of routeFiles(dir)) {
 			const source = readFileSync(file, "utf8");
-			if (/useDocumentTitle\(/.test(source)) offenders.push(file.slice(dir.length + 1));
+			if (/useDocumentTitle\(/.test(source)) offenders.push(routeKey(dir, file));
 		}
 		// settings.account names its post-action states, which no loader can know.
 		expect(offenders).toEqual(["settings.account.tsx"]);
