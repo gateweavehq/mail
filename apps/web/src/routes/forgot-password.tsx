@@ -7,9 +7,9 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getAuthOptions } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/forgot-password")({
+	head: () => ({ meta: [{ title: "Reset your password · Gateweave Mail" }] }),
 	validateSearch: z.object({ email: z.string().optional().catch(undefined) }),
 	loader: () => getAuthOptions(),
 	component: ForgotPasswordPage,
@@ -21,7 +21,6 @@ function ForgotPasswordPage() {
 	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
-	useDocumentTitle("Reset your password");
 
 	async function onSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();

@@ -3,9 +3,9 @@ import { z } from "zod";
 import { MembersSettings } from "#/components/settings/members-settings";
 import { Notice } from "#/components/workspace/notice";
 import { getWorkspaceMembers } from "#/lib/members";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/members")({
+	head: () => ({ meta: [{ title: "Members · Gateweave Mail" }] }),
 	validateSearch: z.object({ invite: z.boolean().optional().catch(undefined) }),
 	loader: ({ params }) => getWorkspaceMembers({ data: params.workspace }),
 	component: MembersPage,
@@ -14,7 +14,6 @@ export const Route = createFileRoute("/$workspace/settings/members")({
 function MembersPage() {
 	const data = Route.useLoaderData();
 	const { invite } = Route.useSearch();
-	useDocumentTitle("Members");
 
 	if (!data) {
 		return (

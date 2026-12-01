@@ -1,17 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WebhooksSettings } from "#/components/settings/webhooks-settings";
 import { Notice } from "#/components/workspace/notice";
-import { useDocumentTitle } from "#/lib/title";
 import { getWorkspaceWebhooks } from "#/lib/webhooks";
 
 export const Route = createFileRoute("/$workspace/settings/webhooks")({
+	head: () => ({ meta: [{ title: "Webhooks · Gateweave Mail" }] }),
 	loader: ({ params }) => getWorkspaceWebhooks({ data: params.workspace }),
 	component: WebhooksPage,
 });
 
 function WebhooksPage() {
 	const data = Route.useLoaderData();
-	useDocumentTitle("Webhooks");
 
 	if (!data) {
 		return (

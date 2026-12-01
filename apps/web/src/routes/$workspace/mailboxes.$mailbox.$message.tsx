@@ -4,13 +4,15 @@ import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { getMessage } from "#/lib/mailbox";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/$message")({
 	loader: ({ params }) =>
 		getMessage({
 			data: { workspace: params.workspace, mailbox: params.mailbox, message: params.message },
 		}),
+	head: ({ loaderData }) => ({
+		meta: [{ title: `${loaderData?.subject || "Message"} · Gateweave Mail` }],
+	}),
 	component: MessagePage,
 });
 
@@ -19,7 +21,6 @@ function MessagePage() {
 	const { mailbox } = Route.useParams();
 	const message = Route.useLoaderData();
 	const navigate = useNavigate();
-	useDocumentTitle(message?.subject || "Message");
 
 	if (!message) {
 		return (

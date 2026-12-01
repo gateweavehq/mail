@@ -7,7 +7,6 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
 import { formatRelative } from "#/lib/dates";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
-import { useDocumentTitle } from "#/lib/title";
 import type { InvitationPreview } from "#/server/workspaces";
 
 export interface InvitationPreviewResult {
@@ -35,7 +34,6 @@ export function InvitationResult({
 	onFinished?: () => void;
 }) {
 	const { invitation, viewer, verificationRequired, signUpClosed } = preview;
-	useDocumentTitle(invitation ? `Join ${invitation.workspaceName}` : "Invitation");
 
 	if (!invitation) {
 		return (

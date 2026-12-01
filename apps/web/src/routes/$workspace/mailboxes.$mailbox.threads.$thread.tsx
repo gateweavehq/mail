@@ -16,7 +16,6 @@ import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatShortDate } from "#/lib/dates";
 import { getMessage, getThread, type ListedMessage, type OpenedMessage } from "#/lib/mailbox";
 import { canSendAgain, quoted, type Sent } from "#/lib/outbox";
-import { useDocumentTitle } from "#/lib/title";
 
 const Search = z.object({
 	// Where a page of older messages starts: the oldest message of the page after it.
@@ -39,6 +38,9 @@ export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/threads/$th
 						: null,
 			},
 		}),
+	head: ({ loaderData }) => ({
+		meta: [{ title: `${loaderData?.subject || "Thread"} · Gateweave Mail` }],
+	}),
 	component: ThreadPage,
 });
 
@@ -50,7 +52,6 @@ function ThreadPage() {
 	const router = useRouter();
 	const navigate = useNavigate();
 	const heading = useRef<HTMLHeadingElement>(null);
-	useDocumentTitle(page?.subject || "Thread");
 
 	if (!page) {
 		return (

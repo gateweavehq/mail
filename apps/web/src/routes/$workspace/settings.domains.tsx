@@ -18,9 +18,9 @@ import {
 	type ResendReceiving,
 } from "#/lib/directory";
 import { type ReceivesWith, receivingTrouble, type SendsWith } from "#/lib/providers";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/domains")({
+	head: () => ({ meta: [{ title: "Domains · Gateweave Mail" }] }),
 	loader: ({ params }) => getDirectory({ data: params.workspace }),
 	component: DomainsPage,
 });
@@ -31,7 +31,6 @@ function DomainsPage() {
 	const { id: organizationId } = useWorkspace();
 	const router = useRouter();
 	const [resend, setResend] = useState<ResendKeyState | null>(null);
-	useDocumentTitle("Domains");
 
 	// Only owners and admins may know of the key, so only their page asks.
 	const loadResend = useCallback(async () => {

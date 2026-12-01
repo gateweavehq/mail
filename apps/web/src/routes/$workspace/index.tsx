@@ -19,9 +19,9 @@ import {
 	type DirectoryMailbox,
 	getDirectory,
 } from "#/lib/directory";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/")({
+	head: () => ({ meta: [{ title: "Home · Gateweave Mail" }] }),
 	loader: async ({ params }) => {
 		// The agents are for owners and admins, and null for anyone else. Failing, they leave the
 		// mailboxes be.
@@ -38,7 +38,6 @@ function WorkspaceHome() {
 	const { name, slug } = useWorkspace();
 	const admin = isAdminRole(useMyRole());
 	const { directory: data, agents } = Route.useLoaderData();
-	useDocumentTitle("Home");
 
 	if (!data) {
 		return (

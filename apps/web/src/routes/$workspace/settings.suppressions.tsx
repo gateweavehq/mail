@@ -16,15 +16,14 @@ import {
 	suppressionMeaning,
 	suppressionsUrl,
 } from "#/lib/suppressions";
-import { useDocumentTitle } from "#/lib/title";
 
 export const Route = createFileRoute("/$workspace/settings/suppressions")({
+	head: () => ({ meta: [{ title: "Suppressions · Gateweave Mail" }] }),
 	component: SuppressionsSettings,
 });
 
 function SuppressionsSettings() {
 	const admin = isAdminRole(useMyRole());
-	useDocumentTitle("Suppressions");
 	return (
 		<section aria-labelledby="suppressions-heading" className="space-y-4">
 			<div className="space-y-1">

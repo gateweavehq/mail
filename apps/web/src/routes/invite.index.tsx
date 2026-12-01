@@ -15,11 +15,15 @@ import {
 	rememberPendingInvitation,
 } from "#/lib/pending-invitation";
 import { getLegalLinks } from "#/lib/session";
+import { useDocumentTitle } from "#/lib/title";
+
+const DEFAULT_TITLE = "Invitation";
 
 export const Route = createFileRoute("/invite/")({
 	// A verification link that failed sends the browser back here with an error code.
 	validateSearch: z.object({ error: z.string().optional().catch(undefined) }),
 	loader: () => getLegalLinks(),
+	head: () => ({ meta: [{ title: `${DEFAULT_TITLE} · Gateweave Mail` }] }),
 	component: FragmentInvitePage,
 });
 
@@ -45,6 +49,8 @@ function FragmentInvitePage() {
 	const [state, setState] = useState<State>({ status: "loading" });
 	const [retryCount, setRetryCount] = useState(0);
 	const retryInvitation = useRef<{ invitationId: string; handoffFailed: boolean } | null>(null);
+	const invitation = state.status === "ready" ? state.preview.invitation : null;
+	useDocumentTitle(invitation ? `Join ${invitation.workspaceName}` : DEFAULT_TITLE);
 
 	useEffect(() => {
 		let cancelled = false;

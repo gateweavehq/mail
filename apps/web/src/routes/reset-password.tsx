@@ -8,7 +8,6 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { getLegalLinks } from "#/lib/session";
-import { useDocumentTitle } from "#/lib/title";
 
 // Old emailed links went through Better Auth with the token in the query; new ones carry it after
 // the #, which a browser sends to nobody. The error is from a link Better Auth already checked.
@@ -20,7 +19,12 @@ const resetSearch = z.object({
 export const Route = createFileRoute("/reset-password")({
 	validateSearch: resetSearch,
 	// The token is in this page's URL, so it must not travel on as a referrer.
-	head: () => ({ meta: [{ name: "referrer", content: "no-referrer" }] }),
+	head: () => ({
+		meta: [
+			{ title: "Choose a new password · Gateweave Mail" },
+			{ name: "referrer", content: "no-referrer" },
+		],
+	}),
 	loader: () => getLegalLinks(),
 	component: ResetPasswordPage,
 });
@@ -35,7 +39,6 @@ function ResetPasswordPage() {
 	const [done, setDone] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
-	useDocumentTitle("Choose a new password");
 
 	useEffect(() => {
 		const readFragment = () => {
