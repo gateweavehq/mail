@@ -47,6 +47,7 @@ function ResetPasswordPage() {
 			setExpired(false);
 			setError(null);
 			setDone(false);
+			setPending(false);
 		};
 		readFragment();
 		window.addEventListener("hashchange", readFragment);
@@ -55,16 +56,21 @@ function ResetPasswordPage() {
 
 	async function onSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!token) return;
 		const form = new FormData(event.currentTarget);
 		const password = String(form.get("password"));
 		if (password !== String(form.get("confirm"))) {
 			setError("The passwords do not match");
 			return;
 		}
+		// The fragment can move on before React re-renders, and even before its listener has
+		// run; what the browser shows now is the only token worth submitting. Read it before
+		// anything that locks the form, so a missing one leaves the form usable.
+		const submittedToken = window.location.hash.slice(1) || emailed;
+		if (!submittedToken) return;
 		setPending(true);
 		setError(null);
-		const result = await authClient.resetPassword({ newPassword: password, token });
+		const result = await authClient.resetPassword({ newPassword: password, token: submittedToken });
+		if ((window.location.hash.slice(1) || emailed) !== submittedToken) return;
 		setPending(false);
 		if (result.error) {
 			if (result.error.code === "INVALID_TOKEN") setExpired(true);
@@ -88,7 +94,7 @@ function ResetPasswordPage() {
 		);
 	}
 
-	if (token === undefined && !linkError) {
+	if (passedOn === undefined && !emailed && !linkError) {
 		return (
 			<AuthPage legal={legal} title="Choose a new password">
 				<p className="text-sm text-muted-foreground">Reading your link…</p>
@@ -112,7 +118,7 @@ function ResetPasswordPage() {
 
 	return (
 		<AuthPage legal={legal} title="Choose a new password">
-			<form onSubmit={onSubmit} className="space-y-4">
+			<form key={token} onSubmit={onSubmit} className="space-y-4">
 				<div className="space-y-2">
 					<Label htmlFor="password">New password</Label>
 					<Input
