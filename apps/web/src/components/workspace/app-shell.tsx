@@ -25,6 +25,7 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { cn } from "#/lib/utils";
 import { isAdminRole, useMyRole, useWorkspace } from "./context";
 
@@ -124,6 +125,8 @@ function WorkspaceMenu() {
 
 	async function signOut() {
 		await authClient.signOut();
+		// Workspace copies and invitation handoffs are per person; leave neither on a shared browser.
+		clearPendingInvitations();
 		await navigate({ to: "/login" });
 	}
 

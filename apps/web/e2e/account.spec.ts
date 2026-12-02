@@ -115,10 +115,27 @@ test("someone signs out everywhere with no password, and a copy of their cookie 
 
 		await page.goto("/settings/account");
 		await waitForHydration(page);
+		await page.evaluate(() => {
+			window.localStorage.setItem(
+				"gateweave.mail.pendingInvitation",
+				JSON.stringify({
+					invitations: {
+						"pending-invitation": {
+							expiresAt: Date.now() + 60_000,
+							updatedAt: Date.now(),
+							flow: "pending-flow",
+						},
+					},
+				}),
+			);
+		});
 		await page.getByRole("button", { name: "Sign out everywhere" }).click();
 		await expect(
 			page.getByRole("heading", { name: "You are signed out everywhere" }),
 		).toBeVisible();
+		expect(
+			await page.evaluate(() => window.localStorage.getItem("gateweave.mail.pendingInvitation")),
+		).toBeNull();
 
 		for (const device of [elsewhere, copy]) {
 			await device.goto("/");

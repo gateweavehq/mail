@@ -5,6 +5,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
 import { slugify, slugProblem } from "#/lib/slug";
 
@@ -40,6 +41,7 @@ function WorkspacesPage() {
 						size="sm"
 						onClick={async () => {
 							await authClient.signOut();
+							clearPendingInvitations();
 							await router.invalidate();
 						}}
 					>
