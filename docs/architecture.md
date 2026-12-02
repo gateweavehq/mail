@@ -1069,6 +1069,14 @@ both count owners and then act, and two owners leaving at once could each see th
 there. They let go of a workspace that is being deleted, which is why
 `beforeDeleteOrganization` deletes the organization row first and its members follow by cascade.
 
+An invitation's link is `/invite#id`: the bearer id stays in the fragment, which no request
+carries. The browser keeps one short-lived handoff per invitation in local storage while sign-in
+or verification leaves the page, binds that return with a random flow name rather than the bearer
+id, and clears only the matching handoff when the invitation is answered. An ordinary sign-out,
+signing out everywhere or deleting the account clears every handoff; the invite page's
+account-switch sign-out keeps them so the invited person can come back. Links in the older shape,
+`/invite/:id`, still open until their invitations expire.
+
 ### Signing in through a provider
 
 With `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` set, Mail is a client of an OpenID

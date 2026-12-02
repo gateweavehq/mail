@@ -193,7 +193,7 @@ describe("email verification", () => {
 				name: "Ravi Patel",
 				email: "ravi@example.com",
 				password: "a-long-test-password",
-				callbackURL: "/invite",
+				callbackURL: "/invite?flow=invitation-flow",
 			},
 		});
 		const ravi = cookieOf(signedUp);
@@ -207,10 +207,15 @@ describe("email verification", () => {
 		const email = await emailTo("ravi@example.com", "Verify your email for Gateweave Mail");
 		const link = /https:\/\/mail\.test\/api\/auth\/verify-email\?\S+/.exec(email.text)?.[0];
 		if (!link) throw new Error(`No verification link in: ${email.text}`);
+		expect(link).not.toContain(invitationId);
 
-		const opened = await mail.fetch(link, { headers: { "cf-connecting-ip": client } });
+		// Email often opens in another tab of the same browser, which carries the session cookie.
+		const opened = await mail.fetch(link, {
+			headers: { origin, "cf-connecting-ip": client, cookie: ravi },
+		});
 		expect(opened.status).toBe(302);
-		expect(opened.headers.get("location")).toBe("/invite");
+		expect(opened.headers.get("location")).toBe("/invite?flow=invitation-flow");
+		expect(opened.headers.get("location")).not.toContain(invitationId);
 		const verified = cookieOf(opened) || ravi;
 
 		const accepted = await authApi("/organization/accept-invitation", {

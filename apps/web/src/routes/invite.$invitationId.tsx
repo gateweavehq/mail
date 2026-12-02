@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { InvitationResult } from "#/components/invitation-page";
 import { previewInvitation } from "#/lib/members";
+import { clearPendingInvitation } from "#/lib/pending-invitation";
 import { getLegalLinks } from "#/lib/session";
 
 export const Route = createFileRoute("/invite/$invitationId")({
@@ -36,6 +37,7 @@ function LegacyInvitePage() {
 			legal={legal}
 			linkError={error}
 			returnTo={`/invite/${invitationId}`}
+			onFinished={() => clearPendingInvitation(invitationId)}
 		/>
 	);
 }

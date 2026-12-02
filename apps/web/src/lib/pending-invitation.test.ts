@@ -2,11 +2,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { invitationLink } from "./invitation-link";
 import {
 	clearPendingInvitation,
+	clearPendingInvitations,
 	invitationForPage,
 	invitationIdFromHash,
 	readPendingInvitation,
+	readPendingInvitationForFlow,
 	rememberPendingInvitation,
 } from "./pending-invitation";
+
+const STORAGE_KEY = "gateweave.mail.pendingInvitation";
 
 function stubStorage() {
 	const values = new Map<string, string>();
@@ -26,8 +30,8 @@ afterEach(() => {
 
 describe("invitationLink", () => {
 	it("keeps the bearer id in the fragment", () => {
-		expect(invitationLink("https://track.example", "invite id")).toBe(
-			"https://track.example/invite#invite%20id",
+		expect(invitationLink("https://mail.example", "invite id")).toBe(
+			"https://mail.example/invite#invite%20id",
 		);
 	});
 });
@@ -66,10 +70,80 @@ describe("invitationForPage", () => {
 describe("pending invitation storage", () => {
 	it("keeps, reads and clears the browser handoff", () => {
 		stubStorage();
-		rememberPendingInvitation("invitation-1", 1_000);
-		expect(readPendingInvitation(1_001)).toBe("invitation-1");
-		clearPendingInvitation();
+		rememberPendingInvitation("invitation-1", "flow-1", 1_000);
+		expect(readPendingInvitation(1_001)).toEqual({ invitationId: "invitation-1", flow: "flow-1" });
+		clearPendingInvitation("invitation-1", 1_001);
 		expect(readPendingInvitation(1_001)).toBeUndefined();
+	});
+
+	it("keeps one handoff per invitation and clears only the matching one", () => {
+		const values = stubStorage();
+		rememberPendingInvitation("invitation-1", "flow-1", 1_000);
+		rememberPendingInvitation("invitation-2", "flow-2", 2_000);
+
+		expect(readPendingInvitation(2_001)).toEqual({ invitationId: "invitation-2", flow: "flow-2" });
+		clearPendingInvitation("invitation-2", 2_001);
+		expect(readPendingInvitation(2_001)).toEqual({ invitationId: "invitation-1", flow: "flow-1" });
+		expect(values.get(STORAGE_KEY)).toContain("invitation-1");
+		expect(values.get(STORAGE_KEY)).not.toContain("invitation-2");
+	});
+
+	it("keeps the flow already in flight when the same invitation opens again", () => {
+		stubStorage();
+		rememberPendingInvitation("invitation-1", "flow-1", 1_000);
+		expect(rememberPendingInvitation("invitation-1", "flow-2", 2_000)).toBe("flow-1");
+
+		expect(readPendingInvitationForFlow("flow-1", 2_001)).toEqual({
+			invitationId: "invitation-1",
+			flow: "flow-1",
+		});
+		expect(readPendingInvitationForFlow("flow-2", 2_001)).toBeUndefined();
+	});
+
+	it("finds exactly the invitation a sign-in or verification return names", () => {
+		stubStorage();
+		rememberPendingInvitation("invitation-1", "flow-1", 1_000);
+		rememberPendingInvitation("invitation-2", "flow-2", 2_000);
+
+		expect(readPendingInvitationForFlow("flow-1", 2_001)).toEqual({
+			invitationId: "invitation-1",
+			flow: "flow-1",
+		});
+		expect(readPendingInvitationForFlow("missing-flow", 2_001)).toBeUndefined();
+	});
+
+	it("drops malformed entries without dropping a valid one", () => {
+		const values = stubStorage();
+		values.set(
+			STORAGE_KEY,
+			JSON.stringify({
+				invitations: {
+					"bad/id": { expiresAt: 9_000, updatedAt: 3_000, flow: "bad-flow" },
+					"missing-fields": { updatedAt: 4_000, flow: "bad-flow" },
+					"string-expiry": { expiresAt: "9000", updatedAt: 5_000, flow: "bad-flow" },
+					"valid-invitation": { expiresAt: 9_000, updatedAt: 2_000, flow: "valid-flow" },
+				},
+			}),
+		);
+
+		expect(readPendingInvitation(5_000)).toEqual({
+			invitationId: "valid-invitation",
+			flow: "valid-flow",
+		});
+	});
+
+	it("reads a handoff written in the original single-entry shape", () => {
+		const values = stubStorage();
+		values.set(STORAGE_KEY, JSON.stringify({ id: "legacy-invitation", expiresAt: 2_000 }));
+		expect(readPendingInvitation(1_000)).toEqual({ invitationId: "legacy-invitation" });
+	});
+
+	it("clears every handoff on an ordinary sign-out", () => {
+		stubStorage();
+		rememberPendingInvitation("invitation-1", "flow-1", 1_000);
+		rememberPendingInvitation("invitation-2", "flow-2", 2_000);
+		clearPendingInvitations();
+		expect(readPendingInvitation(2_001)).toBeUndefined();
 	});
 
 	it("does not throw when the browser refuses to keep the handoff", () => {
@@ -86,14 +160,25 @@ describe("pending invitation storage", () => {
 				},
 			},
 		});
-		expect(rememberPendingInvitation("invitation-1", 1_000)).toBe(false);
+		expect(rememberPendingInvitation("invitation-1", "flow-1", 1_000)).toBe(false);
 		expect(readPendingInvitation(1_001)).toBeUndefined();
-		expect(() => clearPendingInvitation()).not.toThrow();
+		expect(() => clearPendingInvitation("invitation-1")).not.toThrow();
+		expect(() => clearPendingInvitations()).not.toThrow();
+	});
+
+	it("returns false when even reading the storage object throws", () => {
+		const blocked = Object.defineProperty({}, "localStorage", {
+			get() {
+				throw new Error("blocked");
+			},
+		});
+		vi.stubGlobal("window", blocked);
+		expect(rememberPendingInvitation("invitation-1", "flow-1", 1_000)).toBe(false);
 	});
 
 	it("expires a stale handoff", () => {
 		stubStorage();
-		rememberPendingInvitation("invitation-1", 1_000);
+		rememberPendingInvitation("invitation-1", "flow-1", 1_000);
 		expect(readPendingInvitation(1_000 + 8 * 24 * 60 * 60 * 1000)).toBeUndefined();
 	});
 });

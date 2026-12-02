@@ -6,6 +6,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
+import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
 
@@ -71,11 +72,21 @@ function AccountPage() {
 
 			<ChangeName name={account.name} />
 			<ChangePassword email={account.email} hasPassword={account.hasPassword} />
-			<SignOutEverywhere onSignedOut={() => setSignedOut(true)} />
+			<SignOutEverywhere
+				onSignedOut={() => {
+					// Leave no invitation handoffs on this browser.
+					clearPendingInvitations();
+					setSignedOut(true);
+				}}
+			/>
 			<DeleteAccount
 				email={account.email}
 				hasPassword={account.hasPassword}
-				onDeleted={() => setDeleted(true)}
+				onDeleted={() => {
+					// The account is gone; leave no invitation handoffs behind.
+					clearPendingInvitations();
+					setDeleted(true);
+				}}
 			/>
 
 			<LegalLinks links={legal} />
