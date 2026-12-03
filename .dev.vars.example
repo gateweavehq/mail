@@ -31,6 +31,9 @@ BETTER_AUTH_SECRET=
 # In local dev nothing is sent: each email is printed in the terminal and saved to a file.
 # EMAIL_FROM=
 
+# Optional: how many bytes one mailbox may hold, as a whole number. 1 GiB when unset.
+# MAILBOX_BYTES=
+
 # Optional: how many messages one workspace may send from its mailboxes a day. 200 when unset.
 # Mail people write in local dev isn't sent either: it is printed and saved the same way.
 # SEND_PER_DAY=

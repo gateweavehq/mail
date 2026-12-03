@@ -15,7 +15,7 @@
 		"deploy": "pnpm --filter @gateweave/mail-web run deploy",
 		"wrangler": "pnpm --filter @gateweave/mail-web exec wrangler --cwd ../..",
 		"typecheck": "pnpm -r typecheck",
-		"test": "pnpm -r test && node --test scripts/update-copy.test.mjs",
+		"test": "pnpm -r test && node --test scripts/update-copy.test.mjs scripts/settings-list.test.mjs",
 		"test:e2e": "pnpm --filter @gateweave/mail-web test:e2e",
 		"test:smoke": "pnpm --filter @gateweave/mail-web test:smoke",
 		"check": "biome check",

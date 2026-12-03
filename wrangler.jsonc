@@ -65,7 +65,7 @@
 	},
 	// Optional: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, OIDC_ISSUER, OIDC_CLIENT_ID,
 	// OIDC_CLIENT_SECRET, OIDC_PROVIDER_NAME, BETTER_AUTH_URL, EMAIL_FROM, the legal page
-	// addresses and DURABLE_OBJECT_JURISDICTION (see apps/web/src/server/env.d.ts).
+	// addresses and DURABLE_OBJECT_JURISDICTION (see the settings table in docs/self-hosting.md).
 	"secrets": { "required": ["BETTER_AUTH_SECRET"] },
 	// The top level is what self-hosters deploy. Gateweave Cloud deploys the environments below:
 	// `cloud` is https://mail.gateweave.com and `staging` its rehearsal, each a Worker of its own
