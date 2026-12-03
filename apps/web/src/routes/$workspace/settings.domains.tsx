@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { LiveButton } from "#/components/live-button";
 import { ResendKey, type ResendKeyState } from "#/components/settings/resend-key";
+import { RoleAddressPlan } from "#/components/settings/role-address-plan";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/$workspace/settings/domains")({
 function DomainsPage() {
 	const data = Route.useLoaderData();
 	const admin = isAdminRole(useMyRole());
-	const { id: organizationId } = useWorkspace();
+	const { id: organizationId, slug } = useWorkspace();
 	const router = useRouter();
 	const [resend, setResend] = useState<ResendKeyState | null>(null);
 
@@ -88,6 +89,10 @@ function DomainsPage() {
 					</ul>
 				)}
 			</section>
+
+			{admin && (
+				<RoleAddressPlan workspace={slug} domains={data.domains} mailboxes={data.mailboxes} />
+			)}
 
 			<section aria-labelledby="sending-heading" className="space-y-3">
 				<div className="space-y-1">
