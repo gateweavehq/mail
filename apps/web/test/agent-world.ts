@@ -109,7 +109,10 @@ export function agentWorld(origin: string, prefix: string) {
 	 * An agent of the workspace, given its sign-ups mailbox and let send from it and make addresses
 	 * on its domain, with its key.
 	 */
-	async function agentOf(space: Workspace) {
+	async function agentOf(
+		space: Workspace,
+		keyOptions: { expiresAt?: number; scope?: "full" | "codes"; recipients?: string[] } = {},
+	) {
 		const { mail, owner } = started();
 		const response = await mail.fetch(`${origin}/api/auth/agents/create`, {
 			method: "POST",
@@ -120,7 +123,11 @@ export function agentWorld(origin: string, prefix: string) {
 				// From an address of its own each time, as making agents is limited to a few a minute.
 				"cf-connecting-ip": `192.0.2.${++counter % 250}`,
 			},
-			body: JSON.stringify({ organizationId: space.workspaceId, name: `Signer ${counter}` }),
+			body: JSON.stringify({
+				organizationId: space.workspaceId,
+				name: `Signer ${counter}`,
+				...keyOptions,
+			}),
 		});
 		expect(response.status).toBe(200);
 		const { agent, key } = (await response.json()) as {

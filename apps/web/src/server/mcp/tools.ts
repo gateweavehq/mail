@@ -1,10 +1,14 @@
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { CODES_ONLY, type KeyGrantInfo, keyAllows } from "../agent-api/access";
 import { ApiError, INTERNAL_FAILURE, logFailure, type MailAccess } from "../agent-api/mail-access";
 import { OPERATIONS } from "../agent-api/operations";
 
 /** Builds the MCP server for one request: a tool for each of the agent's operations. */
-export function createMailServer(access: MailAccess): McpServer {
+export function createMailServer(
+	access: MailAccess,
+	grant: KeyGrantInfo = { scope: "full", recipients: null },
+): McpServer {
 	const server = new McpServer({ name: "gateweave-mail", version: "1.0.0" });
 	for (const operation of OPERATIONS) {
 		server.registerTool(
@@ -16,7 +20,11 @@ export function createMailServer(access: MailAccess): McpServer {
 				outputSchema: operation.output,
 				annotations: operation.hints,
 			},
-			(input, ctx) => run(operation.name, () => operation.run(access, input, ctx.mcpReq.signal)),
+			(input, ctx) =>
+				run(operation.name, () => {
+					if (!keyAllows(grant, operation.name)) throw new ApiError(CODES_ONLY, 403);
+					return operation.run(access, input, ctx.mcpReq.signal);
+				}),
 		);
 	}
 

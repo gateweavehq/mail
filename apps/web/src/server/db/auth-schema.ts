@@ -156,6 +156,9 @@ export const agentKey = sqliteTable(
 		hash: text("hash").notNull().unique(),
 		createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 		lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }),
+		expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
+		scope: text("scope"),
+		recipients: text("recipients"),
 	},
 	(table) => [
 		index("agentKey_userId_idx").on(table.userId),

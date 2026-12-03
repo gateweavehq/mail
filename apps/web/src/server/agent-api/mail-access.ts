@@ -47,6 +47,8 @@ export interface Answer {
 
 /** What the operations may do for one agent, in the one workspace its key was made for. */
 export interface MailAccess {
+	/** The recipient addresses a codes-only key is bound to; null when it has no list. */
+	keyRecipients(): string[] | null;
 	/** The mailboxes it may read. */
 	mailboxes(): Promise<AgentMailbox[]>;
 	/** Its limits: what it may send without a person, and what addresses it may make. */

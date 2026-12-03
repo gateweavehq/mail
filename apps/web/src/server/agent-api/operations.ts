@@ -478,6 +478,21 @@ const getVerificationCode = operation({
 	routes: [{ method: "GET", path: "/verification-code" }],
 	refusals: [429],
 	async run(access, input, signal) {
+		const recipients = access.keyRecipients();
+		if (recipients) {
+			if (!input.to) {
+				throw new ApiError(
+					"This key is limited to verification codes for listed recipients. Name one in to.",
+					403,
+				);
+			}
+			if (!recipients.includes(input.to)) {
+				throw new ApiError(
+					"This key is limited to verification codes for listed recipients, and that address is not listed.",
+					403,
+				);
+			}
+		}
 		const wait = { ...input, provedOnly: input.provedOnly ?? true };
 		const { box, found } = await waitFor(access, wait, signal);
 		if (!found) return { found: false };

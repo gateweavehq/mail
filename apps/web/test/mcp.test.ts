@@ -537,4 +537,55 @@ describe("an agent's MCP server", () => {
 		);
 		await mcp.close();
 	});
+
+	it("enforces key expiry, codes-only scope and bound recipients", async () => {
+		const space = await workspace();
+		const to = space.signUps.address;
+		const agent = await agentOf(space, {
+			expiresAt: Date.now() + 60_000,
+			scope: "codes",
+			recipients: [to],
+		});
+		const mcp = await connect(agent.key);
+		for (const [tool, args] of [
+			["read_email", { mailbox: space.signUps.id, messageId: "none" }],
+			["search_email", { mailbox: space.signUps.id }],
+			["wait_for_email", { mailbox: space.signUps.id, timeoutSeconds: 0 }],
+			["get_attachment", { mailbox: space.signUps.id, messageId: "none", index: 0 }],
+		] as const) {
+			expect(await refused(mcp, tool, args)).toContain("limited to verification codes");
+		}
+		expect(
+			await refused(mcp, "get_verification_code", {
+				to: space.billing.address,
+				from: "github.com",
+				timeoutSeconds: 0,
+			}),
+		).toContain("not listed");
+		await arrive(to, {
+			from: "noreply@github.com",
+			subject: "Your code",
+			body: "Verification code: 482913",
+		});
+		expect(
+			await ok(mcp, "get_verification_code", { to, from: "github.com", timeoutSeconds: 0 }),
+		).toMatchObject({ found: true, code: "482913" });
+		await mcp.close();
+
+		await mail.db
+			.prepare("UPDATE agent_key SET expires_at = ? WHERE user_id = ?")
+			.bind(Date.now() - 1000, agent.id)
+			.run();
+		const expired = await mail.fetch(`${origin}/mcp`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${agent.key}`,
+				"content-type": "application/json",
+				accept: "application/json, text/event-stream",
+			},
+			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+		});
+		expect(expired.status).toBe(401);
+		expect(await expired.text()).toContain("agent key expired");
+	});
 });

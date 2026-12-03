@@ -8,6 +8,13 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## Unreleased
+
+### Added
+
+- Agent keys can expire, and a Mail key can be limited to verification codes, optionally to a
+  list of recipient addresses. Keys made before this change have no expiry and full scope.
+
 ## [0.4.1] - 2026-11-27
 
 Documentation, a new description for the `reply` tool, and six dependency updates. There is no

@@ -25,9 +25,27 @@ import { type AgentWebhookPatch, type Answer, ApiError, type MailAccess } from "
 
 /** What an agent is told when its key no longer works. */
 const REVOKED = "That agent key doesn't work: it was revoked, or its agent deleted.";
+/** What an expired key is told. */
+export const AGENT_KEY_EXPIRED = "That agent key expired.";
+/** What a codes-only key is told by every other operation. */
+export const CODES_ONLY = "This agent key is limited to verification codes.";
+
+/** What a key may do, and the recipient addresses a codes-only key is bound to. */
+export interface KeyGrantInfo {
+	scope: "full" | "codes";
+	recipients: string[] | null;
+}
+
+/** Whether this key may run an operation; codes-only keys have exactly one. */
+export function keyAllows(grant: KeyGrantInfo, operation: string): boolean {
+	return grant.scope !== "codes" || operation === "get_verification_code";
+}
 
 /** Why a request has no agent to act for: no key at all, one that doesn't work, or a paused one. */
-export type NoAgent = { hadKey: false } | { hadKey: true; paused: boolean };
+export type NoAgent =
+	| { hadKey: false }
+	| { hadKey: true; paused: boolean; expired?: undefined }
+	| { hadKey: true; expired: true; paused?: undefined };
 
 /**
  * The agent whose key a request bears as its bearer token, with the key, or why there is none.
@@ -35,13 +53,20 @@ export type NoAgent = { hadKey: false } | { hadKey: true; paused: boolean };
  */
 export async function agentOfRequest(
 	request: Request,
-): Promise<{ key: string; userId: string; slug: string } | NoAgent> {
+): Promise<({ key: string; userId: string; slug: string } & KeyGrantInfo) | NoAgent> {
 	const key = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization")?.trim() ?? "")?.[1];
 	if (key === undefined) return { hadKey: false };
 	const agent = isAgentKey(key) ? await findAgentByKey(db, key) : null;
 	if (!agent) return { hadKey: true, paused: false };
+	if ("expired" in agent) return { hadKey: true, expired: true };
 	if ("paused" in agent) return { hadKey: true, paused: true };
-	return { key, userId: agent.userId, slug: agent.slug };
+	return {
+		key,
+		userId: agent.userId,
+		slug: agent.slug,
+		scope: agent.scope,
+		recipients: agent.recipients,
+	};
 }
 
 /** What a request without an agent to act for is told, and with which status. */
@@ -49,6 +74,13 @@ export function noAgentAnswer(
 	why: NoAgent,
 	without: string,
 ): { error: string; status: 401 | 403; challenge: string } {
+	if (why.hadKey && why.expired) {
+		return {
+			error: AGENT_KEY_EXPIRED,
+			status: 401,
+			challenge: 'Bearer realm="Gateweave Mail", error="invalid_token"',
+		};
+	}
 	if (why.hadKey && why.paused) {
 		return { error: AGENT_PAUSED, status: 403, challenge: 'Bearer realm="Gateweave Mail"' };
 	}
@@ -66,7 +98,11 @@ export function noAgentAnswer(
  * through the functions those routes call, and they read the request's own `Authorization` through
  * `currentCaller`: the key, which the gateway checked, is all that decides.
  */
-export function accessFor(slug: string, key: string): MailAccess {
+export function accessFor(
+	slug: string,
+	key: string,
+	grant: KeyGrantInfo = { scope: "full", recipients: null },
+): MailAccess {
 	/**
 	 * Whether the agent was paused since the request began. A route finds no caller then, as for a
 	 * key revoked, so this tells the agent which it was: a paused one keeps its key.
@@ -118,7 +154,8 @@ export function accessFor(slug: string, key: string): MailAccess {
 			findAgentByKey(db, key),
 		]);
 		if (!agent) throw new ApiError(REVOKED, 401);
-		// Paused after `caller` looked.
+		// Paused or expired after `caller` looked.
+		if ("expired" in agent) throw new ApiError(AGENT_KEY_EXPIRED, 401);
 		if ("paused" in agent) throw new ApiError(AGENT_PAUSED, 403);
 		const asker: Asker = { agent: memberId, key: agent.keyId };
 		/** Notes in the agent's log what it did to one of its webhooks. */
@@ -144,6 +181,9 @@ export function accessFor(slug: string, key: string): MailAccess {
 	};
 
 	return {
+		keyRecipients() {
+			return grant.recipients;
+		},
 		async mailboxes() {
 			const { workspaceId, memberId, role } = await caller();
 			const now = Date.now();

@@ -225,6 +225,13 @@
       "when": 1795891549108,
       "tag": "0031_audience_removal_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1796289182146,
+      "tag": "0032_agent-key-expiry-scope",
+      "breakpoints": true
     }
   ]
 }
