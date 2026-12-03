@@ -30,6 +30,7 @@ export async function waitFor(
 	access: MailAccess,
 	input: WaitInput,
 	signal: AbortSignal,
+	verification = false,
 ): Promise<{ box: AgentMailbox; found: ListedMessage | null }> {
 	const wanted = input.mailbox ?? input.to;
 	if (!wanted) throw new ApiError("Name the mailbox, or the address the mail comes to.", 400);
@@ -47,7 +48,13 @@ export async function waitFor(
 	const deadline = start + (input.timeoutSeconds ?? WAIT_SECONDS) * 1000;
 	let pause = 1000;
 	for (;;) {
-		const found = await newest(access, box.id, since, (message) => matches(message, input));
+		const found = await newest(
+			access,
+			box.id,
+			since,
+			(message) => matches(message, input),
+			verification,
+		);
 		const left = deadline - Date.now();
 		if (found || left <= 0 || signal.aborted) return { box, found };
 		await sleep(Math.min(pause, left), signal);
@@ -61,10 +68,15 @@ async function newest(
 	mailboxId: string,
 	since: number,
 	match: (message: ListedMessage) => boolean,
+	verification: boolean,
 ): Promise<ListedMessage | null> {
 	let before: MessageCursor | null = null;
 	for (let page = 0; page < PAGES_PER_LOOK; page++) {
-		const listed: MailboxPage = gone(await access.messages(mailboxId, before));
+		const listed: MailboxPage = gone(
+			await (verification
+				? access.verificationMessages(mailboxId, before)
+				: access.messages(mailboxId, before)),
+		);
 		for (const message of listed.messages) {
 			if (message.arrivedAt < since) return null;
 			if (match(message)) return message;

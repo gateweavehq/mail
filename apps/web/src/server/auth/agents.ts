@@ -68,15 +68,21 @@ export function agentKeyExpired(expiresAt: Date | null, now = Date.now()): boole
 	return !Number.isFinite(time) || time <= now;
 }
 
-export function readRecipients(value: string | null): string[] | null {
-	if (!value) return null;
+/** A stored scope. Null is a key from before scopes, which is full; anything unknown refuses. */
+export function readScope(value: string | null): "full" | "codes" | "invalid" {
+	if (value === null || value === "full") return "full";
+	return value === "codes" ? "codes" : "invalid";
+}
+
+/** A stored recipient list. Null means unrestricted; malformed non-null metadata refuses the key. */
+export function readRecipients(value: string | null): string[] | null | "invalid" {
+	if (value === null) return null;
 	try {
 		const parsed: unknown = JSON.parse(value);
-		// A malformed stored list is no list at all: none may be read, rather than every recipient.
-		if (!Array.isArray(parsed) || !parsed.every((one) => typeof one === "string")) return [];
+		if (!Array.isArray(parsed) || !parsed.every((one) => typeof one === "string")) return "invalid";
 		return parsed.map((one) => one.toLowerCase());
 	} catch {
-		return [];
+		return "invalid";
 	}
 }
 
@@ -181,13 +187,16 @@ export async function findAgentByKey(
 			.run();
 	}
 	if (row.paused !== null) return { paused: true };
+	const scope = readScope(row.scope);
+	const recipients = readRecipients(row.recipients);
+	if (scope === "invalid" || recipients === "invalid") return null;
 	return {
 		keyId: row.keyId,
 		userId: row.userId,
 		workspaceId: row.workspaceId,
 		slug: row.slug,
-		scope: row.scope === "codes" ? "codes" : "full",
-		recipients: readRecipients(row.recipients),
+		scope,
+		recipients,
 	};
 }
 
@@ -583,7 +592,10 @@ export function agentMembers({ db }: { db: Database }) {
 								lastUsedAt: row.key.lastUsedAt?.getTime() ?? null,
 								expiresAt: row.key.expiresAt?.getTime() ?? null,
 								scope: row.key.scope === "codes" ? "codes" : "full",
-								recipients: readRecipients(row.key.recipients),
+								recipients: (() => {
+									const recipients = readRecipients(row.key.recipients);
+									return recipients === "invalid" ? null : recipients;
+								})(),
 							});
 						}
 					}

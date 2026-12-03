@@ -58,6 +58,13 @@ export interface MailAccess {
 	 * seconds.
 	 */
 	startWait(): Promise<{ allowed: boolean; retryAfter: number | null }>;
+	/** Lists message metadata only to match mail for verification-code extraction. */
+	verificationMessages(
+		mailboxId: string,
+		before: MessageCursor | null,
+	): Promise<MailboxPage | null>;
+	/** Opens a message only for verification-code extraction, never as general message access. */
+	verificationMessage(mailboxId: string, messageId: string): Promise<OpenedMessage | null>;
 	/** A page of a mailbox's messages, newest first; null once it may no longer read it. */
 	messages(mailboxId: string, before: MessageCursor | null): Promise<MailboxPage | null>;
 	threads(

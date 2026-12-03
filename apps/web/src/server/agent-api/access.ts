@@ -112,7 +112,9 @@ export function accessFor(
 		return agent !== null && "paused" in agent;
 	};
 	const caller = async () => {
-		const found = await currentCaller(slug);
+		const found = await currentCaller(slug, {
+			permitCodesOnly: grant.scope === "codes",
+		});
 		if (!found) {
 			if (await pausedSince()) throw new ApiError(AGENT_PAUSED, 403);
 			// Revoked since the request began, or its agent removed.
@@ -180,7 +182,8 @@ export function accessFor(
 		};
 	};
 
-	return {
+	const internal = { permitCodesOnly: grant.scope === "codes" };
+	const access: MailAccess = {
 		keyRecipients() {
 			return grant.recipients;
 		},
@@ -221,6 +224,10 @@ export function accessFor(
 			const { memberId } = await caller();
 			return allowAgentWait(memberId);
 		},
+		verificationMessages: async (mailboxId, before) =>
+			unlessPaused(await listMessages(slug, mailboxId, before, internal)),
+		verificationMessage: async (mailboxId, messageId) =>
+			unlessPaused(await openMessage(slug, mailboxId, messageId, "code.read", internal)),
 		messages: async (mailboxId, before) =>
 			unlessPaused(await listMessages(slug, mailboxId, before)),
 		threads: async (mailboxId, before, query) =>
@@ -284,6 +291,32 @@ export function accessFor(
 			const { workspaceId } = await caller();
 			return audienceStub(workspaceId).find(name, version);
 		},
+	};
+	if (grant.scope !== "codes") return access;
+	const blocked = async (): Promise<never> => {
+		throw new ApiError(CODES_ONLY, 403);
+	};
+	// Only the verification path remains: mailbox selection, bounded waiting, message metadata,
+	// and opening the matched message for its code. Everything that reads or writes more is blocked
+	// inside the access layer too, not only by REST or MCP dispatch; those generic reads also keep
+	// the key's default, refused authorization rather than the internal verification permission.
+	return {
+		...access,
+		policies: blocked,
+		threads: blocked,
+		thread: blocked,
+		messages: blocked,
+		message: blocked,
+		attachment: blocked,
+		addresses: blocked,
+		outbox: blocked,
+		webhooks: blocked,
+		createWebhook: blocked,
+		updateWebhook: blocked,
+		deleteWebhook: blocked,
+		testWebhook: blocked,
+		templates: blocked,
+		template: blocked,
 	};
 }
 

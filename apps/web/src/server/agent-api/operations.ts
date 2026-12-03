@@ -494,9 +494,15 @@ const getVerificationCode = operation({
 			}
 		}
 		const wait = { ...input, provedOnly: input.provedOnly ?? true };
-		const { box, found } = await waitFor(access, wait, signal);
+		const { box, found } = await waitFor(access, wait, signal, true);
 		if (!found) return { found: false };
-		const message = await access.message(box.id, found.id, "code.read");
+		if (recipients && !found.cameTo.some((address) => recipients.includes(address))) {
+			throw new ApiError(
+				"This key is limited to verification codes for listed recipients, and that message went to another address.",
+				403,
+			);
+		}
+		const message = await access.verificationMessage(box.id, found.id);
 		if (!message) throw new ApiError("The message was deleted as it was opened.", 404);
 		return {
 			found: true,

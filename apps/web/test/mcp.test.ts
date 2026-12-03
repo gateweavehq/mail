@@ -572,9 +572,34 @@ describe("an agent's MCP server", () => {
 		).toMatchObject({ found: true, code: "482913" });
 		await mcp.close();
 
+		// The older mailbox and file routes do not admit the restricted key as a normal keyed member,
+		// and the REST dispatcher keeps its boundary too.
+		const bearer = { authorization: `Bearer ${agent.key}` };
+		for (const path of [
+			`/api/mail/${space.slug}/${space.signUps.id}`,
+			`/api/mail/${space.slug}/${space.signUps.id}/message/attachments/0`,
+		]) {
+			expect((await mail.fetch(`${origin}${path}`, { headers: bearer })).status).toBe(404);
+		}
+		const rest = await mail.fetch(`${origin}/api/v1/mailboxes`, { headers: bearer });
+		expect(rest.status).toBe(403);
+		expect(await rest.text()).toContain("limited to verification codes");
+
+		// Unknown scope metadata and malformed non-null recipient metadata refuse the key.
+		for (const [scope, recipients] of [
+			["unexpected", JSON.stringify([to])],
+			["codes", "not json"],
+		] as const) {
+			await mail.db
+				.prepare("UPDATE agent_key SET scope = ?, recipients = ? WHERE user_id = ?")
+				.bind(scope, recipients, agent.id)
+				.run();
+			expect(await mcpStatus(bearer)).toBe(401);
+		}
+
 		await mail.db
-			.prepare("UPDATE agent_key SET expires_at = ? WHERE user_id = ?")
-			.bind(Date.now() - 1000, agent.id)
+			.prepare("UPDATE agent_key SET expires_at = ?, scope = ?, recipients = ? WHERE user_id = ?")
+			.bind(Date.now() - 1000, "codes", JSON.stringify([to]), agent.id)
 			.run();
 		const expired = await mail.fetch(`${origin}/mcp`, {
 			method: "POST",

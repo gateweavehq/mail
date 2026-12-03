@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { agentKeyExpired, isAgentMember, MAX_AGENT_KEY_EXPIRY, readRecipients } from "./agents";
+import {
+	agentKeyExpired,
+	isAgentMember,
+	MAX_AGENT_KEY_EXPIRY,
+	readRecipients,
+	readScope,
+} from "./agents";
 
 describe("an agent among the members", () => {
 	it("is the agent's role on an agent's address, as the agents plugin makes them", () => {
@@ -26,7 +32,16 @@ describe("readRecipients", () => {
 	it("fails closed for a malformed stored list and lowercases a valid one", () => {
 		expect(readRecipients(null)).toBeNull();
 		expect(readRecipients('["Person@Example.com"]')).toEqual(["person@example.com"]);
-		expect(readRecipients("not json")).toEqual([]);
-		expect(readRecipients('["person@example.com",1]')).toEqual([]);
+		expect(readRecipients("not json")).toBe("invalid");
+		expect(readRecipients('["person@example.com",1]')).toBe("invalid");
+	});
+});
+
+describe("readScope", () => {
+	it("keeps legacy NULL and explicit full unrestricted but refuses an unknown scope", () => {
+		expect(readScope(null)).toBe("full");
+		expect(readScope("full")).toBe("full");
+		expect(readScope("codes")).toBe("codes");
+		expect(readScope("unexpected")).toBe("invalid");
 	});
 });

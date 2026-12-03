@@ -41,7 +41,15 @@ export function bearsKey(headers: Headers): boolean {
  * the workspace it was made for. Without one, the session decides. Other changes stay with
  * `currentMember`, for people.
  */
-export async function currentCaller(slug: string): Promise<Caller | null> {
+/** Server-internal permission for the agent API's scoped verification path; never request input. */
+export interface InternalKeyAccess {
+	permitCodesOnly?: boolean;
+}
+
+export async function currentCaller(
+	slug: string,
+	internal: InternalKeyAccess = {},
+): Promise<Caller | null> {
 	const headers = getRequestHeaders();
 	if (!bearsKey(headers)) {
 		const member = await currentMember(slug);
@@ -49,8 +57,11 @@ export async function currentCaller(slug: string): Promise<Caller | null> {
 	}
 	const key = /^bearer\s+(\S+)$/i.exec(headers.get("authorization")?.trim() ?? "")?.[1];
 	const agent = key ? await findAgentByKey(db, key) : null;
-	// A paused agent's key reaches nothing, as a revoked one doesn't; the gateways say why.
+	// A paused agent's key reaches nothing, as a revoked or expired one doesn't; the gateways say
+	// why. Generic member routes never take a codes-only key: only the agent API's explicitly
+	// scoped internal access may admit one, and only for its verification path.
 	if (!agent || "paused" in agent || "expired" in agent || agent.slug !== slug) return null;
+	if (agent.scope === "codes" && internal.permitCodesOnly !== true) return null;
 	const membership = await findMembership(db, slug, agent.userId);
 	return membership && { userId: agent.userId, membership, keyed: true };
 }
