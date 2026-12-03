@@ -1,6 +1,6 @@
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { CODES_ONLY, type KeyGrantInfo, keyAllows } from "../agent-api/access";
+import { CODES_ONLY, type KeyGrantInfo, keyAllows } from "../agent-api/key-grant";
 import { ApiError, INTERNAL_FAILURE, logFailure, type MailAccess } from "../agent-api/mail-access";
 import { OPERATIONS } from "../agent-api/operations";
 

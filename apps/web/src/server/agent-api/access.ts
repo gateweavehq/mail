@@ -21,25 +21,13 @@ import { appOrigin } from "../origin";
 import { allowAgentWait } from "../rate-limit";
 import type { Asker, Refused } from "../webhooks";
 import { webhooksStub } from "../webhooks";
+import { AGENT_KEY_EXPIRED, CODES_ONLY, type KeyGrantInfo } from "./key-grant";
 import { type AgentWebhookPatch, type Answer, ApiError, type MailAccess } from "./mail-access";
 
 /** What an agent is told when its key no longer works. */
 const REVOKED = "That agent key doesn't work: it was revoked, or its agent deleted.";
-/** What an expired key is told. */
-export const AGENT_KEY_EXPIRED = "That agent key expired.";
-/** What a codes-only key is told by every other operation. */
-export const CODES_ONLY = "This agent key is limited to verification codes.";
 
-/** What a key may do, and the recipient addresses a codes-only key is bound to. */
-export interface KeyGrantInfo {
-	scope: "full" | "codes";
-	recipients: string[] | null;
-}
-
-/** Whether this key may run an operation; codes-only keys have exactly one. */
-export function keyAllows(grant: KeyGrantInfo, operation: string): boolean {
-	return grant.scope !== "codes" || operation === "get_verification_code";
-}
+export { AGENT_KEY_EXPIRED, CODES_ONLY, type KeyGrantInfo, keyAllows } from "./key-grant";
 
 /** Why a request has no agent to act for: no key at all, one that doesn't work, or a paused one. */
 export type NoAgent =
