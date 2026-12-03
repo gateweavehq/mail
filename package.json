@@ -8,6 +8,7 @@
 		"node": ">=22"
 	},
 	"scripts": {
+		"prepare": "node scripts/secret-scan/install-hook.mjs",
 		"dev": "pnpm --filter @gateweave/mail-web dev",
 		"dev:setup": "pnpm --filter @gateweave/mail-web dev:setup",
 		"doctor": "node scripts/doctor.mjs",
