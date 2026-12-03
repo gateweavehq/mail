@@ -68,13 +68,15 @@ export function agentKeyExpired(expiresAt: Date | null, now = Date.now()): boole
 	return !Number.isFinite(time) || time <= now;
 }
 
-function readRecipients(value: string | null): string[] | null {
+export function readRecipients(value: string | null): string[] | null {
 	if (!value) return null;
 	try {
 		const parsed: unknown = JSON.parse(value);
-		return Array.isArray(parsed) && parsed.every((one) => typeof one === "string") ? parsed : null;
+		// A malformed stored list is no list at all: none may be read, rather than every recipient.
+		if (!Array.isArray(parsed) || !parsed.every((one) => typeof one === "string")) return [];
+		return parsed.map((one) => one.toLowerCase());
 	} catch {
-		return null;
+		return [];
 	}
 }
 
