@@ -125,6 +125,9 @@ function CreateAgentForm({ onCreated }: { onCreated: (key: NewKey) => void }) {
 	const { id: organizationId } = useWorkspace();
 	const router = useRouter();
 	const [name, setName] = useState("");
+	const [expiresAt, setExpiresAt] = useState("");
+	const [scope, setScope] = useState<"full" | "codes">("full");
+	const [recipients, setRecipients] = useState("");
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -132,7 +135,17 @@ function CreateAgentForm({ onCreated }: { onCreated: (key: NewKey) => void }) {
 		event.preventDefault();
 		setPending(true);
 		setError(null);
-		const result = await authClient.agents.create({ organizationId, name: name.trim() });
+		const recipientList = recipients
+			.split(/[\s,]+/)
+			.map((one) => one.trim())
+			.filter(Boolean);
+		const result = await authClient.agents.create({
+			organizationId,
+			name: name.trim(),
+			...(expiresAt ? { expiresAt: new Date(expiresAt).getTime() } : {}),
+			scope,
+			...(scope === "codes" && recipientList.length > 0 ? { recipients: recipientList } : {}),
+		});
 		setPending(false);
 		if (result.error || !result.data) {
 			setError(failure(result.error ?? {}, "Could not create the agent"));
@@ -140,6 +153,9 @@ function CreateAgentForm({ onCreated }: { onCreated: (key: NewKey) => void }) {
 		}
 		onCreated({ agentName: result.data.agent.name, secret: result.data.key });
 		setName("");
+		setExpiresAt("");
+		setScope("full");
+		setRecipients("");
 		await router.invalidate();
 	}
 
@@ -155,11 +171,35 @@ function CreateAgentForm({ onCreated }: { onCreated: (key: NewKey) => void }) {
 					required
 					className="sm:flex-1"
 				/>
+				<Input
+					type="datetime-local"
+					value={expiresAt}
+					onChange={(event) => setExpiresAt(event.target.value)}
+					aria-label="First key expiry"
+					className="sm:w-56"
+				/>
+				<select
+					value={scope}
+					onChange={(event) => setScope(event.target.value === "codes" ? "codes" : "full")}
+					aria-label="First key scope"
+					className="h-9 rounded-md border bg-background px-3 text-sm"
+				>
+					<option value="full">Full access</option>
+					<option value="codes">Verification codes only</option>
+				</select>
 				<Button type="submit" disabled={pending || !name.trim()}>
 					<Plus />
 					Create agent
 				</Button>
 			</form>
+			{scope === "codes" && (
+				<Input
+					value={recipients}
+					onChange={(event) => setRecipients(event.target.value)}
+					placeholder="person@example.com, backup@example.com"
+					aria-label="Allowed verification recipients"
+				/>
+			)}
 			{error && (
 				<p role="alert" className="text-sm text-destructive">
 					{error}
@@ -365,6 +405,23 @@ export function PausedNote({
 	);
 }
 
+export function AgentKeyDetails({ keyItem }: { keyItem: AgentKeyInfo }) {
+	return (
+		<>
+			<span className="text-muted-foreground">
+				{keyItem.expiresAt === null ? "No expiry" : `Expires ${formatRelative(keyItem.expiresAt)}`}
+			</span>
+			<span className="text-muted-foreground">
+				{keyItem.scope === "codes"
+					? keyItem.recipients
+						? `Codes only for ${keyItem.recipients.join(", ")}`
+						: "Codes only"
+					: "Full access"}
+			</span>
+		</>
+	);
+}
+
 function AgentRow({
 	agent,
 	domains,
@@ -492,6 +549,7 @@ function AgentRow({
 							<span className="text-muted-foreground" title={formatDateTime(key.createdAt)}>
 								Made {formatShortDate(key.createdAt)}
 							</span>
+							<AgentKeyDetails keyItem={key} />
 							<span className="flex-1 text-muted-foreground">
 								{key.lastUsedAt === null ? "Never used" : `Used ${formatRelative(key.lastUsedAt)}`}
 							</span>

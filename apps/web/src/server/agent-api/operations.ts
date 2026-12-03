@@ -478,10 +478,31 @@ const getVerificationCode = operation({
 	routes: [{ method: "GET", path: "/verification-code" }],
 	refusals: [429],
 	async run(access, input, signal) {
+		const recipients = access.keyRecipients();
+		if (recipients) {
+			if (!input.to) {
+				throw new ApiError(
+					"This key is limited to verification codes for listed recipients. Name one in to.",
+					403,
+				);
+			}
+			if (!recipients.includes(input.to)) {
+				throw new ApiError(
+					"This key is limited to verification codes for listed recipients, and that address is not listed.",
+					403,
+				);
+			}
+		}
 		const wait = { ...input, provedOnly: input.provedOnly ?? true };
-		const { box, found } = await waitFor(access, wait, signal);
+		const { box, found } = await waitFor(access, wait, signal, true);
 		if (!found) return { found: false };
-		const message = await access.message(box.id, found.id, "code.read");
+		if (recipients && !found.cameTo.some((address) => recipients.includes(address))) {
+			throw new ApiError(
+				"This key is limited to verification codes for listed recipients, and that message went to another address.",
+				403,
+			);
+		}
+		const message = await access.verificationMessage(box.id, found.id);
 		if (!message) throw new ApiError("The message was deleted as it was opened.", 404);
 		return {
 			found: true,

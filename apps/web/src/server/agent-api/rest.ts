@@ -1,6 +1,13 @@
 import { appOrigin } from "../origin";
 import { readUpTo, textOf } from "../streams";
-import { accessFor, agentOfRequest, type NoAgent, noAgentAnswer } from "./access";
+import {
+	accessFor,
+	agentOfRequest,
+	CODES_ONLY,
+	keyAllows,
+	type NoAgent,
+	noAgentAnswer,
+} from "./access";
 import { ApiError, INTERNAL_FAILURE, logFailure } from "./mail-access";
 import { API_PATH, hasBody, jsonSchema, openApiDocument, pathNames, takenBy } from "./openapi";
 import { OPERATIONS, type Operation, type Route } from "./operations";
@@ -83,6 +90,7 @@ export async function handleApiRequest(request: Request): Promise<Response> {
 	if (!("key" in agent)) return unauthorized(agent);
 
 	const { known, found } = matched;
+	if (!keyAllows(agent, known.operation.name)) return failure(CODES_ONLY, 403);
 	const input = await inputOf(request, url, known, found);
 	if (input instanceof Response) return input;
 	const parsed = known.operation.input.safeParse(input);
@@ -102,7 +110,7 @@ export async function handleApiRequest(request: Request): Promise<Response> {
 	const name = known.route.id ?? known.operation.name;
 	try {
 		const result = await known.operation.run(
-			accessFor(agent.slug, agent.key),
+			accessFor(agent.slug, agent.key, { scope: agent.scope, recipients: agent.recipients }),
 			parsed.data,
 			request.signal,
 		);

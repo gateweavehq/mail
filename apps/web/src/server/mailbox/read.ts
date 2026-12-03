@@ -16,7 +16,7 @@ import type {
 import { MAX_QUERY_SENT } from "../../lib/mailbox";
 import { isAddress, keptContext, MAX_RECIPIENTS, type SendStatus } from "../../lib/outbox";
 import { canReadMailbox, isAdminRole } from "../../lib/roles";
-import { type Caller, currentCaller, currentMember } from "../access";
+import { type Caller, currentCaller, currentMember, type InternalKeyAccess } from "../access";
 import { noteAgent } from "../agent-log";
 import { db } from "../auth";
 import { schema } from "../db";
@@ -48,8 +48,12 @@ export const MAX_SHOWN_TEXT = 200_000;
  * through here. Null for anyone else, and for a mailbox of another workspace, so its id gives
  * nothing away. With `people`, only for someone signed in: what a key may not do, such as sending.
  */
-export async function openMailbox(slug: string, mailboxId: string, { people = false } = {}) {
-	const member = people ? await signedIn(slug) : await currentCaller(slug);
+export async function openMailbox(
+	slug: string,
+	mailboxId: string,
+	{ people = false, internal = {} }: { people?: boolean; internal?: InternalKeyAccess } = {},
+) {
+	const member = people ? await signedIn(slug) : await currentCaller(slug, internal);
 	if (!member) return null;
 	const { memberId, workspaceId, role } = member.membership;
 	const { mailbox, mailboxAccess } = schema;
@@ -156,8 +160,9 @@ export async function listMessages(
 	slug: string,
 	mailboxId: string,
 	before: MessageCursor | null,
+	internal: InternalKeyAccess = {},
 ): Promise<MailboxPage | null> {
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openMailbox(slug, mailboxId, { internal });
 	if (!box) return null;
 	// One more than a page says whether there is another.
 	const rows = await box.stub.list(before, PAGE_SIZE + 1);
@@ -218,8 +223,9 @@ export async function listThreads(
 	mailboxId: string,
 	before: ThreadCursor | null,
 	query: string | null = null,
+	internal: InternalKeyAccess = {},
 ): Promise<ThreadsPage | null> {
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openMailbox(slug, mailboxId, { internal });
 	if (!box) return null;
 	// A search finds by what messages say, so an agent's is noted, once for its first page, and
 	// without its words, which can be what it looked for in them.
@@ -279,8 +285,9 @@ export async function openThread(
 	mailboxId: string,
 	threadId: string,
 	before: MessageCursor | null,
+	internal: InternalKeyAccess = {},
 ): Promise<ThreadPage | null> {
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openMailbox(slug, mailboxId, { internal });
 	if (!box) return null;
 	const thread = await box.stub.thread(threadId, before, PAGE_SIZE + 1);
 	if (!thread) return null;
@@ -329,8 +336,9 @@ export async function openMessage(
 	mailboxId: string,
 	messageId: string,
 	reading: MessageReading | null = "message.read",
+	internal: InternalKeyAccess = {},
 ): Promise<OpenedMessage | null> {
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openMailbox(slug, mailboxId, { internal });
 	return box ? readMessage(box, messageId, undefined, reading) : null;
 }
 
@@ -536,9 +544,10 @@ export async function openAttachment(
 	messageId: string,
 	index: number,
 	maxBytes = Number.POSITIVE_INFINITY,
+	internal: InternalKeyAccess = {},
 ): Promise<SentFile | { tooLarge: number } | null> {
 	if (!Number.isSafeInteger(index) || index < 0) return null;
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openMailbox(slug, mailboxId, { internal });
 	if (!box) return null;
 	const row = await box.stub.get(messageId);
 	if (!row) return null;

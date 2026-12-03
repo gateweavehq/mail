@@ -20,7 +20,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
 			// One id per agent, whichever key it uses.
 			clientId: `agent:${agent.userId}`,
 			scopes: [],
-			extra: { slug: agent.slug },
+			extra: { slug: agent.slug, scope: agent.scope, recipients: agent.recipients },
 		},
 	});
 }
@@ -32,7 +32,14 @@ const mcpHandler = createMcpHandler(
 		if (typeof slug !== "string" || !authInfo?.token) {
 			throw new Error("MCP request without a verified key");
 		}
-		return createMailServer(accessFor(slug, authInfo.token));
+		const scope = authInfo.extra?.scope === "codes" ? "codes" : "full";
+		const recipients = Array.isArray(authInfo.extra?.recipients)
+			? authInfo.extra.recipients.filter((one): one is string => typeof one === "string")
+			: null;
+		return createMailServer(accessFor(slug, authInfo.token, { scope, recipients }), {
+			scope,
+			recipients,
+		});
 	},
 	// A message's files come in its call, in Base64; every tool's input bounds the rest.
 	{ maxRequestBodySize: MAX_SEND_BODY },

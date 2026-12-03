@@ -47,6 +47,8 @@ export interface Answer {
 
 /** What the operations may do for one agent, in the one workspace its key was made for. */
 export interface MailAccess {
+	/** The recipient addresses a codes-only key is bound to; null when it has no list. */
+	keyRecipients(): string[] | null;
 	/** The mailboxes it may read. */
 	mailboxes(): Promise<AgentMailbox[]>;
 	/** Its limits: what it may send without a person, and what addresses it may make. */
@@ -56,6 +58,13 @@ export interface MailAccess {
 	 * seconds.
 	 */
 	startWait(): Promise<{ allowed: boolean; retryAfter: number | null }>;
+	/** Lists message metadata only to match mail for verification-code extraction. */
+	verificationMessages(
+		mailboxId: string,
+		before: MessageCursor | null,
+	): Promise<MailboxPage | null>;
+	/** Opens a message only for verification-code extraction, never as general message access. */
+	verificationMessage(mailboxId: string, messageId: string): Promise<OpenedMessage | null>;
 	/** A page of a mailbox's messages, newest first; null once it may no longer read it. */
 	messages(mailboxId: string, before: MessageCursor | null): Promise<MailboxPage | null>;
 	threads(

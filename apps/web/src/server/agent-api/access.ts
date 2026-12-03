@@ -21,13 +21,19 @@ import { appOrigin } from "../origin";
 import { allowAgentWait } from "../rate-limit";
 import type { Asker, Refused } from "../webhooks";
 import { webhooksStub } from "../webhooks";
+import { AGENT_KEY_EXPIRED, CODES_ONLY, type KeyGrantInfo } from "./key-grant";
 import { type AgentWebhookPatch, type Answer, ApiError, type MailAccess } from "./mail-access";
 
 /** What an agent is told when its key no longer works. */
 const REVOKED = "That agent key doesn't work: it was revoked, or its agent deleted.";
 
+export { AGENT_KEY_EXPIRED, CODES_ONLY, type KeyGrantInfo, keyAllows } from "./key-grant";
+
 /** Why a request has no agent to act for: no key at all, one that doesn't work, or a paused one. */
-export type NoAgent = { hadKey: false } | { hadKey: true; paused: boolean };
+export type NoAgent =
+	| { hadKey: false }
+	| { hadKey: true; paused: boolean; expired?: undefined }
+	| { hadKey: true; expired: true; paused?: undefined };
 
 /**
  * The agent whose key a request bears as its bearer token, with the key, or why there is none.
@@ -35,13 +41,20 @@ export type NoAgent = { hadKey: false } | { hadKey: true; paused: boolean };
  */
 export async function agentOfRequest(
 	request: Request,
-): Promise<{ key: string; userId: string; slug: string } | NoAgent> {
+): Promise<({ key: string; userId: string; slug: string } & KeyGrantInfo) | NoAgent> {
 	const key = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization")?.trim() ?? "")?.[1];
 	if (key === undefined) return { hadKey: false };
 	const agent = isAgentKey(key) ? await findAgentByKey(db, key) : null;
 	if (!agent) return { hadKey: true, paused: false };
+	if ("expired" in agent) return { hadKey: true, expired: true };
 	if ("paused" in agent) return { hadKey: true, paused: true };
-	return { key, userId: agent.userId, slug: agent.slug };
+	return {
+		key,
+		userId: agent.userId,
+		slug: agent.slug,
+		scope: agent.scope,
+		recipients: agent.recipients,
+	};
 }
 
 /** What a request without an agent to act for is told, and with which status. */
@@ -49,6 +62,13 @@ export function noAgentAnswer(
 	why: NoAgent,
 	without: string,
 ): { error: string; status: 401 | 403; challenge: string } {
+	if (why.hadKey && why.expired) {
+		return {
+			error: AGENT_KEY_EXPIRED,
+			status: 401,
+			challenge: 'Bearer realm="Gateweave Mail", error="invalid_token"',
+		};
+	}
 	if (why.hadKey && why.paused) {
 		return { error: AGENT_PAUSED, status: 403, challenge: 'Bearer realm="Gateweave Mail"' };
 	}
@@ -66,7 +86,11 @@ export function noAgentAnswer(
  * through the functions those routes call, and they read the request's own `Authorization` through
  * `currentCaller`: the key, which the gateway checked, is all that decides.
  */
-export function accessFor(slug: string, key: string): MailAccess {
+export function accessFor(
+	slug: string,
+	key: string,
+	grant: KeyGrantInfo = { scope: "full", recipients: null },
+): MailAccess {
 	/**
 	 * Whether the agent was paused since the request began. A route finds no caller then, as for a
 	 * key revoked, so this tells the agent which it was: a paused one keeps its key.
@@ -76,7 +100,9 @@ export function accessFor(slug: string, key: string): MailAccess {
 		return agent !== null && "paused" in agent;
 	};
 	const caller = async () => {
-		const found = await currentCaller(slug);
+		const found = await currentCaller(slug, {
+			permitCodesOnly: grant.scope === "codes",
+		});
 		if (!found) {
 			if (await pausedSince()) throw new ApiError(AGENT_PAUSED, 403);
 			// Revoked since the request began, or its agent removed.
@@ -118,7 +144,8 @@ export function accessFor(slug: string, key: string): MailAccess {
 			findAgentByKey(db, key),
 		]);
 		if (!agent) throw new ApiError(REVOKED, 401);
-		// Paused after `caller` looked.
+		// Paused or expired after `caller` looked.
+		if ("expired" in agent) throw new ApiError(AGENT_KEY_EXPIRED, 401);
 		if ("paused" in agent) throw new ApiError(AGENT_PAUSED, 403);
 		const asker: Asker = { agent: memberId, key: agent.keyId };
 		/** Notes in the agent's log what it did to one of its webhooks. */
@@ -143,7 +170,11 @@ export function accessFor(slug: string, key: string): MailAccess {
 		};
 	};
 
-	return {
+	const internal = { permitCodesOnly: grant.scope === "codes" };
+	const access: MailAccess = {
+		keyRecipients() {
+			return grant.recipients;
+		},
 		async mailboxes() {
 			const { workspaceId, memberId, role } = await caller();
 			const now = Date.now();
@@ -181,6 +212,10 @@ export function accessFor(slug: string, key: string): MailAccess {
 			const { memberId } = await caller();
 			return allowAgentWait(memberId);
 		},
+		verificationMessages: async (mailboxId, before) =>
+			unlessPaused(await listMessages(slug, mailboxId, before, internal)),
+		verificationMessage: async (mailboxId, messageId) =>
+			unlessPaused(await openMessage(slug, mailboxId, messageId, "code.read", internal)),
 		messages: async (mailboxId, before) =>
 			unlessPaused(await listMessages(slug, mailboxId, before)),
 		threads: async (mailboxId, before, query) =>
@@ -244,6 +279,32 @@ export function accessFor(slug: string, key: string): MailAccess {
 			const { workspaceId } = await caller();
 			return audienceStub(workspaceId).find(name, version);
 		},
+	};
+	if (grant.scope !== "codes") return access;
+	const blocked = async (): Promise<never> => {
+		throw new ApiError(CODES_ONLY, 403);
+	};
+	// Only the verification path remains: mailbox selection, bounded waiting, message metadata,
+	// and opening the matched message for its code. Everything that reads or writes more is blocked
+	// inside the access layer too, not only by REST or MCP dispatch; those generic reads also keep
+	// the key's default, refused authorization rather than the internal verification permission.
+	return {
+		...access,
+		policies: blocked,
+		threads: blocked,
+		thread: blocked,
+		messages: blocked,
+		message: blocked,
+		attachment: blocked,
+		addresses: blocked,
+		outbox: blocked,
+		webhooks: blocked,
+		createWebhook: blocked,
+		updateWebhook: blocked,
+		deleteWebhook: blocked,
+		testWebhook: blocked,
+		templates: blocked,
+		template: blocked,
 	};
 }
 

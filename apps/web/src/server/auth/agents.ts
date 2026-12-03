@@ -58,6 +58,33 @@ const KEY_PATTERN = /^gwm_[A-Za-z0-9_-]{43}$/;
 const KEY_START_LENGTH = 12;
 /** A key's last use is written at most this often, not on every call. */
 const LAST_USED_PRECISION_MS = 5 * 60 * 1000;
+/** The largest millisecond value a JavaScript Date represents. */
+export const MAX_AGENT_KEY_EXPIRY = 8_640_000_000_000_000;
+
+/** Whether a stored expiry refuses the key now. An invalid non-null one fails closed. */
+export function agentKeyExpired(expiresAt: Date | null, now = Date.now()): boolean {
+	if (expiresAt === null) return false;
+	const time = expiresAt.getTime();
+	return !Number.isFinite(time) || time <= now;
+}
+
+/** A stored scope. Null is a key from before scopes, which is full; anything unknown refuses. */
+export function readScope(value: string | null): "full" | "codes" | "invalid" {
+	if (value === null || value === "full") return "full";
+	return value === "codes" ? "codes" : "invalid";
+}
+
+/** A stored recipient list. Null means unrestricted; malformed non-null metadata refuses the key. */
+export function readRecipients(value: string | null): string[] | null | "invalid" {
+	if (value === null) return null;
+	try {
+		const parsed: unknown = JSON.parse(value);
+		if (!Array.isArray(parsed) || !parsed.every((one) => typeof one === "string")) return "invalid";
+		return parsed.map((one) => one.toLowerCase());
+	} catch {
+		return "invalid";
+	}
+}
 
 /** Whether a membership is an agent's, as stored: one the agents plugin made. */
 export function isAgentMembership(role: string): boolean {
@@ -102,6 +129,10 @@ export interface AgentByKey {
 	userId: string;
 	workspaceId: string;
 	slug: string;
+	/** What the key may do; missing rows are keys made before scopes, with full access. */
+	scope: "full" | "codes";
+	/** Recipient addresses a codes-only key is bound to; null for no list. */
+	recipients: string[] | null;
 }
 
 /** What a paused agent's key is told, wherever it is used. */
@@ -117,7 +148,7 @@ export const AGENT_PAUSED =
 export async function findAgentByKey(
 	db: Database,
 	key: string,
-): Promise<AgentByKey | { paused: true } | null> {
+): Promise<AgentByKey | { paused: true } | { expired: true } | null> {
 	if (!isAgentKey(key)) return null;
 	const { agentKey, agentPause, member, organization } = schema;
 	const row = await db
@@ -127,6 +158,9 @@ export async function findAgentByKey(
 			workspaceId: agentKey.organizationId,
 			slug: organization.slug,
 			lastUsedAt: agentKey.lastUsedAt,
+			expiresAt: agentKey.expiresAt,
+			scope: agentKey.scope,
+			recipients: agentKey.recipients,
 			paused: agentPause.memberId,
 		})
 		.from(agentKey)
@@ -144,6 +178,7 @@ export async function findAgentByKey(
 		.get();
 	if (!row) return null;
 	const now = Date.now();
+	if (agentKeyExpired(row.expiresAt, now)) return { expired: true };
 	if (!row.lastUsedAt || now - row.lastUsedAt.getTime() > LAST_USED_PRECISION_MS) {
 		await db
 			.update(agentKey)
@@ -152,7 +187,17 @@ export async function findAgentByKey(
 			.run();
 	}
 	if (row.paused !== null) return { paused: true };
-	return { keyId: row.keyId, userId: row.userId, workspaceId: row.workspaceId, slug: row.slug };
+	const scope = readScope(row.scope);
+	const recipients = readRecipients(row.recipients);
+	if (scope === "invalid" || recipients === "invalid") return null;
+	return {
+		keyId: row.keyId,
+		userId: row.userId,
+		workspaceId: row.workspaceId,
+		slug: row.slug,
+		scope,
+		recipients,
+	};
 }
 
 /** Of these memberships, those of agents paused now. At most 100 at once, as D1 binds. */
@@ -227,6 +272,9 @@ export interface AgentKeyInfo {
 	start: string;
 	createdAt: number;
 	lastUsedAt: number | null;
+	expiresAt: number | null;
+	scope: "full" | "codes";
+	recipients: string[] | null;
 }
 
 export interface AgentInfo {
@@ -284,6 +332,34 @@ export async function settingsPolicy(db: Database, workspaceId: string, memberId
 
 const agentName = z.string().trim().min(1).max(MAX_AGENT_NAME);
 const id = z.string().min(1).max(64);
+const keyExpiry = z
+	.number()
+	.int()
+	.positive()
+	.refine(
+		(value) => Number.isFinite(value) && value <= MAX_AGENT_KEY_EXPIRY,
+		"The expiry must be a representable date",
+	)
+	.refine((value) => value > Date.now(), "The expiry must be in the future");
+const keyScope = z.enum(["full", "codes"]);
+const keyRecipients = z.array(z.email().trim().toLowerCase()).max(50);
+
+function keyGrant(body: {
+	expiresAt?: number | undefined;
+	scope?: "full" | "codes" | undefined;
+	recipients?: string[] | undefined;
+}) {
+	if (body.scope !== "codes" && body.recipients?.length) {
+		throw new APIError("BAD_REQUEST", { message: "Only a codes-only key can list recipients" });
+	}
+	const recipients =
+		body.scope === "codes" && body.recipients?.length ? [...new Set(body.recipients)].sort() : null;
+	return {
+		expiresAt: body.expiresAt === undefined ? null : new Date(body.expiresAt),
+		scope: body.scope ?? "full",
+		recipients,
+	};
+}
 
 export function agentMembers({ db }: { db: Database }) {
 	const { agentAddressPolicy, agentKey, agentPause, agentPolicy, mailDomain, member, user } =
@@ -354,19 +430,35 @@ export function agentMembers({ db }: { db: Database }) {
 		});
 	}
 
-	async function insertKey(agentId: string, organizationId: string) {
+	async function insertKey(
+		agentId: string,
+		organizationId: string,
+		grant: ReturnType<typeof keyGrant> = keyGrant({}),
+	) {
 		const key = await newKey();
 		const createdAt = new Date();
 		const keyId = crypto.randomUUID();
 		await db
 			.insert(agentKey)
-			.values({ id: keyId, userId: agentId, organizationId, ...key, createdAt })
+			.values({
+				id: keyId,
+				userId: agentId,
+				organizationId,
+				...key,
+				createdAt,
+				expiresAt: grant.expiresAt,
+				scope: grant.scope === "codes" ? "codes" : null,
+				recipients: grant.recipients ? JSON.stringify(grant.recipients) : null,
+			})
 			.run();
 		const info: AgentKeyInfo = {
 			id: keyId,
 			start: key.start,
 			createdAt: createdAt.getTime(),
 			lastUsedAt: null,
+			expiresAt: grant.expiresAt?.getTime() ?? null,
+			scope: grant.scope,
+			recipients: grant.recipients,
 		};
 		return { info, secret: key.secret };
 	}
@@ -392,6 +484,9 @@ export function agentMembers({ db }: { db: Database }) {
 					hash: { type: "string", required: true, unique: true },
 					createdAt: { type: "date", required: true },
 					lastUsedAt: { type: "date", required: false },
+					expiresAt: { type: "date", required: false },
+					scope: { type: "string", required: false },
+					recipients: { type: "string", required: false },
 				},
 			},
 		},
@@ -429,6 +524,9 @@ export function agentMembers({ db }: { db: Database }) {
 								start: agentKey.start,
 								createdAt: agentKey.createdAt,
 								lastUsedAt: agentKey.lastUsedAt,
+								expiresAt: agentKey.expiresAt,
+								scope: agentKey.scope,
+								recipients: agentKey.recipients,
 							},
 							pausedAt: agentPause.pausedAt,
 							pausedBy: pauser.name,
@@ -492,6 +590,12 @@ export function agentMembers({ db }: { db: Database }) {
 								start: row.key.start,
 								createdAt: row.key.createdAt.getTime(),
 								lastUsedAt: row.key.lastUsedAt?.getTime() ?? null,
+								expiresAt: row.key.expiresAt?.getTime() ?? null,
+								scope: row.key.scope === "codes" ? "codes" : "full",
+								recipients: (() => {
+									const recipients = readRecipients(row.key.recipients);
+									return recipients === "invalid" ? null : recipients;
+								})(),
 							});
 						}
 					}
@@ -503,7 +607,13 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/create",
 				{
 					method: "POST",
-					body: z.object({ organizationId: id, name: agentName }),
+					body: z.object({
+						organizationId: id,
+						name: agentName,
+						expiresAt: keyExpiry.optional(),
+						scope: keyScope.optional(),
+						recipients: keyRecipients.optional(),
+					}),
 					// A key reads mail until it is revoked, even after the session that made it is gone,
 					// so making one takes a recent sign-in: a stolen cookie can't leave a key behind.
 					use: [freshSessionMiddleware],
@@ -554,7 +664,7 @@ export function agentMembers({ db }: { db: Database }) {
 							updatedAt: now,
 						}),
 					]);
-					const key = await insertKey(agentId, organizationId);
+					const key = await insertKey(agentId, organizationId, keyGrant(ctx.body));
 					// Together, so the log keeps them in this order.
 					const by = { userId: ctx.context.session.user.id };
 					const note = { workspaceId: organizationId, agentMemberId: memberId, by };
@@ -777,7 +887,12 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/create-key",
 				{
 					method: "POST",
-					body: z.object({ agentId: id }),
+					body: z.object({
+						agentId: id,
+						expiresAt: keyExpiry.optional(),
+						scope: keyScope.optional(),
+						recipients: keyRecipients.optional(),
+					}),
 					use: [freshSessionMiddleware],
 				},
 				async (ctx) => {
@@ -792,7 +907,7 @@ export function agentMembers({ db }: { db: Database }) {
 							message: `An agent can have ${MAX_KEYS_PER_AGENT} keys. Revoke one first.`,
 						});
 					}
-					const key = await insertKey(agent.id, agent.organizationId);
+					const key = await insertKey(agent.id, agent.organizationId, keyGrant(ctx.body));
 					await noteChange(agent, ctx.context.session.user.id, "key.made", {
 						targetId: key.info.id,
 						detail: key.info.start,
