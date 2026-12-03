@@ -1,7 +1,19 @@
-import { Link } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import { type FormEvent, useId, useState } from "react";
+import { LiveButton } from "#/components/live-button";
+import { Button } from "#/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "#/components/ui/dialog";
 import { Label } from "#/components/ui/label";
-import type { DirectoryDomain, DirectoryMailbox } from "#/lib/directory";
+import { accessSummary } from "#/components/workspace/mailbox-access";
+import { changeDirectory, type DirectoryDomain, type DirectoryMailbox } from "#/lib/directory";
 
 const addressNotes = {
 	postmaster: "Mail delivery problems",
@@ -79,14 +91,16 @@ const purposes = [
 const selectClass =
 	"h-9 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
+type PlanDomain = Pick<DirectoryDomain, "id" | "name" | "verifiedAt">;
+
 export function RoleAddressPlan({
 	workspace,
 	domains,
 	mailboxes,
 }: {
 	workspace: string;
-	domains: readonly Pick<DirectoryDomain, "id" | "name" | "verifiedAt">[];
-	mailboxes: readonly Pick<DirectoryMailbox, "name" | "addresses">[];
+	domains: readonly PlanDomain[];
+	mailboxes: readonly DirectoryMailbox[];
 }) {
 	const headingId = useId();
 	const domainId = useId();
@@ -145,7 +159,12 @@ export function RoleAddressPlan({
 			<div aria-live="polite">
 				{purpose && (
 					<div className="space-y-4">
-						<AddressPlan domain={domain.name} groups={purpose.mailboxes} mailboxes={mailboxes} />
+						<AddressPlan
+							workspace={workspace}
+							domain={domain}
+							groups={purpose.mailboxes}
+							mailboxes={mailboxes}
+						/>
 						<p className="text-sm text-muted-foreground">
 							Check any addresses already handled by another provider before adding them here.{" "}
 							<Link
@@ -164,13 +183,15 @@ export function RoleAddressPlan({
 }
 
 function AddressPlan({
+	workspace,
 	domain,
 	groups,
 	mailboxes,
 }: {
-	domain: string;
+	workspace: string;
+	domain: PlanDomain;
 	groups: readonly MailboxPlan[];
-	mailboxes: readonly Pick<DirectoryMailbox, "name" | "addresses">[];
+	mailboxes: readonly DirectoryMailbox[];
 }) {
 	const existing = new Map<string, { mailbox: string; expiresAt: number | null }>();
 	for (const { name, addresses } of mailboxes) {
@@ -186,17 +207,25 @@ function AddressPlan({
 					<h4 className="text-sm font-medium">{group.name}</h4>
 					<ul className="divide-y">
 						{group.addresses.map((local) => {
-							const address = `${local}@${domain}`;
+							const address = `${local}@${domain.name}`;
 							const found = existing.get(address.toLowerCase());
 							const expired = (found?.expiresAt ?? Infinity) <= now;
 							return (
-								<li key={local} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
+								<li key={address} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
 									<p className="break-all text-sm">{address}</p>
 									<p className="text-xs text-muted-foreground">{addressNotes[local]}</p>
 									{found && (
 										<p className="text-xs text-muted-foreground">
 											{expired ? "Expired in" : "In"} {found.mailbox}
 										</p>
+									)}
+									{!found && mailboxes.length > 0 && (
+										<AddPlannedAddress
+											workspace={workspace}
+											domain={domain}
+											localPart={local}
+											mailboxes={mailboxes}
+										/>
 									)}
 								</li>
 							);
@@ -205,5 +234,131 @@ function AddressPlan({
 				</div>
 			))}
 		</div>
+	);
+}
+
+function AddPlannedAddress({
+	workspace,
+	domain,
+	localPart,
+	mailboxes,
+}: {
+	workspace: string;
+	domain: PlanDomain;
+	localPart: RoleAddress;
+	mailboxes: readonly DirectoryMailbox[];
+}) {
+	const router = useRouter();
+	const mailboxField = useId();
+	const [open, setOpen] = useState(false);
+	const [mailboxId, setMailboxId] = useState("");
+	const [error, setError] = useState<string | null>(null);
+	const [pending, setPending] = useState(false);
+	const address = `${localPart}@${domain.name}`;
+	const mailbox = mailboxes.find(({ id }) => id === mailboxId);
+
+	function changeOpen(next: boolean) {
+		if (pending) return;
+		if (next) {
+			setMailboxId("");
+			setError(null);
+		}
+		setOpen(next);
+	}
+
+	async function add(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (pending || !mailbox?.access) return;
+		setPending(true);
+		setError(null);
+		try {
+			const result = await changeDirectory(workspace, {
+				action: "add-address",
+				domainId: domain.id,
+				mailboxId: mailbox.id,
+				localPart,
+				expiresInDays: null,
+			});
+			if (result.ok) {
+				await router.invalidate();
+				setOpen(false);
+			} else {
+				setError(result.error);
+			}
+		} finally {
+			setPending(false);
+		}
+	}
+
+	return (
+		<Dialog open={open} onOpenChange={changeOpen}>
+			<DialogTrigger asChild>
+				<LiveButton
+					size="sm"
+					variant="outline"
+					type="button"
+					aria-label={`Add ${address} to a mailbox`}
+					className="mt-1"
+				>
+					Add to mailbox
+				</LiveButton>
+			</DialogTrigger>
+			<DialogContent className="max-w-sm">
+				<DialogHeader>
+					<DialogTitle className="wrap-anywhere">Add {address}</DialogTitle>
+					<DialogDescription>
+						Check whether another provider already handles this address. It will stay on the chosen
+						mailbox until you remove it.
+					</DialogDescription>
+				</DialogHeader>
+				<form onSubmit={add} className="space-y-4">
+					<div className="space-y-2">
+						<Label htmlFor={mailboxField}>Mailbox</Label>
+						<select
+							id={mailboxField}
+							className={selectClass}
+							value={mailboxId}
+							disabled={pending}
+							onChange={(event) => {
+								setMailboxId(event.target.value);
+								setError(null);
+							}}
+						>
+							<option value="">Choose a mailbox</option>
+							{mailboxes.map(({ id, name, access, addresses }) => {
+								const sameName = mailboxes.some((other) => other.id !== id && other.name === name);
+								const detail = addresses.find(({ domainProved }) => domainProved)?.address ?? id;
+								return (
+									<option key={id} value={id} disabled={!access}>
+										{sameName ? `${name} (${detail})` : name}
+									</option>
+								);
+							})}
+						</select>
+						{mailbox?.access && (
+							<p className="text-sm text-muted-foreground">{accessSummary(mailbox.access)}</p>
+						)}
+					</div>
+					{error && (
+						<p role="alert" className="text-sm text-destructive">
+							{error}
+						</p>
+					)}
+					<DialogFooter className="gap-2">
+						<Button
+							variant="outline"
+							type="button"
+							onClick={() => changeOpen(false)}
+							disabled={pending}
+						>
+							Cancel
+						</Button>
+						<LiveButton type="submit" disabled={pending || !mailbox?.access}>
+							{pending ? "Adding…" : "Add address"}
+						</LiveButton>
+					</DialogFooter>
+				</form>
+			</DialogContent>
+		</Dialog>
 	);
 }

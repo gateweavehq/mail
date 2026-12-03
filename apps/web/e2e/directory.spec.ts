@@ -79,7 +79,7 @@ test("an owner proves a domain, makes a mailbox and gives it an address that can
 	await expect(box.getByText("No addresses yet.")).toBeVisible();
 });
 
-test("a proved domain has a read-only role address plan", async ({ page, request }) => {
+test("previewing role addresses leaves the directory alone", async ({ page, request }) => {
 	await signUp(page);
 	const { slug } = await createWorkspace(page);
 	const stamp = unique("roles");
@@ -138,7 +138,105 @@ test("a proved domain has a read-only role address plan", async ({ page, request
 	await purpose.selectOption("personal");
 	const postmaster = plan.getByRole("listitem").filter({ hasText: `postmaster@${first}` });
 	await expect(postmaster.getByText("In Operations", { exact: true })).toBeVisible();
+	await expect(postmaster.getByRole("button", { name: /to a mailbox/ })).toHaveCount(0);
 	await page.clock.setFixedTime(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000));
 	await purpose.selectOption("automation");
 	await expect(postmaster.getByText("Expired in Operations")).toBeVisible();
+	await expect(postmaster.getByRole("button", { name: /to a mailbox/ })).toHaveCount(0);
+});
+
+test("a planned role address goes only to the explicitly selected mailbox", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	await signUp(page);
+	const { slug } = await createWorkspace(page);
+	const directory = `/api/directory/${slug}`;
+	const stamp = unique("assign");
+	const first = `first-${stamp}.example.com`;
+	const second = `second-${stamp}.example.com`;
+	const read = async () => {
+		const response = await page.request.get(directory);
+		expect(response.ok()).toBe(true);
+		return (await response.json()) as {
+			domains: { id: string; name: string; proof: { value: string } }[];
+			mailboxes: { id: string; name: string; addresses: { address: string }[] }[];
+		};
+	};
+	async function change(data: object) {
+		const response = await page.request.post(directory, {
+			headers: { origin: baseURL ?? "" },
+			data,
+		});
+		expect(response.ok()).toBe(true);
+	}
+	for (const name of [first, second]) {
+		await change({ action: "add-domain", name });
+		const domain = (await read()).domains.find((row) => row.name === name);
+		expect(domain).toBeDefined();
+		const set = await request.post(`${dnsStandIn}/records`, {
+			data: { domain: name, txt: [domain?.proof.value], mx: ["route1.mx.cloudflare.net"] },
+		});
+		expect(set.ok()).toBe(true);
+		await change({ action: "check-domain", id: domain?.id });
+	}
+	await change({ action: "add-mailbox", name: "Team", everyone: true });
+	await change({ action: "add-mailbox", name: "Operations" });
+
+	let addressWrites = 0;
+	page.on("request", (sent) => {
+		if (sent.method() === "POST" && new URL(sent.url()).pathname === directory) addressWrites++;
+	});
+	await page.goto(`/${slug}/settings/domains`);
+	await waitForHydration(page);
+	const plan = page.getByRole("region", { name: "Plan role addresses" });
+	await plan.getByLabel("Domain", { exact: true }).selectOption({ label: second });
+	await plan.getByLabel("What is this domain for?").selectOption("personal");
+	const address = `postmaster@${second}`;
+	const button = plan.getByRole("button", { name: `Add ${address} to a mailbox` });
+	const dialog = page.getByRole("dialog", { name: `Add ${address}` });
+	await button.click();
+	await expect(dialog.getByRole("button", { name: "Add address" })).toBeDisabled();
+	await dialog.getByLabel("Mailbox").selectOption({ label: "Team" });
+	await expect(dialog.getByText("Everyone in the workspace can read it.")).toBeVisible();
+	await dialog.getByRole("button", { name: "Cancel" }).click();
+	await expect(dialog).toBeHidden();
+	await expect(button).toBeFocused();
+	expect(addressWrites).toBe(0);
+	expect((await read()).mailboxes.flatMap((box) => box.addresses)).toHaveLength(0);
+
+	await button.click();
+	await expect(dialog.getByLabel("Mailbox")).toHaveValue("");
+	await dialog.getByLabel("Mailbox").selectOption({ label: "Operations" });
+	await expect(dialog.getByText("Only owners and admins can read it.")).toBeVisible();
+	await dialog.getByRole("button", { name: "Add address" }).click();
+	await expect(dialog).toBeHidden();
+	const planned = plan.getByRole("listitem").filter({ hasText: address });
+	await expect(planned.getByText("In Operations", { exact: true })).toBeVisible();
+	await expect(button).toHaveCount(0);
+	expect(addressWrites).toBe(1);
+	const current = await read();
+	expect(current.mailboxes.find((box) => box.name === "Team")?.addresses).toEqual([]);
+	expect(current.mailboxes.find((box) => box.name === "Operations")?.addresses).toMatchObject([
+		{ address, expiresAt: null },
+	]);
+
+	const next = `abuse@${second}`;
+	await plan.getByRole("button", { name: `Add ${next} to a mailbox` }).click();
+	const conflict = page.getByRole("dialog", { name: `Add ${next}` });
+	await conflict.getByLabel("Mailbox").selectOption({ label: "Team" });
+	await change({
+		action: "add-address",
+		domainId: current.domains.find((domain) => domain.name === second)?.id,
+		mailboxId: current.mailboxes.find((box) => box.name === "Operations")?.id,
+		localPart: "abuse",
+		expiresInDays: null,
+	});
+	await conflict.getByRole("button", { name: "Add address" }).click();
+	await expect(conflict.getByRole("alert")).toContainText("That address is taken");
+	const after = await read();
+	expect(after.mailboxes.find((box) => box.name === "Team")?.addresses).toEqual([]);
+	const assigned = after.mailboxes.find((box) => box.name === "Operations")?.addresses;
+	expect(assigned?.map((row) => row.address).sort()).toEqual([next, address]);
 });
