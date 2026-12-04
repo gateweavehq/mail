@@ -326,6 +326,46 @@ test("apply verifies readback, exact replay and partial recovery", async () => {
 	});
 });
 
+test("reports only acknowledged publications on failure and skips the POST on exact retry", async () => {
+	const oneMailbox = encryptArchive(
+		{ ...archive, mailboxes: [archive.mailboxes[0]] },
+		keys.publicKey,
+	);
+	const target = { ...manifest(), entries: [manifest().entries[0]] };
+	for (const outcome of ["published", "unchanged", "lost-acknowledgment"]) {
+		const f = fixture(outcome === "unchanged" ? { unchangedAt: 0 } : {});
+		const lostAcknowledgment = outcome === "lost-acknowledgment";
+		let failReadback = !lostAcknowledgment;
+		const request = async (path, method = "GET", ...args) => {
+			const result = await f.request(path, method, ...args);
+			if (method === "POST" && lostAcknowledgment) throw new Error("Connection closed");
+			if (method === "GET" && result.value?.history && failReadback) {
+				failReadback = false;
+				return { status: 503, value: {} };
+			}
+			return result;
+		};
+		const apply = () => importArchive(request, oneMailbox, keys.privateKey, target, true);
+		await assert.rejects(apply(), {
+			code: lostAcknowledgment ? "TARGET_FAILED" : "TARGET_READBACK_FAILED",
+			receipt: {
+				checked: 1,
+				written: 0,
+				exactlyExisting: 0,
+				...(outcome === "published" ? { publishedUnverified: 1 } : {}),
+			},
+		});
+		assert.ok(f.histories[0]);
+		assert.deepEqual(await apply(), {
+			state: "applied",
+			checked: 1,
+			written: 0,
+			exactlyExisting: 1,
+		});
+		assert.equal(f.calls.filter(({ method }) => method === "POST").length, 1);
+	}
+});
+
 test("readback mismatch and archive byte tampering fail", async () => {
 	const f = fixture({ badReadback: true });
 	await assert.rejects(run(f, manifest(), true), (error) => {

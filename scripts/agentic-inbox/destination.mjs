@@ -344,9 +344,15 @@ export async function importArchive(request, envelope, privatePem, manifest, app
 				result.value.sha256 !== item.projection.sha256
 			)
 				fail("TARGET_WRITE_FAILED");
-			await verifyReadback(request, item);
-			if (result.value.status === "unchanged") receipt.exactlyExisting++;
-			else receipt.written++;
+			const published = result.value.status === "published";
+			try {
+				await verifyReadback(request, item);
+			} catch (error) {
+				if (published) receipt.publishedUnverified = 1;
+				throw error;
+			}
+			if (published) receipt.written++;
+			else receipt.exactlyExisting++;
 		}
 		return { state: "applied", ...receipt };
 	} catch (error) {
