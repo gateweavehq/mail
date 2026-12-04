@@ -1,0 +1,255 @@
+import { z } from "zod";
+import type { RawMail, RawRef } from "./sealed";
+
+export const MAX_HISTORY_BYTES = 8 * 1024 * 1024;
+const MAX_RECORDS = 500;
+const MAX_ATTACHMENTS = 1000;
+const KEY_PART = /^[A-Za-z0-9_-]+$/;
+const HASH = /^[0-9a-f]{64}$/;
+const VERSION_NAME =
+	/^v1-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/;
+const part = z.string().min(1).max(128).regex(KEY_PART);
+const opaque = z.string().max(MAX_HISTORY_BYTES);
+const nullable = opaque.nullable();
+const attachment = z.strictObject({
+	id: opaque,
+	filename: opaque,
+	mimetype: opaque,
+	size: z.number().int().nonnegative().max(MAX_HISTORY_BYTES),
+	sourceSize: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+	content_id: nullable,
+	disposition: nullable,
+	sha256: z.string().regex(HASH),
+	bytesBase64: z.string().max(Math.ceil(MAX_HISTORY_BYTES / 3) * 4),
+});
+const message = z.strictObject({
+	id: opaque,
+	folder_id: opaque,
+	subject: nullable,
+	sender: nullable,
+	recipient: nullable,
+	cc: nullable,
+	bcc: nullable,
+	date: nullable,
+	read: z.boolean(),
+	starred: z.boolean(),
+	body: nullable,
+	in_reply_to: nullable,
+	email_references: nullable,
+	thread_id: nullable,
+	message_id: nullable,
+	raw_headers: nullable,
+	attachments: z.array(attachment).max(MAX_ATTACHMENTS),
+});
+const bundleSchema = z.strictObject({
+	version: z.literal(1),
+	target: z.strictObject({ workspaceId: part, mailboxId: part }),
+	source: z.strictObject({
+		system: z.literal("cloudflare-agentic-inbox"),
+		address: z.email().max(320),
+	}),
+	folders: z.array(z.strictObject({ id: opaque, name: opaque })).max(MAX_RECORDS),
+	messages: z.array(message).max(MAX_RECORDS),
+});
+
+export type HistoryBundle = z.infer<typeof bundleSchema>;
+export interface HistoryRef extends RawRef {
+	seal: string;
+	sha256: string;
+}
+type HistoryRaw = Pick<RawMail, "newSeal" | "put" | "bytes">;
+type Place = { workspaceId: string; mailboxId: string };
+
+function invalid(): never {
+	throw new Error("Invalid history snapshot");
+}
+
+function prefix(place: Place): string {
+	if (!part.safeParse(place.workspaceId).success || !part.safeParse(place.mailboxId).success)
+		invalid();
+	return `${place.workspaceId}/${place.mailboxId}/history/`;
+}
+
+function checkRef(place: Place, ref: HistoryRef): void {
+	const base = prefix(place);
+	if (
+		!ref ||
+		typeof ref.object !== "string" ||
+		!ref.object.startsWith(base) ||
+		!VERSION_NAME.test(ref.object.slice(base.length)) ||
+		!Number.isSafeInteger(ref.size) ||
+		ref.size < 1 ||
+		ref.size > MAX_HISTORY_BYTES ||
+		typeof ref.seal !== "string" ||
+		ref.seal.trim().length === 0 ||
+		typeof ref.sha256 !== "string" ||
+		!HASH.test(ref.sha256)
+	)
+		invalid();
+}
+
+async function hash(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+	const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+	return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Bounds parser allocations even when invalid arrays contain very small values. */
+function checkJsonShape(text: string): void {
+	let depth = 0;
+	let tokens = 0;
+	let quoted = false;
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index];
+		if (quoted) {
+			if (char === "\\") index += 1;
+			else if (char === '"') quoted = false;
+			continue;
+		}
+		if (char === '"') quoted = true;
+		else if (char === "{" || char === "[") depth++;
+		else if (char === "}" || char === "]") depth--;
+		else if (char !== ":" && char !== ",") continue;
+		if (depth > 6 || depth < 0 || ++tokens > 60_000) invalid();
+	}
+}
+
+function record(input: unknown): input is Record<string, unknown> {
+	return typeof input === "object" && input !== null && !Array.isArray(input);
+}
+
+/** Zod checks array length after parsing its entries. Enforce those limits first. */
+function checkRecordCounts(input: unknown): void {
+	if (
+		!record(input) ||
+		!Array.isArray(input.folders) ||
+		!Array.isArray(input.messages) ||
+		input.folders.length > MAX_RECORDS ||
+		input.messages.length > MAX_RECORDS
+	)
+		invalid();
+	let files = 0;
+	for (const message of input.messages) {
+		if (!record(message) || !Array.isArray(message.attachments)) invalid();
+		files += message.attachments.length;
+		if (files > MAX_ATTACHMENTS) invalid();
+	}
+}
+
+function decode(
+	bytes: Uint8Array<ArrayBuffer>,
+	place: Place,
+): { bundle: HistoryBundle; text: string } {
+	if (
+		!(bytes instanceof Uint8Array) ||
+		bytes.byteLength < 1 ||
+		bytes.byteLength > MAX_HISTORY_BYTES
+	)
+		invalid();
+	let input: unknown;
+	let text: string;
+	try {
+		// Preserve a leading BOM so JSON cannot accept bytes outside the format.
+		text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+		checkJsonShape(text);
+		input = JSON.parse(text);
+	} catch {
+		invalid();
+	}
+	checkRecordCounts(input);
+	const parsed = bundleSchema.safeParse(input);
+	if (!parsed.success) invalid();
+	const bundle = parsed.data;
+	if (
+		bundle.target.workspaceId !== place.workspaceId ||
+		bundle.target.mailboxId !== place.mailboxId
+	)
+		invalid();
+	return { bundle, text };
+}
+
+/** Match the authorized target address before handing an import to the mailbox object. */
+export function historySourceAddress(input: Uint8Array<ArrayBuffer>, place: Place): string {
+	return decode(input, place).bundle.source.address;
+}
+
+async function validateRelations(bundle: HistoryBundle): Promise<void> {
+	const folders = new Set<string>();
+	for (const folder of bundle.folders) {
+		if (
+			!folder.id ||
+			folders.has(folder.id) ||
+			folder.id.trim().toLowerCase() === "draft" ||
+			folder.name.trim().toLowerCase() === "drafts"
+		)
+			invalid();
+		folders.add(folder.id);
+	}
+	const messages = new Set<string>();
+	for (const mail of bundle.messages) {
+		if (!mail.id || messages.has(mail.id) || !folders.has(mail.folder_id)) invalid();
+		messages.add(mail.id);
+		const attachments = new Set<string>();
+		for (const file of mail.attachments) {
+			if (!file.id || attachments.has(file.id)) invalid();
+			attachments.add(file.id);
+			let binary: string;
+			try {
+				binary = atob(file.bytesBase64);
+			} catch {
+				invalid();
+			}
+			if (btoa(binary) !== file.bytesBase64 || binary.length !== file.size) invalid();
+			const bytes = new Uint8Array(binary.length);
+			for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+			if ((await hash(bytes)) !== file.sha256) invalid();
+		}
+	}
+}
+
+/** A missing object is null; a damaged or out-of-scope ref is an error. */
+export async function readHistory(
+	raw: HistoryRaw,
+	place: Place,
+	ref: HistoryRef,
+): Promise<HistoryBundle | null> {
+	checkRef(place, ref);
+	let bytes: Uint8Array<ArrayBuffer> | null;
+	try {
+		bytes = await raw.bytes(ref);
+	} catch {
+		invalid();
+	}
+	if (bytes === null) return null;
+	if (bytes.length !== ref.size || (await hash(bytes)) !== ref.sha256) invalid();
+	const { bundle, text } = decode(bytes, place);
+	if (JSON.stringify(bundle) !== text) invalid();
+	await validateRelations(bundle);
+	return bundle;
+}
+
+/** Writes a sealed version after the caller records it for cleanup. The caller publishes the ref. */
+export async function writeHistory(
+	raw: HistoryRaw,
+	place: Place,
+	input: Uint8Array<ArrayBuffer>,
+	reserve: (ref: HistoryRef) => void | Promise<void>,
+): Promise<HistoryRef> {
+	const base = prefix(place);
+	const { bundle } = decode(input, place);
+	const serialized = JSON.stringify(bundle);
+	const bytes = new TextEncoder().encode(serialized);
+	if (bytes.length < 1 || bytes.length > MAX_HISTORY_BYTES) invalid();
+	await validateRelations(bundle);
+	const seal = await raw.newSeal();
+	if (!seal?.trim()) invalid();
+	const ref: HistoryRef = {
+		object: `${base}v1-${crypto.randomUUID()}.json`,
+		size: bytes.length,
+		seal,
+		sha256: await hash(bytes),
+	};
+	await reserve(ref);
+	await raw.put(ref, serialized);
+	if (!(await readHistory(raw, place, ref))) invalid();
+	return ref;
+}

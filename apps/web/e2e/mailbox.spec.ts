@@ -62,6 +62,62 @@ async function supportMailbox(page: Page, request: APIRequestContext, baseURL: s
 	return { slug, person, mailboxId: box?.id ?? "", to, domain, deliver };
 }
 
+test("imported mail can be searched and opened from its separate history", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId, to } = await supportMailbox(page, request, baseURL);
+	const organizations = (await (await page.request.get("/api/auth/organization/list")).json()) as {
+		id: string;
+		slug: string;
+	}[];
+	const workspaceId = organizations.find((organization) => organization.slug === slug)?.id;
+	expect(workspaceId).toBeTruthy();
+	const message = {
+		id: "old-message",
+		folder_id: "inbox",
+		subject: "Archived booking",
+		sender: "visitor@example.com",
+		recipient: to,
+		cc: null,
+		bcc: null,
+		date: "2026-01-01T10:00:00.000Z",
+		read: true,
+		starred: false,
+		body: "<p>Recovered fixture itinerary</p>",
+		in_reply_to: null,
+		email_references: null,
+		thread_id: null,
+		message_id: null,
+		raw_headers: null,
+		attachments: [],
+	};
+	const uploaded = await page.request.post(`/api/mail/${slug}/${mailboxId}/history`, {
+		headers: { origin: baseURL ?? "", "x-mail-history-expected": "none" },
+		data: {
+			version: 1,
+			target: { workspaceId, mailboxId },
+			source: { system: "cloudflare-agentic-inbox", address: to },
+			folders: [{ id: "inbox", name: "Inbox" }],
+			messages: [message, { ...message, id: "another", subject: "Another fixture", body: "Other" }],
+		},
+	});
+	expect(uploaded.status()).toBe(200);
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("link", { name: "Imported history" }).click();
+	await page.getByRole("searchbox", { name: "Search imported mail" }).fill("itinerary");
+	await page.getByRole("button", { name: "Search", exact: true }).click();
+	await expect(page.getByRole("link", { name: /Archived booking/ })).toBeVisible();
+	await expect(page.getByRole("link", { name: /Another fixture/ })).toHaveCount(0);
+	await page.getByRole("link", { name: /Archived booking/ }).click();
+	await expect(page.getByText("Recovered fixture itinerary", { exact: true })).toBeVisible();
+	await page.getByRole("link", { name: "Back to mailbox" }).click();
+	await expect(page.getByRole("link", { name: "Imported history" })).toBeVisible();
+	await expect(page.getByText("Archived booking")).toHaveCount(0);
+});
+
 test("mail that arrives at an address shows in its mailbox, and opens as text", async ({
 	page,
 	request,

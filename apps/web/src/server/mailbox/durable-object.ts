@@ -54,6 +54,21 @@ import {
 import { listed, type SentFacts, writeSentEvent } from "./events";
 import { base64Size, bytesOfBase64 } from "./files";
 import { HEADER_BLOCK_LIMIT } from "./headers";
+import type { HistoryBundle } from "./history";
+import {
+	activeHistory,
+	assertHistoryPlace,
+	cleanHistory,
+	type HistoryPlace,
+	type HistoryWrites,
+	historyDue,
+	inspectHistoryKeys,
+	type PublishResult,
+	publishHistory as publishArchive,
+	historyBundle as readArchive,
+	historyInfo as readArchiveInfo,
+	rekeyHistory,
+} from "./history-pointer";
 import { indexBatch } from "./indexing";
 import { receivedFromKeptHeader } from "./people";
 import {
@@ -419,6 +434,10 @@ const SUMMARY = `id, thread_id AS threadId, arrived_at AS arrivedAt, size, from_
 export class Mailbox extends DurableObject<Cloudflare.Env> {
 	/** Deliveries of one message finish one at a time, so a retry can't pass another unnoticed. */
 	#finishing = new Map<string, Promise<unknown>>();
+	#archiveWrites: HistoryWrites = {
+		inFlight: new Set<string>(),
+		schedule: (at) => this.#alarmBy(at),
+	};
 
 	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
 		super(ctx, env);
@@ -438,6 +457,66 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		// previous key is sealed again from the same alarm, which the daily run sets.
 		const sealAt = this.#sealingDue();
 		if (sealAt !== null) void ctx.blockConcurrencyWhile(() => this.#alarmBy(sealAt));
+		const historyAt = historyDue(ctx.storage, this.#archiveWrites.inFlight);
+		if (historyAt !== null)
+			void ctx.blockConcurrencyWhile(() => this.#alarmBy(Math.max(Date.now(), historyAt)));
+	}
+
+	async #historyPlace(place: HistoryPlace): Promise<void> {
+		assertHistoryPlace(this.ctx.storage, this.ctx.id.name, place);
+		const found = await createDb(this.env.DB)
+			.select({ id: schema.mailbox.id })
+			.from(schema.mailbox)
+			.where(
+				and(
+					eq(schema.mailbox.id, place.mailboxId),
+					eq(schema.mailbox.organizationId, place.workspaceId),
+				),
+			)
+			.limit(1);
+		if (!found.length) throw new Error("Mailbox unavailable");
+	}
+
+	/** Internal RPCs; callers still check workspace membership and mailbox read access. */
+	async historyInfo(place: HistoryPlace) {
+		await this.#historyPlace(place);
+		return readArchiveInfo(this.ctx.storage, rawMail(this.env), place);
+	}
+
+	async historyBundle(place: HistoryPlace): Promise<HistoryBundle | null> {
+		await this.#historyPlace(place);
+		return readArchive(this.ctx.storage, rawMail(this.env), place);
+	}
+
+	async publishHistory(
+		place: HistoryPlace,
+		input: Uint8Array<ArrayBuffer>,
+		expected: string | null,
+	): Promise<PublishResult> {
+		await this.#historyPlace(place);
+		this.#place(place.workspaceId, place.mailboxId);
+		try {
+			const result = await publishArchive(
+				this.ctx.storage,
+				rawMail(this.env),
+				place,
+				input,
+				expected,
+				() => this.#historyPlace(place),
+				this.#archiveWrites,
+			);
+			if (result.status === "published") {
+				try {
+					await sealedUnderUnknown(createDb(this.env.DB), place.mailboxId);
+				} catch {
+					console.error("mailbox: noting archive key status failed");
+				}
+			}
+			return result;
+		} finally {
+			const due = historyDue(this.ctx.storage, this.#archiveWrites.inFlight);
+			if (due !== null) await this.#alarmBy(due);
+		}
 	}
 
 	/** Reads for Gateweave Backup, run together and rolled back (`../backup-read.ts`). */
@@ -482,9 +561,19 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const keys = await this.#keyIds();
 		if (!keys?.previous) return null;
 		const status = resealStatus(this.ctx.storage, { ...keys, previous: keys.previous });
+		const archive = await inspectHistoryKeys(
+			this.ctx.storage,
+			rawMail(this.env),
+			this.#placeOf(),
+			keys.current,
+			keys.previous,
+		);
+		status.left += archive.left;
+		status.unopened += archive.unopened;
 		if (waitsUnderPrevious(this.ctx.storage, keys)) {
 			await this.#alarmBy(Date.now() + RESEAL_DELAY_MS);
 		}
+		if (archive.left > 0) await this.#alarmBy(Date.now() + RESEAL_DELAY_MS);
 		return status;
 	}
 
@@ -2005,11 +2094,40 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			const stale = await dropStale(this.ctx.storage, sealer, Date.now() - PENDING_MS);
 			const keys = await this.#keyIds();
 			const sealed = keys ? await resealBatch(this.ctx.storage, sealer, keys) : "done";
+			const place = this.#placeOf();
+			if (keys && place && activeHistory(this.ctx.storage))
+				await rekeyHistory(
+					this.ctx.storage,
+					rawMail(this.env),
+					place,
+					keys.current,
+					this.#archiveWrites,
+				);
+			let historyRetry = false;
+			try {
+				await cleanHistory(
+					this.ctx.storage,
+					(objects) => this.env.RAW_MAIL.delete(objects),
+					this.#archiveWrites.inFlight,
+				);
+			} catch {
+				historyRetry = true;
+				this.ctx.storage.sql.exec(
+					"UPDATE history_pointer SET expires_at = ? WHERE state = 'retired' AND expires_at <= ?",
+					Date.now() + RESEAL_RETRY_MS,
+					Date.now(),
+				);
+				console.error("mailbox: deleting retired archive failed");
+			}
 			const oldest = oldestStale(this.ctx.storage);
 			return {
 				sealed: stale === "failed" && sealed === "done" ? "failed" : sealed,
 				// Not when R2 just failed to delete them: that retries after a minute, not at once.
-				staleAt: oldest === null || stale === "failed" ? null : oldest + PENDING_MS,
+				staleAt: historyRetry
+					? Date.now() + RESEAL_RETRY_MS
+					: oldest === null || stale === "failed"
+						? null
+						: oldest + PENDING_MS,
 			};
 		} catch (error) {
 			// The storage, not R2, which the run handles: as when the mailbox was removed meanwhile.
@@ -2128,6 +2246,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					? Date.now() + RESEAL_RETRY_MS
 					: null,
 			staleAt,
+			historyDue(this.ctx.storage, this.#archiveWrites.inFlight),
 			await this.ctx.storage.getAlarm(),
 		].filter((at): at is number => at !== null);
 		if (times.length > 0) await this.ctx.storage.setAlarm(Math.min(...times));

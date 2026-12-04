@@ -1240,6 +1240,28 @@ sets `eu` in its `cloud` environment, beside a database, a bucket and a queue ma
   workerd has no jurisdictions and refuses one, so tests show which namespace an id comes from, not
   where an object ends up.
 
+## Imported mailbox history
+
+The mailbox page opens imported history as a separate read-only collection. People who can read
+the mailbox can search its archived messages, follow its recorded conversations and download
+attachments. Every read applies the same workspace and mailbox checks as ordinary mail. Attachment
+downloads use the standard forced-download policy. Displayed message bodies are rendered as text.
+
+An owner or admin submits one bounded history bundle through the same-origin Mail session. A
+source address must belong to the target mailbox on a proved domain. During preparation, before an
+address is added, the exact local part may identify one uniquely named mailbox in that workspace.
+The request names the expected active archive revision, or `none` for the first import. An exact
+replay returns the existing revision. A stale revision conflicts. Bundles fit within 8 MiB per
+mailbox and exclude the legacy draft folder. The archived dates and headers come from the source
+records, which may contain a processed body and parsed headers rather than the original MIME stream.
+
+The mailbox holds the active version in its Durable Object SQLite database. Each candidate is
+reserved there, sealed within the normal mailbox prefix in R2, and opened and checked before it
+becomes active. Old versions stay during the normal grace interval and the mailbox alarm removes
+them. Key retirement includes the archive pointer. The existing Mail D1, Durable Object and raw
+R2 backup sources cover the new records. Ordinary delivery and historical publication use separate
+storage and event paths.
+
 ## Backups
 
 D1 can be backed up from outside the Worker, but the Durable Objects can't: only the Worker's own
