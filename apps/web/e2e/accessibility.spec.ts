@@ -58,6 +58,7 @@ test("an empty workspace's members settings scan clean", async ({ page }) => {
 	await page.goto(`/${slug}/settings`, { waitUntil: "load" });
 	await waitForHydration(page);
 	await expect(page).toHaveURL(new RegExp(`/${slug}/settings/members$`));
-	await expect(page.getByRole("heading", { name: /^Members/ })).toBeVisible();
+	// The fixture workspace has exactly its creator, so the count is deterministic.
+	await expect(page.getByRole("heading", { name: "Members 1", exact: true })).toBeVisible();
 	await accessible(page, "workspace members settings");
 });
