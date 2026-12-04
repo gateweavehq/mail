@@ -203,6 +203,8 @@ the Free plan gives a request, and Email Sending needs Paid as well. When mail s
 need a domain of its own, or that domain's catch-all. [docs/self-hosting.md](docs/self-hosting.md)
 covers both ways, your own domain, sign-in providers, email and updating.
 
+Moving from Cloudflare Agentic Inbox? [Export and verify an encrypted source archive](docs/agentic-inbox-export.md).
+
 ## Project structure
 
 ```
