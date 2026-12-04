@@ -1236,6 +1236,52 @@ test("an agent sends on its own until an owner chooses, on its page, that its ma
 /** Long enough that, on a phone, it has to give way to the rest of an address's row. */
 const SORTER = "Sorter for the shop's sign-ups";
 
+test("an owner creates a draft-replies key for a mailbox the agent can read", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId } = await supportMailbox(page, request, baseURL);
+	const name = "Reply drafter";
+	await page.goto(`/${slug}/settings/agents`);
+	await waitForHydration(page);
+	await page.getByLabel("Agent name").fill(name);
+	await page.getByRole("button", { name: "Create agent" }).click();
+	await page.getByRole("button", { name: "Done" }).click();
+	await page.getByRole("link", { name, exact: true }).click();
+	await expect(page.getByRole("button", { name: "Draft-replies key" })).toHaveCount(0);
+
+	await page.goto(`/${slug}`);
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Choose who can read Support" }).click();
+	const access = page.getByRole("dialog", { name: "Who can read Support" });
+	await access.getByLabel(name, { exact: true }).check();
+	await access.getByRole("button", { name: "Save" }).click();
+	await expect(access).toBeHidden();
+
+	await page.goto(`/${slug}/settings/agents`);
+	await waitForHydration(page);
+	await page.getByRole("link", { name, exact: true }).click();
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Draft-replies key" }).click();
+	const dialog = page.getByRole("dialog", { name: "Draft replies for Support" });
+	await expect(dialog.getByText(mailboxId, { exact: true })).toBeVisible();
+	const created = page.waitForRequest((call) => call.url().endsWith("/api/auth/agents/create-key"));
+	await dialog.getByRole("button", { name: "Create key" }).click();
+	expect((await created).postDataJSON()).toMatchObject({ scope: "draft-replies", mailboxId });
+	const secret = await dialog.getByRole("textbox", { name: "Draft-replies key" }).inputValue();
+	expect(secret.startsWith("gwm_")).toBe(true);
+	const unrelated = await request.get("/api/v1/mailboxes", {
+		headers: { authorization: `Bearer ${secret}` },
+	});
+	expect(unrelated.status()).toBe(403);
+	await dialog.getByRole("button", { name: "Done" }).click();
+	await page.reload();
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Draft-replies key" }).click();
+	await expect(page.getByRole("textbox", { name: "Draft-replies key" })).toHaveCount(0);
+});
+
 test("an admin lets an agent make addresses, and the workspace's page says which it made", async ({
 	page,
 	request,
