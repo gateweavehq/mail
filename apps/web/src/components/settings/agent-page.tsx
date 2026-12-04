@@ -6,6 +6,7 @@ import { SentFor } from "#/components/mail/sent-context";
 import { sentLabel } from "#/components/mail/sent-status";
 import { AgentLog } from "#/components/settings/agent-log";
 import { PauseButton, PausedNote, PolicyDialog } from "#/components/settings/agents-settings";
+import { DraftReplyKey } from "#/components/settings/draft-reply-key";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { addressPolicySummary } from "#/lib/agent-addresses";
@@ -136,7 +137,7 @@ export function AgentPage({ activity, log }: { activity: AgentActivity; log: Age
 				) : (
 					<ul className="divide-y rounded-lg border text-sm">
 						{mailboxes.map((box) => (
-							<li key={box.id} className="flex items-baseline gap-3 px-4 py-2">
+							<li key={box.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
 								<Link
 									to="/$workspace/mailboxes/$mailbox"
 									params={{ workspace: slug, mailbox: box.id }}
@@ -147,6 +148,7 @@ export function AgentPage({ activity, log }: { activity: AgentActivity; log: Age
 								<span className="shrink-0 text-xs text-muted-foreground">
 									{box.send ? "Reads and sends" : "Reads"}
 								</span>
+								<DraftReplyKey agentId={agent.id} mailbox={box} />
 							</li>
 						))}
 					</ul>
