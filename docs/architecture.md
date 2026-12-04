@@ -1240,6 +1240,31 @@ sets `eu` in its `cloud` environment, beside a database, a bucket and a queue ma
   workerd has no jurisdictions and refuses one, so tests show which namespace an id comes from, not
   where an object ends up.
 
+## Legacy archive rehearsal
+
+`apps/web/scripts/legacy-archive.ts` writes a local SQLite rehearsal artifact per mailbox.
+The operator supplies a reviewed binding from the legacy system and address to the target
+workspace and mailbox. The artifact records that binding and refuses to open under another one.
+Imports and reads also require the exact target. An eventual Mail integration must resolve that
+scope through the directory and enforce Mail's ACL.
+
+A version 1 batch carries SQLite folder and message rows and separate attachment metadata,
+bytes and SHA-256 digests. It keeps dates, addresses, read and starred flags, bodies, raw header
+text, and original message and thread references. Inbox, Sent and Drafts preserve their recorded
+directions. Custom folders, archive, trash and spam retain their folder with unknown original
+direction. Sent-folder membership records legacy outgoing history. Provider delivery status
+remains unknown. Original MIME is unavailable, and legacy bodies can contain HTML or text.
+
+Each import is transactional. Identical message identities replay without new rows and changes
+to a known identity stop the batch. Missing rows in a later batch leave the archive intact.
+The prototype accepts up to 500 folders, 500 messages, 1,000 attachments and 64 MiB of
+attachment bytes per batch. The SQLite file stores plaintext fixture data and never reaches the
+Worker's inbox, outbox, search, sending, or notification paths. A reviewed source exporter,
+encrypted target ingest, and archive viewing and export remain separate work.
+
+Run the two-workspace synthetic rehearsal with
+`pnpm --filter @gateweave/mail-web exec vitest run --project unit scripts/legacy-archive.test.ts`.
+
 ## Backups
 
 D1 can be backed up from outside the Worker, but the Durable Objects can't: only the Worker's own
