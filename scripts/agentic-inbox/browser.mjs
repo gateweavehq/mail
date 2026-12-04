@@ -68,7 +68,7 @@ function safeWebSocket(raw, endpoint) {
 }
 
 // Evaluated inside the operator's existing source tab, with no imported browser state.
-async function fetchPage(origin, path, mode, maxBytes) {
+export async function fetchPage(origin, path, mode, maxBytes) {
 	const insideMailboxApi = /^\/api\/v1\/mailboxes(?:\/|$)/;
 	if (location.origin !== origin) return { ok: false };
 	const target = new URL(path, origin);
@@ -82,8 +82,14 @@ async function fetchPage(origin, path, mode, maxBytes) {
 			cache: "no-store",
 			signal: AbortSignal.timeout(20000),
 		});
-		if (!response.ok || new URL(response.url).origin !== origin) return { ok: false };
+		if (response.status !== 200 || new URL(response.url).origin !== origin) return { ok: false };
 		if (mode === "json" && !response.headers.get("content-type")?.includes("application/json"))
+			return { ok: false };
+		if (
+			mode === "bytes" &&
+			(response.headers.has("content-range") ||
+				!/^attachment(?:;|$)/i.test(response.headers.get("content-disposition")?.trim() ?? ""))
+		)
 			return { ok: false };
 		const reader = response.body?.getReader();
 		if (!reader) return { ok: false };

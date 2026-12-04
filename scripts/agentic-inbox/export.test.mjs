@@ -7,7 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { browserRead, cdpEndpoint, sourceOrigin } from "./browser.mjs";
+import { runInNewContext } from "node:vm";
+import { browserRead, cdpEndpoint, fetchPage, sourceOrigin } from "./browser.mjs";
 import { decryptArchive, encryptArchive, publishExclusive, verifyEnvelope } from "./envelope.mjs";
 import { readSource } from "./source.mjs";
 
@@ -135,6 +136,40 @@ test("origin and CDP policy reject other origins and remote debug endpoints", ()
 	assert.throws(() => cdpEndpoint("http://192.0.2.5:9222"), /CDP_INVALID/);
 	assert.throws(() => cdpEndpoint("https://127.0.0.1:9222"), /CDP_INVALID/);
 	assert.equal(cdpEndpoint("http://127.0.0.1:9222").port, "9222");
+});
+
+test("the browser rejects HTML fallbacks and incomplete attachment responses", async () => {
+	const origin = "https://mail.example.test";
+	const path = "/api/v1/mailboxes/m/emails/e/attachments/a";
+	const attachment = "attachment; filename=proof.txt";
+	const fixture = (status, headers) => {
+		const response = new Response("abc", { status, headers });
+		Object.defineProperty(response, "url", { value: `${origin}${path}` });
+		return response;
+	};
+	const read = async (result) =>
+		runInNewContext(`(${fetchPage.toString()})(origin,path,'bytes',1024)`, {
+			origin,
+			path,
+			location: { origin },
+			fetch: async () => result,
+			URL,
+			AbortSignal,
+			btoa,
+		});
+	assert.equal((await read(fixture(200, { "content-type": "text/html" }))).ok, false);
+	assert.equal((await read(fixture(206, { "content-disposition": attachment }))).ok, false);
+	assert.equal(
+		(
+			await read(
+				fixture(200, { "content-disposition": attachment, "content-range": "bytes 0-2/9" }),
+			)
+		).ok,
+		false,
+	);
+	const complete = await read(fixture(200, { "content-disposition": attachment }));
+	assert.equal(complete.ok, true);
+	assert.equal(complete.chunks.join(""), "YWJj");
 });
 
 test("encrypted round trip, wrong key, tamper, exclusive publication", async () => {
