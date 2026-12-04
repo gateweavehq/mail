@@ -167,6 +167,11 @@ function decode(
 	return { bundle, text };
 }
 
+/** Match the authorized target address before handing an import to the mailbox object. */
+export function historySourceAddress(input: Uint8Array<ArrayBuffer>, place: Place): string {
+	return decode(input, place).bundle.source.address;
+}
+
 async function validateRelations(bundle: HistoryBundle): Promise<void> {
 	const folders = new Set<string>();
 	for (const folder of bundle.folders) {

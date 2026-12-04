@@ -386,6 +386,17 @@ export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 			Date.now(),
 		);
 	},
+	(sql) =>
+		sql.exec(`CREATE TABLE history_pointer (
+		object TEXT PRIMARY KEY,
+		size INTEGER NOT NULL,
+		seal TEXT NOT NULL,
+		sha256 TEXT NOT NULL,
+		state TEXT NOT NULL CHECK (state IN ('pending', 'active', 'retired')),
+		expires_at INTEGER
+	) STRICT;
+	CREATE UNIQUE INDEX history_one_active ON history_pointer(state) WHERE state = 'active';
+	CREATE INDEX history_expiry ON history_pointer(expires_at) WHERE expires_at IS NOT NULL;`),
 ];
 
 /** What migrating needs of a Durable Object's storage. */

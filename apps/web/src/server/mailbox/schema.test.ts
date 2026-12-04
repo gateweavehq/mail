@@ -23,6 +23,7 @@ describe("migrate", () => {
 			"delivery",
 			"event",
 			"held",
+			"history_pointer",
 			"message",
 			"message_reference",
 			// The search index, and the tables FTS5 keeps it in.
@@ -58,6 +59,7 @@ describe("migrate", () => {
 			{ version: 19 },
 			{ version: 20 },
 			{ version: 21 },
+			{ version: 22 },
 		]);
 	});
 

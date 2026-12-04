@@ -149,7 +149,14 @@ function MailboxPage() {
 					</Link>
 					<h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">{page.name}</h1>
 				</div>
-				<Write name={page.name} senders={page.from} />
+				<div className="flex items-center gap-2">
+					<Button asChild variant="ghost">
+						<Link to="/$workspace/mailboxes/$mailbox/history" params={{ workspace: slug, mailbox }}>
+							Imported history
+						</Link>
+					</Button>
+					<Write name={page.name} senders={page.from} />
+				</div>
 			</header>
 
 			<search>
