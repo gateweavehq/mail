@@ -28,6 +28,7 @@ import {
 	readPolicy,
 } from "../../lib/agent-policy";
 import { isAdminRole } from "../../lib/roles";
+import type { KeyGrantInfo } from "../agent-api/key-grant";
 import { type AgentLogNote, dropAgentLog, noteAgent } from "../agent-log";
 import type { Database } from "../db";
 import { schema } from "../db";
@@ -69,9 +70,9 @@ export function agentKeyExpired(expiresAt: Date | null, now = Date.now()): boole
 }
 
 /** A stored scope. Null is a key from before scopes, which is full; anything unknown refuses. */
-export function readScope(value: string | null): "full" | "codes" | "invalid" {
+export function readScope(value: string | null): KeyGrantInfo["scope"] | "invalid" {
 	if (value === null || value === "full") return "full";
-	return value === "codes" ? "codes" : "invalid";
+	return value === "codes" || value === "draft-replies" ? value : "invalid";
 }
 
 /** A stored recipient list. Null means unrestricted; malformed non-null metadata refuses the key. */
@@ -124,16 +125,28 @@ async function hashKey(key: string): Promise<string> {
 	return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export interface AgentByKey {
+function storedGrant(
+	rawScope: string | null,
+	rawRecipients: string | null,
+	mailboxId: string | null,
+): KeyGrantInfo | null {
+	const scope = readScope(rawScope);
+	const recipients = readRecipients(rawRecipients);
+	if (scope === "invalid" || recipients === "invalid") return null;
+	if (scope === "draft-replies") {
+		return mailboxId && mailboxId.length <= 64 && recipients === null
+			? { scope, recipients, mailboxId }
+			: null;
+	}
+	return mailboxId === null ? { scope, recipients } : null;
+}
+
+export type AgentByKey = KeyGrantInfo & {
 	keyId: string;
 	userId: string;
 	workspaceId: string;
 	slug: string;
-	/** What the key may do; missing rows are keys made before scopes, with full access. */
-	scope: "full" | "codes";
-	/** Recipient addresses a codes-only key is bound to; null for no list. */
-	recipients: string[] | null;
-}
+};
 
 /** What a paused agent's key is told, wherever it is used. */
 export const AGENT_PAUSED =
@@ -161,6 +174,7 @@ export async function findAgentByKey(
 			expiresAt: agentKey.expiresAt,
 			scope: agentKey.scope,
 			recipients: agentKey.recipients,
+			mailboxId: agentKey.mailboxId,
 			paused: agentPause.memberId,
 		})
 		.from(agentKey)
@@ -187,16 +201,14 @@ export async function findAgentByKey(
 			.run();
 	}
 	if (row.paused !== null) return { paused: true };
-	const scope = readScope(row.scope);
-	const recipients = readRecipients(row.recipients);
-	if (scope === "invalid" || recipients === "invalid") return null;
+	const grant = storedGrant(row.scope, row.recipients, row.mailboxId);
+	if (!grant) return null;
 	return {
 		keyId: row.keyId,
 		userId: row.userId,
 		workspaceId: row.workspaceId,
 		slug: row.slug,
-		scope,
-		recipients,
+		...grant,
 	};
 }
 
@@ -266,16 +278,14 @@ export async function deleteOrphanedAgents(db: Database): Promise<void> {
 		.run();
 }
 
-export interface AgentKeyInfo {
+export type AgentKeyInfo = KeyGrantInfo & {
 	id: string;
 	/** The key's first characters, as shown in settings. */
 	start: string;
 	createdAt: number;
 	lastUsedAt: number | null;
 	expiresAt: number | null;
-	scope: "full" | "codes";
-	recipients: string[] | null;
-}
+};
 
 export interface AgentInfo {
 	/** The agent's user id. */
@@ -341,29 +351,46 @@ const keyExpiry = z
 		"The expiry must be a representable date",
 	)
 	.refine((value) => value > Date.now(), "The expiry must be in the future");
-const keyScope = z.enum(["full", "codes"]);
+const keyScope = z.enum(["full", "codes", "draft-replies"]);
 const keyRecipients = z.array(z.email().trim().toLowerCase()).max(50);
 
 function keyGrant(body: {
 	expiresAt?: number | undefined;
-	scope?: "full" | "codes" | undefined;
+	scope?: KeyGrantInfo["scope"] | undefined;
 	recipients?: string[] | undefined;
-}) {
+	mailboxId?: string | undefined;
+}): KeyGrantInfo & { expiresAt: Date | null } {
 	if (body.scope !== "codes" && body.recipients?.length) {
 		throw new APIError("BAD_REQUEST", { message: "Only a codes-only key can list recipients" });
 	}
 	const recipients =
 		body.scope === "codes" && body.recipients?.length ? [...new Set(body.recipients)].sort() : null;
-	return {
-		expiresAt: body.expiresAt === undefined ? null : new Date(body.expiresAt),
-		scope: body.scope ?? "full",
-		recipients,
-	};
+	const expiresAt = body.expiresAt === undefined ? null : new Date(body.expiresAt);
+	if (body.scope === "draft-replies") {
+		if (!body.mailboxId) {
+			throw new APIError("BAD_REQUEST", { message: "A draft-replies key needs one mailbox" });
+		}
+		return { scope: body.scope, recipients: null, mailboxId: body.mailboxId, expiresAt };
+	}
+	if (body.mailboxId !== undefined) {
+		throw new APIError("BAD_REQUEST", {
+			message: "Only a draft-replies key can be pinned to a mailbox",
+		});
+	}
+	return { scope: body.scope ?? "full", recipients, expiresAt };
 }
 
 export function agentMembers({ db }: { db: Database }) {
-	const { agentAddressPolicy, agentKey, agentPause, agentPolicy, mailDomain, member, user } =
-		schema;
+	const {
+		agentAddressPolicy,
+		agentKey,
+		agentPause,
+		agentPolicy,
+		mailbox,
+		mailDomain,
+		member,
+		user,
+	} = schema;
 	const pauser = alias(user, "pauser");
 
 	async function pauseOf(memberId: string): Promise<AgentPauseInfo | null> {
@@ -385,6 +412,19 @@ export function agentMembers({ db }: { db: Database }) {
 		if (!row || !isAdminRole(toRole(row.role))) {
 			throw new APIError("FORBIDDEN", { message: "Only workspace admins can manage agents" });
 		}
+	}
+
+	async function checkedGrant(organizationId: string, body: Parameters<typeof keyGrant>[0]) {
+		const grant = keyGrant(body);
+		if (grant.scope === "draft-replies") {
+			const found = await db
+				.select({ id: mailbox.id })
+				.from(mailbox)
+				.where(and(eq(mailbox.id, grant.mailboxId), eq(mailbox.organizationId, organizationId)))
+				.get();
+			if (!found) throw new APIError("NOT_FOUND", { message: "Mailbox not found" });
+		}
+		return grant;
 	}
 
 	/**
@@ -435,6 +475,7 @@ export function agentMembers({ db }: { db: Database }) {
 		organizationId: string,
 		grant: ReturnType<typeof keyGrant> = keyGrant({}),
 	) {
+		const { expiresAt, ...keyGrantInfo } = grant;
 		const key = await newKey();
 		const createdAt = new Date();
 		const keyId = crypto.randomUUID();
@@ -446,9 +487,10 @@ export function agentMembers({ db }: { db: Database }) {
 				organizationId,
 				...key,
 				createdAt,
-				expiresAt: grant.expiresAt,
-				scope: grant.scope === "codes" ? "codes" : null,
+				expiresAt,
+				scope: grant.scope === "full" ? null : grant.scope,
 				recipients: grant.recipients ? JSON.stringify(grant.recipients) : null,
+				mailboxId: grant.scope === "draft-replies" ? grant.mailboxId : null,
 			})
 			.run();
 		const info: AgentKeyInfo = {
@@ -456,9 +498,8 @@ export function agentMembers({ db }: { db: Database }) {
 			start: key.start,
 			createdAt: createdAt.getTime(),
 			lastUsedAt: null,
-			expiresAt: grant.expiresAt?.getTime() ?? null,
-			scope: grant.scope,
-			recipients: grant.recipients,
+			...keyGrantInfo,
+			expiresAt: expiresAt?.getTime() ?? null,
 		};
 		return { info, secret: key.secret };
 	}
@@ -487,6 +528,7 @@ export function agentMembers({ db }: { db: Database }) {
 					expiresAt: { type: "date", required: false },
 					scope: { type: "string", required: false },
 					recipients: { type: "string", required: false },
+					mailboxId: { type: "string", required: false },
 				},
 			},
 		},
@@ -527,6 +569,7 @@ export function agentMembers({ db }: { db: Database }) {
 								expiresAt: agentKey.expiresAt,
 								scope: agentKey.scope,
 								recipients: agentKey.recipients,
+								mailboxId: agentKey.mailboxId,
 							},
 							pausedAt: agentPause.pausedAt,
 							pausedBy: pauser.name,
@@ -585,17 +628,15 @@ export function agentMembers({ db }: { db: Database }) {
 						};
 						agents.set(row.id, agent);
 						if (row.key) {
+							const grant = storedGrant(row.key.scope, row.key.recipients, row.key.mailboxId);
+							if (!grant) continue;
 							agent.keys.push({
 								id: row.key.id,
 								start: row.key.start,
 								createdAt: row.key.createdAt.getTime(),
 								lastUsedAt: row.key.lastUsedAt?.getTime() ?? null,
 								expiresAt: row.key.expiresAt?.getTime() ?? null,
-								scope: row.key.scope === "codes" ? "codes" : "full",
-								recipients: (() => {
-									const recipients = readRecipients(row.key.recipients);
-									return recipients === "invalid" ? null : recipients;
-								})(),
+								...grant,
 							});
 						}
 					}
@@ -613,6 +654,7 @@ export function agentMembers({ db }: { db: Database }) {
 						expiresAt: keyExpiry.optional(),
 						scope: keyScope.optional(),
 						recipients: keyRecipients.optional(),
+						mailboxId: id.optional(),
 					}),
 					// A key reads mail until it is revoked, even after the session that made it is gone,
 					// so making one takes a recent sign-in: a stolen cookie can't leave a key behind.
@@ -621,6 +663,7 @@ export function agentMembers({ db }: { db: Database }) {
 				async (ctx) => {
 					const { organizationId, name } = ctx.body;
 					await requireAdmin(organizationId, ctx.context.session.user.id);
+					const grant = await checkedGrant(organizationId, ctx.body);
 					const existing = await db
 						.select({ n: count() })
 						.from(member)
@@ -664,7 +707,7 @@ export function agentMembers({ db }: { db: Database }) {
 							updatedAt: now,
 						}),
 					]);
-					const key = await insertKey(agentId, organizationId, keyGrant(ctx.body));
+					const key = await insertKey(agentId, organizationId, grant);
 					// Together, so the log keeps them in this order.
 					const by = { userId: ctx.context.session.user.id };
 					const note = { workspaceId: organizationId, agentMemberId: memberId, by };
@@ -892,6 +935,7 @@ export function agentMembers({ db }: { db: Database }) {
 						expiresAt: keyExpiry.optional(),
 						scope: keyScope.optional(),
 						recipients: keyRecipients.optional(),
+						mailboxId: id.optional(),
 					}),
 					use: [freshSessionMiddleware],
 				},
@@ -907,7 +951,8 @@ export function agentMembers({ db }: { db: Database }) {
 							message: `An agent can have ${MAX_KEYS_PER_AGENT} keys. Revoke one first.`,
 						});
 					}
-					const key = await insertKey(agent.id, agent.organizationId, keyGrant(ctx.body));
+					const grant = await checkedGrant(agent.organizationId, ctx.body);
+					const key = await insertKey(agent.id, agent.organizationId, grant);
 					await noteChange(agent, ctx.context.session.user.id, "key.made", {
 						targetId: key.info.id,
 						detail: key.info.start,

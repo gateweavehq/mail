@@ -21,6 +21,8 @@ export interface Caller {
 	membership: Membership;
 	/** Whether it asks with an agent's key, rather than as someone signed in. */
 	keyed: boolean;
+	/** Present only for the agent API paths that accept draft-replies credentials. */
+	draftReplies?: { keyId: string; mailboxId: string };
 }
 
 /**
@@ -44,6 +46,7 @@ export function bearsKey(headers: Headers): boolean {
 /** Server-internal permission for the agent API's scoped verification path; never request input. */
 export interface InternalKeyAccess {
 	permitCodesOnly?: boolean;
+	permitDraftReplies?: boolean;
 }
 
 export async function currentCaller(
@@ -62,6 +65,15 @@ export async function currentCaller(
 	// scoped internal access may admit one, and only for its verification path.
 	if (!agent || "paused" in agent || "expired" in agent || agent.slug !== slug) return null;
 	if (agent.scope === "codes" && internal.permitCodesOnly !== true) return null;
+	if (agent.scope === "draft-replies" && internal.permitDraftReplies !== true) return null;
 	const membership = await findMembership(db, slug, agent.userId);
-	return membership && { userId: agent.userId, membership, keyed: true };
+	if (!membership) return null;
+	return {
+		userId: agent.userId,
+		membership,
+		keyed: true,
+		...(agent.scope === "draft-replies" && {
+			draftReplies: { keyId: agent.keyId, mailboxId: agent.mailboxId },
+		}),
+	};
 }

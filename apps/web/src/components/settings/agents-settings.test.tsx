@@ -20,4 +20,16 @@ describe("agent key details", () => {
 		expect(html).toContain("Expires");
 		expect(html).toContain("Codes only for person@example.com");
 	});
+
+	it("labels a mailbox-pinned key as draft replies only", () => {
+		const keyItem: AgentKeyInfo = {
+			...key,
+			scope: "draft-replies",
+			recipients: null,
+			mailboxId: "box",
+		};
+		const html = renderToStaticMarkup(createElement(AgentKeyDetails, { keyItem }));
+		expect(html).toContain("Draft replies only");
+		expect(html).not.toContain("Full access");
+	});
 });

@@ -57,7 +57,7 @@ import { sendableHtml } from "./html";
 import { mailboxStub } from "./index";
 import { newOwnId } from "./own-id";
 import { decoded } from "./people";
-import { openMailbox, otherGrantedMailboxes } from "./read";
+import { openMailbox, otherGrantedMailboxes, readMessage } from "./read";
 import { rawMail, SealError } from "./sealed";
 import { envelopeAddresses, replySender, senderAddresses } from "./senders";
 import { textOfHtml } from "./text";
@@ -174,6 +174,7 @@ const recipientsOf = (row: { envelopeTo: string }) =>
 		.filter(Boolean);
 
 export type AgentReply = "sent" | { proved: boolean; senderDomain: string | null };
+export type ReplySuggestion = { messageId: string; text: string; draftId: string };
 
 /**
  * Sends from a mailbox, tries again, approves or discards, for
@@ -192,6 +193,7 @@ export async function outboxAnswer(
 	given?: unknown,
 	// Only the reply operation supplies this, after reading the targets from the stored message.
 	reply?: AgentReply,
+	suggestion?: ReplySuggestion,
 ): Promise<Response> {
 	// A key decides alone, as `currentCaller` has it, and no browser sends one by itself. A
 	// session's cookie comes along wherever a request is from, so then ask where that is.
@@ -199,10 +201,31 @@ export async function outboxAnswer(
 	if (!keyed && request.headers.get("origin") !== appOrigin()) {
 		return refuse("Not allowed from there", 403);
 	}
-	const box = await openMailbox(slug, mailboxId, { people: !keyed });
+	const box = await openMailbox(slug, mailboxId, {
+		people: !keyed,
+		internal: { permitDraftReplies: suggestion !== undefined },
+	});
 	if (!box) return refuse("Not found", 404);
 	let body: unknown = given ?? null;
-	if (given === undefined) {
+	if (suggestion) {
+		if (!box.member.draftReplies) return refuse("A draft-replies key is required.", 403);
+		const inbound = await readMessage(box, suggestion.messageId, undefined, null);
+		if (!inbound) return refuse("No such incoming message in this mailbox.", 404);
+		if (inbound.reply.to.length === 0) return refuse("The message names nobody to answer.", 409);
+		body = {
+			action: "send",
+			to: inbound.reply.to,
+			subject: inbound.reply.subject,
+			text: suggestion.text,
+			replyTo: inbound.id,
+			from: inbound.reply.from,
+			draft: suggestion.draftId,
+		};
+		reply = {
+			proved: inbound.verifiedDomain !== null,
+			senderDomain: inbound.reply.senderDomain ?? null,
+		};
+	} else if (given === undefined) {
 		// Read only so far, whatever the request says its length is, as files make a send large.
 		const read = await readUpTo(request.body, MAX_SEND_BODY);
 		if (!read) return refuse(TOO_LARGE, 413);
@@ -222,7 +245,7 @@ export async function outboxAnswer(
 	if (agent && action.action !== "send") {
 		return refuse("An agent only sends. People approve, send again and discard.", 403);
 	}
-	if (agent && !box.agentMaySend) {
+	if (agent && !box.agentMaySend && suggestion === undefined) {
 		return refuse("This agent may read this mailbox but not send from it.", 403);
 	}
 
@@ -319,7 +342,11 @@ export async function outboxAnswer(
 			: refuse("This mailbox has no address on a proved domain to send from.", 409);
 	}
 	// A draft sent before, as when its answer was lost, is what became of it, and counts once.
-	const earlier = await box.stub.drafted(action.draft);
+	// Scope suggestion ids apart from normal drafts and from other credentials or inbound messages.
+	const draft = box.member.draftReplies
+		? `draft-replies:${box.member.draftReplies.keyId}:${action.replyTo}:${action.draft.toLowerCase()}`
+		: action.draft;
+	const earlier = await box.stub.drafted(draft);
 	if (earlier) return sentAnswer(earlier);
 	// Made before anything is counted, so that should it fail, nothing is used up.
 	const ownMessageId = await newOwnId(env.BETTER_AUTH_SECRET, box.id, sender);
@@ -369,7 +396,8 @@ export async function outboxAnswer(
 			return refuse("This agent isn't let send mail. An owner or admin can change that.", 403);
 		}
 		const received = reply === "sent" ? undefined : reply;
-		if (received?.proved && policy.approval !== "never") {
+		const approval = suggestion ? "always" : policy.approval;
+		if (received?.proved && approval !== "never") {
 			action.cc = [];
 			recipients = [...action.to];
 			lower = recipients.map((address) => address.toLowerCase());
@@ -379,7 +407,7 @@ export async function outboxAnswer(
 		if (
 			keepSentTargets &&
 			!policy.anyRecipient &&
-			policy.approval === "never" &&
+			approval === "never" &&
 			answering.sentAuthor !== memberId
 		) {
 			const author =
@@ -394,14 +422,11 @@ export async function outboxAnswer(
 		if (
 			!policy.anyRecipient &&
 			!keepSentTargets &&
-			(policy.approval === "never" || received?.proved === false)
+			(approval === "never" || received?.proved === false)
 		) {
 			// On unproved mail with a single From, the reply's To is that sender.
 			let targets = lower;
-			if (
-				received &&
-				(policy.approval !== "never" || (!received.proved && received.senderDomain))
-			) {
+			if (received && (approval !== "never" || (!received.proved && received.senderDomain))) {
 				targets = action.cc.map((address) => address.toLowerCase());
 			} else if (received?.proved && received.senderDomain) {
 				const domain = `@${received.senderDomain}`;
@@ -442,11 +467,11 @@ export async function outboxAnswer(
 		if (!counted.allowed) return tooMany(counted.retryAfter, "This agent has written");
 		const refused = await checkList();
 		if (refused) return refused;
-		hold = waitsForApproval(policy, recipients);
+		hold = suggestion !== undefined || waitsForApproval(policy, recipients);
 		// Mail that stays inside its own workspace reaches nobody outside, so it waits for no one,
 		// unless its policy is from before that was so. Asked once the day has counted it, so that a
 		// key learns nothing of the directory for free, and only of mail that would wait.
-		if (hold && !policy.insideWaits) {
+		if (hold && suggestion === undefined && !policy.insideWaits) {
 			const from = { address: sender, mailboxId: box.id, workspaceId };
 			try {
 				const lookUp = dnsLookup(env.DNS_RESOLVER_URL || DEFAULT_DNS_RESOLVER);
@@ -507,7 +532,7 @@ export async function outboxAnswer(
 		request: sendRequest(message),
 		files: inCopyOrder(files.files).map(({ content: _content, ...file }) => file),
 		provider,
-		draft: action.draft,
+		draft,
 		hold,
 		context,
 	});

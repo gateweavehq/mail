@@ -943,7 +943,7 @@ export interface MailMethods {
 	/**
 	 * Reply.
 	 *
-	 * Answers a message in its thread, from the address the message came to or from, or when that address has expired, from the mailbox's first available address. A reply to proved mail follows Reply-To. For unproved mail it goes to From and keeps only permitted Cc addresses. You can send text or HTML, with files if you like. Goes on its own or waits for approval as send_email does.
+	 * Answers a message in its thread, from the address the message came to or from, or when that address has expired, from the mailbox's first available address. A reply to proved mail follows Reply-To. For unproved mail it goes to From and keeps only permitted Cc addresses. You can send text or HTML, with files if you like. Goes on its own or waits for approval as send_email does. A draft-replies key requires text and a stable draftId for an incoming message in its pinned mailbox. Mail derives the To from the stored message, omits Cc, and always holds the suggestion for a person to approve.
 	 *
 	 * `POST /mailboxes/{mailbox}/messages/{messageId}/reply`, as the MCP tool `reply`.
 	 */

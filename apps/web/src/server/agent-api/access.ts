@@ -21,13 +21,13 @@ import { appOrigin } from "../origin";
 import { allowAgentWait } from "../rate-limit";
 import type { Asker, Refused } from "../webhooks";
 import { webhooksStub } from "../webhooks";
-import { AGENT_KEY_EXPIRED, CODES_ONLY, type KeyGrantInfo } from "./key-grant";
+import { AGENT_KEY_EXPIRED, CODES_ONLY, DRAFT_REPLIES_ONLY, type KeyGrantInfo } from "./key-grant";
 import { type AgentWebhookPatch, type Answer, ApiError, type MailAccess } from "./mail-access";
 
 /** What an agent is told when its key no longer works. */
 const REVOKED = "That agent key doesn't work: it was revoked, or its agent deleted.";
 
-export { AGENT_KEY_EXPIRED, CODES_ONLY, type KeyGrantInfo, keyAllows } from "./key-grant";
+export { AGENT_KEY_EXPIRED, type KeyGrantInfo, keyRefusal } from "./key-grant";
 
 /** Why a request has no agent to act for: no key at all, one that doesn't work, or a paused one. */
 export type NoAgent =
@@ -48,13 +48,8 @@ export async function agentOfRequest(
 	if (!agent) return { hadKey: true, paused: false };
 	if ("expired" in agent) return { hadKey: true, expired: true };
 	if ("paused" in agent) return { hadKey: true, paused: true };
-	return {
-		key,
-		userId: agent.userId,
-		slug: agent.slug,
-		scope: agent.scope,
-		recipients: agent.recipients,
-	};
+	const { keyId: _keyId, workspaceId: _workspaceId, ...verified } = agent;
+	return { key, ...verified };
 }
 
 /** What a request without an agent to act for is told, and with which status. */
@@ -91,6 +86,8 @@ export function accessFor(
 	key: string,
 	grant: KeyGrantInfo = { scope: "full", recipients: null },
 ): MailAccess {
+	const draftOnly = grant.scope === "draft-replies";
+	const internal = { permitCodesOnly: grant.scope === "codes", permitDraftReplies: draftOnly };
 	/**
 	 * Whether the agent was paused since the request began. A route finds no caller then, as for a
 	 * key revoked, so this tells the agent which it was: a paused one keeps its key.
@@ -100,9 +97,7 @@ export function accessFor(
 		return agent !== null && "paused" in agent;
 	};
 	const caller = async () => {
-		const found = await currentCaller(slug, {
-			permitCodesOnly: grant.scope === "codes",
-		});
+		const found = await currentCaller(slug, internal);
 		if (!found) {
 			if (await pausedSince()) throw new ApiError(AGENT_PAUSED, 403);
 			// Revoked since the request began, or its agent removed.
@@ -170,7 +165,6 @@ export function accessFor(
 		};
 	};
 
-	const internal = { permitCodesOnly: grant.scope === "codes" };
 	const access: MailAccess = {
 		keyRecipients() {
 			return grant.recipients;
@@ -188,17 +182,19 @@ export function accessFor(
 					.all(),
 			]);
 			const sends = new Set(grants.filter((grant) => grant.send).map((grant) => grant.mailboxId));
-			return directory.mailboxes.map((box) => ({
-				id: box.id,
-				name: box.name,
-				addresses: box.addresses
-					.filter(
-						(address) =>
-							address.domainProved && (address.expiresAt === null || address.expiresAt > now),
-					)
-					.map(({ id, address, expiresAt }) => ({ id, address, expiresAt })),
-				maySend: sends.has(box.id),
-			}));
+			return directory.mailboxes
+				.filter((box) => !draftOnly || box.id === grant.mailboxId)
+				.map((box) => ({
+					id: box.id,
+					name: box.name,
+					addresses: box.addresses
+						.filter(
+							(address) =>
+								address.domainProved && (address.expiresAt === null || address.expiresAt > now),
+						)
+						.map(({ id, address, expiresAt }) => ({ id, address, expiresAt })),
+					maySend: !draftOnly && sends.has(box.id),
+				}));
 		},
 		async policies() {
 			const { memberId, workspaceId } = await caller();
@@ -280,15 +276,15 @@ export function accessFor(
 			return audienceStub(workspaceId).find(name, version);
 		},
 	};
-	if (grant.scope !== "codes") return access;
+	if (grant.scope === "full") return access;
 	const blocked = async (): Promise<never> => {
-		throw new ApiError(CODES_ONLY, 403);
+		throw new ApiError(draftOnly ? DRAFT_REPLIES_ONLY : CODES_ONLY, 403);
 	};
 	// Only the verification path remains: mailbox selection, bounded waiting, message metadata,
 	// and opening the matched message for its code. Everything that reads or writes more is blocked
 	// inside the access layer too, not only by REST or MCP dispatch; those generic reads also keep
 	// the key's default, refused authorization rather than the internal verification permission.
-	return {
+	const restricted = {
 		...access,
 		policies: blocked,
 		threads: blocked,
@@ -305,6 +301,26 @@ export function accessFor(
 		testWebhook: blocked,
 		templates: blocked,
 		template: blocked,
+	};
+	if (!draftOnly) return restricted;
+	return {
+		...restricted,
+		startWait: blocked,
+		verificationMessages: blocked,
+		verificationMessage: blocked,
+		message: async (mailboxId, messageId, reading) =>
+			unlessPaused(await openMessage(slug, mailboxId, messageId, reading, internal)),
+		suggestReply: (mailboxId, messageId, text, draftId) =>
+			ask(
+				mailboxPath(mailboxId, "outbox"),
+				(request) =>
+					outboxAnswer(request, slug, mailboxId, undefined, undefined, {
+						messageId,
+						text,
+						draftId,
+					}),
+				{},
+			),
 	};
 }
 

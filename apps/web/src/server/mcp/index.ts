@@ -1,6 +1,12 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { MAX_SEND_BODY } from "../../lib/outbox";
-import { accessFor, agentOfRequest, type NoAgent, noAgentAnswer } from "../agent-api/access";
+import {
+	accessFor,
+	agentOfRequest,
+	type KeyGrantInfo,
+	type NoAgent,
+	noAgentAnswer,
+} from "../agent-api/access";
 import { createMailServer } from "./tools";
 
 /**
@@ -14,13 +20,14 @@ import { createMailServer } from "./tools";
 export async function handleMcpRequest(request: Request): Promise<Response> {
 	const agent = await agentOfRequest(request);
 	if (!("key" in agent)) return unauthorized(agent);
+	const { key, userId, slug, ...grant } = agent;
 	return mcpHandler.fetch(request, {
 		authInfo: {
-			token: agent.key,
+			token: key,
 			// One id per agent, whichever key it uses.
-			clientId: `agent:${agent.userId}`,
+			clientId: `agent:${userId}`,
 			scopes: [],
-			extra: { slug: agent.slug, scope: agent.scope, recipients: agent.recipients },
+			extra: { slug, grant },
 		},
 	});
 }
@@ -28,18 +35,12 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
 const mcpHandler = createMcpHandler(
 	({ authInfo }) => {
 		const slug = authInfo?.extra?.slug;
+		const grant = authInfo?.extra?.grant as KeyGrantInfo | undefined;
 		// `handleMcpRequest` only lets a found key through, and always names its workspace.
-		if (typeof slug !== "string" || !authInfo?.token) {
+		if (typeof slug !== "string" || !authInfo?.token || !grant) {
 			throw new Error("MCP request without a verified key");
 		}
-		const scope = authInfo.extra?.scope === "codes" ? "codes" : "full";
-		const recipients = Array.isArray(authInfo.extra?.recipients)
-			? authInfo.extra.recipients.filter((one): one is string => typeof one === "string")
-			: null;
-		return createMailServer(accessFor(slug, authInfo.token, { scope, recipients }), {
-			scope,
-			recipients,
-		});
+		return createMailServer(accessFor(slug, authInfo.token, grant), grant);
 	},
 	// A message's files come in its call, in Base64; every tool's input bounds the rest.
 	{ maxRequestBodySize: MAX_SEND_BODY },

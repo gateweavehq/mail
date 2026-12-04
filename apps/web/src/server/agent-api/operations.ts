@@ -647,7 +647,7 @@ const reply = operation({
 	name: "reply",
 	title: "Reply",
 	description:
-		"Answers a message in its thread, from the address the message came to or from, or when that address has expired, from the mailbox's first available address. A reply to proved mail follows Reply-To. For unproved mail it goes to From and keeps only permitted Cc addresses. You can send text or HTML, with files if you like. Goes on its own or waits for approval as send_email does.",
+		"Answers a message in its thread, from the address the message came to or from, or when that address has expired, from the mailbox's first available address. A reply to proved mail follows Reply-To. For unproved mail it goes to From and keeps only permitted Cc addresses. You can send text or HTML, with files if you like. Goes on its own or waits for approval as send_email does. A draft-replies key requires text and a stable draftId for an incoming message in its pinned mailbox. Mail derives the To from the stored message, omits Cc, and always holds the suggestion for a person to approve.",
 	input: z.object({
 		mailbox: mailboxInput,
 		messageId: idInput,
@@ -664,6 +664,18 @@ const reply = operation({
 	maxBody: MAX_SEND_BODY,
 	async run(access, { mailbox, messageId, text, html, attachments, draftId, context }) {
 		const box = await findMailbox(access, mailbox);
+		if (access.suggestReply) {
+			if (
+				!text ||
+				html !== undefined ||
+				attachments !== undefined ||
+				!draftId ||
+				context !== undefined
+			) {
+				throw new ApiError("A reply suggestion needs plain text and a stable draftId.", 400);
+			}
+			return sent(await access.suggestReply(box.id, messageId, text, draftId));
+		}
 		// Opened for whom to answer, which the agent isn't given: what it sends is what it did.
 		const message = await access.message(box.id, messageId, null);
 		if (!message) throw new ApiError("No such message in this mailbox.", 404);

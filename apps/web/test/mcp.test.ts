@@ -538,6 +538,123 @@ describe("an agent's MCP server", () => {
 		await mcp.close();
 	});
 
+	it("holds a pinned draft reply even when ordinary replies to the workspace would send", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space);
+		await directory(space.slug, {
+			action: "set-mailbox-access",
+			mailboxId: space.billing.id,
+			everyone: false,
+			memberIds: [agent.memberId],
+			senderIds: [agent.memberId],
+		});
+		const grant = { agentId: agent.id, scope: "draft-replies" };
+		expect((await auth("/agents/create-key", grant)).status).toBe(400);
+		expect((await auth("/agents/create-key", { ...grant, mailboxId: "missing" })).status).toBe(404);
+		const issued = await auth("/agents/create-key", { ...grant, mailboxId: space.signUps.id });
+		expect(issued.status).toBe(200);
+		const { secret, key: info } = (await issued.json()) as { secret: string; key: unknown };
+		expect(info).toMatchObject({ scope: "draft-replies", mailboxId: space.signUps.id });
+		const full = await connect(agent.key);
+		const drafts = await connect(secret);
+		expect((await drafts.listTools()).tools.map(({ name }) => name).sort()).toEqual([
+			"read_email",
+			"reply",
+		]);
+
+		await arrive(space.signUps.address, {
+			from: space.billing.address,
+			subject: "Internal question",
+		});
+		await arrive(space.billing.address, { subject: "Other mailbox" });
+		const messageIn = (mailbox: string) =>
+			ok<{ message: Opened }>(full, "wait_for_email", { mailbox, timeoutSeconds: 0 });
+		const { message } = await messageIn(space.signUps.id);
+		const other = (await messageIn(space.billing.id)).message;
+		const rest = (path: string, body?: unknown) =>
+			mail.fetch(`${origin}/api/v1${path}`, {
+				method: body === undefined ? "GET" : "POST",
+				headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
+				...(body === undefined ? {} : { body: JSON.stringify(body) }),
+			});
+		const path = `/mailboxes/${space.signUps.id}/messages/${message.id}`;
+		const otherPath = `/mailboxes/${space.billing.id}/messages/${other.id}`;
+		expect((await rest(path)).status).toBe(200);
+		expect((await rest(otherPath)).status).toBe(404);
+		expect(
+			await refused(drafts, "read_email", { mailbox: space.billing.id, messageId: other.id }),
+		).toMatch(/mailbox/i);
+		const text = "Yes, we can do that.";
+		const draftId = crypto.randomUUID();
+		expect((await rest(`${path}/reply`, { text })).status).toBe(400);
+		expect((await rest(`${otherPath}/reply`, { text, draftId })).status).toBe(404);
+		expect((await rest(`/mailboxes/${space.signUps.id}/messages`, { text })).status).toBe(403);
+		expect((await rest("/webhooks", { url: "https://sink.example.test/" })).status).toBe(403);
+		const before = (await mail.emails()).length;
+		const held = await rest(`${path}/reply`, { text, draftId, to: ["elsewhere@example.test"] });
+		expect(held.status).toBe(200);
+		const suggestion = (await held.json()) as { id: string; threadId: string; state: string };
+		expect(suggestion).toMatchObject({ threadId: message.threadId, state: "held" });
+		const updated = await auth("/agents/set-policy", {
+			agentId: agent.id,
+			sendPerDay: 20,
+			allowed: [],
+			approval: "never",
+			anyRecipient: true,
+		});
+		expect(updated.status).toBe(200);
+		expect(
+			await ok(drafts, "reply", {
+				mailbox: space.signUps.id,
+				messageId: message.id,
+				text,
+				draftId,
+			}),
+		).toMatchObject(suggestion);
+		const newSuggestion = await ok<{ id: string; state: string }>(drafts, "reply", {
+			mailbox: space.signUps.id,
+			messageId: message.id,
+			text,
+			draftId: crypto.randomUUID(),
+		});
+		expect(newSuggestion.state).toBe("held");
+		expect(newSuggestion.id).not.toBe(suggestion.id);
+		const sentPath = `/mailboxes/${space.signUps.id}/messages/${suggestion.id}`;
+		expect((await rest(sentPath)).status).toBe(404);
+		expect((await rest(`${sentPath}/reply`, { text, draftId })).status).toBe(404);
+		expect(
+			await ok(full, "read_email", { mailbox: space.signUps.id, messageId: suggestion.id }),
+		).toMatchObject({ message: { to: [{ address: space.billing.address }] } });
+		const approval = await mail.fetch(
+			`${origin}/api/mail/${space.slug}/${space.signUps.id}/outbox`,
+			{
+				method: "POST",
+				headers: {
+					...owner.headers,
+					origin,
+					authorization: `Bearer ${secret}`,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ action: "approve", message: suggestion.id }),
+			},
+		);
+		expect(approval.status).toBe(404);
+		expect((await messageIn(space.billing.id)).message.id).toBe(other.id);
+		await arrive(space.signUps.address, { subject: "External question" });
+		const external = (await messageIn(space.signUps.id)).message;
+		expect(
+			await ok(drafts, "reply", {
+				mailbox: space.signUps.id,
+				messageId: external.id,
+				text,
+				draftId: crypto.randomUUID(),
+			}),
+		).toMatchObject({ state: "held" });
+		expect(await mail.emails()).toHaveLength(before);
+		await drafts.close();
+		await full.close();
+	});
+
 	it("enforces key expiry, codes-only scope and bound recipients", async () => {
 		const space = await workspace();
 		const to = space.signUps.address;
