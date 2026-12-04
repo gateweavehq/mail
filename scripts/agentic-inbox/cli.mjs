@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createReadStream } from "node:fs";
 import { browserRead, cdpEndpoint, sourceOrigin } from "./browser.mjs";
+import { browserDestination, importArchive } from "./destination.mjs";
 import {
 	encryptArchive,
 	MAX_ENVELOPE_BYTES,
@@ -51,6 +52,31 @@ async function main() {
 		process.stdout.write(`${JSON.stringify({ state: "verified", ...counts })}\n`);
 		return;
 	}
+	if (command === "plan-import" || command === "apply-import") {
+		exactKeys(opts, ["--origin", "--cdp", "--input", "--private-key", "--target"]);
+		const origin = sourceOrigin(opts.get("--origin"));
+		cdpEndpoint(opts.get("--cdp"));
+		const [envelope, privatePem, target] = await Promise.all([
+			readInput(opts.get("--input"), MAX_ENVELOPE_BYTES),
+			readInput(opts.get("--private-key"), 64 * 1024),
+			readInput(opts.get("--target"), 1024 * 1024),
+		]);
+		const targetManifest = JSON.parse(target);
+		const browser = await browserDestination(origin, opts.get("--cdp"), targetManifest);
+		try {
+			const result = await importArchive(
+				browser.request,
+				JSON.parse(envelope),
+				privatePem,
+				targetManifest,
+				command === "apply-import",
+			);
+			process.stdout.write(`${JSON.stringify(result)}\n`);
+		} finally {
+			browser.close();
+		}
+		return;
+	}
 	if (command !== "preflight" && command !== "export") throw new ExportError("OPTIONS_INVALID");
 	const keys = ["--origin", "--manifest", "--cdp"];
 	if (command === "export") keys.push("--public-key", "--output");
@@ -80,6 +106,6 @@ async function main() {
 }
 main().catch((error) => {
 	const code = error instanceof ExportError ? error.code : "FAILED";
-	process.stderr.write(`${JSON.stringify({ state: "failed", code })}\n`);
+	process.stderr.write(`${JSON.stringify({ state: "failed", code, ...(error?.receipt ?? {}) })}\n`);
 	process.exitCode = 1;
 });

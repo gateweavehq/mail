@@ -115,7 +115,7 @@ export async function fetchPage(origin, path, mode, maxBytes) {
 	}
 }
 
-export async function browserRead(originInput, endpointInput) {
+export async function browserSession(originInput, endpointInput) {
 	const origin = sourceOrigin(originInput);
 	const endpoint = cdpEndpoint(endpointInput);
 	let tabs;
@@ -191,6 +191,17 @@ export async function browserRead(originInput, endpointInput) {
 			);
 		});
 	return {
+		evaluate,
+		close() {
+			socket.close();
+		},
+	};
+}
+
+export async function browserRead(originInput, endpointInput) {
+	const origin = sourceOrigin(originInput);
+	const session = await browserSession(origin, endpointInput);
+	return {
 		async read(path, mode) {
 			if (!sourcePath.test(path.split("?")[0]) || !["json", "bytes"].includes(mode))
 				fail("PATH_INVALID");
@@ -198,7 +209,7 @@ export async function browserRead(originInput, endpointInput) {
 				JSON.stringify(value),
 			);
 			const expression = `(${fetchPage.toString()})(${args.join(",")})`;
-			const result = await evaluate(expression);
+			const result = await session.evaluate(expression);
 			if (!result.ok || !Array.isArray(result.chunks)) fail("SOURCE_READ_FAILED");
 			const bytes = Buffer.concat(result.chunks.map((chunk) => Buffer.from(chunk, "base64")));
 			if (bytes.length > MAX_SOURCE_RESPONSE_BYTES) fail("SIZE_LIMIT");
@@ -210,7 +221,7 @@ export async function browserRead(originInput, endpointInput) {
 			}
 		},
 		close() {
-			socket.close();
+			session.close();
 		},
 	};
 }
