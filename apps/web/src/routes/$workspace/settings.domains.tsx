@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useHydrated, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { LiveButton } from "#/components/live-button";
 import { ResendKey, type ResendKeyState } from "#/components/settings/resend-key";
@@ -10,7 +10,7 @@ import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { authClient } from "#/lib/auth-client";
-import { formatDateTime, formatRelative } from "#/lib/dates";
+import { formatDateTime, formatInZone, formatRelative } from "#/lib/dates";
 import {
 	changeDirectory,
 	type DirectoryDomain,
@@ -22,12 +22,16 @@ import { type ReceivesWith, receivingTrouble, type SendsWith } from "#/lib/provi
 
 export const Route = createFileRoute("/$workspace/settings/domains")({
 	head: () => ({ meta: [{ title: "Domains · Gateweave Mail" }] }),
-	loader: ({ params }) => getDirectory({ data: params.workspace }),
+	loader: async ({ params }) => {
+		const directory = await getDirectory({ data: params.workspace });
+		return directory && { ...directory, observedAt: Date.now() };
+	},
 	component: DomainsPage,
 });
 
 function DomainsPage() {
 	const data = Route.useLoaderData();
+	const hydrated = useHydrated();
 	const admin = isAdminRole(useMyRole());
 	const { id: organizationId, slug } = useWorkspace();
 	const router = useRouter();
@@ -49,6 +53,9 @@ function DomainsPage() {
 			<Notice title="Domains unavailable">You are no longer a member of this workspace.</Notice>
 		);
 	}
+
+	const now = hydrated ? Date.now() : data.observedAt;
+	const formatAbsolute = hydrated ? formatDateTime : (time: number) => formatInZone(time, "UTC");
 
 	return (
 		<div className="space-y-8">
@@ -73,6 +80,7 @@ function DomainsPage() {
 						state={data.resendReceiving}
 						receiving={data.domains.some((domain) => domain.receivesWith === "resend")}
 						sending={data.domains.some((domain) => domain.sendsWith === "resend")}
+						formatAbsolute={formatAbsolute}
 					/>
 				)}
 				{data.domains.length > 0 && (
@@ -81,6 +89,7 @@ function DomainsPage() {
 							<DomainRow
 								key={domain.id}
 								domain={domain}
+								now={now}
 								admin={admin}
 								keyed={resend ? resend.key !== null : null}
 								webhookReady={data.resendReceiving?.ready === true}
@@ -272,10 +281,12 @@ function WebhookStatus({
 	state,
 	receiving,
 	sending,
+	formatAbsolute,
 }: {
 	state: ResendReceiving | null;
 	receiving: boolean;
 	sending: boolean;
+	formatAbsolute: (time: number) => string;
 }) {
 	const { slug } = useWorkspace();
 	const router = useRouter();
@@ -311,14 +322,14 @@ function WebhookStatus({
 			{state?.trouble && (
 				<p role="alert" className="text-destructive">
 					{receivingTrouble(state.trouble)}
-					{state.troubleAt !== null && ` (${formatDateTime(state.troubleAt)})`}
+					{state.troubleAt !== null && ` (${formatAbsolute(state.troubleAt)})`}
 				</p>
 			)}
 			<p className="text-muted-foreground">
 				{receiving &&
 					(state?.receivedAt == null
 						? "No mail has come through it yet. "
-						: `Mail last came through it ${formatDateTime(state.receivedAt)}. `)}
+						: `Mail last came through it ${formatAbsolute(state.receivedAt)}. `)}
 				Resend turns off a webhook whose deliveries keep failing; checking it turns it back on, and
 				makes it again if Resend no longer has it.
 			</p>
@@ -346,8 +357,8 @@ const SENDS_WITH_WORDS: Record<SendsWith, string> = {
 };
 
 /** What the last send through Email Service says of this domain, in one sentence. */
-function sendAttemptText(domain: DirectoryDomain): string {
-	const when = domain.sendAttemptAt === null ? "" : ` ${formatRelative(domain.sendAttemptAt)}`;
+function sendAttemptText(domain: DirectoryDomain, now: number): string {
+	const when = domain.sendAttemptAt === null ? "" : ` ${formatRelative(domain.sendAttemptAt, now)}`;
 	const code = domain.sendAttemptError ? ` (${domain.sendAttemptError})` : "";
 	switch (domain.sendAttemptState) {
 		case "succeeded":
@@ -365,11 +376,13 @@ function sendAttemptText(domain: DirectoryDomain): string {
 
 function DomainRow({
 	domain,
+	now,
 	admin,
 	keyed,
 	webhookReady,
 }: {
 	domain: DirectoryDomain;
+	now: number;
 	admin: boolean;
 	/** Whether the workspace has a Resend key, once the page knows. */
 	keyed: boolean | null;
@@ -529,12 +542,12 @@ function DomainRow({
 								: "text-muted-foreground"
 						}
 					>
-						{sendAttemptText(domain)}
+						{sendAttemptText(domain, now)}
 					</p>
 					<p className="text-muted-foreground">
 						{domain.eventsAt === null
 							? "No delivery events from Email Service yet. They come once whoever runs this deployment subscribes its queue to this domain, as the self-hosting guide shows, and something is sent."
-							: `Email Service's delivery events last came ${formatRelative(domain.eventsAt)}.`}
+							: `Email Service's delivery events last came ${formatRelative(domain.eventsAt, now)}.`}
 					</p>
 				</div>
 			)}
@@ -546,7 +559,7 @@ function DomainRow({
 					<p className="text-sm text-muted-foreground">
 						{domain.eventsAt === null
 							? "No delivery events from Resend yet. They come through the workspace's webhook once something is sent."
-							: `Resend's delivery events last came ${formatRelative(domain.eventsAt)}.`}
+							: `Resend's delivery events last came ${formatRelative(domain.eventsAt, now)}.`}
 					</p>
 				)}
 			{admin && domain.sendsWith === "resend" && keyed === false && (
