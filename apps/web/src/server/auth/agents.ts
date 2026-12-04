@@ -54,8 +54,11 @@ export const MAX_KEYS_PER_AGENT = 5;
 
 /** Mail's own prefix, so a key for another Gateweave product is never tried here. */
 export const KEY_PREFIX = "gwm_";
-const KEY_PATTERN = /^gwm_[A-Za-z0-9_-]{43}$/;
-/** How much of a key is kept to tell keys apart: the prefix and 8 characters, of 47. */
+// Releases before key grants accept exactly 43 characters after the prefix. Keep newly
+// constrained keys outside that shape so a rollback cannot accept them without their grants.
+const CONSTRAINED_KEY_SUFFIX = "_v2";
+const KEY_PATTERN = new RegExp(`^${KEY_PREFIX}[A-Za-z0-9_-]{43}(?:${CONSTRAINED_KEY_SUFFIX})?$`);
+/** How much of a key is kept to tell keys apart: the prefix and 8 random characters. */
 const KEY_START_LENGTH = 12;
 /** A key's last use is written at most this often, not on every call. */
 const LAST_USED_PRECISION_MS = 5 * 60 * 1000;
@@ -111,12 +114,13 @@ export function isAgentKey(token: string): boolean {
 }
 
 /** A new key: 256 random bits. Only its hash and its first characters are stored. */
-async function newKey() {
+async function newKey(constrained: boolean) {
 	const bytes = crypto.getRandomValues(new Uint8Array(32));
-	const secret = `${KEY_PREFIX}${btoa(String.fromCharCode(...bytes))
+	const payload = btoa(String.fromCharCode(...bytes))
 		.replace(/\+/g, "-")
 		.replace(/\//g, "_")
-		.replace(/=+$/, "")}`;
+		.replace(/=+$/, "");
+	const secret = `${KEY_PREFIX}${payload}${constrained ? CONSTRAINED_KEY_SUFFIX : ""}`;
 	return { secret, start: secret.slice(0, KEY_START_LENGTH), hash: await hashKey(secret) };
 }
 
@@ -476,7 +480,7 @@ export function agentMembers({ db }: { db: Database }) {
 		grant: ReturnType<typeof keyGrant> = keyGrant({}),
 	) {
 		const { expiresAt, ...keyGrantInfo } = grant;
-		const key = await newKey();
+		const key = await newKey(grant.scope !== "full" || expiresAt !== null);
 		const createdAt = new Date();
 		const keyId = crypto.randomUUID();
 		await db
