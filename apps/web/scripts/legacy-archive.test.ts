@@ -223,6 +223,21 @@ it("verifies attachment digests before storing a batch", (context) => {
 	}
 });
 
+it("rejects an incorrect attachment size even when the digest matches", (context) => {
+	const archive = new LegacyArchive(archiveFile(context), EVER);
+	try {
+		expect(() =>
+			archive.importSnapshot(EVER.target, {
+				...snapshot(),
+				attachments: [{ ...FILE, size: 3_000 }],
+			}),
+		).toThrow("Legacy attachment size mismatch");
+		expect(archive.readEmail(EVER.target, INCOMING.id)).toBeNull();
+	} finally {
+		archive.close();
+	}
+});
+
 it("refuses a SQLite file belonging to a different application", (context) => {
 	const path = archiveFile(context);
 	const db = new DatabaseSync(path);

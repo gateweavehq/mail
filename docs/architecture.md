@@ -1249,17 +1249,21 @@ Imports and reads also require the exact target. An eventual Mail integration mu
 scope through the directory and enforce Mail's ACL.
 
 A version 1 batch carries SQLite folder and message rows and separate attachment metadata,
-bytes and SHA-256 digests. It keeps dates, addresses, read and starred flags, bodies, raw header
-text, and original message and thread references. Inbox, Sent and Drafts preserve their recorded
-directions. Custom folders, archive, trash and spam retain their folder with unknown original
-direction. Sent-folder membership records legacy outgoing history. Provider delivery status
-remains unknown. Original MIME is unavailable, and legacy bodies can contain HTML or text.
+bytes and SHA-256 digests. The batch is refused when the supplied size or digest does not match
+the attachment bytes. Some legacy inbound attachments used the length of a string as their size,
+so a future exporter must reconcile any difference against the stored bytes. The archive keeps
+dates, addresses, read and starred flags, bodies, raw header text, and original message and thread
+references. It derives direction from the folder at capture time. Inbox maps to incoming, Sent to
+outgoing and Drafts to draft. Other folders retain their identity with direction marked unknown.
+Original direction and provider delivery status cannot be independently established from this
+classification. Original MIME is unavailable, and legacy bodies can contain HTML or text.
 
 Each import is transactional. Identical message identities replay without new rows and changes
 to a known identity stop the batch. Missing rows in a later batch leave the archive intact.
 The prototype accepts up to 500 folders, 500 messages, 1,000 attachments and 64 MiB of
-attachment bytes per batch. The SQLite file stores plaintext fixture data and never reaches the
-Worker's inbox, outbox, search, sending, or notification paths. A reviewed source exporter,
+attachment bytes per batch. Use generated fixtures only. The SQLite file is plaintext and must
+never receive real mail, attachments, exports or credentials. The rehearsal runs outside the
+Worker's inbox, outbox, search, sending, and notification paths. A reviewed source exporter,
 encrypted target ingest, and archive viewing and export remain separate work.
 
 Run the two-workspace synthetic rehearsal with

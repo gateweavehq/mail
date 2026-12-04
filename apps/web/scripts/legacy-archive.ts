@@ -144,6 +144,7 @@ export class LegacyArchive {
 		const seen = new Set<string>();
 		let bytesInBatch = 0;
 		for (const file of snapshot.attachments) {
+			if (file.size !== file.bytes.byteLength) throw new Error("Legacy attachment size mismatch");
 			bytesInBatch += file.bytes.byteLength;
 			if (bytesInBatch > MAX_BATCH_FILE_BYTES) throw new Error("Archive batch is too large");
 			if (!emailIds.has(file.email_id) || seen.has(file.id)) throw new ArchiveConflictError();
