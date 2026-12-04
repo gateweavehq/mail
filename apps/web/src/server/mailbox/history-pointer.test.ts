@@ -218,11 +218,16 @@ describe("history pointer", () => {
 		try {
 			expect(f.writes.schedule).toHaveBeenCalledOnce();
 			expect(f.writes.inFlight.has(candidate)).toBe(true);
+			const expiresAt = f.writes.schedule.mock.calls[0]?.[0];
+			expect(historyDue(f.storage, f.writes.inFlight)).toBe(expiresAt);
 			f.db.prepare("UPDATE history_pointer SET expires_at = 0 WHERE state = 'pending'").run();
 			const remove = vi.fn(async (_objects: string[]) => {});
 			await cleanHistory(f.storage, remove, f.writes.inFlight);
 			expect(remove).not.toHaveBeenCalled();
-			expect(historyDue(f.storage, f.writes.inFlight)).toBeNull();
+			expect(
+				f.db.prepare("SELECT state FROM history_pointer WHERE object = ?").get(candidate),
+			).toEqual({ state: "pending" });
+			expect(historyDue(f.storage, new Set())).toBe(0);
 		} finally {
 			finish.resolve();
 		}
@@ -238,6 +243,34 @@ describe("history pointer", () => {
 		);
 		expect(f.objects.has(candidate)).toBe(false);
 		expect(await historyBundle(f.storage, f.raw, place)).toEqual(bundle);
+	});
+
+	it("keeps a bounded retry for overdue pinned writes and honors earlier cleanup deadlines", () => {
+		const f = setup();
+		const now = 100_000;
+		const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+		try {
+			const insert = f.db.prepare(
+				"INSERT INTO history_pointer (object, size, seal, sha256, state, expires_at) VALUES (?, 1, 'seal', 'hash', 'pending', ?)",
+			);
+			const pins = new Set(["overdue", "future"]);
+			insert.run("overdue", now);
+			expect(historyDue(f.storage, pins)).toBe(now + 60_000);
+			clock.mockReturnValue(now + 60_000);
+			expect(historyDue(f.storage, pins)).toBe(now + 120_000);
+			clock.mockReturnValue(now);
+
+			insert.run("future", now + 30_000);
+			expect(historyDue(f.storage, pins)).toBe(now + 30_000);
+			insert.run("unpinned", now + 5_000);
+			expect(historyDue(f.storage, pins)).toBe(now + 5_000);
+			f.db
+				.prepare("UPDATE history_pointer SET expires_at = ? WHERE object = 'unpinned'")
+				.run(now - 1);
+			expect(historyDue(f.storage, pins)).toBe(now - 1);
+		} finally {
+			clock.mockRestore();
+		}
 	});
 
 	it("restores a cleanup claim after a late candidate write loses its original row", async () => {

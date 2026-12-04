@@ -50,6 +50,7 @@ type Row = HistoryRef & {
 };
 const columns = "object, size, seal, sha256, state, expires_at AS expiresAt";
 const GRACE_MS = 15 * 60 * 1000;
+const PINNED_RETRY_MS = 60_000;
 
 export function activeHistory(storage: MigratedStorage): Row | null {
 	return (
@@ -187,15 +188,21 @@ export async function publishHistory(
 }
 
 export function historyDue(storage: MigratedStorage, inFlight: ReadonlySet<string>): number | null {
-	return (
-		storage.sql
-			.exec<{ object: string; at: number }>(
-				"SELECT object, expires_at AS at FROM history_pointer WHERE state != 'active' ORDER BY expires_at LIMIT ?",
-				inFlight.size + 1,
-			)
-			.toArray()
-			.find(({ object }) => !inFlight.has(object))?.at ?? null
-	);
+	const now = Date.now();
+	// This includes the earliest unpinned deadline if there is one.
+	const rows = storage.sql
+		.exec<{ object: string; at: number }>(
+			"SELECT object, expires_at AS at FROM history_pointer WHERE state != 'active' AND expires_at IS NOT NULL ORDER BY expires_at LIMIT ?",
+			inFlight.size + 1,
+		)
+		.toArray();
+	let next: number | null = null;
+	for (const { object, at } of rows) {
+		// Keep a wake scheduled in case an in-flight write's isolate exits before its finally block.
+		const due = at <= now && inFlight.has(object) ? now + PINNED_RETRY_MS : at;
+		next = next === null ? due : Math.min(next, due);
+	}
+	return next;
 }
 
 /** Retired and abandoned candidates stay named in SQL until their R2 deletion succeeds. */
