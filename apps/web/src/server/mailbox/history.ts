@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { RawMail, RawRef } from "./sealed";
 
 export const MAX_HISTORY_BYTES = 8 * 1024 * 1024;
+const MAX_RECORDS = 500;
+const MAX_ATTACHMENTS = 1000;
 const KEY_PART = /^[A-Za-z0-9_-]+$/;
 const HASH = /^[0-9a-f]{64}$/;
 const VERSION_NAME =
@@ -37,7 +39,7 @@ const message = z.strictObject({
 	thread_id: nullable,
 	message_id: nullable,
 	raw_headers: nullable,
-	attachments: z.array(attachment).max(1000),
+	attachments: z.array(attachment).max(MAX_ATTACHMENTS),
 });
 const bundleSchema = z.strictObject({
 	version: z.literal(1),
@@ -46,8 +48,8 @@ const bundleSchema = z.strictObject({
 		system: z.literal("cloudflare-agentic-inbox"),
 		address: z.email().max(320),
 	}),
-	folders: z.array(z.strictObject({ id: opaque, name: opaque })).max(500),
-	messages: z.array(message).max(500),
+	folders: z.array(z.strictObject({ id: opaque, name: opaque })).max(MAX_RECORDS),
+	messages: z.array(message).max(MAX_RECORDS),
 });
 
 export type HistoryBundle = z.infer<typeof bundleSchema>;
@@ -91,6 +93,48 @@ async function hash(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 	return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** Bounds parser allocations even when invalid arrays contain very small values. */
+function checkJsonShape(text: string): void {
+	let depth = 0;
+	let tokens = 0;
+	let quoted = false;
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index];
+		if (quoted) {
+			if (char === "\\") index += 1;
+			else if (char === '"') quoted = false;
+			continue;
+		}
+		if (char === '"') quoted = true;
+		else if (char === "{" || char === "[") depth++;
+		else if (char === "}" || char === "]") depth--;
+		else if (char !== ":" && char !== ",") continue;
+		if (depth > 6 || depth < 0 || ++tokens > 60_000) invalid();
+	}
+}
+
+function record(input: unknown): input is Record<string, unknown> {
+	return typeof input === "object" && input !== null && !Array.isArray(input);
+}
+
+/** Zod checks array length after parsing its entries. Enforce those limits first. */
+function checkRecordCounts(input: unknown): void {
+	if (
+		!record(input) ||
+		!Array.isArray(input.folders) ||
+		!Array.isArray(input.messages) ||
+		input.folders.length > MAX_RECORDS ||
+		input.messages.length > MAX_RECORDS
+	)
+		invalid();
+	let files = 0;
+	for (const message of input.messages) {
+		if (!record(message) || !Array.isArray(message.attachments)) invalid();
+		files += message.attachments.length;
+		if (files > MAX_ATTACHMENTS) invalid();
+	}
+}
+
 function decode(
 	bytes: Uint8Array<ArrayBuffer>,
 	place: Place,
@@ -106,10 +150,12 @@ function decode(
 	try {
 		// Preserve a leading BOM so JSON cannot accept bytes outside the format.
 		text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+		checkJsonShape(text);
 		input = JSON.parse(text);
 	} catch {
 		invalid();
 	}
+	checkRecordCounts(input);
 	const parsed = bundleSchema.safeParse(input);
 	if (!parsed.success) invalid();
 	const bundle = parsed.data;
@@ -134,13 +180,10 @@ async function validateRelations(bundle: HistoryBundle): Promise<void> {
 		folders.add(folder.id);
 	}
 	const messages = new Set<string>();
-	let files = 0;
 	for (const mail of bundle.messages) {
 		if (!mail.id || messages.has(mail.id) || !folders.has(mail.folder_id)) invalid();
 		messages.add(mail.id);
 		const attachments = new Set<string>();
-		files += mail.attachments.length;
-		if (files > 1000) invalid();
 		for (const file of mail.attachments) {
 			if (!file.id || attachments.has(file.id)) invalid();
 			attachments.add(file.id);

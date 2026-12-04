@@ -138,6 +138,19 @@ describe("bounded sealed history", () => {
 		expect(f.put).not.toHaveBeenCalled();
 	});
 
+	it("bounds structural and record counts independently of the byte ceiling", async () => {
+		const f = fake();
+		const input = await fixture();
+		const clone = structuredClone(first(input));
+		input.messages = Array.from({ length: 501 }, (_, index) => ({ ...clone, id: `m-${index}` }));
+		await expect(f.write(input)).rejects.toThrow("Invalid history snapshot");
+		const dense = new TextEncoder().encode(`{"folders":[${"[],".repeat(60_001)}[]]}`);
+		await expect(writeHistory(f.raw, place, dense, f.reserve)).rejects.toThrow(
+			"Invalid history snapshot",
+		);
+		expect(f.reserve).not.toHaveBeenCalled();
+	});
+
 	it("accepts a canonical attachment several MiB in size", async () => {
 		const f = fake();
 		const input = await fixture();
