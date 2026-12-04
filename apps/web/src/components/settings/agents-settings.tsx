@@ -416,7 +416,9 @@ export function AgentKeyDetails({ keyItem }: { keyItem: AgentKeyInfo }) {
 					? keyItem.recipients
 						? `Codes only for ${keyItem.recipients.join(", ")}`
 						: "Codes only"
-					: "Full access"}
+					: keyItem.scope === "draft-replies"
+						? "Draft replies only"
+						: "Full access"}
 			</span>
 		</>
 	);

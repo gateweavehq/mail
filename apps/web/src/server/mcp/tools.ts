@@ -1,6 +1,6 @@
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { CODES_ONLY, type KeyGrantInfo, keyAllows } from "../agent-api/key-grant";
+import { type KeyGrantInfo, keyRefusal } from "../agent-api/key-grant";
 import { ApiError, INTERNAL_FAILURE, logFailure, type MailAccess } from "../agent-api/mail-access";
 import { OPERATIONS } from "../agent-api/operations";
 
@@ -11,6 +11,8 @@ export function createMailServer(
 ): McpServer {
 	const server = new McpServer({ name: "gateweave-mail", version: "1.0.0" });
 	for (const operation of OPERATIONS) {
+		const refusal = keyRefusal(grant, operation.name);
+		if (grant.scope === "draft-replies" && refusal) continue;
 		server.registerTool(
 			operation.name,
 			{
@@ -22,11 +24,12 @@ export function createMailServer(
 			},
 			(input, ctx) =>
 				run(operation.name, () => {
-					if (!keyAllows(grant, operation.name)) throw new ApiError(CODES_ONLY, 403);
+					if (refusal) throw new ApiError(refusal, 403);
 					return operation.run(access, input, ctx.mcpReq.signal);
 				}),
 		);
 	}
+	if (grant.scope === "draft-replies") return server;
 
 	server.registerPrompt(
 		"triage_mailbox",

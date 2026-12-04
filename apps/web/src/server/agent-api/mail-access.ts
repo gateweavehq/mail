@@ -100,6 +100,12 @@ export interface MailAccess {
 	/** Lists the addresses it made in a mailbox, with `null`, or makes or ends one. */
 	addresses(mailboxId: string, action: AgentAddressAction | null): Promise<Answer>;
 	outbox(mailboxId: string, action: OutboxAction, reply?: AgentReply): Promise<Answer>;
+	suggestReply?(
+		mailboxId: string,
+		messageId: string,
+		text: string,
+		draftId: string,
+	): Promise<Answer>;
 	/**
 	 * Its own webhooks, with each one's latest deliveries. The webhooks object decides as each
 	 * event is queued, and again as it is sent, which mailboxes it may still hear of.

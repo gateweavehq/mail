@@ -104,6 +104,14 @@ minutes. For mail that may take a long time to come, a webhook (below) tells you
 Give each message a `draftId`, a UUID you make for it. If an answer is lost, for example to a
 timeout, send again with the same `draftId`, and the message won't be sent twice.
 
+A `draft-replies` key can use `read_email` with a known incoming message ID in its pinned mailbox.
+Use `reply` with that message ID, plain `text`, and a stable `draftId` to suggest a reply. Mail
+derives the To from the stored message and leaves Cc empty. The suggestion always waits for a
+person to approve it, including replies to addresses in the same workspace. Use the same key and
+`draftId` when retrying a stored suggestion, and report it as waiting for approval while held.
+Discarding a suggestion removes its draft ID from the outbox. A later call can create a new held
+suggestion, so stop retrying if a person has discarded it.
+
 ### Mail that waits for a person
 
 An owner or admin of the workspace decides whether your mail goes on its own, and

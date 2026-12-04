@@ -55,6 +55,7 @@ export async function openMailbox(
 ) {
 	const member = people ? await signedIn(slug) : await currentCaller(slug, internal);
 	if (!member) return null;
+	if (member.draftReplies && member.draftReplies.mailboxId !== mailboxId) return null;
 	const { memberId, workspaceId, role } = member.membership;
 	const { mailbox, mailboxAccess } = schema;
 	const box = await db
@@ -372,7 +373,7 @@ async function noteRead(
  * Reads and parses a message of a mailbox the caller may read. `from` is what the mailbox may send
  * from, when the caller has it already.
  */
-async function readMessage(
+export async function readMessage(
 	box: OpenMailbox,
 	messageId: string,
 	from?: string[],
@@ -380,6 +381,7 @@ async function readMessage(
 ): Promise<OpenedMessage | null> {
 	const row = await box.stub.get(messageId);
 	if (!row) return null;
+	if (box.member.draftReplies && (row.sentBy !== null || row.sending !== null)) return null;
 	const object = await rawMail(env).get(row);
 	if (!object) return null;
 	const email = await PostalMime.parse(object.body);

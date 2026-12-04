@@ -159,6 +159,7 @@ export const agentKey = sqliteTable(
 		expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
 		scope: text("scope"),
 		recipients: text("recipients"),
+		mailboxId: text("mailbox_id"),
 	},
 	(table) => [
 		index("agentKey_userId_idx").on(table.userId),
