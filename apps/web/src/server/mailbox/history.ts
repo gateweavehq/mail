@@ -1,27 +1,24 @@
 import { z } from "zod";
 import type { RawMail, RawRef } from "./sealed";
 
-const MAX_BYTES = 8 * 1024 * 1024;
+export const MAX_HISTORY_BYTES = 8 * 1024 * 1024;
 const KEY_PART = /^[A-Za-z0-9_-]+$/;
 const HASH = /^[0-9a-f]{64}$/;
 const VERSION_NAME =
 	/^v1-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/;
 const part = z.string().min(1).max(128).regex(KEY_PART);
-const opaque = z.string().max(MAX_BYTES);
+const opaque = z.string().max(MAX_HISTORY_BYTES);
 const nullable = opaque.nullable();
 const attachment = z.strictObject({
 	id: opaque,
 	filename: opaque,
 	mimetype: opaque,
-	size: z.number().int().nonnegative().max(MAX_BYTES),
+	size: z.number().int().nonnegative().max(MAX_HISTORY_BYTES),
 	sourceSize: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
 	content_id: nullable,
 	disposition: nullable,
 	sha256: z.string().regex(HASH),
-	bytesBase64: z
-		.string()
-		.max(Math.ceil(MAX_BYTES / 3) * 4)
-		.regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/),
+	bytesBase64: z.string().max(Math.ceil(MAX_HISTORY_BYTES / 3) * 4),
 });
 const message = z.strictObject({
 	id: opaque,
@@ -80,7 +77,7 @@ function checkRef(place: Place, ref: HistoryRef): void {
 		!VERSION_NAME.test(ref.object.slice(base.length)) ||
 		!Number.isSafeInteger(ref.size) ||
 		ref.size < 1 ||
-		ref.size > MAX_BYTES ||
+		ref.size > MAX_HISTORY_BYTES ||
 		typeof ref.seal !== "string" ||
 		ref.seal.trim().length === 0 ||
 		typeof ref.sha256 !== "string" ||
@@ -94,7 +91,25 @@ async function hash(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 	return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function decode(input: unknown, place: Place): Promise<HistoryBundle> {
+function decode(
+	bytes: Uint8Array<ArrayBuffer>,
+	place: Place,
+): { bundle: HistoryBundle; text: string } {
+	if (
+		!(bytes instanceof Uint8Array) ||
+		bytes.byteLength < 1 ||
+		bytes.byteLength > MAX_HISTORY_BYTES
+	)
+		invalid();
+	let input: unknown;
+	let text: string;
+	try {
+		// Preserve a leading BOM so JSON cannot accept bytes outside the format.
+		text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+		input = JSON.parse(text);
+	} catch {
+		invalid();
+	}
 	const parsed = bundleSchema.safeParse(input);
 	if (!parsed.success) invalid();
 	const bundle = parsed.data;
@@ -103,6 +118,10 @@ async function decode(input: unknown, place: Place): Promise<HistoryBundle> {
 		bundle.target.mailboxId !== place.mailboxId
 	)
 		invalid();
+	return { bundle, text };
+}
+
+async function validateRelations(bundle: HistoryBundle): Promise<void> {
 	const folders = new Set<string>();
 	for (const folder of bundle.folders) {
 		if (
@@ -132,11 +151,11 @@ async function decode(input: unknown, place: Place): Promise<HistoryBundle> {
 				invalid();
 			}
 			if (btoa(binary) !== file.bytesBase64 || binary.length !== file.size) invalid();
-			const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+			const bytes = new Uint8Array(binary.length);
+			for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
 			if ((await hash(bytes)) !== file.sha256) invalid();
 		}
 	}
-	return bundle;
 }
 
 /** A missing object is null; a damaged or out-of-scope ref is an error. */
@@ -154,14 +173,9 @@ export async function readHistory(
 	}
 	if (bytes === null) return null;
 	if (bytes.length !== ref.size || (await hash(bytes)) !== ref.sha256) invalid();
-	let input: unknown;
-	try {
-		input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-	} catch {
-		invalid();
-	}
-	const bundle = await decode(input, place);
-	if (JSON.stringify(bundle) !== new TextDecoder().decode(bytes)) invalid();
+	const { bundle, text } = decode(bytes, place);
+	if (JSON.stringify(bundle) !== text) invalid();
+	await validateRelations(bundle);
 	return bundle;
 }
 
@@ -169,14 +183,15 @@ export async function readHistory(
 export async function writeHistory(
 	raw: HistoryRaw,
 	place: Place,
-	input: unknown,
+	input: Uint8Array<ArrayBuffer>,
 	reserve: (ref: HistoryRef) => void | Promise<void>,
 ): Promise<HistoryRef> {
 	const base = prefix(place);
-	const bundle = await decode(input, place);
+	const { bundle } = decode(input, place);
 	const serialized = JSON.stringify(bundle);
 	const bytes = new TextEncoder().encode(serialized);
-	if (bytes.length < 1 || bytes.length > MAX_BYTES) invalid();
+	if (bytes.length < 1 || bytes.length > MAX_HISTORY_BYTES) invalid();
+	await validateRelations(bundle);
 	const seal = await raw.newSeal();
 	if (!seal?.trim()) invalid();
 	const ref: HistoryRef = {

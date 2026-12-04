@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { type HistoryBundle, type HistoryRef, readHistory, writeHistory } from "./history";
+import {
+	type HistoryBundle,
+	type HistoryRef,
+	MAX_HISTORY_BYTES,
+	readHistory,
+	writeHistory,
+} from "./history";
 import type { RawRef } from "./sealed";
 
 const place = { workspaceId: "workspace_1", mailboxId: "mailbox_1" };
@@ -71,7 +77,8 @@ function fake() {
 	const newSeal = vi.fn(async () => "v2.test.salt");
 	const raw = { put, bytes, newSeal };
 	const reserve = vi.fn((_ref: HistoryRef): void => {});
-	const write = (input: unknown) => writeHistory(raw, place, input, reserve);
+	const write = (input: unknown) =>
+		writeHistory(raw, place, new TextEncoder().encode(JSON.stringify(input)), reserve);
 	return { raw, objects, put, bytes, newSeal, reserve, write };
 }
 
@@ -119,6 +126,29 @@ describe("bounded sealed history", () => {
 		});
 		await expect(f.write(await fixture())).rejects.toThrow("could not reserve");
 		expect(f.put).not.toHaveBeenCalled();
+	});
+
+	it("checks the aggregate byte limit before processing an import", async () => {
+		const f = fake();
+		await expect(
+			writeHistory(f.raw, place, new Uint8Array(MAX_HISTORY_BYTES + 1), f.reserve),
+		).rejects.toThrow("Invalid history snapshot");
+		expect(f.newSeal).not.toHaveBeenCalled();
+		expect(f.reserve).not.toHaveBeenCalled();
+		expect(f.put).not.toHaveBeenCalled();
+	});
+
+	it("accepts a canonical attachment several MiB in size", async () => {
+		const f = fake();
+		const input = await fixture();
+		const file = firstFile(input);
+		file.size = 4 * 1024 * 1024;
+		file.bytesBase64 = btoa("\0".repeat(file.size));
+		file.sha256 = await sha256(new Uint8Array(file.size));
+		const ref = await f.write(input);
+		expect((await readHistory(f.raw, place, ref))?.messages[0]?.attachments[0]?.sha256).toBe(
+			file.sha256,
+		);
 	});
 
 	it("refuses drafts even if their messages are otherwise valid", async () => {
@@ -206,6 +236,7 @@ describe("bounded sealed history", () => {
 		for (const data of [
 			JSON.stringify(input, null, 2),
 			JSON.stringify({ ...input, extra: true }),
+			`\uFEFF${JSON.stringify(input)}`,
 		]) {
 			const changed = new TextEncoder().encode(data);
 			f.objects.set(ref.object, changed);
