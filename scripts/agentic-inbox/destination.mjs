@@ -14,7 +14,9 @@ const fields = (value, expected) =>
 	Object.keys(value).length === expected.length &&
 	expected.every((key) => Object.hasOwn(value, key));
 const sha = (value) => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
-const hash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+// Match the Worker's z.email().max(320) without a CLI dependency on Zod.
+const SOURCE_ADDRESS =
+	/^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
 const counts = (body) => ({
 	messages: body.messages.length,
 	folders: body.folders.length,
@@ -22,6 +24,26 @@ const counts = (body) => ({
 });
 const historyPath = (slug, id) =>
 	`/api/mail/${encodeURIComponent(slug)}/${encodeURIComponent(id)}/history`;
+
+// Keep the structure limits in sync with apps/web/src/server/mailbox/history.ts.
+function checkJsonShape(text) {
+	let depth = 0;
+	let tokens = 0;
+	let quoted = false;
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index];
+		if (quoted) {
+			if (char === "\\") index += 1;
+			else if (char === '"') quoted = false;
+			continue;
+		}
+		if (char === '"') quoted = true;
+		else if (char === "{" || char === "[") depth++;
+		else if (char === "}" || char === "]") depth--;
+		else if (char !== ":" && char !== ",") continue;
+		if (depth > 6 || depth < 0 || ++tokens > 60_000) fail("TARGET_SIZE_LIMIT");
+	}
+}
 
 export function validateTarget(manifest, archive) {
 	if (
@@ -53,6 +75,12 @@ export function validateTarget(manifest, archive) {
 }
 
 export function projectMailbox(mailbox, workspaceId, mailboxId) {
+	if (
+		typeof mailbox.email !== "string" ||
+		mailbox.email.length > 320 ||
+		!SOURCE_ADDRESS.test(mailbox.email)
+	)
+		fail("TARGET_INVALID");
 	const body = {
 		version: 1,
 		target: { workspaceId, mailboxId },
@@ -89,14 +117,11 @@ export function projectMailbox(mailbox, workspaceId, mailboxId) {
 		})),
 	};
 	const n = counts(body);
-	if (
-		n.folders > 500 ||
-		n.messages > 500 ||
-		n.attachments > 1000 ||
-		Buffer.byteLength(JSON.stringify(body)) > 8 * 1024 * 1024
-	)
-		fail("TARGET_SIZE_LIMIT");
-	return { body, sha256: hash(body), counts: n };
+	if (n.folders > 500 || n.messages > 500 || n.attachments > 1000) fail("TARGET_SIZE_LIMIT");
+	const text = JSON.stringify(body);
+	if (Buffer.byteLength(text) > 8 * 1024 * 1024) fail("TARGET_SIZE_LIMIT");
+	checkJsonShape(text);
+	return { body, sha256: createHash("sha256").update(text).digest("hex"), counts: n };
 }
 
 function liveMatch(directory, sourceAddress, mailboxId) {

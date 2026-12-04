@@ -241,6 +241,54 @@ test("projection limits are checked before any import write", () => {
 	assert.throws(() => projectMailbox(large, "workspace", "dest0"), /TARGET_SIZE_LIMIT/);
 });
 
+test("the source address must fit the Worker's history schema", () => {
+	const domain = "@example.test";
+	const valid = `${"a".repeat(320 - domain.length)}${domain}`;
+	const mailbox = { ...archive.mailboxes[0], email: valid };
+	assert.equal(projectMailbox(mailbox, "workspace", "dest0").body.source.address, valid);
+	for (const email of ["one..two@example.test", `a${valid}`]) {
+		assert.throws(
+			() => projectMailbox({ ...mailbox, email }, "workspace", "dest0"),
+			/TARGET_INVALID/,
+		);
+	}
+});
+
+test("preflight makes no POST when a later mailbox exceeds the JSON structure budget", async () => {
+	const large = structuredClone(archive);
+	const mailbox = large.mailboxes[1];
+	const { list, detail } = mailbox.records[0];
+	mailbox.folders[0].messageCount = 500;
+	mailbox.records = Array.from({ length: 500 }, (_, i) => {
+		const id = `fixture-${i}`;
+		return {
+			list: { ...list, id },
+			detail: {
+				...detail,
+				id,
+				attachments: ["a", "b"].map((fileId) => ({
+					...detail.attachments[0],
+					id: fileId,
+					email_id: id,
+				})),
+			},
+		};
+	});
+	const f = fixture();
+	await assert.rejects(
+		importArchive(
+			f.request,
+			encryptArchive(large, keys.publicKey),
+			keys.privateKey,
+			manifest(),
+			true,
+		),
+		{ code: "TARGET_SIZE_LIMIT", receipt: { checked: 1, written: 0, exactlyExisting: 0 } },
+	);
+	assert.ok(f.calls.every(({ method }) => method === "GET"));
+	assert.deepEqual(f.histories, [null, null]);
+});
+
 test("apply verifies readback, exact replay and partial recovery", async () => {
 	const f = fixture();
 	assert.deepEqual(await run(f, manifest(), true), {
