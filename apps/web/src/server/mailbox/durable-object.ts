@@ -60,8 +60,9 @@ import {
 	assertHistoryPlace,
 	cleanHistory,
 	type HistoryPlace,
+	type HistoryWrites,
 	historyDue,
-	historyKeyStatus,
+	inspectHistoryKeys,
 	type PublishResult,
 	publishHistory as publishArchive,
 	historyBundle as readArchive,
@@ -433,6 +434,10 @@ const SUMMARY = `id, thread_id AS threadId, arrived_at AS arrivedAt, size, from_
 export class Mailbox extends DurableObject<Cloudflare.Env> {
 	/** Deliveries of one message finish one at a time, so a retry can't pass another unnoticed. */
 	#finishing = new Map<string, Promise<unknown>>();
+	#archiveWrites: HistoryWrites = {
+		inFlight: new Set<string>(),
+		schedule: (at) => this.#alarmBy(at),
+	};
 
 	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
 		super(ctx, env);
@@ -452,7 +457,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		// previous key is sealed again from the same alarm, which the daily run sets.
 		const sealAt = this.#sealingDue();
 		if (sealAt !== null) void ctx.blockConcurrencyWhile(() => this.#alarmBy(sealAt));
-		const historyAt = historyDue(ctx.storage);
+		const historyAt = historyDue(ctx.storage, this.#archiveWrites.inFlight);
 		if (historyAt !== null)
 			void ctx.blockConcurrencyWhile(() => this.#alarmBy(Math.max(Date.now(), historyAt)));
 	}
@@ -498,6 +503,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				input,
 				expected,
 				() => this.#historyPlace(place),
+				this.#archiveWrites,
 			);
 			if (result.status === "published") {
 				try {
@@ -508,7 +514,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			}
 			return result;
 		} finally {
-			const due = historyDue(this.ctx.storage);
+			const due = historyDue(this.ctx.storage, this.#archiveWrites.inFlight);
 			if (due !== null) await this.#alarmBy(due);
 		}
 	}
@@ -555,25 +561,13 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const keys = await this.#keyIds();
 		if (!keys?.previous) return null;
 		const status = resealStatus(this.ctx.storage, { ...keys, previous: keys.previous });
-		const archive = historyKeyStatus(this.ctx.storage, keys.current, keys.previous);
-		const ref = activeHistory(this.ctx.storage);
-		const place = this.#placeOf();
-		if (ref && !place) {
-			archive.left = 0;
-			archive.unopened = 1;
-		}
-		if (ref && place) {
-			try {
-				if (!(await readArchive(this.ctx.storage, rawMail(this.env), place))) {
-					archive.left = 0;
-					archive.unopened = 1;
-				}
-			} catch {
-				archive.left = 0;
-				archive.unopened = 1;
-				console.error("mailbox: archived mail could not be checked for key retirement");
-			}
-		}
+		const archive = await inspectHistoryKeys(
+			this.ctx.storage,
+			rawMail(this.env),
+			this.#placeOf(),
+			keys.current,
+			keys.previous,
+		);
 		status.left += archive.left;
 		status.unopened += archive.unopened;
 		if (waitsUnderPrevious(this.ctx.storage, keys)) {
@@ -2102,14 +2096,24 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			const sealed = keys ? await resealBatch(this.ctx.storage, sealer, keys) : "done";
 			const place = this.#placeOf();
 			if (keys && place && activeHistory(this.ctx.storage))
-				await rekeyHistory(this.ctx.storage, rawMail(this.env), place, keys.current);
+				await rekeyHistory(
+					this.ctx.storage,
+					rawMail(this.env),
+					place,
+					keys.current,
+					this.#archiveWrites,
+				);
 			let historyRetry = false;
 			try {
-				await cleanHistory(this.ctx.storage, (objects) => this.env.RAW_MAIL.delete(objects));
+				await cleanHistory(
+					this.ctx.storage,
+					(objects) => this.env.RAW_MAIL.delete(objects),
+					this.#archiveWrites.inFlight,
+				);
 			} catch {
 				historyRetry = true;
 				this.ctx.storage.sql.exec(
-					"UPDATE history_pointer SET state = 'retired', expires_at = ? WHERE state != 'active' AND expires_at <= ?",
+					"UPDATE history_pointer SET expires_at = ? WHERE state = 'retired' AND expires_at <= ?",
 					Date.now() + RESEAL_RETRY_MS,
 					Date.now(),
 				);
@@ -2242,7 +2246,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					? Date.now() + RESEAL_RETRY_MS
 					: null,
 			staleAt,
-			historyDue(this.ctx.storage),
+			historyDue(this.ctx.storage, this.#archiveWrites.inFlight),
 			await this.ctx.storage.getAlarm(),
 		].filter((at): at is number => at !== null);
 		if (times.length > 0) await this.ctx.storage.setAlarm(Math.min(...times));

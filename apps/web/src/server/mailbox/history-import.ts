@@ -3,7 +3,6 @@ import { splitRecipient } from "../../lib/addresses";
 import { isAdminRole } from "../../lib/roles";
 import { db } from "../auth";
 import { schema } from "../db";
-import { findAddress } from "../directory";
 import { appOrigin } from "../origin";
 import { historySourceAddress, MAX_HISTORY_BYTES } from "./history";
 import type { HistoryPlace } from "./history-pointer";
@@ -23,15 +22,32 @@ function missing(): Response {
 async function matchesTarget(address: string, place: HistoryPlace): Promise<boolean> {
 	const parts = splitRecipient(address);
 	if (!parts) return false;
-	const active = await findAddress(db, address, new Date());
-	if (active) {
+	const { mailDomain, mailAddress, mailbox } = schema;
+	const prior = await db
+		.select({
+			workspaceId: mailDomain.organizationId,
+			mailboxId: mailAddress.mailboxId,
+			expiresAt: mailAddress.expiresAt,
+			agentMemberId: mailAddress.agentMemberId,
+		})
+		.from(mailAddress)
+		.innerJoin(mailDomain, eq(mailAddress.domainId, mailDomain.id))
+		.where(
+			and(
+				eq(mailDomain.name, parts.domain),
+				isNotNull(mailDomain.verifiedAt),
+				eq(mailAddress.localPart, parts.localPart),
+			),
+		)
+		.get();
+	if (prior) {
 		return (
-			active.workspaceId === place.workspaceId &&
-			active.mailboxId === place.mailboxId &&
-			active.agentMemberId === null
+			prior.workspaceId === place.workspaceId &&
+			prior.mailboxId === place.mailboxId &&
+			prior.agentMemberId === null &&
+			(prior.expiresAt === null || prior.expiresAt.getTime() > Date.now())
 		);
 	}
-	const { mailDomain, mailbox } = schema;
 	const matches = await db
 		.select({ id: mailbox.id })
 		.from(mailbox)

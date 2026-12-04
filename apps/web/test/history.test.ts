@@ -126,6 +126,14 @@ it("publishes sealed history only as the authorized owner and lets the team read
 			)
 		).status,
 	).toBe(409);
+	await mail.db
+		.prepare(
+			"INSERT INTO mail_address (id, domain_id, local_part, mailbox_id, expires_at) VALUES (?, ?, ?, ?, ?)",
+		)
+		.bind("expired-source", "archive-proof", "help", secondBox, Date.now() - 10_000)
+		.run();
+	expect((await send(source, owner.headers)).status).toBe(409);
+	await mail.db.prepare("DELETE FROM mail_address WHERE id = 'expired-source'").run();
 	expect(
 		(await send({ ...source, folders: [{ id: "draft", name: "Drafts" }] }, owner.headers)).status,
 	).toBe(400);

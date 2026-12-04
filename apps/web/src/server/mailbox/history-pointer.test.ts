@@ -8,6 +8,7 @@ import {
 	historyDue,
 	historyInfo,
 	historyKeyStatus,
+	inspectHistoryKeys,
 	publishHistory,
 	rekeyHistory,
 } from "./history-pointer";
@@ -38,14 +39,16 @@ function setup() {
 		bytes: async (ref: RawRef) => objects.get(ref.object) ?? null,
 	} as unknown as RawMail;
 	const present = vi.fn(async () => {});
+	const writes = { inFlight: new Set<string>(), schedule: vi.fn(async (_at: number) => {}) };
 	const publish = (input: unknown, expected: string | null) =>
-		publishHistory(storage, raw, place, encode(input), expected, present);
+		publishHistory(storage, raw, place, encode(input), expected, present, writes);
 	return {
 		db,
 		storage,
 		objects,
 		raw,
 		present,
+		writes,
 		publish,
 		setKey: (next: string) => {
 			key = next;
@@ -110,7 +113,7 @@ describe("history pointer", () => {
 			},
 		} as unknown as R2Bucket;
 		const raw = new RawMail(bucket, { SECRETS_KEY: randomBytes(32).toString("base64") });
-		await publishHistory(f.storage, raw, place, encode(bundle), null, f.present);
+		await publishHistory(f.storage, raw, place, encode(bundle), null, f.present, f.writes);
 		const stored = objects.get(activeHistory(f.storage)?.object ?? "");
 		expect(stored).toBeDefined();
 		expect(new TextDecoder().decode(stored)).not.toContain("cloudflare-agentic-inbox");
@@ -167,9 +170,13 @@ describe("history pointer", () => {
 		};
 		const result = await f.publish({ ...bundle, folders: [] }, first.sha256);
 		expect(result).toEqual({ status: "conflict", sha256: first.sha256 });
-		await cleanHistory(f.storage, async (names) => {
-			for (const name of names) f.objects.delete(name);
-		});
+		await cleanHistory(
+			f.storage,
+			async (names) => {
+				for (const name of names) f.objects.delete(name);
+			},
+			f.writes.inFlight,
+		);
 		expect(await historyBundle(f.storage, f.raw, place)).toEqual(bundle);
 	});
 
@@ -180,14 +187,72 @@ describe("history pointer", () => {
 		expect((await f.publish(replacement, null)).status).toBe("conflict");
 		f.db.prepare("UPDATE history_pointer SET expires_at = 0 WHERE state = 'pending'").run();
 		await expect(
-			cleanHistory(f.storage, async () => {
-				throw new Error("storage unavailable");
-			}),
+			cleanHistory(
+				f.storage,
+				async () => {
+					throw new Error("storage unavailable");
+				},
+				f.writes.inFlight,
+			),
 		).rejects.toThrow("storage unavailable");
 		expect(f.db.prepare("SELECT state FROM history_pointer WHERE expires_at = 0").get()).toEqual({
 			state: "retired",
 		});
 		expect(await historyBundle(f.storage, f.raw, place)).toEqual(bundle);
+	});
+
+	it("arms cleanup before R2 and skips a pinned expired candidate until the storage call returns", async () => {
+		const f = setup();
+		const first = await f.publish(bundle, null);
+		f.writes.schedule.mockClear();
+		const started = Promise.withResolvers<string>();
+		const finish = Promise.withResolvers<void>();
+		const put = f.raw.put.bind(f.raw);
+		f.raw.put = async (ref, data) => {
+			started.resolve(ref.object);
+			await finish.promise;
+			await put(ref, data);
+		};
+		const publishing = f.publish({ ...bundle, folders: [] }, first.sha256);
+		const candidate = await started.promise;
+		try {
+			expect(f.writes.schedule).toHaveBeenCalledOnce();
+			expect(f.writes.inFlight.has(candidate)).toBe(true);
+			f.db.prepare("UPDATE history_pointer SET expires_at = 0 WHERE state = 'pending'").run();
+			const remove = vi.fn(async (_objects: string[]) => {});
+			await cleanHistory(f.storage, remove, f.writes.inFlight);
+			expect(remove).not.toHaveBeenCalled();
+			expect(historyDue(f.storage, f.writes.inFlight)).toBeNull();
+		} finally {
+			finish.resolve();
+		}
+		expect((await publishing).status).toBe("conflict");
+		expect(f.writes.inFlight.size).toBe(0);
+		expect(historyDue(f.storage, f.writes.inFlight)).toBe(0);
+		await cleanHistory(
+			f.storage,
+			async (names) => {
+				for (const name of names) f.objects.delete(name);
+			},
+			f.writes.inFlight,
+		);
+		expect(f.objects.has(candidate)).toBe(false);
+		expect(await historyBundle(f.storage, f.raw, place)).toEqual(bundle);
+	});
+
+	it("restores a cleanup claim after a late candidate write loses its original row", async () => {
+		const f = setup();
+		const first = await f.publish(bundle, null);
+		const put = f.raw.put.bind(f.raw);
+		f.raw.put = async (ref, data) => {
+			f.db.prepare("DELETE FROM history_pointer WHERE object = ?").run(ref.object);
+			await put(ref, data);
+		};
+		expect((await f.publish({ ...bundle, folders: [] }, first.sha256)).status).toBe("conflict");
+		const retired = f.db
+			.prepare("SELECT object FROM history_pointer WHERE state = 'retired'")
+			.get() as { object: string };
+		expect(f.objects.has(retired.object)).toBe(true);
 	});
 
 	it("keeps an old version after a failed write and cleans only expired nonactive refs", async () => {
@@ -208,11 +273,15 @@ describe("history pointer", () => {
 		await f.publish({ ...bundle, folders: [] }, first.sha256);
 		const active = activeHistory(f.storage)?.object;
 		f.db.prepare("UPDATE history_pointer SET expires_at = 0 WHERE state != 'active'").run();
-		await cleanHistory(f.storage, async (names) => {
-			for (const name of names) f.objects.delete(name);
-		});
+		await cleanHistory(
+			f.storage,
+			async (names) => {
+				for (const name of names) f.objects.delete(name);
+			},
+			f.writes.inFlight,
+		);
 		expect(f.objects.has(active ?? "")).toBe(true);
-		expect(historyDue(f.storage)).toBeNull();
+		expect(historyDue(f.storage, f.writes.inFlight)).toBeNull();
 	});
 
 	it("counts an old key until a validated copy switches and retains the original for grace", async () => {
@@ -221,9 +290,27 @@ describe("history pointer", () => {
 		const old = activeHistory(f.storage)?.object;
 		f.setKey("current");
 		expect(historyKeyStatus(f.storage, "current", "old")).toEqual({ left: 1, unopened: 0 });
-		expect(await rekeyHistory(f.storage, f.raw, place, "current")).toBe("done");
+		expect(await rekeyHistory(f.storage, f.raw, place, "current", f.writes)).toBe("done");
 		expect(historyKeyStatus(f.storage, "current", "old")).toEqual({ left: 0, unopened: 0 });
 		expect(f.objects.has(old ?? "")).toBe(true);
 		expect(await historyBundle(f.storage, f.raw, place)).toEqual(bundle);
+	});
+
+	it("keeps a mailbox in the retirement scan after a transient archived read failure", async () => {
+		const f = setup();
+		await f.publish(bundle, null);
+		const before = f.raw.bytes.bind(f.raw);
+		f.raw.bytes = async () => {
+			throw new Error("storage unavailable");
+		};
+		expect(await inspectHistoryKeys(f.storage, f.raw, place, "current", "old")).toEqual({
+			left: 1,
+			unopened: 1,
+		});
+		f.raw.bytes = before;
+		expect(await inspectHistoryKeys(f.storage, f.raw, place, "current", "old")).toEqual({
+			left: 1,
+			unopened: 0,
+		});
 	});
 });

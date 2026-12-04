@@ -38,6 +38,10 @@ export type PublishResult =
 	| { status: "published"; sha256: string }
 	| { status: "unchanged"; sha256: string }
 	| { status: "conflict"; sha256: string | null };
+export interface HistoryWrites {
+	inFlight: Set<string>;
+	schedule(at: number): Promise<void>;
+}
 
 type Row = HistoryRef & {
 	[key: string]: string | number | null;
@@ -84,15 +88,46 @@ export async function historyInfo(
 	};
 }
 
-function reserve(storage: MigratedStorage, ref: HistoryRef): void {
-	storage.sql.exec(
-		"INSERT INTO history_pointer (object, size, seal, sha256, state, expires_at) VALUES (?, ?, ?, ?, 'pending', ?)",
-		ref.object,
-		ref.size,
-		ref.seal,
-		ref.sha256,
-		Date.now() + GRACE_MS,
-	);
+/** The alarm is armed before R2 starts. Live writes stay pinned until storage returns. */
+async function writeCandidate(
+	storage: MigratedStorage,
+	raw: RawMail,
+	place: HistoryPlace,
+	input: Uint8Array<ArrayBuffer>,
+	writes: HistoryWrites,
+): Promise<HistoryRef> {
+	let reserved: HistoryRef | undefined;
+	try {
+		return await writeHistory(raw, place, input, async (ref) => {
+			const expiresAt = Date.now() + GRACE_MS;
+			storage.sql.exec(
+				"INSERT INTO history_pointer (object, size, seal, sha256, state, expires_at) VALUES (?, ?, ?, ?, 'pending', ?)",
+				ref.object,
+				ref.size,
+				ref.seal,
+				ref.sha256,
+				expiresAt,
+			);
+			reserved = ref;
+			writes.inFlight.add(ref.object);
+			await writes.schedule(expiresAt);
+		});
+	} finally {
+		if (reserved) {
+			writes.inFlight.delete(reserved.object);
+			// A late storage response can arrive after an older activation cleaned the candidate.
+			storage.sql.exec(
+				"INSERT OR IGNORE INTO history_pointer (object, size, seal, sha256, state, expires_at) VALUES (?, ?, ?, ?, 'retired', ?)",
+				reserved.object,
+				reserved.size,
+				reserved.seal,
+				reserved.sha256,
+				Date.now() + GRACE_MS,
+			);
+			const next = historyDue(storage, writes.inFlight);
+			if (next !== null) await writes.schedule(Math.max(Date.now(), next));
+		}
+	}
 }
 
 /** Runs inside the caller's transaction. Cleanup may claim only an expired pending ref. */
@@ -128,12 +163,13 @@ export async function publishHistory(
 	input: Uint8Array<ArrayBuffer>,
 	expected: string | null,
 	ensurePresent: () => Promise<void>,
+	writes: HistoryWrites,
 ): Promise<PublishResult> {
 	await ensurePresent();
 	const before = activeHistory(storage);
 	if (before && !(await readHistory(raw, place, before)))
 		throw new Error("Stored history is unavailable");
-	const ref = await writeHistory(raw, place, input, (candidate) => reserve(storage, candidate));
+	const ref = await writeCandidate(storage, raw, place, input, writes);
 	await ensurePresent();
 	const current = activeHistory(storage);
 	if (current?.sha256 === ref.sha256) {
@@ -150,26 +186,34 @@ export async function publishHistory(
 	});
 }
 
-export function historyDue(storage: MigratedStorage): number | null {
-	return storage.sql
-		.exec<{ at: number | null }>(
-			"SELECT min(expires_at) AS at FROM history_pointer WHERE state != 'active'",
-		)
-		.one().at;
+export function historyDue(storage: MigratedStorage, inFlight: ReadonlySet<string>): number | null {
+	return (
+		storage.sql
+			.exec<{ object: string; at: number }>(
+				"SELECT object, expires_at AS at FROM history_pointer WHERE state != 'active' ORDER BY expires_at LIMIT ?",
+				inFlight.size + 1,
+			)
+			.toArray()
+			.find(({ object }) => !inFlight.has(object))?.at ?? null
+	);
 }
 
 /** Retired and abandoned candidates stay named in SQL until their R2 deletion succeeds. */
 export async function cleanHistory(
 	storage: MigratedStorage,
 	remove: (objects: string[]) => Promise<void>,
+	inFlight: ReadonlySet<string>,
 ): Promise<void> {
 	const rows = storage.transactionSync(() => {
 		const expired = storage.sql
 			.exec<{ object: string }>(
-				"SELECT object FROM history_pointer WHERE state != 'active' AND expires_at <= ? ORDER BY expires_at LIMIT 100",
+				"SELECT object FROM history_pointer WHERE state != 'active' AND expires_at <= ? ORDER BY expires_at LIMIT ?",
 				Date.now(),
+				100 + inFlight.size,
 			)
-			.toArray();
+			.toArray()
+			.filter(({ object }) => !inFlight.has(object))
+			.slice(0, 100);
 		for (const { object } of expired)
 			storage.sql.exec(
 				"UPDATE history_pointer SET state = 'retired' WHERE object = ? AND state = 'pending'",
@@ -193,10 +237,42 @@ export function historyKeyStatus(
 	previous: string,
 ): { left: number; unopened: number } {
 	const ref = activeHistory(storage);
-	if (!ref || ref.seal.startsWith(`v2.${current}.`)) return { left: 0, unopened: 0 };
+	const olderCandidates = storage.sql
+		.exec<{ n: number }>(
+			"SELECT count(*) AS n FROM history_pointer WHERE state = 'pending' AND expires_at > ? AND substr(seal, 1, ?) != ?",
+			Date.now(),
+			current.length + 4,
+			`v2.${current}.`,
+		)
+		.one().n;
+	if (!ref || ref.seal.startsWith(`v2.${current}.`)) return { left: olderCandidates, unopened: 0 };
 	return ref.seal.startsWith(`v2.${previous}.`) || !ref.seal.startsWith("v2.")
-		? { left: 1, unopened: 0 }
-		: { left: 0, unopened: 1 };
+		? { left: olderCandidates + 1, unopened: 0 }
+		: { left: olderCandidates + 1, unopened: 1 };
+}
+
+/** An unavailable active archive cannot certify that this mailbox is done with a key. */
+export async function inspectHistoryKeys(
+	storage: MigratedStorage,
+	raw: RawMail,
+	place: HistoryPlace | null,
+	current: string,
+	previous: string,
+): Promise<{ left: number; unopened: number }> {
+	const ref = activeHistory(storage);
+	const status = historyKeyStatus(storage, current, previous);
+	if (!ref) return status;
+	try {
+		if (
+			place &&
+			(await readHistory(raw, place, ref)) &&
+			activeHistory(storage)?.object === ref.object
+		)
+			return historyKeyStatus(storage, current, previous);
+	} catch {
+		console.error("mailbox: archived mail could not be checked for key retirement");
+	}
+	return { left: Math.max(status.left, 1), unopened: Math.max(status.unopened, 1) };
 }
 
 /** A same-content copy may switch seals, unlike a caller's idempotent publication. */
@@ -205,6 +281,7 @@ export async function rekeyHistory(
 	raw: RawMail,
 	place: HistoryPlace,
 	currentKey: string,
+	writes: HistoryWrites,
 ): Promise<"done" | "failed"> {
 	const old = activeHistory(storage);
 	if (!old || old.seal.startsWith(`v2.${currentKey}.`)) return "done";
@@ -212,7 +289,7 @@ export async function rekeyHistory(
 		const bundle = await readHistory(raw, place, old);
 		if (!bundle) return "failed";
 		const bytes = new TextEncoder().encode(JSON.stringify(bundle));
-		const copy = await writeHistory(raw, place, bytes, (ref) => reserve(storage, ref));
+		const copy = await writeCandidate(storage, raw, place, bytes, writes);
 		return storage.transactionSync(() => {
 			if (activeHistory(storage)?.object !== old.object) return "done";
 			return activate(storage, old, copy) ? "done" : "failed";
