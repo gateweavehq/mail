@@ -1013,9 +1013,10 @@ test("an agent's mail to someone its settings don't name waits until a person ap
 	await waitForHydration(page);
 	await page.getByRole("link", { name: "Sorter", exact: true }).click();
 	await expect(page.getByRole("heading", { level: 2, name: "Sorter" })).toBeVisible();
-	await expect(page.getByRole("region", { name: "Mailboxes" }).getByRole("listitem")).toHaveText([
-		"SupportReads and sends",
-	]);
+	const granted = page.getByRole("region", { name: "Mailboxes" }).getByRole("listitem");
+	await expect(granted).toHaveCount(1);
+	await expect(granted.getByRole("link", { name: "Support", exact: true })).toBeVisible();
+	await expect(granted.getByText("Reads and sends", { exact: true })).toBeVisible();
 	const held = page.getByRole("region", { name: "Waiting for approval" });
 	await expect(held.getByRole("link", { name: /^Your parcel/ })).toContainText(
 		"To customer@example.org",
