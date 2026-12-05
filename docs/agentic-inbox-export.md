@@ -54,3 +54,13 @@ node scripts/agentic-inbox/cli.mjs apply-import --origin https://mail.example.te
 The destination Writer accepts at most 8 MiB, 500 messages, 500 folders, and 1,000 attachments per mailbox body. This CLI rejects an oversized projection before any import write. It preserves eligible folder and message order and original nullable fields. Attachment bytes determine `size`; if the source's declared size differs, `sourceSize` records it. Drafts and raw MIME are outside this archive. Decrypted payloads stay in process memory.
 
 Archive import fills mailbox history. Team access is managed separately in Mail. Delivery cutover is a later operator decision: verify the imported history and live receiving setup before changing any routing at the mail provider or DNS. These commands never change delivery routing or send mail.
+
+## Move live delivery
+
+Work one domain at a time. Keep a copy of the exact current routing rules and their original destinations so you can restore them by rule ID. Keep the legacy inbox available through the rollback window.
+
+1. In Mail, open **Settings**, then **Members**. Check that the intended people are listed in **Members** and have access to their assigned mailboxes. A row in **Pending invitations** shows the role the recipient will get after acceptance. Ask one team member to sign in and open an assigned mailbox before moving traffic.
+2. Add a separate test address on the proved domain and route it to a test mailbox in Mail. Send one message from an address you control. Verify that it arrives in the right workspace and that any test attachment opens. If the team sends from that domain, verify delivery to an address you control through the normal sending setup.
+3. Recheck the legacy source before moving each set of routes. If messages or attachments changed since export, refresh the archive and rerun the import plan. Verify the destination message, folder and attachment totals and the archive hashes after applying. Keep the encrypted archive with its verified recovery material.
+4. Create the matching destination addresses in Mail. Then change only the reviewed exact address rules. Read them back and check that unmatched rules, the catch-all and shared booking or transactional mail still go where intended. Verify delivery through the changed route with a message you control. If verification fails, restore those rules to the recorded destinations and verify again.
+5. Keep the legacy service available until the team has confirmed access, delivery and archive recovery and the rollback window has ended. Retire the old routes and storage only after those checks pass.
