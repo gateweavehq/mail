@@ -8,12 +8,25 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
-## Unreleased
+## [0.5.0] - 2026-12-05
+
+Gateweave Mail can preserve Cloudflare Agentic Inbox history in a private, read-only archive and let an automation suggest a reply without permission to send it.
 
 ### Added
 
-- Agent keys can expire, and a Mail key can be limited to verification codes, optionally to a
-  list of recipient addresses. Keys made before this change have no expiry and full scope.
+- **Agentic Inbox migration.** The Node 24 CLI exports and verifies an encrypted source archive. `plan-import` checks the destination without writing, and `apply-import` publishes a verified archive to its pinned mailbox. The mailbox History view shows the archived messages, source folders and attachments. Legacy drafts are excluded. [Migration guide](https://github.com/gateweavehq/mail/blob/main/docs/agentic-inbox-export.md)
+- **Mailbox-pinned draft replies.** A workspace administrator can grant a single mailbox and issue a key that reads from that mailbox and creates replies for human review. Draft replies stay held even when the agent would otherwise be allowed to send. [#111](https://github.com/gateweavehq/mail/pull/111), [#112](https://github.com/gateweavehq/mail/pull/112)
+- **Expiring and codes-only agent keys.** Administrators can set an expiry and limit a codes-only key to selected recipient addresses. Existing ordinary keys continue to work.
+- Sending-domain settings show the last Cloudflare Email Service send result. Verified domains can preview common role addresses and add them to existing mailboxes.
+
+### Fixed
+
+- Scoped or expiring keys issued by this release are rejected by older Workers that lack scope checks. Revoke any previously issued constrained key in the old format before rolling back to a version that predates scope enforcement. [#113](https://github.com/gateweavehq/mail/pull/113)
+- Password resets and workspace invitations use separate handoffs. Reset tokens stay out of request URLs. Navigation and Domains timestamps render consistently during hydration.
+
+### Upgrade
+
+The deploy applies five D1 migrations. They add send-attempt metadata, register audience cleanup when a workspace is deleted, and store agent key scope, expiry and mailbox. Existing unscoped keys and routing continue to work. Importing history does not change inbound routing. Verify the archive and one test route per mailbox project before moving live traffic.
 
 ## [0.4.1] - 2026-11-27
 
