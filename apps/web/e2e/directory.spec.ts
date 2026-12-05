@@ -109,14 +109,19 @@ test("previewing role addresses leaves the directory alone", async ({ page, requ
 	}
 
 	const domainChoice = plan.getByLabel("Domain", { exact: true });
-	const purpose = plan.getByLabel("What is this domain for?");
 	await expect(domainChoice.getByRole("option", { name: pending })).toHaveCount(0);
 	await domainChoice.selectOption({ label: first });
-	await purpose.selectOption("personal");
+	await expect(plan.getByText("Deniz, a freelance designer")).toBeVisible();
+	await expect(plan.getByText("Studio Lumen, a 12-person web agency")).toHaveCount(0);
+	await plan.getByRole("radio", { name: /Just me/ }).check();
 	await expect(plan.getByText(`postmaster@${first}`)).toBeVisible();
 	await expect(plan.getByText(`security@${first}`)).toHaveCount(0);
+	await plan.getByRole("button", { name: "Show all purposes" }).click();
+	await expect(plan.getByText("Studio Lumen, a 12-person web agency")).toBeVisible();
+	await plan.getByRole("radio", { name: /Event or conference/ }).check();
+	await expect(plan.getByText(`speakers@${first}`)).toBeVisible();
 	await domainChoice.selectOption({ label: second });
-	await purpose.selectOption("software");
+	await plan.getByRole("radio", { name: /Software product/ }).check();
 	await expect(plan.getByText(`security@${second}`)).toBeVisible();
 	await expect(plan.getByText(`postmaster@${first}`)).toHaveCount(0);
 
@@ -135,12 +140,12 @@ test("previewing role addresses leaves the directory alone", async ({ page, requ
 	await page.goto(`/${slug}/settings/domains`);
 	await waitForHydration(page);
 	await domainChoice.selectOption({ label: first });
-	await purpose.selectOption("personal");
+	await plan.getByRole("radio", { name: /Just me/ }).check();
 	const postmaster = plan.getByRole("listitem").filter({ hasText: `postmaster@${first}` });
 	await expect(postmaster.getByText("In Operations", { exact: true })).toBeVisible();
 	await expect(postmaster.getByRole("button", { name: /to a mailbox/ })).toHaveCount(0);
 	await page.clock.setFixedTime(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000));
-	await purpose.selectOption("automation");
+	await plan.getByRole("radio", { name: /AI agents send from it/ }).check();
 	await expect(postmaster.getByText("Expired in Operations")).toBeVisible();
 	await expect(postmaster.getByRole("button", { name: /to a mailbox/ })).toHaveCount(0);
 });
@@ -192,7 +197,7 @@ test("a planned role address goes only to the explicitly selected mailbox", asyn
 	await waitForHydration(page);
 	const plan = page.getByRole("region", { name: "Plan role addresses" });
 	await plan.getByLabel("Domain", { exact: true }).selectOption({ label: second });
-	await plan.getByLabel("What is this domain for?").selectOption("personal");
+	await plan.getByRole("radio", { name: /Just me/ }).check();
 	const address = `postmaster@${second}`;
 	const button = plan.getByRole("button", { name: `Add ${address} to a mailbox` });
 	const dialog = page.getByRole("dialog", { name: `Add ${address}` });
