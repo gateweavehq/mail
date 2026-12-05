@@ -251,9 +251,16 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     workspace's Agents page: a user with the `agent` role in that one workspace, an address under
     `agents.invalid` that nobody can sign up, sign in or be invited with, and no password or
     session. It reads with a key, `gwm_` and 256 random bits, of which only a SHA-256 hash and the
-    first characters are kept, sent as `Authorization: Bearer`. `currentCaller` in `access.ts`
-    takes a request with a bearer token in that shape as the agent's alone: a key that doesn't
-    work, or works for another workspace, gets "not found", and the cookies that came with it are
+    first characters are kept, sent as `Authorization: Bearer`. New scoped or expiring keys add a
+    `_v2` suffix, which releases before key grants reject. The prefix and visible random characters
+    stay the same, and Mail still accepts previously issued keys and checks their stored grants.
+    Mail v0.4.1 accepts scoped or expiring keys issued in the old format before MAIL-79 and ignores
+    their restrictions. Revoke and reissue those keys before downgrading to a release without key
+    grants. The masked key start shown in settings cannot identify the format. If the issuance
+    inventory cannot establish which constrained keys use the new format, revoke all constrained
+    keys before the downgrade.
+    `currentCaller` in `access.ts` takes a request with Mail's bearer prefix as the agent's alone.
+    A key that doesn't work, or works for another workspace, gets "not found", and the cookies are
     never tried instead. Another bearer token or scheme, such as an ID token or Basic auth from a
     proxy in front of the app, carries no key, so the session decides. Only the role on an
     `agents.invalid` address makes a member an agent (`isAgentMember`): a person given the role by

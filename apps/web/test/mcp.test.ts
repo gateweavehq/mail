@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { agentWorld } from "./agent-world";
@@ -6,6 +7,9 @@ import { agentWorld } from "./agent-world";
 // built Worker in workerd.
 
 const origin = "https://mail.test";
+// The v0.4.1 validator before scope and expiry checks existed.
+const rollbackKeyPattern = /^gwm_[A-Za-z0-9_-]{43}$/;
+const constrainedKeyPattern = /^gwm_[A-Za-z0-9_-]{43}_v2$/;
 
 const world = agentWorld(origin, "mcp");
 const { workspace, agentOf, auth, directory, arrive } = world;
@@ -554,7 +558,14 @@ describe("an agent's MCP server", () => {
 		const issued = await auth("/agents/create-key", { ...grant, mailboxId: space.signUps.id });
 		expect(issued.status).toBe(200);
 		const { secret, key: info } = (await issued.json()) as { secret: string; key: unknown };
-		expect(info).toMatchObject({ scope: "draft-replies", mailboxId: space.signUps.id });
+		expect(agent.key).toMatch(rollbackKeyPattern);
+		expect(secret).not.toMatch(rollbackKeyPattern);
+		expect(secret).toMatch(constrainedKeyPattern);
+		expect(info).toMatchObject({
+			scope: "draft-replies",
+			mailboxId: space.signUps.id,
+			start: secret.slice(0, 12),
+		});
 		const full = await connect(agent.key);
 		const drafts = await connect(secret);
 		expect((await drafts.listTools()).tools.map(({ name }) => name).sort()).toEqual([
@@ -663,6 +674,8 @@ describe("an agent's MCP server", () => {
 			scope: "codes",
 			recipients: [to],
 		});
+		expect(agent.key).not.toMatch(rollbackKeyPattern);
+		expect(agent.key).toMatch(constrainedKeyPattern);
 		const mcp = await connect(agent.key);
 		for (const [tool, args] of [
 			["read_email", { mailbox: space.signUps.id, messageId: "none" }],
@@ -691,7 +704,7 @@ describe("an agent's MCP server", () => {
 
 		// The older mailbox and file routes do not admit the restricted key as a normal keyed member,
 		// and the REST dispatcher keeps its boundary too.
-		const bearer = { authorization: `Bearer ${agent.key}` };
+		const bearer = { ...owner.headers, authorization: `Bearer ${agent.key}` };
 		for (const path of [
 			`/api/mail/${space.slug}/${space.signUps.id}`,
 			`/api/mail/${space.slug}/${space.signUps.id}/message/attachments/0`,
@@ -701,6 +714,23 @@ describe("an agent's MCP server", () => {
 		const rest = await mail.fetch(`${origin}/api/v1/mailboxes`, { headers: bearer });
 		expect(rest.status).toBe(403);
 		expect(await rest.text()).toContain("limited to verification codes");
+
+		// A constrained key originally minted without the discriminator still enforces its grant.
+		const legacy = agent.key.slice(0, -"_v2".length);
+		expect(legacy).toMatch(rollbackKeyPattern);
+		const hash = (key: string) => createHash("sha256").update(key).digest("hex");
+		const setupHash = (key: string) =>
+			mail.db
+				.prepare("UPDATE agent_key SET hash=? WHERE user_id=?")
+				.bind(hash(key), agent.id)
+				.run();
+		await setupHash(legacy);
+		expect(await mcpStatus({ authorization: `Bearer ${legacy}` })).toBe(200);
+		const legacyRest = await mail.fetch(`${origin}/api/v1/mailboxes`, {
+			headers: { ...owner.headers, authorization: `Bearer ${legacy}` },
+		});
+		expect(legacyRest.status).toBe(403);
+		await setupHash(agent.key);
 
 		// Unknown scope metadata and malformed non-null recipient metadata refuse the key.
 		for (const [scope, recipients] of [
@@ -729,5 +759,31 @@ describe("an agent's MCP server", () => {
 		});
 		expect(expired.status).toBe(401);
 		expect(await expired.text()).toContain("agent key expired");
+	});
+
+	it("keeps full-access keys with an expiry outside the rollback format", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space, { expiresAt: Date.now() + 60_000 });
+		expect(agent.key).not.toMatch(rollbackKeyPattern);
+		expect(agent.key).toMatch(constrainedKeyPattern);
+		const path = `${origin}/api/mail/${space.slug}/${space.signUps.id}`;
+		const bearer = { ...owner.headers, authorization: `Bearer ${agent.key}` };
+		expect((await mail.fetch(path, { headers: owner.headers })).status).toBe(200);
+		expect((await mail.fetch(`${origin}/api/v1/mailboxes`, { headers: bearer })).status).toBe(200);
+		expect(await mcpStatus(bearer)).toBe(200);
+
+		const truncated = agent.key.slice(0, -"_v2".length);
+		const truncatedBearer = { ...owner.headers, authorization: `Bearer ${truncated}` };
+		expect(truncated).toMatch(rollbackKeyPattern);
+		expect(await mcpStatus(truncatedBearer)).toBe(401);
+		expect((await mail.fetch(path, { headers: truncatedBearer })).status).toBe(404);
+
+		await mail.db
+			.prepare("UPDATE agent_key SET expires_at=? WHERE user_id=?")
+			.bind(Date.now() - 1000, agent.id)
+			.run();
+		expect(await mcpStatus(bearer)).toBe(401);
+		expect((await mail.fetch(`${origin}/api/v1/mailboxes`, { headers: bearer })).status).toBe(401);
+		expect((await mail.fetch(path, { headers: bearer })).status).toBe(404);
 	});
 });
