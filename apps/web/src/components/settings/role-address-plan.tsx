@@ -28,6 +28,16 @@ const addressNotes = {
 	conduct: "Community conduct reports",
 	orders: "Order and delivery enquiries",
 	returns: "Return requests",
+	noreply: "Automated messages that are not read",
+	appointments: "Appointment requests and changes",
+	press: "Press and media enquiries",
+	careers: "Job applications",
+	membership: "Membership questions",
+	board: "Board and governance correspondence",
+	sponsors: "Sponsorship enquiries",
+	admissions: "Admissions questions",
+	speakers: "Speaker correspondence",
+	tickets: "Ticket and attendee questions",
 } as const;
 
 type RoleAddress = keyof typeof addressNotes;
@@ -43,48 +53,146 @@ const mailReports: MailboxPlan = {
 };
 
 const purposes = [
-	{ id: "personal", label: "Personal", mailboxes: [mailAdmin] },
 	{
-		id: "business",
-		label: "Small business",
+		id: "personal",
+		label: "Just me",
+		example: "Deniz, a freelance designer",
+		common: true,
+		mailboxes: [mailAdmin],
+	},
+	{
+		id: "freelancer",
+		label: "Freelancer or consultant",
+		example: "Kaya Consulting, two partners",
+		common: true,
+		mailboxes: [mailAdmin, { name: "Inbox", addresses: ["hello", "billing"] }],
+	},
+	{
+		id: "local-business",
+		label: "Local business",
+		example: "Northwind Dental, a clinic with a front desk",
+		common: true,
 		mailboxes: [
 			mailAdmin,
-			{ name: "Contact", addresses: ["hello", "support"] },
+			{ name: "Front desk", addresses: ["hello", "appointments"] },
 			{ name: "Billing", addresses: ["billing"] },
-		],
-	},
-	{
-		id: "software",
-		label: "Software product",
-		mailboxes: [
-			mailReports,
-			{ name: "Support", addresses: ["support"] },
-			{ name: "Security", addresses: ["security"] },
-			{ name: "Privacy and legal", addresses: ["privacy", "legal"] },
-		],
-	},
-	{
-		id: "open-source",
-		label: "Open-source project",
-		mailboxes: [
-			mailAdmin,
-			{ name: "Community", addresses: ["hello", "conduct"] },
-			{ name: "Security", addresses: ["security"] },
+			{ name: "Privacy", addresses: ["privacy"] },
 		],
 	},
 	{
 		id: "shop",
 		label: "Online shop",
+		example: "Ada's Bakery, ships cakes across Germany",
+		common: true,
 		mailboxes: [
 			mailReports,
-			{ name: "Orders", addresses: ["orders", "returns"] },
-			{ name: "Contact", addresses: ["hello", "support"] },
+			{ name: "Orders", addresses: ["orders", "support"] },
+			{ name: "Returns", addresses: ["returns"] },
+			{ name: "Billing", addresses: ["billing"] },
+			{ name: "Privacy", addresses: ["privacy"] },
+			{ name: "Send only", addresses: ["noreply"] },
 		],
 	},
-	{ id: "automation", label: "Automated sending", mailboxes: [mailReports] },
+	{
+		id: "software",
+		label: "Software product",
+		example: "Ledgerly, invoicing for small teams",
+		common: true,
+		mailboxes: [
+			mailReports,
+			{ name: "Support", addresses: ["support"] },
+			{ name: "Security", addresses: ["security"] },
+			{ name: "Privacy and legal", addresses: ["privacy", "legal"] },
+			{ name: "Billing", addresses: ["billing"] },
+			{ name: "Send only", addresses: ["noreply"] },
+		],
+	},
+	{
+		id: "agency",
+		label: "Agency",
+		example: "Studio Lumen, a 12-person web agency",
+		common: false,
+		mailboxes: [
+			mailAdmin,
+			{ name: "New business", addresses: ["hello", "press"] },
+			{ name: "Billing", addresses: ["billing"] },
+			{ name: "Careers", addresses: ["careers"] },
+		],
+	},
+	{
+		id: "open-source",
+		label: "Open-source project",
+		example: "Weft, a self-hosted wiki",
+		common: false,
+		mailboxes: [
+			mailAdmin,
+			{ name: "Security", addresses: ["security"] },
+			{ name: "Conduct", addresses: ["conduct"] },
+			{ name: "Contact", addresses: ["hello"] },
+		],
+	},
+	{
+		id: "nonprofit",
+		label: "Non-profit or association",
+		example: "Riverside Rowing Club",
+		common: false,
+		mailboxes: [
+			mailAdmin,
+			{ name: "Members", addresses: ["hello", "membership"] },
+			{ name: "Board", addresses: ["board"] },
+			{ name: "Treasurer", addresses: ["billing"] },
+			{ name: "Privacy", addresses: ["privacy"] },
+		],
+	},
+	{
+		id: "newsletter",
+		label: "Newsletter or creator",
+		example: "The Thursday Brief, 8,000 readers",
+		common: false,
+		mailboxes: [
+			mailReports,
+			{ name: "Readers", addresses: ["hello"] },
+			{ name: "Partnerships", addresses: ["sponsors", "press"] },
+			{ name: "Send only", addresses: ["noreply"] },
+		],
+	},
+	{
+		id: "school",
+		label: "School or course",
+		example: "CodeBridge Academy, evening courses",
+		common: false,
+		mailboxes: [
+			mailAdmin,
+			{ name: "Admissions", addresses: ["admissions"] },
+			{ name: "Students", addresses: ["support"] },
+			{ name: "Billing", addresses: ["billing"] },
+			{ name: "Privacy", addresses: ["privacy"] },
+		],
+	},
+	{
+		id: "event",
+		label: "Event or conference",
+		example: "EdgeConf Berlin 2027",
+		common: false,
+		mailboxes: [
+			mailAdmin,
+			{ name: "Attendees", addresses: ["hello", "tickets"] },
+			{ name: "Speakers", addresses: ["speakers"] },
+			{ name: "Sponsors", addresses: ["sponsors"] },
+		],
+	},
+	{
+		id: "automation",
+		label: "AI agents send from it",
+		example: "outreach.example.com, used only by agents",
+		common: true,
+		mailboxes: [mailReports, { name: "Send only", addresses: ["noreply"] }],
+	},
 ] as const satisfies readonly {
 	id: string;
 	label: string;
+	example: string;
+	common: boolean;
 	mailboxes: readonly MailboxPlan[];
 }[];
 
@@ -107,6 +215,7 @@ export function RoleAddressPlan({
 	const purposeId = useId();
 	const [domainChoice, selectDomain] = useState("");
 	const [purposeChoice, selectPurpose] = useState("");
+	const [showAllPurposes, setShowAllPurposes] = useState(false);
 	const verified = domains.filter(({ verifiedAt }) => verifiedAt !== null);
 	const domain = verified.find(({ id }) => id === domainChoice) ?? verified[0];
 	if (!domain) return null;
@@ -139,22 +248,43 @@ export function RoleAddressPlan({
 						))}
 					</select>
 				</div>
-				<div className="min-w-0 space-y-2">
-					<Label htmlFor={purposeId}>What is this domain for?</Label>
-					<select
-						id={purposeId}
-						value={purposeChoice}
-						onChange={(event) => selectPurpose(event.target.value)}
-						className={selectClass}
+				<fieldset className="min-w-0 space-y-2 sm:col-span-2">
+					<legend className="text-sm font-medium">What is this domain for?</legend>
+					<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+						{purposes
+							.filter(({ common }) => showAllPurposes || common)
+							.map(({ id, label, example }) => (
+								<label
+									key={id}
+									className={`flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm transition-colors ${
+										purposeChoice === id
+											? "border-primary bg-primary/5 ring-1 ring-primary"
+											: "hover:bg-muted/50"
+									}`}
+								>
+									<input
+										type="radio"
+										name={purposeId}
+										value={id}
+										checked={purposeChoice === id}
+										onChange={() => selectPurpose(id)}
+										className="mt-1 size-4 shrink-0 accent-primary"
+									/>
+									<span className="min-w-0">
+										<span className="block font-medium">{label}</span>
+										<span className="mt-1 block text-xs text-muted-foreground">{example}</span>
+									</span>
+								</label>
+							))}
+					</div>
+					<button
+						type="button"
+						onClick={() => setShowAllPurposes((current) => !current)}
+						className="text-sm font-medium text-foreground underline underline-offset-2"
 					>
-						<option value="">Choose a purpose</option>
-						{purposes.map(({ id, label }) => (
-							<option key={id} value={id}>
-								{label}
-							</option>
-						))}
-					</select>
-				</div>
+						{showAllPurposes ? "Show fewer purposes" : "Show all purposes"}
+					</button>
+				</fieldset>
 			</div>
 			<div aria-live="polite">
 				{purpose && (
