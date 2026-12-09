@@ -99,12 +99,30 @@ function shapeSummary(shape) {
 
 export function evaluateAudit(audit, policy) {
 	const errors = validatePolicy(policy);
+	if (!audit?.advisories || typeof audit.advisories !== "object" || Array.isArray(audit.advisories))
+		errors.push("pnpm audit report must contain advisories");
 	const advisories = Object.values(audit?.advisories ?? {}).filter(
 		(advisory) => advisory && typeof advisory === "object",
 	);
 	const counts = Object.fromEntries(severityOrder.map((severity) => [severity, 0]));
 	for (const advisory of advisories) {
-		if (Object.hasOwn(counts, advisory.severity)) counts[advisory.severity] += 1;
+		if (Object.hasOwn(counts, advisory.severity)) {
+			counts[advisory.severity] += 1;
+		} else {
+			errors.push(`unknown advisory severity ${advisory.severity}: ${advisoryLabel(advisory)}`);
+		}
+	}
+
+	const metadataCounts = audit?.metadata?.vulnerabilities;
+	if (!metadataCounts || typeof metadataCounts !== "object" || Array.isArray(metadataCounts)) {
+		errors.push("pnpm audit report must contain vulnerability metadata");
+	} else {
+		for (const severity of severityOrder) {
+			if (metadataCounts[severity] !== counts[severity])
+				errors.push(
+					`pnpm audit metadata mismatch for ${severity}: metadata ${metadataCounts[severity]}, advisories ${counts[severity]}`,
+				);
+		}
 	}
 
 	for (const advisory of advisories.filter((item) => item.severity === "critical")) {
@@ -156,10 +174,23 @@ export function evaluateAudit(audit, policy) {
 	return { errors, counts, acceptedHighCount: acceptedHigh.length, acceptedHigh };
 }
 
+export function pnpmAuditInvocation(env = process.env) {
+	const manager = env.npm_execpath;
+	if (!manager) return { command: "pnpm", args: ["audit", "--json"] };
+	if (/\.(cjs|mjs|js)$/i.test(manager)) {
+		return {
+			command: env.npm_node_execpath || process.execPath,
+			args: [manager, "audit", "--json"],
+		};
+	}
+	return { command: manager, args: ["audit", "--json"] };
+}
+
 export async function runPnpmAudit({ cwd = process.cwd(), exec = execFileAsync } = {}) {
 	const options = { cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 };
+	const invocation = pnpmAuditInvocation();
 	try {
-		const { stdout } = await exec("pnpm", ["audit", "--json"], options);
+		const { stdout } = await exec(invocation.command, invocation.args, options);
 		return JSON.parse(stdout);
 	} catch (error) {
 		if (typeof error.stdout === "string" && error.stdout.trim().startsWith("{"))
