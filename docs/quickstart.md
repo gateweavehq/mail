@@ -54,21 +54,21 @@ sending are in [self-hosting.md](self-hosting.md).
    <summary>Expected output</summary>
 
    ```text
-   Packages: +351
+   Packages: +…
    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   Progress: resolved 351, reused 0, downloaded 351, added 351, done
+   Progress: resolved …, reused …, downloaded …, added …, done
 
    devDependencies:
-   + @biomejs/biome 2.6.8
-   + typescript 7.0.2
+   + @biomejs/biome 2.…
+   + typescript 7.…
 
-   Done in 20s using pnpm v12.4.2
+   Done in …s using pnpm v12.…
    ```
 
    Before these lines you may see download-progress lines, and lines from the install scripts of
-   `workerd` and `esbuild`. The counts and the time differ a little from release to release and
-   machine to machine. On a machine that has installed these packages before, `reused` is high and
-   `downloaded` is 0.
+   `workerd` and `esbuild`. The counts, versions and time differ a little from release to release
+   and machine to machine. On a machine that has installed these packages before, `reused` is high
+   and `downloaded` is 0.
 
    </details>
 
@@ -128,22 +128,22 @@ sending are in [self-hosting.md](self-hosting.md).
    (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, ...
      - import "./scripts/dev-secrets" without a file extension (vite.config.ts:10:28). ...
    (!) ... (the same warning, twice more)
-   vite v8.3.8 building client environment for production...
+   vite v8.… building client environment for production...
    ...
-   ✓ built in 12s
-   vite v8.3.8 building ssr environment for production...
+   ✓ built in …s
+   vite v8.… building ssr environment for production...
    ...
    WARNING Missing required secrets: BETTER_AUTH_SECRET. Add them to .dev.vars, .env, or set as environment variables.
    ...
-   ✓ built in 6s
-    ⛅️ wrangler 4.164.0 (update available 4.168.0)
+   ✓ built in …s
+    ⛅️ wrangler 4.… (update available …)
    ✅ Created queue 'gateweave-mail-events'
 
    Configure your Worker to send messages to this queue:
    ...
    Configure your Worker to consume messages from this queue:
    ...
-   Total Upload: 4682 KiB / gzip: 1101 KiB
+   Total Upload: … KiB / gzip: … KiB
    The following bindings need to be provisioned:
    Binding              Resource
    env.DB               D1 Database
@@ -162,7 +162,7 @@ sending are in [self-hosting.md](self-hosting.md).
    🎉 Resources provisioned, continuing with deployment...
    Durable Object exports reconciliation:
      Created: Audience, Mailbox, RateLimiter, Webhooks
-   Worker Startup Time: 43 ms
+   Worker Startup Time: … ms
    Your Worker has access to the following bindings:
    Binding                                    Resource
    env.RATE_LIMITER (RateLimiter)             Durable Object
@@ -173,23 +173,23 @@ sending are in [self-hosting.md](self-hosting.md).
    env.DB (gateweave-mail)                    D1 Database
    env.RAW_MAIL (gateweave-mail)              R2 Bucket
    env.BETTER_AUTH_SECRET ("(hidden)")        Environment Variable
-   Uploaded gateweave-mail (17 sec)
-   Deployed gateweave-mail triggers (4 sec)
+   Uploaded gateweave-mail (… sec)
+   Deployed gateweave-mail triggers (… sec)
      https://gateweave-mail.<your-subdomain>.workers.dev
      schedule: 29 3 * * *
      Consumer for gateweave-mail-events
-   Current Version ID: 0f3c1a52-7d4e-4b8a-9c61-2e5b8d7a1f34
+   Current Version ID: …
    ...
    Migrations to be applied:
-   ? About to apply 29 migration(s)
+   ? About to apply … migration(s)
    Your database may not be available to serve requests during the migration, continue?
    ...
-   │ 0028_agent_webhook_hosts.sql     │ ✅     │
+   │ …                                │ ✅     │
    ```
 
    Your address is the `https://...workers.dev` line right after `Deployed ... triggers`, in the
    middle of the output: scroll up past the migration table, which comes after it and lists every
-   migration with a tick. The last one is shown above, and the number of migrations grows with
+   migration with a tick. One row is shown above, and the number of migrations grows with
    releases. The deploy takes about a minute and a quarter.
 
    </details>
