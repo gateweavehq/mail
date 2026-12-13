@@ -59,6 +59,22 @@ Archive import fills mailbox history. Team access is managed separately in Mail.
 
 Work one domain at a time. Keep a copy of the exact current routing rules and their original destinations so you can restore them by rule ID. Keep the legacy inbox available through the rollback window.
 
+For repeatable routing verification, save two private JSON snapshots with `domain`, `zoneId`,
+`readAt` (UTC ISO timestamp), the complete `rules` array, and the separate `catchAll` rule.
+Keep the raw Cloudflare rule objects in those fields, including disabled and unmatched rules.
+The rule list may include the catch-all if its object agrees with the separate read. Before the
+switch, save a reviewed plan with the same `domain` and `zoneId`, the target `worker` name, and
+`ruleIds` containing only the approved exact recipient rules. Keep the plan and the prior
+snapshot outside version control.
+
+```sh
+node scripts/agentic-inbox/cli.mjs verify-routing --before before.json --after after.json --plan cutover-plan.json
+```
+
+The verifier prints counts and fails if anything outside the approved Worker actions changed.
+It reads local files only. Run the separate delivery and legacy reconciliation checks below
+before retiring the old inbox.
+
 1. In Mail, open **Settings**, then **Members**. Check that the intended people are listed in **Members**. A row in **Pending invitations** shows the role the recipient will get after acceptance. Open **Directory** and check access on each assigned mailbox. Ask one team member to sign in and open their mailbox before moving traffic.
 2. Add a separate test address on the proved domain and route it to a test mailbox in Mail. Send one message from an address you control. Verify that it arrives in the right workspace and that any test attachment opens. If the team sends from that domain, verify delivery to an address you control through the normal sending setup.
 3. Recheck the legacy source before moving each set of routes. For any mailbox that changed since export, make a fresh encrypted export and set `expectedSha256` to the last verified destination history hash. Review the new plan, apply it and read back the message, folder and attachment totals and the updated hash. Stop if the destination returns an unexpected hash. Keep the encrypted archive with its verified recovery material.

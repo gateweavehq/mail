@@ -8,6 +8,7 @@ import {
 	publishExclusive,
 	verifyEnvelope,
 } from "./envelope.mjs";
+import { verifyRouting } from "./routing.mjs";
 import { ExportError, readSource, validateManifest } from "./source.mjs";
 
 function options(args) {
@@ -42,6 +43,15 @@ async function readInput(path, maxBytes) {
 async function main() {
 	const [command, ...args] = process.argv.slice(2);
 	const opts = options(args);
+	if (command === "verify-routing") {
+		const keys = ["--before", "--after", "--plan"];
+		exactKeys(opts, keys);
+		const [before, after, plan] = await Promise.all(
+			keys.map(async (key) => JSON.parse(await readInput(opts.get(key), 1024 * 1024))),
+		);
+		process.stdout.write(`${JSON.stringify(verifyRouting(before, after, plan))}\n`);
+		return;
+	}
 	if (command === "verify") {
 		exactKeys(opts, ["--input", "--private-key"]);
 		const [envelope, privatePem] = await Promise.all([
