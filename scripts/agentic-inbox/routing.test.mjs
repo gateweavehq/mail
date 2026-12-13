@@ -18,7 +18,6 @@ function fixture() {
 	const catchAll = {
 		id: catchId,
 		enabled: true,
-		priority: 0,
 		matchers: [{ type: "all" }],
 		actions: [{ type: "forward", value: ["private-forward@example.test"] }],
 	};
@@ -170,5 +169,30 @@ test("the CLI prints only counts and fails closed before touching any provider",
 		});
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+test("accepts the raw catch-all read, which has no priority", () => {
+	const { before, after, plan } = fixture();
+	assert.equal(before.catchAll.priority, undefined);
+	assert.equal(verifyRouting(before, after, plan).state, "routing_cutover_verified");
+});
+
+test("still refuses a malformed priority on the catch-all or any rule", () => {
+	for (const mutate of [
+		(snapshot) => {
+			snapshot.catchAll.priority = 1.5;
+		},
+		(snapshot) => {
+			delete snapshot.rules[0].priority;
+		},
+		(snapshot) => {
+			snapshot.rules[1].priority = "0";
+		},
+	]) {
+		const { before, after, plan } = fixture();
+		mutate(before);
+		mutate(after);
+		assert.throws(() => verifyRouting(before, after, plan), { code: "ROUTING_SNAPSHOT_INVALID" });
 	}
 });

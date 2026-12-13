@@ -10,13 +10,14 @@ const utcTime = (value) =>
 		? Date.parse(value)
 		: Number.NaN;
 
-function validRule(rule) {
+function validRule(rule, { priorityOptional = false } = {}) {
 	const typed = (part) => record(part) && typeof part.type === "string" && part.type.length > 0;
 	return (
 		record(rule) &&
 		validId(rule.id) &&
 		typeof rule.enabled === "boolean" &&
-		Number.isSafeInteger(rule.priority) &&
+		// The catch-all read has no priority; when present it must still be an integer.
+		((priorityOptional && rule.priority === undefined) || Number.isSafeInteger(rule.priority)) &&
 		Array.isArray(rule.matchers) &&
 		rule.matchers.length > 0 &&
 		rule.matchers.every(typed) &&
@@ -30,14 +31,16 @@ function snapshotRules(snapshot) {
 	const ids = new Set();
 	const rules = new Map();
 	if (
-		!validRule(snapshot.catchAll) ||
+		!validRule(snapshot.catchAll, { priorityOptional: true }) ||
 		!snapshot.catchAll.matchers.some((matcher) => matcher.type === "all") ||
 		!Array.isArray(snapshot.rules)
 	)
 		throw new ExportError("ROUTING_SNAPSHOT_INVALID");
 
 	for (const rule of snapshot.rules) {
-		if (!validRule(rule) || ids.has(rule.id)) throw new ExportError("ROUTING_SNAPSHOT_INVALID");
+		const isCatchAll = record(rule) && rule.id === snapshot.catchAll.id;
+		if (!validRule(rule, { priorityOptional: isCatchAll }) || ids.has(rule.id))
+			throw new ExportError("ROUTING_SNAPSHOT_INVALID");
 		ids.add(rule.id);
 		if (rule.id === snapshot.catchAll.id) {
 			if (!isDeepStrictEqual(rule, snapshot.catchAll))
