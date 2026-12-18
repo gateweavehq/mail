@@ -34,6 +34,8 @@ import type { Database } from "../db";
 import { schema } from "../db";
 import { liveAddressCounts } from "../directory/agent-address-store";
 import { toRole } from "../workspaces";
+import { strings } from "./grants";
+import { MCP_SCOPE } from "./scopes";
 
 /**
  * Agent members: users an admin creates for an AI agent, with the `agent` role in one workspace.
@@ -291,6 +293,15 @@ export type AgentKeyInfo = KeyGrantInfo & {
 	expiresAt: number | null;
 };
 
+/** An MCP client's OAuth approval pinned to this agent. The client name is what it asserted. */
+export interface AgentOAuthGrantInfo {
+	consentId: string;
+	clientId: string;
+	clientName: string | null;
+	redirectUri: string | null;
+	allowedAt: number;
+}
+
 export interface AgentInfo {
 	/** The agent's user id. */
 	id: string;
@@ -299,6 +310,8 @@ export interface AgentInfo {
 	name: string;
 	createdAt: number;
 	keys: AgentKeyInfo[];
+	/** MCP clients approved to use Mail as this agent. */
+	grants: AgentOAuthGrantInfo[];
 	/** What it may send. */
 	policy: AgentPolicy;
 	/** What addresses it may make for itself. */
@@ -594,11 +607,43 @@ export function agentMembers({ db }: { db: Database }) {
 						)
 						.orderBy(asc(user.name), asc(agentKey.createdAt))
 						.all();
-					const live = await liveAddressCounts(
-						db,
-						[...new Set(rows.map((row) => row.memberId))],
-						new Date(),
-					);
+					const memberIds = [...new Set(rows.map((row) => row.memberId))];
+					const live = await liveAddressCounts(db, memberIds, new Date());
+					const consents = memberIds.length
+						? await db
+								.select({
+									id: schema.oauthConsent.id,
+									clientId: schema.oauthConsent.clientId,
+									referenceId: schema.oauthConsent.referenceId,
+									scopes: schema.oauthConsent.scopes,
+									createdAt: schema.oauthConsent.createdAt,
+									updatedAt: schema.oauthConsent.updatedAt,
+									clientName: schema.oauthClient.name,
+									redirectUris: schema.oauthClient.redirectUris,
+								})
+								.from(schema.oauthConsent)
+								.innerJoin(
+									schema.oauthClient,
+									eq(schema.oauthClient.clientId, schema.oauthConsent.clientId),
+								)
+								.where(inArray(schema.oauthConsent.referenceId, memberIds))
+								.all()
+						: [];
+					const grantsByMember = new Map<string, AgentOAuthGrantInfo[]>();
+					for (const consent of consents) {
+						if (!consent.referenceId || !strings(consent.scopes).includes(MCP_SCOPE)) continue;
+						const grant: AgentOAuthGrantInfo = {
+							consentId: consent.id,
+							clientId: consent.clientId,
+							clientName: consent.clientName?.trim() || null,
+							redirectUri: strings(consent.redirectUris)[0] ?? null,
+							allowedAt: Math.max(consent.createdAt.getTime(), consent.updatedAt.getTime()),
+						};
+						grantsByMember.set(consent.referenceId, [
+							...(grantsByMember.get(consent.referenceId) ?? []),
+							grant,
+						]);
+					}
 					const agents = new Map<string, AgentInfo>();
 					for (const row of rows) {
 						const agent = agents.get(row.id) ?? {
@@ -607,6 +652,7 @@ export function agentMembers({ db }: { db: Database }) {
 							name: row.name,
 							createdAt: row.createdAt.getTime(),
 							keys: [],
+							grants: [],
 							policy: {
 								...(row.sendPerDay === null || row.allowed === null
 									? DEFAULT_AGENT_POLICY
@@ -630,6 +676,9 @@ export function agentMembers({ db }: { db: Database }) {
 							paused:
 								row.pausedAt === null ? null : { at: row.pausedAt.getTime(), by: row.pausedBy },
 						};
+						if (agent.grants.length === 0) {
+							agent.grants = grantsByMember.get(row.memberId) ?? [];
+						}
 						agents.set(row.id, agent);
 						if (row.key) {
 							const grant = storedGrant(row.key.scope, row.key.recipients, row.key.mailboxId);
@@ -726,6 +775,7 @@ export function agentMembers({ db }: { db: Database }) {
 						name,
 						createdAt: now.getTime(),
 						keys: [key.info],
+						grants: [],
 						policy: NEW_AGENT_POLICY,
 						addressPolicy: DEFAULT_AGENT_ADDRESS_POLICY,
 						liveAddresses: 0,
@@ -1004,6 +1054,50 @@ export function agentMembers({ db }: { db: Database }) {
 					const { removeKeyWebhooks } = await import("../webhooks");
 					await removeKeyWebhooks(key.organizationId, key.id);
 					return ctx.json({ id: key.id });
+				},
+			),
+
+			revokeAgentOAuthGrant: createAuthEndpoint(
+				"/agents/revoke-oauth-grant",
+				{
+					method: "POST",
+					body: z.object({ agentId: id, consentId: z.string().min(1).max(256) }),
+					use: [sessionMiddleware],
+				},
+				async (ctx) => {
+					const agent = await agentForAdmin(ctx.body.agentId, ctx.context.session.user.id);
+					const consent = await db
+						.select({ id: schema.oauthConsent.id, clientId: schema.oauthConsent.clientId })
+						.from(schema.oauthConsent)
+						.where(
+							and(
+								eq(schema.oauthConsent.id, ctx.body.consentId),
+								eq(schema.oauthConsent.referenceId, agent.memberId),
+							),
+						)
+						.get();
+					if (!consent) throw new APIError("NOT_FOUND", { message: "That grant was revoked" });
+					const tokenRows = and(
+						eq(schema.oauthAccessToken.clientId, consent.clientId),
+						eq(schema.oauthAccessToken.referenceId, agent.memberId),
+					);
+					const refreshRows = and(
+						eq(schema.oauthRefreshToken.clientId, consent.clientId),
+						eq(schema.oauthRefreshToken.referenceId, agent.memberId),
+					);
+					await db.batch([
+						db.delete(schema.oauthAccessToken).where(tokenRows),
+						db.delete(schema.oauthRefreshToken).where(refreshRows),
+						db.delete(schema.oauthConsent).where(eq(schema.oauthConsent.id, consent.id)),
+					]);
+					await noteChange(agent, ctx.context.session.user.id, "grant.revoked", {
+						targetId: consent.id,
+						detail: consent.clientId,
+					});
+					// Webhooks made under this exact grant go with it, as a pasted key's do with it.
+					const { removeKeyWebhooks } = await import("../webhooks");
+					await removeKeyWebhooks(agent.organizationId, `oauth:${consent.id}`);
+					return ctx.json({ id: consent.id });
 				},
 			),
 

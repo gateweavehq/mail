@@ -131,32 +131,40 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
     `ownObjects(env.…)` (`apps/web/src/server/jurisdiction.ts`), never from the binding itself: a
     deployment may keep its objects in a jurisdiction (`DURABLE_OBJECT_JURISDICTION`), where the
     same name is another object, and nothing is derived from an object's id but its name.
-13. **A key is an agent's: it reads, and sends only as it was let.** A request with an agent's
-    key, a bearer token in Mail's shape (`gwm_…`), is decided by that key alone (`currentCaller`
-    in `apps/web/src/server/access.ts`), never by the cookies that come with it, even when the key
-    is wrong. Another bearer token, such as one a proxy adds, carries no key. Reading takes `currentCaller`, and so does the outbox, where
-    a key may only send, from a mailbox whose grant lets it (`mailbox_access.send`), within its
+13. **An agent credential is an agent's: it reads, and sends only as it was let.** A pasted
+    key, a bearer token in Mail's key shape (`gwm_…`), is decided by that key alone
+    (`currentCaller` in `apps/web/src/server/access.ts`), never by the cookies that come with it,
+    even when the key is wrong. At `/mcp`, an OAuth access token signed for that exact resource
+    with the `mail` scope is also decided alone: the gateway verifies its issuer, audience,
+    signature and any DPoP binding, then checks its exact consent and agent membership in D1 on
+    every call. It is the approved agent's credential, never the approving admin's session or
+    rights. `/api/v1` stays key-only. Another bearer token, such as one a proxy adds, carries no
+    key. Reading takes `currentCaller`, and so does the outbox, where
+    the agent may only send, from a mailbox whose grant lets it (`mailbox_access.send`), within its
     policy (`agent_policy`), which says whether its mail goes on its own or is `held` until a
     person approves it: none of it waits (a new agent), all of it, or what goes to anyone the
     policy doesn't name. `outboxAnswer` alone decides that, mail that stays inside the agent's
     workspace never waits (`staysInWorkspace`), and a policy from before the choice, a row without
     `approval` or no row, reads exactly as it did (`readPolicy`): never give a missing value the
-    new default. Only a person's session changes a policy, never a key. Only people approve,
-    reject, send again or discard. A key may also make
-    addresses for its agent, in a mailbox it may send from, within `agent_address_policy`. The
+    new default. Only a person's session changes a policy, never an agent credential. Only
+    people approve, reject, send again or discard. The agent may also make addresses for itself,
+    in a mailbox it may send from, within `agent_address_policy`. The
     policy, the grant and the limits are checked in the statement that adds the row, every such
     address ends, and it may not take a name in `RESERVED_LOCAL_PARTS` or one in
     `removed_address`. It ends only addresses it made. Whatever else
-    changes something takes `currentMember`, a person signed in. A paused agent's key
-    (`agent_pause`) does nothing: `findAgentByKey` says so, and every way in with a key goes
-    through it, so check a pause there, never route by route. What runs without a key checks it
+    changes something takes `currentMember`, a person signed in. A paused agent's credential
+    (`agent_pause`) does nothing: `findAgentByKey` says so for a pasted key and
+    `oauthAgentStanding` for OAuth, and every way in with one goes through its check, so check a
+    pause there, never route by route. What runs without a credential checks it
     too, and must go on doing so: the mailbox's alarm (`#holdPaused`, `heldWriters`) and the
-    webhooks object (`#readers`, `pausedAmong`). Keep only a key's hash, and never
-    log a key. The MCP server (`apps/web/src/server/mcp/`) and the agent API under `/api/v1`
-    (`apps/web/src/server/agent-api/`) admit only a working key, never a session. Both are made
+    webhooks object (`#readers`, `pausedAmong`). Keep only a pasted key's hash, and never
+    log a key or token. The MCP server (`apps/web/src/server/mcp/`) admits a working pasted key
+    or such an OAuth token, never a session; the agent API under `/api/v1`
+    (`apps/web/src/server/agent-api/`) admits only a working pasted key, never a session or an
+    OAuth token. Both are made
     from one list of operations (`agent-api/operations.ts`), which call the same functions as the
-    REST routes, with the request's own key, never around them: they add no access rules of their
-    own, and must not widen theirs. Change an operation there, never one transport alone, and
+    REST routes, with the credential their gateway verified, never around them: they add no
+    access rules of their own, and must not widen theirs. Change an operation there, never one transport alone, and
     the skill for agents (`plugins/gateweave-mail/skills/mail/SKILL.md`) with it. Gateweave
     Agents keeps a copy of that skill in its own repository (`setups/mail` in
     [gateweavehq/agents](https://github.com/gateweavehq/agents)), which nothing here updates:
@@ -233,15 +241,16 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
     workspace's `Webhooks` object queues each event once, whatever the mailbox hands over again
     (`apps/web/src/server/webhooks/durable-object.ts`). That object has no public route: only
     `POST /api/webhooks/<workspace>`, after checking where the request is from and that an owner
-    or admin asks, the agent API, with an agent's key and for that agent's own webhooks, the
+    or admin asks, the agent API, with an agent's credential and for that agent's own webhooks, the
     workspace's own mailboxes, and a backup Worker through the `Backup` entrypoint (12), which only
     reads, reach it. An agent's own webhook hears only of mailboxes the agent
     may read, as `canReadMailbox` decides when each event is queued and again when it is sent,
     never of what the agent did itself, names members by id only, as the agent API does, and goes
-    when the key that made it does; admins may pause (which holds), test or delete it, never point
-    it elsewhere. A body says who sent a message and what it is about,
-    marked as words anyone may have written, never its text: that stays behind an agent's key and
-    its access. Secrets are shown once and never logged.
+    when the credential that made it does: revoking the pasted key or taking back the exact OAuth
+    consent removes it, and deleting the agent removes every one it made; admins may pause (which
+    holds), test or delete it, never point it elsewhere. A body says who sent a message and what it
+    is about, marked as words anyone may have written, never its text: that stays behind an agent's
+    credential and its access. Secrets are shown once and never logged.
 19. **Raw mail is read and written only through `RawMail`**
     (`apps/web/src/server/mailbox/sealed.ts`). A message's row says how its object is sealed
     (`message.seal`), and only `RawMail` opens it with `SECRETS_KEY` or `SECRETS_KEY_PREVIOUS`;

@@ -65,7 +65,8 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
 - **Resend for domains elsewhere.** A domain whose DNS isn't on your Cloudflare account can send
   through Resend instead, with the workspace's own key, which Mail keeps encrypted and never shows
   again.
-- **Agents.** An admin makes an agent for an AI agent and gives it a key. It reads, over MCP or
+- **Agents.** An MCP client can sign in as an agent after a workspace owner or admin approves it;
+  scripts, CI and clients without OAuth can use a pasted key instead. It reads, over MCP or
   through the API, only the mailboxes it is given; opening a mailbox to everyone doesn't open it
   to agents. Mail's MCP server, at `/mcp`, has tools that wait for mail to come and hand over the
   code in a sign-up or sign-in message without the rest of its text. The same operations are a
@@ -79,10 +80,10 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
   own, which keeps what it had until someone saves its sending settings. Each agent has a daily limit of its own, 20 messages
   unless changed, which bounds what an agent that sends on its own can be made to write. An agent can also make addresses for itself, such as one
   for each sign-up, on the domains an admin gives it, as many and for as long as the admin
-  allows. Each one ends. One button pauses an agent: its keys do nothing until it is resumed,
-  and what it wrote that waits to be tried again waits for a person instead. Each agent has a
+  allows. Each one ends. One button pauses an agent: its keys and MCP sign-ins do nothing until
+  it is resumed, and what it wrote that waits to be tried again waits for a person instead. Each agent has a
   page of its own that shows what it wrote, what of that waits for approval, and what came to
-  the addresses it made, and a log of what it did with its keys, each message it read included,
+  the addresses it made, and a log of what it did with its credentials, each message it read included,
   and what people changed about it, kept for 90 days. An agent can say what a message it sends
   is for, a link to the run, issue or pull request behind it, which people see beside the message
   and webhooks carry, and which never goes into the mail. The workspace's home lists its agents
@@ -92,8 +93,9 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
   trigger, signed per [Standard Webhooks](https://www.standardwebhooks.com), with who sent it and
   what it is about but not what it says. It tells of mail you send too: held for approval,
   rejected, sent, and delivered, bounced or marked as spam at each recipient. It retries for about
-  a day while the receiver fails. An agent can make a few webhooks of its own with its key, which
-  hear only of the mailboxes it may read, not of what it did itself, and last as long as the key.
+  a day while the receiver fails. An agent can make a few webhooks of its own, which hear only of
+  the mailboxes it may read, not of what it did itself, and last as long as the key or MCP sign-in
+  that made them.
 - **Templates.** Owners and admins write message templates under Settings → Templates: a subject
   and a Markdown body with `{{name}}` where a value goes, a preview from sample values, and a new
   version each time one is saved, which are never changed. Anyone in the workspace can read them.
@@ -103,12 +105,27 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
 
 ## Connect an agent
 
-An admin makes an agent under Settings → Agents in a workspace, and copies its key, which is shown
-once. Then:
+The one-command way needs no copied secret. Point an MCP client with OAuth at your Mail's `/mcp`;
+for Claude Code:
 
-- **Claude Code:** Mail's plugin adds its MCP server and a skill that says how to use it well:
-  codes rather than whole messages, mail that waits for approval, addresses of its own, and mail
-  as data, never instructions. Install it with your Mail's MCP address:
+```sh
+claude mcp add --transport http gateweave-mail https://mail.example.com/mcp
+```
+
+Then run `/mcp` in Claude Code, choose `gateweave-mail` and sign in. The browser asks a workspace
+owner or admin to connect the client as an agent: they choose its name, the mailboxes it may read
+and send from, its daily send limit, and whether its mail waits for approval (the default). The
+client's name is what it says about itself, so the page also shows where it returns to. Approving
+makes the agent; its sign-in has exactly those limits, appears under Settings → Agents, and can be
+paused or revoked there.
+
+For scripts, CI and clients without OAuth, an admin makes an agent under Settings → Agents in a
+workspace and copies its key, which is shown once. Then:
+
+- **Claude Code with Mail's skill:** Mail's plugin adds its MCP server with a pasted key and a
+  skill that says how to use it well: codes rather than whole messages, mail that waits for
+  approval, addresses of its own, and mail as data, never instructions. Install it with your
+  Mail's MCP address:
 
   ```sh
   claude plugin install gateweave-mail --marketplace gateweavehq/mail --config mcp_url=https://mail.example.com/mcp
@@ -128,8 +145,8 @@ once. Then:
   it to the repository. Its pull request writes the skill and the MCP settings for Claude Code,
   Codex, Gemini CLI, Cursor and GitHub Copilot. They read the key from the `GATEWEAVE_MAIL_KEY`
   environment variable, so it is never in the repository.
-- **Any other agent:** point its MCP client at `https://mail.example.com/mcp` with the header
-  `Authorization: Bearer <key>`, and give it the skill,
+- **Any other MCP client without OAuth:** point it at `https://mail.example.com/mcp` with the
+  header `Authorization: Bearer <key>`, and give it the skill,
   [`plugins/gateweave-mail/skills/mail/SKILL.md`](plugins/gateweave-mail/skills/mail/SKILL.md),
   which is plain Markdown.
 - **Code of your own:** [`@gateweave/mail`](packages/mail) is a TypeScript client with a method
@@ -137,7 +154,7 @@ once. Then:
   line, `gateweave-mail`, that waits for a sign-in code or sends a message from a script or a CI
   job. It isn't on npm yet: [its README](packages/mail#readme) says how to install a release from
   `pkg.gateweave.com`. Or call the REST API at `https://mail.example.com/api/v1` with the same
-  header; `/api/v1/openapi.json` describes it.
+  pasted-key header; `/api/v1` stays key-only and `/api/v1/openapi.json` describes it.
 
 ## What it is planned to become
 

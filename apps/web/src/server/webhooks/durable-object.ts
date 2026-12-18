@@ -1126,14 +1126,30 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		);
 	}
 
-	/** Which of these agents' keys still work: one revoked, or gone with its agent, doesn't. */
+	/** Which of these agents' credentials still work: a revoked key or OAuth grant, or one gone with its agent, doesn't. */
 	async #workingKeys(keys: string[]): Promise<Set<string>> {
 		const db = createDb(this.env.DB);
-		const { agentKey } = schema;
-		const rows = await inChunks(keys, (some) =>
-			db.select({ id: agentKey.id }).from(agentKey).where(inArray(agentKey.id, some)).all(),
-		);
-		return new Set(rows.map((row) => row.id));
+		const { agentKey, oauthConsent } = schema;
+		const pasted = keys.filter((key) => !key.startsWith("oauth:"));
+		const grants = keys
+			.filter((key) => key.startsWith("oauth:"))
+			.map((key) => key.slice("oauth:".length));
+		const [keysWorking, grantsWorking] = await Promise.all([
+			inChunks(pasted, (some) =>
+				db.select({ id: agentKey.id }).from(agentKey).where(inArray(agentKey.id, some)).all(),
+			),
+			inChunks(grants, (some) =>
+				db
+					.select({ id: oauthConsent.id })
+					.from(oauthConsent)
+					.where(inArray(oauthConsent.id, some))
+					.all(),
+			),
+		]);
+		return new Set([
+			...keysWorking.map((row) => row.id),
+			...grantsWorking.map((row) => `oauth:${row.id}`),
+		]);
 	}
 
 	/**

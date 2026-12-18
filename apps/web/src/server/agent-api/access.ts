@@ -4,6 +4,7 @@ import { currentCaller } from "../access";
 import { noteAgent } from "../agent-log";
 import { audienceStub } from "../audience";
 import { db } from "../auth";
+import { findAgentByCredential } from "../auth/agent-credentials";
 import { AGENT_PAUSED, findAgentByKey, isAgentKey, settingsPolicy } from "../auth/agents";
 import { schema } from "../db";
 import { listDirectory } from "../directory";
@@ -87,13 +88,19 @@ export function accessFor(
 	grant: KeyGrantInfo = { scope: "full", recipients: null },
 ): MailAccess {
 	const draftOnly = grant.scope === "draft-replies";
-	const internal = { permitCodesOnly: grant.scope === "codes", permitDraftReplies: draftOnly };
+	const internal = {
+		permitCodesOnly: grant.scope === "codes",
+		permitDraftReplies: draftOnly,
+		// The gateway verified this credential before the call; direct reads must not fall back
+		// to whatever cookies or bearer token the outer request carried.
+		credential: key,
+	};
 	/**
 	 * Whether the agent was paused since the request began. A route finds no caller then, as for a
 	 * key revoked, so this tells the agent which it was: a paused one keeps its key.
 	 */
 	const pausedSince = async () => {
-		const agent = await findAgentByKey(db, key);
+		const agent = await findAgentByCredential(db, key);
 		return agent !== null && "paused" in agent;
 	};
 	const caller = async () => {
@@ -136,7 +143,7 @@ export function accessFor(
 	const hooks = async () => {
 		const [{ workspaceId, memberId }, agent] = await Promise.all([
 			caller(),
-			findAgentByKey(db, key),
+			findAgentByCredential(db, key),
 		]);
 		if (!agent) throw new ApiError(REVOKED, 401);
 		// Paused or expired after `caller` looked.
@@ -213,15 +220,15 @@ export function accessFor(
 		verificationMessage: async (mailboxId, messageId) =>
 			unlessPaused(await openMessage(slug, mailboxId, messageId, "code.read", internal)),
 		messages: async (mailboxId, before) =>
-			unlessPaused(await listMessages(slug, mailboxId, before)),
+			unlessPaused(await listMessages(slug, mailboxId, before, internal)),
 		threads: async (mailboxId, before, query) =>
-			unlessPaused(await listThreads(slug, mailboxId, before, query)),
+			unlessPaused(await listThreads(slug, mailboxId, before, query, internal)),
 		thread: async (mailboxId, threadId, before) =>
-			unlessPaused(await openThread(slug, mailboxId, threadId, before)),
+			unlessPaused(await openThread(slug, mailboxId, threadId, before, internal)),
 		message: async (mailboxId, messageId, reading) =>
-			unlessPaused(await openMessage(slug, mailboxId, messageId, reading)),
+			unlessPaused(await openMessage(slug, mailboxId, messageId, reading, internal)),
 		attachment: async (mailboxId, messageId, index, maxBytes) =>
-			unlessPaused(await openAttachment(slug, mailboxId, messageId, index, maxBytes)),
+			unlessPaused(await openAttachment(slug, mailboxId, messageId, index, maxBytes, internal)),
 		addresses: (mailboxId, action: AgentAddressAction | null) =>
 			ask(
 				mailboxPath(mailboxId, "addresses"),

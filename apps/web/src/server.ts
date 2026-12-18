@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import handler from "@tanstack/react-start/server-entry";
 import { finishAudienceRemovals } from "./server/audience";
-import { db } from "./server/auth";
+import { db, handleAuthRequest } from "./server/auth";
 import { pruneExpired } from "./server/db/prune";
 import { directoryIn, receiveDeliveryEvents } from "./server/delivery-events";
 import { findAddress } from "./server/directory";
@@ -18,6 +18,10 @@ export { Mailbox } from "./server/mailbox";
 export { RateLimiter } from "./server/rate-limit";
 export { Webhooks } from "./server/webhooks";
 
+/** OAuth discovery documents for MCP clients. Better Auth serves them at the root. */
+const OAUTH_DISCOVERY =
+	/^\/\.well-known\/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(\/|$)/;
+
 /**
  * A branch's Preview gets none of the Worker's bindings or secrets, and accounts can't be run safely
  * without the database and the secret. So such a deployment serves nothing else.
@@ -31,6 +35,7 @@ function notSetUp() {
 
 function route(request: Request, nonce: string): Response | Promise<Response> {
 	if (!env.DB || !env.BETTER_AUTH_SECRET) return notSetUp();
+	if (OAUTH_DISCOVERY.test(new URL(request.url).pathname)) return handleAuthRequest(request);
 	return handler.fetch(request, { context: { nonce } });
 }
 

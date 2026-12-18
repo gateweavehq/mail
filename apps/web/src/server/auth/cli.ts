@@ -7,4 +7,5 @@ export const auth = createAuth({
 	db: createDb({} as D1Database),
 	secret: "schema-generation-only",
 	baseURL: "http://localhost:4750",
+	mcpResource: "http://localhost:4750/mcp",
 });

@@ -75,6 +75,7 @@ const SERVED = [
 	"POST /agents/pause",
 	"POST /agents/resume",
 	"POST /agents/revoke-key",
+	"POST /agents/revoke-oauth-grant",
 	"POST /agents/set-address-policy",
 	"POST /agents/set-policy",
 	"POST /agents/update",
@@ -85,7 +86,29 @@ const SERVED = [
 	"POST /providers/check-key",
 	"POST /providers/remove-key",
 	"POST /providers/set-key",
+
+	// The OAuth flow that MCP clients sign in through.
+	"GET /.well-known/oauth-authorization-server",
+	"GET /jwks",
+	"GET /oauth2/public-client",
+	"GET,POST /oauth2/authorize",
+	"GET,POST /oauth2/end-session",
+	"GET,POST /oauth2/userinfo",
+	"POST /oauth2/agent-setup",
+	"POST /oauth2/agent-setup-options",
+	"POST /oauth2/choose-agent-setup",
+	"POST /oauth2/consent",
+	"POST /oauth2/continue",
+	"POST /oauth2/end-session/confirm",
+	"POST /oauth2/introspect",
+	"POST /oauth2/public-client-prelogin",
+	"POST /oauth2/register",
+	"POST /oauth2/revoke",
+	"POST /oauth2/token",
 ];
+
+/** Marked server-only, and answered over HTTP all the same. They say nothing that isn't public. */
+const SERVER_ONLY_BUT_ANSWERED = new Set(["/.well-known/oauth-authorization-server"]);
 
 let mf: Miniflare;
 let db: Database;
@@ -126,6 +149,7 @@ describe("What Better Auth serves", () => {
 			github: { clientId: "id", clientSecret: "secret" },
 			oidc: { issuer: "https://id.test", clientId: "id", clientSecret: "secret" },
 			mailer: { send: async () => {} },
+			mcpResource: "https://mail.test/mcp",
 		});
 
 	/**
@@ -142,7 +166,9 @@ describe("What Better Auth serves", () => {
 			};
 			if (!endpoint.path) return [];
 			const { method, metadata } = endpoint.options;
-			const open = !metadata?.SERVER_ONLY && !closed.has(endpoint.path);
+			const open =
+				(!metadata?.SERVER_ONLY || SERVER_ONLY_BUT_ANSWERED.has(endpoint.path)) &&
+				!closed.has(endpoint.path);
 			return [{ path: endpoint.path, methods: [method].flat(), open }];
 		});
 	}
