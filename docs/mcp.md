@@ -1,7 +1,8 @@
 # MCP and HTTP reference
 
 Gateweave Mail gives an agent the same operations two ways: as tools on an MCP server, and as
-routes of a REST API. Both admit only an agent's key, never a person's session, and both are made
+routes of a REST API. The MCP server admits an OAuth sign-in or an agent's pasted key; the REST
+API is key-only. Neither counts a person's session, and both are made
 from one list of operations (`apps/web/src/server/agent-api/operations.ts`), so a tool, its route
 and the OpenAPI document say the same thing. This page is the reference. For how an agent should
 use them, read the skill,
@@ -16,21 +17,44 @@ use them, read the skill,
 
 For a copy you host yourself, use the address of your Worker in place of `mail.example.com`.
 
-An admin makes an agent under Settings → Agents in a workspace and copies its key, which is shown
-once. The agent sends it as a bearer token on every request, to `/mcp` and to `/api/v1` alike:
+The one-command way needs no copied secret. An OAuth-capable MCP client uses only the MCP address:
+
+```sh
+claude mcp add --transport http gateweave-mail https://mail.example.com/mcp
+```
+
+Then run `/mcp` in Claude Code, choose `gateweave-mail` and sign in. Other clients use the same
+URL without an `Authorization` header; the 401 answer carries protected-resource metadata, from
+which they find the authorization server, register themselves dynamically and use PKCE.
+
+The browser asks a workspace owner or admin to connect the client as an agent. They choose its
+name, which mailboxes it may read and send from, its daily send limit, and whether its mail waits
+for approval; approval is required by default. The client's name is only what the client says
+about itself, so the page shows where it returns to as well. Approving creates the agent. Nothing
+is created if the setup or consent is abandoned or declined.
+
+The resulting access token carries no person's session or rights. Mail checks the exact OAuth
+grant and agent on every `/mcp` call, so changing the mailbox grants, pausing or deleting the
+agent, or revoking the sign-in under Settings → Agents takes effect without waiting for the token
+to expire.
+
+For scripts, CI and clients without OAuth, an admin makes an agent under Settings → Agents in a
+workspace and copies its key, which is shown once. The agent sends it as a bearer token on every
+request, to `/mcp` and to `/api/v1` alike:
 
 ```
 Authorization: Bearer <key>
 ```
 
-A key of a paused agent does nothing: both answer 403. An agent reads only the mailboxes it was
-given, and sends only from the ones that let it.
+A credential of a paused agent does nothing: both MCP ways in answer 403, as does the API with a
+pasted key. An agent reads only the mailboxes it was given, and sends only from the ones that let
+it.
 
 ### Claude Code
 
-Mail's plugin adds the MCP server and the skill, and Claude Code keeps the key with its own
-sign-in rather than in its settings. This is the way the [README](../README.md#connect-an-agent)
-recommends:
+Use the OAuth command above when the agent only needs the MCP server. Mail's plugin still uses a
+pasted key, and adds the skill that says how to use the tools well; Claude Code keeps the key with
+its own sign-in rather than in its settings:
 
 ```sh
 claude plugin install gateweave-mail --marketplace gateweavehq/mail --config mcp_url=https://mail.example.com/mcp
@@ -38,8 +62,8 @@ claude plugin install gateweave-mail --marketplace gateweavehq/mail --config mcp
 
 Then run `/plugin configure gateweave-mail@gateweave-mail` in Claude Code and paste the key.
 
-To add only the MCP server, without the plugin, run `claude mcp add`. It keeps the key in Claude
-Code's settings:
+To add only the MCP server with a pasted key, run `claude mcp add` with the header. It keeps the
+key in Claude Code's settings:
 
 ```sh
 claude mcp add --transport http gateweave-mail https://mail.example.com/mcp \
@@ -48,8 +72,9 @@ claude mcp add --transport http gateweave-mail https://mail.example.com/mcp \
 
 ### Any other MCP client
 
-Point it at the MCP address with the `Authorization` header. As a JSON config, which is the shape
-of the plugin's own `.mcp.json`:
+For OAuth, point it at the MCP address without an `Authorization` header and let it sign in. With
+a pasted key, point it at the same address with the `Authorization` header. As a JSON config,
+which is the shape of the plugin's own `.mcp.json`:
 
 ```json
 {
@@ -67,6 +92,9 @@ of the plugin's own `.mcp.json`:
 
 Coding agents set up through [Gateweave Agents](https://github.com/gateweavehq/agents) read the key
 from the `GATEWEAVE_MAIL_KEY` environment variable, so it is never in a repository.
+
+The REST API under `/api/v1` accepts only pasted keys, not OAuth access tokens. A wrong or missing
+credential is refused, and neither keys nor tokens are logged.
 
 ## Prompts
 

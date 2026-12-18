@@ -1,6 +1,7 @@
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { db, getAuth } from "./auth";
-import { findAgentByKey, KEY_PREFIX } from "./auth/agents";
+import { findAgentByCredential, OAUTH_AGENT_CREDENTIAL_PREFIX } from "./auth/agent-credentials";
+import { KEY_PREFIX } from "./auth/agents";
 import { findMembership, type Membership } from "./workspaces";
 
 /**
@@ -47,6 +48,8 @@ export function bearsKey(headers: Headers): boolean {
 export interface InternalKeyAccess {
 	permitCodesOnly?: boolean;
 	permitDraftReplies?: boolean;
+	/** The credential the gateway already verified for this call; never request input. */
+	credential?: string;
 }
 
 export async function currentCaller(
@@ -54,12 +57,19 @@ export async function currentCaller(
 	internal: InternalKeyAccess = {},
 ): Promise<Caller | null> {
 	const headers = getRequestHeaders();
-	if (!bearsKey(headers)) {
+	if (internal.credential === undefined && !bearsKey(headers)) {
 		const member = await currentMember(slug);
 		return member && { userId: member.user.id, membership: member.membership, keyed: false };
 	}
-	const key = /^bearer\s+(\S+)$/i.exec(headers.get("authorization")?.trim() ?? "")?.[1];
-	const agent = key ? await findAgentByKey(db, key) : null;
+	const key =
+		internal.credential ??
+		/^bearer\s+(\S+)$/i.exec(headers.get("authorization")?.trim() ?? "")?.[1];
+	// This credential is minted only after the MCP edge has verified OAuth and the agent's
+	// standing. Accepted as outside bearer input it would skip both checks, so it is server-only.
+	if (internal.credential === undefined && key?.startsWith(OAUTH_AGENT_CREDENTIAL_PREFIX)) {
+		return null;
+	}
+	const agent = key ? await findAgentByCredential(db, key) : null;
 	// A paused agent's key reaches nothing, as a revoked or expired one doesn't; the gateways say
 	// why. Generic member routes never take a codes-only key: only the agent API's explicitly
 	// scoped internal access may admit one, and only for its verification path.

@@ -37,7 +37,7 @@ import {
 	policySummary,
 	typedAllowed,
 } from "#/lib/agent-policy";
-import type { AgentInfo, AgentKeyInfo } from "#/lib/agents";
+import type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/lib/agents";
 import { authClient } from "#/lib/auth-client";
 import { formatDateTime, formatRelative, formatShortDate } from "#/lib/dates";
 
@@ -50,6 +50,20 @@ function failure(
 		return "This needs a recent sign-in. Sign out and sign in again, then try again.";
 	}
 	return error.message || fallback;
+}
+
+/** Where an MCP client sends the person back, in terms a person can check. */
+function targetOf(uri: string | null): string {
+	if (!uri) return "the app";
+	try {
+		const url = new URL(uri);
+		if (["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+			return `this computer (${url.host})`;
+		}
+		return url.host || "the app";
+	} catch {
+		return "the app";
+	}
 }
 
 /** The skill for agents, as plain Markdown, which the plugin carries too. */
@@ -85,10 +99,11 @@ export function AgentsSettings({
 				</h2>
 				<p className="text-sm text-muted-foreground">
 					An agent is a member for an AI agent, such as one that sorts what arrives at support. It
-					reads mail over MCP or the API with a key, and only the mailboxes it is given: opening a
-					mailbox to everyone doesn't open it to agents. A mailbox can let it send too: it sends on
-					its own, up to its messages a day, unless its settings here have its mail wait for a
-					person to approve it. It never signs in, and it cannot change the workspace.
+					reads mail over MCP after an approved client sign-in, or over MCP or the API with a key,
+					and only the mailboxes it is given: opening a mailbox to everyone doesn't open it to
+					agents. A mailbox can let it send too: it sends on its own, up to its messages a day,
+					unless its settings here have its mail wait for a person to approve it. It never signs in,
+					and it cannot change the workspace.
 					{admin ? (
 						<>
 							{" "}
@@ -438,6 +453,7 @@ function AgentRow({
 	const [action, setAction] = useState<"rename" | "addresses" | "delete" | null>(null);
 	const [sending, setSending] = useState<AgentPolicy | null>(null);
 	const [revoking, setRevoking] = useState<AgentKeyInfo | null>(null);
+	const [revokingGrant, setRevokingGrant] = useState<AgentOAuthGrantInfo | null>(null);
 
 	async function newKey() {
 		const result = await authClient.agents.createKey({ agentId: agent.id });
@@ -458,6 +474,19 @@ function AgentRow({
 			return;
 		}
 		toast.success(`Key ${key.start}… revoked`);
+		await router.invalidate();
+	}
+
+	async function revokeGrant(grant: AgentOAuthGrantInfo) {
+		const result = await authClient.agents.revokeOauthGrant({
+			agentId: agent.id,
+			consentId: grant.consentId,
+		});
+		if (result.error) {
+			toast.error("Could not revoke the sign-in", { description: result.error.message });
+			return;
+		}
+		toast.success(`${grant.clientName ?? "The app"}'s sign-in was revoked`);
 		await router.invalidate();
 	}
 
@@ -539,11 +568,13 @@ function AgentRow({
 				</DropdownMenu>
 			</div>
 			{agent.paused && <PausedNote paused={agent.paused} className="pl-11" />}
-			{agent.keys.length === 0 ? (
+			{agent.keys.length === 0 && agent.grants.length === 0 && (
 				<p className="pl-11 text-xs text-muted-foreground">
-					No keys. It can't read anything until you make one.
+					No keys or connected MCP clients. It can't read anything until you make a key or a client
+					signs in as it.
 				</p>
-			) : (
+			)}
+			{agent.keys.length > 0 && (
 				<ul className="space-y-1 pl-11" aria-label={`Keys of ${agent.name}`}>
 					{agent.keys.map((key) => (
 						<li key={key.id} className="flex flex-wrap items-center gap-x-3 text-xs">
@@ -567,6 +598,33 @@ function AgentRow({
 					))}
 				</ul>
 			)}
+			{agent.grants.length > 0 && (
+				<ul className="space-y-1 pl-11" aria-label={`MCP clients connected as ${agent.name}`}>
+					{agent.grants.map((grant) => (
+						<li key={grant.consentId} className="flex flex-wrap items-center gap-x-3 text-xs">
+							<span className="font-medium">{grant.clientName ?? "An unnamed app"}</span>
+							<span className="text-muted-foreground">self-asserted</span>
+							<span className="text-muted-foreground">
+								returns to {targetOf(grant.redirectUri)}
+							</span>
+							<span
+								className="flex-1 text-muted-foreground"
+								title={formatDateTime(grant.allowedAt)}
+							>
+								Allowed {formatShortDate(grant.allowedAt)}
+							</span>
+							<Button
+								variant="ghost"
+								size="sm"
+								aria-label={`Revoke ${grant.clientName ?? "unnamed app"}'s sign-in`}
+								onClick={() => setRevokingGrant(grant)}
+							>
+								Revoke
+							</Button>
+						</li>
+					))}
+				</ul>
+			)}
 			{revoking && (
 				<ConfirmDialog
 					title={`Revoke key ${revoking.start}…?`}
@@ -575,6 +633,17 @@ function AgentRow({
 					onClose={() => setRevoking(null)}
 				>
 					Whatever uses it loses access right away. {agent.name}'s other keys keep working.
+				</ConfirmDialog>
+			)}
+			{revokingGrant && (
+				<ConfirmDialog
+					title={`Revoke ${revokingGrant.clientName ?? "this app"}'s sign-in?`}
+					confirmLabel="Revoke"
+					onConfirm={() => revokeGrant(revokingGrant)}
+					onClose={() => setRevokingGrant(null)}
+				>
+					It loses access right away and has to be approved again to sign back in. {agent.name}'s
+					keys and other connected clients keep working.
 				</ConfirmDialog>
 			)}
 			{action === "delete" && (

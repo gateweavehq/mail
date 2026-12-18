@@ -6,13 +6,15 @@ import { LegalLinks } from "#/components/legal-links";
 import { LiveButton } from "#/components/live-button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { authClient } from "#/lib/auth-client";
+import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { safeRedirect } from "#/lib/redirect";
 import { getAuthOptions, getSession } from "#/lib/session";
 import { signInRefusal } from "#/lib/sign-in-refusal";
 import { SIGN_UP_CLOSED_MESSAGE } from "#/lib/sign-up-allow";
 
-const loginSearch = z.object({
+// Loose, so the parameters of an agent's authorization request stay in the URL. The OAuth client
+// plugin reads them from there when signing in.
+const loginSearch = z.looseObject({
 	/** Where to go once signed in, such as the invitation that sent the user here. */
 	redirect: z.string().optional().catch(undefined),
 	/** Prefills the email field, for example with the address an invitation was sent to. */
@@ -24,7 +26,9 @@ const loginSearch = z.object({
 
 export const Route = createFileRoute("/login")({
 	validateSearch: loginSearch,
-	beforeLoad: async ({ search }) => {
+	beforeLoad: async ({ search, location }) => {
+		// An authorization request can ask a signed-in user to sign in again (`prompt=login`).
+		if (inAuthorizationFlow(location.searchStr)) return;
 		if (await getSession()) throw redirect({ href: safeRedirect(search.redirect) ?? "/" });
 	},
 	loader: () => getAuthOptions(),
@@ -134,6 +138,18 @@ function SignInForm() {
 				description: `We sent a link to verify ${email}.`,
 			});
 		}
+		// Preserve an authorization redirect the auth client is performing. An incomplete
+		// authorization URL can still get an ordinary sign-in response without a redirect.
+		const data = result.data;
+		const redirecting =
+			inAuthorizationFlow(window.location.search) &&
+			!!data &&
+			"redirect" in data &&
+			data.redirect === true &&
+			"url" in data &&
+			typeof data.url === "string" &&
+			data.url.length > 0;
+		if (redirecting) return;
 		setPending(false);
 		await router.invalidate();
 		await router.navigate({ href: next });

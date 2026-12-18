@@ -20,7 +20,7 @@ import {
 } from "../../lib/outbox";
 import { isAdminRole, isPersonRole } from "../../lib/roles";
 import { type Suppression, suppressedRefusal } from "../../lib/suppressions";
-import { bearsKey } from "../access";
+import { bearsKey, type InternalKeyAccess } from "../access";
 import { type AgentLogNote, noteAgent } from "../agent-log";
 import { db } from "../auth";
 import {
@@ -194,6 +194,7 @@ export async function outboxAnswer(
 	// Only the reply operation supplies this, after reading the targets from the stored message.
 	reply?: AgentReply,
 	suggestion?: ReplySuggestion,
+	internal: InternalKeyAccess = {},
 ): Promise<Response> {
 	// A key decides alone, as `currentCaller` has it, and no browser sends one by itself. A
 	// session's cookie comes along wherever a request is from, so then ask where that is.
@@ -203,7 +204,9 @@ export async function outboxAnswer(
 	}
 	const box = await openMailbox(slug, mailboxId, {
 		people: !keyed,
-		internal: { permitDraftReplies: suggestion !== undefined },
+		// Draft-replies permission stays route-scoped; the gateway's verified credential only says
+		// which agent asks, never lets the outer request's cookies choose a person instead.
+		internal: { ...internal, permitDraftReplies: suggestion !== undefined },
 	});
 	if (!box) return refuse("Not found", 404);
 	let body: unknown = given ?? null;

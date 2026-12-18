@@ -13,6 +13,9 @@ export const db = createDb(env.DB);
 
 const baseURL = env.BETTER_AUTH_URL || undefined;
 
+/** The canonical protected resource MCP access tokens are bound to, when the base URL is pinned. */
+export const mcpResource = baseURL ? new URL("/mcp", baseURL).href : undefined;
+
 const oidc =
 	env.OIDC_ISSUER && env.OIDC_CLIENT_ID && env.OIDC_CLIENT_SECRET
 		? {
@@ -92,6 +95,7 @@ function buildAuth() {
 		db,
 		secret: env.BETTER_AUTH_SECRET,
 		baseURL,
+		mcpResource,
 		// A deployed Worker answers over HTTPS. Local dev has no certificate.
 		secureCookies: !baseURL && !import.meta.env.DEV,
 		github:

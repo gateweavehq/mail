@@ -1,10 +1,11 @@
+import { mcp } from "@better-auth/mcp";
 import type { BetterAuthRateLimitOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
-import { organization } from "better-auth/plugins";
+import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, eq, gt } from "drizzle-orm";
+import { and, count, eq, gt, like } from "drizzle-orm";
 import { invitationLink } from "../../lib/invitation-link";
 import type { AllowList } from "../../lib/sign-up-allow";
 import { slugProblem } from "../../lib/slug";
@@ -13,12 +14,15 @@ import { schema } from "../db";
 import type { Mailer } from "../email/mailer";
 import { invitationEmail, passwordResetEmail, verificationEmail } from "../email/templates";
 import { tellOfChangedPassword, validName, validRename } from "./account-changes";
-import { agentMembers } from "./agents";
+import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, agentMembers } from "./agents";
 import { deleteAccount } from "./delete-account";
+import { findConsentId } from "./grants";
+import { mcpAgentConsent, mcpAgentReferenceOf } from "./mcp-agent-consent";
 import { type OidcProvider, oidcDatabaseHooks, oidcSignIn } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
 import { type ProviderSettings, providerKeys } from "./provider-keys";
 import { passwordResetLink } from "./reset-link";
+import { MCP_GRANT_SCOPES, MCP_SCOPE } from "./scopes";
 import { mayMakeAccount, SIGN_UP_CLOSED } from "./sign-up";
 
 export interface AuthConfig {
@@ -33,6 +37,11 @@ export interface AuthConfig {
 	github?: { clientId: string; clientSecret: string } | undefined;
 	/** An OpenID Connect provider to offer on the sign-in page. */
 	oidc?: OidcProvider | undefined;
+	/**
+	 * URL of the MCP endpoint. Turns Mail into an OAuth server that AI agents sign in to, with
+	 * tokens bound to this URL. It must be canonical, so it needs a pinned `baseURL`.
+	 */
+	mcpResource?: string | undefined;
 	/** Sends email. Without it, password reset is off and invitations are links to share. */
 	mailer?: Mailer | undefined;
 	/** Keeps work such as sending email going after the response, like `ctx.waitUntil`. */
@@ -161,6 +170,8 @@ export function createAuth(config: AuthConfig) {
 			// Returns every pending invitation to any member, ids included (see the hook below).
 			// The app does not use it.
 			"/organization/get-full-organization",
+			// The JWT plugin's session-to-token exchange. Agents get tokens through OAuth instead.
+			"/token",
 			// The rest are offered to any session, and the app does not use them. A cookie may be stolen.
 			// Takes a password away on a recent session alone, and deleting an account then asks for
 			// none. Gateweave ID keeps it, and asks for the password there; see its passwordRemoval.
@@ -177,6 +188,21 @@ export function createAuth(config: AuthConfig) {
 			// Adds another way into the account, on a session alone. No page offers it, and signing in
 			// links an account by itself where that is safe.
 			"/link-social",
+			// MCP clients register themselves, and no page manages what they registered or were granted.
+			// Settings → Agents revokes a grant exactly, instead.
+			"/oauth2/create-client",
+			"/oauth2/get-client",
+			"/oauth2/get-clients",
+			"/oauth2/update-client",
+			"/oauth2/delete-client",
+			"/oauth2/client/rotate-keys",
+			"/oauth2/client/rotate-secret",
+			"/oauth2/get-consent",
+			"/oauth2/get-consents",
+			"/oauth2/update-consent",
+			"/oauth2/delete-consent",
+			// Mail's grant is OAuth-only (`offline_access` and `mail`), not an OpenID identity.
+			"/.well-known/openid-configuration",
 		],
 		emailVerification: mailer && {
 			sendVerificationEmail: async ({ user, url }) => {
@@ -328,11 +354,123 @@ export function createAuth(config: AuthConfig) {
 			}),
 			...(config.oidc ? oidcSignIn(config.db, config.oidc) : []),
 			agentMembers({ db: config.db }),
+			...(config.mcpResource
+				? [
+						mcpAgentConsent({ db: config.db, secret: config.secret, resource: config.mcpResource }),
+						// Signs access tokens; the MCP endpoint verifies them against its JWKS. Sessions
+						// are not turned into JWTs: tokens come only from the OAuth flow.
+						jwt({ disableSettingJwtHeader: true }),
+						mcp({
+							resource: config.mcpResource,
+							loginPage: "/login",
+							consentPage: "/oauth/consent",
+							postLogin: {
+								page: "/oauth/consent",
+								consentReferenceId: async ({ session }) => {
+									const reference = mcpAgentReferenceOf(session);
+									if (!reference) throw new Error("Choose the agent this client may become");
+									return reference;
+								},
+								shouldRedirect: async ({ session, isContinuation }) =>
+									!isContinuation || !mcpAgentReferenceOf(session),
+							},
+							scopes: MCP_GRANT_SCOPES,
+							// The resource server checks the exact approval an access token was issued under,
+							// not just whatever approval the same client has now.
+							extensions: [
+								{
+									claims: {
+										accessToken: async ({ user, client, scopes, referenceId }) =>
+											mcpAccessTokenClaims({
+												db: config.db,
+												user,
+												client,
+												scopes,
+												referenceId,
+												resource: config.mcpResource,
+											}),
+									},
+								},
+							],
+							// MCP clients register themselves. Anyone can register a client, so the
+							// consent page names where the grant will go, and consent is never skipped.
+							allowDynamicClientRegistration: true,
+							allowUnauthenticatedClientRegistration: true,
+							clientRegistrationDefaultScopes: MCP_GRANT_SCOPES,
+							clientRegistrationDefaultApplicationType: "infer",
+							// Public registration is deliberately tighter than the rest of OAuth.
+							rateLimit: { register: { window: 60, max: 5 } },
+						}),
+					]
+				: []),
 			providerKeys({ db: config.db, settings: config.providers ?? {} }),
 			// Must stay last: forwards Set-Cookie headers from server-side auth calls.
 			tanstackStartCookies(),
 		],
 	});
+}
+
+/**
+ * Claims an MCP access token carries. The resource server checks the exact approval and agent the
+ * token was issued under, never merely the user or client named in it. If that approval cannot be
+ * found while issuing, issuance fails closed rather than making a token that cannot work.
+ */
+export async function mcpAccessTokenClaims({
+	db,
+	user,
+	client,
+	scopes,
+	referenceId,
+	resource,
+}: {
+	db: Database;
+	user: { id: string } | null | undefined;
+	client: { clientId: string };
+	scopes: string[];
+	referenceId: string | undefined;
+	resource: string | undefined;
+}): Promise<Record<string, string>> {
+	if (!scopes.includes(MCP_SCOPE)) return {};
+	if (!user || !referenceId) {
+		throw new APIError("BAD_REQUEST", {
+			message: "Mail access requires an approved agent",
+		});
+	}
+	const consentId = await findConsentId(
+		db,
+		user.id,
+		client.clientId,
+		MCP_SCOPE,
+		referenceId,
+		resource,
+	);
+	if (!consentId) {
+		throw new APIError("BAD_REQUEST", {
+			message: "Mail access requires an approved agent",
+		});
+	}
+	const { agentPause, member, user: userTable } = schema;
+	const agent = await db
+		.select({ paused: agentPause.memberId })
+		.from(member)
+		.innerJoin(userTable, eq(member.userId, userTable.id))
+		.leftJoin(agentPause, eq(agentPause.memberId, member.id))
+		.where(
+			and(
+				eq(member.id, referenceId),
+				eq(member.role, AGENT_ROLE),
+				like(userTable.email, `%@${AGENT_EMAIL_DOMAIN}`),
+			),
+		)
+		.get();
+	if (!agent || agent.paused !== null) {
+		throw new APIError("BAD_REQUEST", {
+			error: "invalid_grant",
+			error_description: "That agent is paused or deleted.",
+			message: "That agent is paused or deleted.",
+		});
+	}
+	return { consent_id: consentId, agent_member_id: referenceId };
 }
 
 export type Auth = ReturnType<typeof createAuth>;

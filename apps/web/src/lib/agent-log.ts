@@ -35,6 +35,7 @@ export const AGENT_LOG_KINDS = {
 		"agent.renamed",
 		"key.made",
 		"key.revoked",
+		"grant.revoked",
 		"policy.changed",
 		"address-policy.changed",
 		"agent.paused",
@@ -133,6 +134,8 @@ export function agentLogVerb(entry: Pick<AgentLogEntry, "action" | "detail">): s
 			return "made a key";
 		case "key.revoked":
 			return "revoked a key";
+		case "grant.revoked":
+			return "revoked an MCP sign-in";
 		case "policy.changed":
 			return "changed what it may send";
 		case "address-policy.changed":

@@ -6,7 +6,7 @@ import { AGENT_LOG_KINDS, type AgentLogAction, type AgentLogKind } from "./agent
 import type { ListedMessage } from "./mailbox";
 import { isAdminRole } from "./roles";
 
-export type { AgentInfo, AgentKeyInfo } from "#/server/auth/agents";
+export type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/server/auth/agents";
 
 /**
  * The workspace's agents and their keys, for owners and admins, with where the mail API is.

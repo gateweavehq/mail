@@ -940,7 +940,7 @@ test("an admin makes an agent, gives it a mailbox, and its key reads the mail un
 	// Revoked, its key reads nothing.
 	await page.getByRole("button", { name: /^Revoke key / }).click();
 	await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
-	await expect(page.getByText("No keys. It can't read anything until you make one.")).toBeVisible();
+	await expect(page.getByText("No keys or connected MCP clients.")).toBeVisible();
 	expect((await api()).status()).toBe(404);
 });
 
