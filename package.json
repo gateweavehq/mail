@@ -25,7 +25,7 @@
 		"verify": "pnpm check && pnpm typecheck && pnpm test && pnpm build"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
+		"@biomejs/biome": "2.6.10",
 		"typescript": "catalog:"
 	},
 	"cloudflare": {
