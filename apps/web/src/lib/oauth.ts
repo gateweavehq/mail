@@ -38,12 +38,15 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 		}
 	});
 
-/** The redirect URI's host, exactly as the authorization request carries it. */
+/**
+ * Where the redirect goes: its host when it has one, or the URI itself for a custom scheme
+ * without a host (`com.example.app:/cb`), so the page never calls an unseen destination "the app".
+ */
 export function redirectHost(redirectUri: string | null | undefined): string {
 	if (!redirectUri) return "the app";
 	try {
-		return new URL(redirectUri).host || "the app";
+		return new URL(redirectUri).host || redirectUri;
 	} catch {
-		return "the app";
+		return redirectUri;
 	}
 }

@@ -398,6 +398,8 @@ export function createAuth(config: AuthConfig) {
 							allowUnauthenticatedClientRegistration: true,
 							clientRegistrationDefaultScopes: MCP_GRANT_SCOPES,
 							clientRegistrationDefaultApplicationType: "infer",
+							// Public registration is deliberately tighter than the rest of OAuth.
+							rateLimit: { register: { window: 60, max: 5 } },
 						}),
 					]
 				: []),

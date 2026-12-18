@@ -90,6 +90,7 @@ class MemoryProvider implements OAuthClientProvider {
 
 interface SetupChoice {
 	setup: { id: string; memberId: string; agentUserId: string };
+	expiresAt: number;
 	oauthQuery: string;
 }
 
@@ -127,6 +128,22 @@ function decodeJwt(token: string): Record<string, unknown> {
 async function pkceChallenge(verifier: string): Promise<string> {
 	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
 	return Buffer.from(digest).toString("base64url");
+}
+
+/** The internal credential shape, signed with the test Worker's secret so the positive control is real. */
+async function internalCredential(memberId: string, consentId: string): Promise<string> {
+	const encoded = Buffer.from(
+		JSON.stringify({ v: 1, m: memberId, c: consentId, e: Date.now() + 60_000 }),
+	).toString("base64url");
+	const key = await crypto.subtle.importKey(
+		"raw",
+		new TextEncoder().encode(mail.secret),
+		{ name: "HMAC", hash: "SHA-256" },
+		false,
+		["sign"],
+	);
+	const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(encoded));
+	return `gwm_oauth_${encoded}.${Buffer.from(signature).toString("base64url")}`;
 }
 
 async function mcpStatus(token: string | null) {
@@ -180,6 +197,55 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		const authorize = provider.authorizationUrl;
 		if (!authorize) throw new Error("The client was never sent to authorize");
 		expect(authorize.searchParams.get("resource")).toBe(`${origin}/mcp`);
+
+		// Dynamic client registration is public, so it stays tightly limited by client address.
+		const registrationBody = (n: number) =>
+			JSON.stringify({
+				client_name: `Registration probe ${n}`,
+				redirect_uris: [redirectUrl],
+				grant_types: ["authorization_code", "refresh_token"],
+				response_types: ["code"],
+				token_endpoint_auth_method: "none",
+			});
+		for (let n = 0; n < 5; n += 1) {
+			const registered = await mail.fetch(`${origin}/api/auth/oauth2/register`, {
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					origin,
+					"cf-connecting-ip": "198.51.100.222",
+				},
+				body: registrationBody(n),
+			});
+			expect(registered.status).toBe(201);
+		}
+		const limited = await mail.fetch(`${origin}/api/auth/oauth2/register`, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				origin,
+				"cf-connecting-ip": "198.51.100.222",
+			},
+			body: registrationBody(5),
+		});
+		expect(limited.status).toBe(429);
+
+		// PKCE is mandatory, and only S256 is accepted. Both failures are OAuth error redirects,
+		// never consent or a code.
+		const authorizationRefused = async (altered: URL) => {
+			const response = await mail.fetch(altered, { headers: owner.headers });
+			expect(response.status).toBe(200);
+			const target = new URL(((await response.json()) as { url: string }).url);
+			expect(`${target.origin}${target.pathname}`).toBe(redirectUrl);
+			expect(target.searchParams.get("error")).toBe("invalid_request");
+			expect(target.searchParams.get("code")).toBeNull();
+		};
+		const plainPkce = new URL(authorize);
+		plainPkce.searchParams.set("code_challenge_method", "plain");
+		await authorizationRefused(plainPkce);
+		const missingPkce = new URL(authorize);
+		missingPkce.searchParams.delete("code_challenge");
+		await authorizationRefused(missingPkce);
 
 		// A person who is not signed in is sent to the login page with the signed request intact;
 		// signing in with it continues the authorization rather than dropping them at home.
@@ -242,6 +308,13 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		const setupUrl = new URL(((await again.json()) as { url: string }).url, origin);
 		expect(setupUrl.pathname).toBe("/oauth/consent");
 		const choice = await chooseAgent(space, setupUrl.search.slice(1));
+		expect(choice.expiresAt).toBeGreaterThan(Date.now());
+		expect(choice.expiresAt - Date.now()).toBeLessThanOrEqual(10 * 60 * 1000);
+		const pendingRow = await mail.db
+			.prepare("SELECT expires_at AS expiresAt FROM verification WHERE identifier = ?")
+			.bind(`mcp-agent-setup:${choice.setup.id}`)
+			.first<{ expiresAt: number }>();
+		expect(pendingRow?.expiresAt).toBe(choice.expiresAt);
 		const continuation = await authOk("/oauth2/continue", {
 			postLogin: true,
 			oauth_query: choice.oauthQuery,
@@ -298,6 +371,20 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 			consent_id: expect.any(String),
 			agent_member_id: choice.setup.memberId,
 		});
+		// Even a correctly signed request-internal credential is not a bearer credential when it
+		// arrives from outside: without this refusal it would skip OAuth, DPoP and standing checks.
+		const outsideInternal = await mail.fetch(
+			`${origin}/api/mail/${space.slug}/${space.signUps.id}`,
+			{
+				headers: {
+					authorization: `Bearer ${await internalCredential(
+						choice.setup.memberId,
+						String(tokenClaims.consent_id),
+					)}`,
+				},
+			},
+		);
+		expect(outsideInternal.status).toBe(404);
 
 		// The agent exists only after approval and can use exactly the mailbox it was given.
 		await client.connect(transport());
