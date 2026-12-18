@@ -24,7 +24,7 @@ An MCP client such as Claude can now connect to Mail with one sign-in, and what 
 
 ### Upgrade
 
-The deploy applies one D1 migration, which only adds the OAuth tables (`jwks`, `oauth_client`, `oauth_access_token` and their kin), so the previous code still runs against it. There is no new variable or secret: sign-in from an MCP client uses the existing `BETTER_AUTH_URL` and stays off until that address is pinned, as `docs/self-hosting.md` says. Deploy this release with the normal immediate `pnpm run deploy` (migration first, then the Worker), not a gradual percentage rollout, and make the first MCP sign-in only after the deploy has been read back.
+The deploy applies one D1 migration, which only adds the OAuth tables (`jwks`, `oauth_client`, `oauth_access_token` and their kin), so the previous code still runs against it. There is no new variable or secret: sign-in from an MCP client uses the existing `BETTER_AUTH_URL` and stays off until that address is pinned, as `docs/self-hosting.md` says. If you run your own copy, deploy this release with the normal immediate `pnpm run deploy` (migration first, then the Worker), not a gradual percentage rollout, and make the first MCP sign-in only after the deploy has been read back.
 
 ## [0.5.1] - 2026-12-09
 
