@@ -2,7 +2,7 @@ import { and, asc, count, eq, gt, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { parseDomainName } from "../../lib/addresses";
 import { agentLocalPart, MAX_AGENT_ADDRESS_DAYS, randomLocalPart } from "../../lib/agent-addresses";
-import { bearsKey } from "../access";
+import { bearsKey, type InternalKeyAccess } from "../access";
 import { noteAgent } from "../agent-log";
 import { db } from "../auth";
 import type { Database } from "../db";
@@ -333,6 +333,7 @@ export async function agentAddressesAnswer(
 	request: Request,
 	slug: string,
 	mailboxId: string,
+	internal: InternalKeyAccess = {},
 ): Promise<Response> {
 	if (!bearsKey(request.headers)) {
 		return answer(
@@ -344,7 +345,7 @@ export async function agentAddressesAnswer(
 			403,
 		);
 	}
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openMailbox(slug, mailboxId, { internal });
 	if (!box) return answer({ ok: false, error: "Not found" }, 404);
 	const { workspaceId, memberId } = box.member.membership;
 	const now = new Date();

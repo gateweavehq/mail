@@ -39,13 +39,15 @@ export const getConsentRequest = createServerFn({ method: "GET" })
 	});
 
 /**
- * Where the redirect goes: its host when it has one, or the URI itself for a custom scheme
- * without a host (`com.example.app:/cb`), so the page never calls an unseen destination "the app".
+ * Where the redirect goes: the host of a web redirect, or the full URI of any custom scheme
+ * (`com.example.app:/cb`), so the page never calls an unseen destination "the app".
  */
 export function redirectHost(redirectUri: string | null | undefined): string {
 	if (!redirectUri) return "the app";
 	try {
-		return new URL(redirectUri).host || redirectUri;
+		const url = new URL(redirectUri);
+		if ((url.protocol === "http:" || url.protocol === "https:") && url.host) return url.host;
+		return redirectUri;
 	} catch {
 		return redirectUri;
 	}

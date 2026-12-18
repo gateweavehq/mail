@@ -166,7 +166,16 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		const transport = () =>
 			new StreamableHTTPClientTransport(new URL(`${origin}/mcp`), {
 				authProvider: provider,
-				fetch: mail.fetch,
+				// A cookie on the outer MCP request must never become the caller inside the agent API:
+				// the verified OAuth agent credential decides alone there too. It is not sent to the
+				// OAuth endpoints themselves, where it would be an ordinary sign-in cookie.
+				fetch: (input, init) => {
+					const url = new URL(input.toString());
+					if (url.pathname !== "/mcp") return mail.fetch(input, init);
+					const headers = new Headers(init?.headers);
+					headers.set("cookie", owner.headers.cookie);
+					return mail.fetch(input, { ...init, headers });
+				},
 			});
 
 		const issuerMetadata = `${origin}/.well-known/oauth-authorization-server/api/auth`;
@@ -399,6 +408,74 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 			],
 			sending: { perDay: 0, approval: "always" },
 		});
+		// Sending and address management use the verified agent even when the outer MCP request
+		// also carries the owner's session cookie. The send is held by policy, and its stored
+		// writer is the agent member, never the owner whose cookie came along.
+		const policy = await auth("/agents/set-policy", {
+			agentId: choice.setup.agentUserId,
+			sendPerDay: 2,
+			allowed: [],
+			approval: "always",
+			webhookHosts: ["hooks.example"],
+		});
+		expect(policy.status).toBe(200);
+		const sentMail = await client.callTool({
+			name: "send_email",
+			arguments: {
+				mailbox: space.signUps.name,
+				to: ["outside@example.com"],
+				subject: "OAuth agent send",
+				text: "Sent through the OAuth credential.",
+			},
+		});
+		expect(sentMail.isError).toBeFalsy();
+		expect(sentMail.structuredContent).toMatchObject({ id: expect.any(String), state: "held" });
+		const sentId = (sentMail.structuredContent as { id: string }).id;
+		const mailboxRows = await mail.mailboxStorage(space.signUps.id);
+		const [sentRow] = await mailboxRows.exec<{ sentBy: string | null }>(
+			"SELECT sent_by AS sentBy FROM message WHERE id = ?",
+			sentId,
+		);
+		expect(sentRow?.sentBy).toBe(choice.setup.memberId);
+
+		const addressPolicy = await auth("/agents/set-address-policy", {
+			agentId: choice.setup.agentUserId,
+			maxLive: 2,
+			maxDays: 3,
+			domains: [space.domain],
+		});
+		expect(addressPolicy.status).toBe(200);
+		const madeAddress = await client.callTool({
+			name: "create_address",
+			arguments: {
+				mailbox: space.signUps.name,
+				domain: space.domain,
+				localPart: "oauth-agent",
+				days: 1,
+			},
+		});
+		expect(madeAddress.isError).toBeFalsy();
+		expect(madeAddress.structuredContent).toMatchObject({
+			id: expect.any(String),
+			address: `oauth-agent@${space.domain}`,
+		});
+		const addressId = (madeAddress.structuredContent as { id: string }).id;
+		const listedAddresses = await client.callTool({
+			name: "list_addresses",
+			arguments: { mailbox: space.signUps.name },
+		});
+		expect(listedAddresses.isError).toBeFalsy();
+		expect(listedAddresses.structuredContent).toMatchObject({
+			addresses: [{ id: addressId, address: `oauth-agent@${space.domain}` }],
+			live: 1,
+		});
+		const endedAddress = await client.callTool({
+			name: "end_address",
+			arguments: { mailbox: space.signUps.name, addressId },
+		});
+		expect(endedAddress.isError).toBeFalsy();
+		expect(endedAddress.structuredContent).toMatchObject({ ended: true });
+
 		// OAuth is an MCP sign-in only: the REST agent API stays pasted-key-only in this change.
 		const restWithOAuth = await mail.fetch(`${origin}/api/v1/mailboxes`, {
 			headers: { authorization: `Bearer ${token}` },
@@ -411,14 +488,6 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		expect(ungranted.isError).toBe(true);
 
 		// A webhook made through OAuth names the exact consent as its credential lineage.
-		const policy = await auth("/agents/set-policy", {
-			agentId: choice.setup.agentUserId,
-			sendPerDay: 0,
-			allowed: [],
-			approval: "always",
-			webhookHosts: ["hooks.example"],
-		});
-		expect(policy.status).toBe(200);
 		const madeHook = await client.callTool({
 			name: "create_webhook",
 			arguments: {

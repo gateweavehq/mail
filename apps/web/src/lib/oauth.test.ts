@@ -7,9 +7,12 @@ describe("redirectHost", () => {
 		expect(redirectHost("http://127.0.0.1:47199/callback")).toBe("127.0.0.1:47199");
 	});
 
-	it("shows a custom-scheme redirect that has no host rather than hiding it", () => {
+	it("shows the full URI of a custom-scheme redirect rather than hiding where it goes", () => {
 		expect(redirectHost("com.example.app:/cb")).toBe("com.example.app:/cb");
 		expect(redirectHost("com.example.app:cb")).toBe("com.example.app:cb");
+		expect(redirectHost("com.evil.app://mail.gateweave.com/cb")).toBe(
+			"com.evil.app://mail.gateweave.com/cb",
+		);
 	});
 
 	it("shows malformed input rather than calling it the app", () => {

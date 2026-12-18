@@ -95,6 +95,9 @@ export function accessFor(
 		// to whatever cookies or bearer token the outer request carried.
 		credential: key,
 	};
+	// Sends and address changes keep their own scoped permission decisions. What must travel is
+	// only which credential the gateway verified, never a wider verification-code or draft grant.
+	const verified = { credential: key };
 	/**
 	 * Whether the agent was paused since the request began. A route finds no caller then, as for a
 	 * key revoked, so this tells the agent which it was: a paused one keeps its key.
@@ -232,14 +235,14 @@ export function accessFor(
 		addresses: (mailboxId, action: AgentAddressAction | null) =>
 			ask(
 				mailboxPath(mailboxId, "addresses"),
-				(request) => agentAddressesAnswer(request, slug, mailboxId),
+				(request) => agentAddressesAnswer(request, slug, mailboxId, verified),
 				action,
 			),
 		outbox: (mailboxId, action: OutboxAction, reply) =>
 			ask(
 				mailboxPath(mailboxId, "outbox"),
 				// Handed over as it is, as a message's files would be written out and read again.
-				(request) => outboxAnswer(request, slug, mailboxId, action, reply),
+				(request) => outboxAnswer(request, slug, mailboxId, action, reply, undefined, verified),
 				{},
 			),
 		async webhooks() {
@@ -321,11 +324,19 @@ export function accessFor(
 			ask(
 				mailboxPath(mailboxId, "outbox"),
 				(request) =>
-					outboxAnswer(request, slug, mailboxId, undefined, undefined, {
-						messageId,
-						text,
-						draftId,
-					}),
+					outboxAnswer(
+						request,
+						slug,
+						mailboxId,
+						undefined,
+						undefined,
+						{
+							messageId,
+							text,
+							draftId,
+						},
+						verified,
+					),
 				{},
 			),
 	};
