@@ -8,6 +8,24 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.6.0] - 2026-12-18
+
+An MCP client such as Claude can now connect to Mail with one sign-in, and what it may do is decided by a separate agent that a workspace owner or admin creates on the consent page.
+
+### Added
+
+- **Sign in from an MCP client.** `/mcp` accepts OAuth 2.1 with PKCE and dynamic client registration. An unauthenticated `POST /mcp` answers 401 with resource metadata (RFC 9728) and names both ways in: sign in through the client, or send an agent key. Approving creates a separate Mail agent: the owner or admin chooses the workspace, the agent's name, mailbox read and send grants, the daily send limit (0 by default) and whether mail waits for approval (on by default). The page shows the client's self-asserted name beside its exact redirect host and creates no agent or mailbox grant before approval. Pausing or deleting the agent stops its calls; removing the consent asks the client to sign in again. Pasted `gwm_` keys work as before, and `/api/v1` stays key-only. [#128](https://github.com/gateweavehq/mail/pull/128)
+- **`verify-routing` in the Agentic Inbox CLI.** It compares two saved Cloudflare routing snapshots with a reviewed cutover plan and accepts only the exact rules the plan changes; it reports the verification status, counts and error codes without exposing routing details, and changes nothing. The [migration guide](https://github.com/gateweavehq/mail/blob/main/docs/agentic-inbox-export.md) shows where it fits. [#123](https://github.com/gateweavehq/mail/pull/123)
+
+### Changed
+
+- `oauth` is now a reserved workspace URL, because MCP sign-in uses it.
+- Major updates of the Cloudflare Vite plugin are no longer proposed automatically, and the quickstart's expected output is normalized. [#126](https://github.com/gateweavehq/mail/pull/126), [#122](https://github.com/gateweavehq/mail/pull/122)
+
+### Upgrade
+
+The deploy applies one D1 migration, which only adds the OAuth tables (`jwks`, `oauth_client`, `oauth_access_token` and their kin), so the previous code still runs against it. There is no new variable or secret: sign-in from an MCP client uses the existing `BETTER_AUTH_URL` and stays off until that address is pinned, as `docs/self-hosting.md` says. If you run your own copy, deploy this release with the normal immediate `pnpm run deploy` (migration first, then the Worker), not a gradual percentage rollout, and make the first MCP sign-in only after the deploy has been read back.
+
 ## [0.5.1] - 2026-12-09
 
 Role addresses are easier to choose in settings, returning visitors reuse Mail's files from their browser cache, and Better Auth, which runs sign-in, is updated to 1.7.29.
