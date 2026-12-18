@@ -14,11 +14,12 @@ An MCP client such as Claude can now connect to Mail with one sign-in, and what 
 
 ### Added
 
-- **Sign in from an MCP client.** `/mcp` accepts OAuth 2.1 with PKCE and dynamic client registration. An unauthenticated `POST /mcp` answers 401 with resource metadata (RFC 9728) and names both ways in: sign in through the client, or send an agent key. Approving creates a separate Mail agent: the owner or admin chooses the workspace, the agent's name, mailbox read and send grants, the daily send limit (0 by default) and whether mail waits for approval (on by default). The page shows the client's self-asserted name beside its exact redirect host and creates nothing before approval. Pausing or deleting the agent stops its calls; removing the consent asks the client to sign in again. Pasted `gwm_` keys work as before, and `/api/v1` stays key-only. [#128](https://github.com/gateweavehq/mail/pull/128)
-- **`verify-routing` in the Agentic Inbox CLI.** It compares two saved Cloudflare routing snapshots with a reviewed cutover plan and accepts only the exact rules the plan changes; it reports counts and error codes only, and changes nothing. The [migration guide](https://github.com/gateweavehq/mail/blob/main/docs/agentic-inbox-export.md) shows where it fits. [#123](https://github.com/gateweavehq/mail/pull/123)
+- **Sign in from an MCP client.** `/mcp` accepts OAuth 2.1 with PKCE and dynamic client registration. An unauthenticated `POST /mcp` answers 401 with resource metadata (RFC 9728) and names both ways in: sign in through the client, or send an agent key. Approving creates a separate Mail agent: the owner or admin chooses the workspace, the agent's name, mailbox read and send grants, the daily send limit (0 by default) and whether mail waits for approval (on by default). The page shows the client's self-asserted name beside its exact redirect host and creates no agent or mailbox grant before approval. Pausing or deleting the agent stops its calls; removing the consent asks the client to sign in again. Pasted `gwm_` keys work as before, and `/api/v1` stays key-only. [#128](https://github.com/gateweavehq/mail/pull/128)
+- **`verify-routing` in the Agentic Inbox CLI.** It compares two saved Cloudflare routing snapshots with a reviewed cutover plan and accepts only the exact rules the plan changes; it reports the verification status, counts and error codes without exposing routing details, and changes nothing. The [migration guide](https://github.com/gateweavehq/mail/blob/main/docs/agentic-inbox-export.md) shows where it fits. [#123](https://github.com/gateweavehq/mail/pull/123)
 
 ### Changed
 
+- `oauth` is now a reserved workspace URL, because MCP sign-in uses it.
 - Major updates of the Cloudflare Vite plugin are no longer proposed automatically, and the quickstart's expected output is normalized. [#126](https://github.com/gateweavehq/mail/pull/126), [#122](https://github.com/gateweavehq/mail/pull/122)
 
 ### Upgrade
