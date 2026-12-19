@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -43,7 +43,7 @@ jobs:
   # Skips the browser tests when a pull request changes nothing the app is built from, such as a
   # release's changelog. Pushes to main always run them.
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     outputs:
       app: ${{ steps.diff.outputs.app }}
     steps:
@@ -71,7 +71,7 @@ jobs:
   e2e:
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

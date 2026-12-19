@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   notes:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - name: Copy the CHANGELOG entry into the release

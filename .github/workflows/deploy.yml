@@ -24,7 +24,7 @@ jobs:
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     environment:
       name: staging
       url: https://mail-staging.gateweave.com
@@ -47,7 +47,7 @@ jobs:
 
   production:
     if: github.repository == 'gateweavehq/mail' && github.event_name == 'release'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     environment:
       name: production
       url: https://mail.gateweave.com

@@ -20,7 +20,7 @@ jobs:
       github.event_name == 'pull_request_target' ||
       github.event.comment.body == 'recheck' ||
       github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || 'ubuntu-latest' }}
     steps:
       # Devin commits what the maintainers ask of it and cannot sign. Its commits pass only on this
       # repository's own branches: anyone can install the app, so on a fork the agent behind it could
