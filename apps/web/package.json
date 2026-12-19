@@ -26,7 +26,6 @@
 		"auth:schema": "pnpm dlx auth@1.7.29 generate --config src/server/auth/cli.ts --output src/server/db/auth-schema.ts --yes"
 	},
 	"dependencies": {
-		"@better-auth/core": "1.7.29",
 		"@better-auth/mcp": "1.7.29",
 		"@better-auth/oauth-provider": "1.7.29",
 		"@fontsource-variable/inter": "5.3.0",
