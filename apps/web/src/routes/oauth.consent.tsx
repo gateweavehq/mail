@@ -211,14 +211,6 @@ function AgentSetup({
 	const grants = selectedMailboxes(workspace?.mailboxes ?? [], access);
 	const maySend = grants.some((grant) => grant.send);
 
-	function changeAccess(next: Access) {
-		setAccess(next);
-		if (![...next.values()].includes("send")) {
-			setSendPerDay("0");
-			setApprovalRequired(true);
-		}
-	}
-
 	async function continueSetup() {
 		if (!workspace || pending) return;
 		const limit = maySend ? Number(sendPerDay) : 0;
@@ -280,7 +272,10 @@ function AgentSetup({
 			<ClientWarning {...connection} />
 			{failed ? (
 				<p role="alert" className="text-sm">
-					Couldn’t load your workspaces. Restart the connection from the app.
+					Couldn’t load your workspaces.{" "}
+					{cancelEdit
+						? "Cancel changes to return to review."
+						: "Restart the connection from the app."}
 				</p>
 			) : workspaces === null ? (
 				<p role="status" className="text-sm text-muted-foreground">
@@ -301,7 +296,11 @@ function AgentSetup({
 									className="group flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:border-foreground/30 hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring"
 									key={one.id}
 									onClick={() => {
-										if (workspaceId !== one.id) changeAccess(new Map());
+										if (workspaceId !== one.id) {
+											setAccess(new Map());
+											setSendPerDay("0");
+											setApprovalRequired(true);
+										}
 										setWorkspaceId(one.id);
 										setChoosing(false);
 									}}
@@ -371,7 +370,7 @@ function AgentSetup({
 								mailboxes={workspace.mailboxes}
 								access={access}
 								disabled={pending}
-								onChange={changeAccess}
+								onChange={setAccess}
 							/>
 							{maySend && (
 								<section className="space-y-2" aria-label="Sending policy">
@@ -422,17 +421,15 @@ function AgentSetup({
 							</Button>
 						</>
 					)}
-					<div className="space-y-2">
-						{cancelEdit && (
-							<Button variant="ghost" className="w-full" disabled={pending} onClick={cancelEdit}>
-								Cancel changes
-							</Button>
-						)}
-						<p className="text-center text-xs text-muted-foreground">
-							You’ll create a separate agent. Manage its access in Settings → Agents.
-						</p>
-					</div>
+					<p className="text-center text-xs text-muted-foreground">
+						You’ll create a separate agent. Manage its access in Settings → Agents.
+					</p>
 				</>
+			)}
+			{cancelEdit && (
+				<Button variant="ghost" className="w-full" disabled={pending} onClick={cancelEdit}>
+					Cancel changes
+				</Button>
 			)}
 		</Card>
 	);

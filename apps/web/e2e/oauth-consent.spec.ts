@@ -124,6 +124,22 @@ test("workspace choice, reversible mailbox presets and a scoped review on mobile
 	await review.click();
 	await expect(page.getByText("This agent cannot send mail.")).toBeVisible();
 	await expect(page.getByRole("list", { name: "Read only" }).getByRole("listitem")).toHaveCount(8);
+	// An unavailable workspace must not trap someone in the editor or prevent denial.
+	const options = "**/api/auth/oauth2/agent-setup-options";
+	for (const response of [
+		{ status: 503, json: { message: "Unavailable" } },
+		{ status: 200, json: { workspaces: [] } },
+	]) {
+		await page.route(options, (route) => route.fulfill(response), { times: 1 });
+		await edit.click();
+		await expect(
+			page.getByText(
+				response.status === 503 ? /Couldn’t load your workspaces/ : /Only a workspace owner/,
+			),
+		).toBeVisible();
+		await page.getByRole("button", { name: "Cancel changes" }).click();
+		await expect(page.getByText("This agent cannot send mail.")).toBeVisible();
+	}
 	await page.getByRole("button", { name: "Deny" }).click();
 	await expect(page).toHaveURL(/callback\?.*error=access_denied/);
 });
@@ -138,6 +154,15 @@ test("one workspace is preselected and independent sending is explicit before ap
 	await expect(page.getByText(/Sending is off at 0/)).toBeVisible();
 	await page.getByLabel("Messages per day").fill("20");
 	await page.getByLabel("Require approval").uncheck();
+	await page.getByRole("button", { name: "Read only" }).click();
+	await expect(page.getByLabel("Messages per day")).toHaveCount(0);
+	await page.getByRole("button", { name: "Read & send" }).click();
+	await expect(page.getByLabel("Messages per day")).toHaveValue("20");
+	await expect(page.getByLabel("Require approval")).not.toBeChecked();
+	await page.getByLabel("Send from Support").uncheck();
+	await page.getByLabel("Send from Support").check();
+	await expect(page.getByLabel("Messages per day")).toHaveValue("20");
+	await expect(page.getByLabel("Require approval")).not.toBeChecked();
 	await page.getByRole("button", { name: "Review access" }).click();
 	await expect(page.getByText("No approval required.", { exact: true })).toBeVisible();
 	await expect(page.getByText(/up to 20 messages a day/)).toBeVisible();
