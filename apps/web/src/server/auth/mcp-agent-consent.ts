@@ -10,7 +10,11 @@ import {
 import { makeSignature } from "better-auth/crypto";
 import { and, count, eq, inArray } from "drizzle-orm";
 import * as z from "zod";
-import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY } from "../../lib/agent-policy";
+import {
+	MAX_AGENT_NAME,
+	MAX_AGENT_SEND_PER_DAY,
+	MAX_CHOSEN_MAILBOXES,
+} from "../../lib/agent-policy";
 import { isAdminRole } from "../../lib/roles";
 import { noteAgent } from "../agent-log";
 import type { Database } from "../db";
@@ -27,7 +31,6 @@ export const MCP_AGENT_SETUP_TTL_MS = 10 * 60 * 1000;
 const SIGNED_NAMES_PARAM = "ba_param";
 const SIGNATURE_PARAM = "sig";
 const SETUP_IDENTIFIER_PREFIX = "mcp-agent-setup:";
-const MAX_CHOSEN_MAILBOXES = 500;
 
 const id = z.string().min(1).max(64);
 const chosenMailbox = z.object({ id, send: z.boolean() });
