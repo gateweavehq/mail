@@ -1,4 +1,4 @@
-import { ChevronDown, Eye, Search, Send, X } from "lucide-react";
+import { ChevronDown, Eye, Search, Send, Undo2, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
@@ -7,7 +7,7 @@ import { MAX_CHOSEN_MAILBOXES } from "#/lib/agent-policy";
 import { cn } from "#/lib/utils";
 
 export type Mailbox = { id: string; name: string };
-export type Grant = Mailbox & { send: boolean };
+export type Grant = Mailbox & { send: boolean; removed?: boolean };
 
 // Membership grants read access. Only the value "send" grants both permissions.
 export type Access = ReadonlyMap<string, "read" | "send">;
@@ -31,6 +31,7 @@ export function MailboxAccess({
 }) {
 	const [filter, setFilter] = useState("");
 	const [expanded, setExpanded] = useState(false);
+	const [beforeBulk, setBeforeBulk] = useState<Access | null>(null);
 	const term = filter.trim().toLowerCase();
 	const visible = term
 		? mailboxes.filter((box) => box.name.toLowerCase().includes(term))
@@ -43,12 +44,15 @@ export function MailboxAccess({
 	const tooMany = readers + visible.length - visibleSelected > MAX_CHOSEN_MAILBOXES;
 	const unavailable = disabled || !visible.length || tooMany;
 
-	function apply(boxes: Mailbox[], permission: "read" | "send" | "none") {
+	function apply(boxes: Mailbox[], permission: "read" | "send" | "none", bulk = false) {
 		const next = new Map(access);
 		for (const { id } of boxes) {
 			if (permission === "none") next.delete(id);
 			else next.set(id, permission);
 		}
+		if (boxes.every(({ id }) => next.get(id) === access.get(id))) return;
+		// A later manual choice must never be undone with an earlier bulk action.
+		setBeforeBulk(bulk ? access : null);
 		onChange(next);
 	}
 
@@ -96,16 +100,34 @@ export function MailboxAccess({
 									? `Apply to ${visible.length} matching ${visible.length === 1 ? "mailbox" : "mailboxes"}`
 									: `Apply to all ${mailboxes.length}`}
 							</span>
-							<Button
-								type="button"
-								size="sm"
-								variant="ghost"
-								className="h-7 px-1 text-muted-foreground"
-								disabled={disabled || !visibleSelected}
-								onClick={() => apply(visible, "none")}
-							>
-								<X aria-hidden="true" /> {term ? "Clear matches" : "Clear all"}
-							</Button>
+							<div className="ml-auto flex flex-wrap items-center gap-2">
+								{beforeBulk && (
+									<Button
+										type="button"
+										size="sm"
+										variant="ghost"
+										aria-label="Undo last bulk change"
+										className="h-8 px-1 text-xs"
+										disabled={disabled}
+										onClick={() => {
+											onChange(beforeBulk);
+											setBeforeBulk(null);
+										}}
+									>
+										<Undo2 aria-hidden="true" /> Undo
+									</Button>
+								)}
+								<Button
+									type="button"
+									size="sm"
+									variant="ghost"
+									className="h-8 px-1 text-xs text-muted-foreground"
+									disabled={disabled || !visibleSelected}
+									onClick={() => apply(visible, "none", true)}
+								>
+									<X aria-hidden="true" /> {term ? "Clear matches" : "Clear all"}
+								</Button>
+							</div>
 						</div>
 						<div className="grid grid-cols-2 gap-2">
 							{(["read", "send"] as const).map((mode) => {
@@ -119,7 +141,7 @@ export function MailboxAccess({
 										className="h-10 gap-1.5 px-1 text-xs sm:text-sm"
 										aria-pressed={selected}
 										disabled={unavailable}
-										onClick={() => apply(visible, mode)}
+										onClick={() => apply(visible, mode, true)}
 									>
 										{mode === "read" ? <Eye aria-hidden="true" /> : <Send aria-hidden="true" />}
 										{mode === "read" ? "Read only" : "Read & send"}

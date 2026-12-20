@@ -214,7 +214,12 @@ async function setupView(db: Database, setup: PendingAgentSetup) {
 		? await db
 				.select({ id: schema.mailbox.id, name: schema.mailbox.name })
 				.from(schema.mailbox)
-				.where(inArray(schema.mailbox.id, ids))
+				.where(
+					and(
+						eq(schema.mailbox.organizationId, setup.organizationId),
+						inArray(schema.mailbox.id, ids),
+					),
+				)
 				.all()
 		: [];
 	const names = new Map(mailboxes.map((mailbox) => [mailbox.id, mailbox.name]));
@@ -226,6 +231,7 @@ async function setupView(db: Database, setup: PendingAgentSetup) {
 		mailboxes: setup.mailboxes.map((mailbox) => ({
 			...mailbox,
 			name: names.get(mailbox.id) ?? "A mailbox that was removed",
+			...(!names.has(mailbox.id) && { removed: true }),
 		})),
 	};
 }

@@ -94,11 +94,19 @@ test("workspace choice, reversible mailbox presets and a scoped review on mobile
 	await expect(page.getByRole("checkbox", { name: "Send from Support" })).not.toBeChecked();
 	await page.getByRole("button", { name: "Clear all" }).click();
 	await expect(page.getByText("0 read · 0 send")).toBeVisible();
+	const undo = page.getByRole("button", { name: "Undo last bulk change" });
+	await undo.click();
+	await expect(page.getByText("7 read · 7 send")).toBeVisible();
+	await expect(page.getByLabel("Read Support")).not.toBeChecked();
+	await expect(undo).toHaveCount(0);
 	await page.getByRole("button", { name: "Read only" }).click();
 	const search = page.getByLabel("Filter mailboxes");
 	await search.fill("SOC");
 	await page.getByRole("button", { name: "Read & send" }).click();
 	await expect(page.getByText("8 read · 1 send")).toBeVisible();
+	await undo.click();
+	await expect(page.getByText("8 read · 0 send")).toBeVisible();
+	await page.getByRole("button", { name: "Read & send" }).click();
 	await search.clear();
 	await page.getByLabel("Messages per day").fill("1001");
 	await review.click();
@@ -170,4 +178,41 @@ test("one workspace is preselected and independent sending is explicit before ap
 	await expect(page.getByRole("heading", { name: workspace.name })).toBeVisible();
 	await page.getByRole("button", { name: "Create agent and allow" }).click();
 	await expect(page).toHaveURL(/callback\?.*code=/);
+});
+
+test("a removed mailbox blocks approval and can be dropped on a fresh review", async ({ page }) => {
+	const workspace = await startWorkspace(page);
+	await mailbox(page, workspace.slug, "Remaining");
+	await mailbox(page, workspace.slug, "Temporary");
+	await connect(page);
+	await page.getByRole("button", { name: "Read only" }).click();
+	await page.getByRole("button", { name: "Review access" }).click();
+	const allow = page.getByRole("button", { name: "Create agent and allow" });
+	await expect(allow).toBeEnabled();
+
+	const url = `/api/directory/${workspace.slug}`;
+	const response = await page.request.get(url);
+	expect(response.ok()).toBe(true);
+	const directory = (await response.json()) as { mailboxes: { id: string; name: string }[] };
+	const removed = directory.mailboxes.find((box) => box.name === "Temporary");
+	if (!removed) throw new Error("Missing test mailbox");
+	const deletion = await page.request.post(url, {
+		headers: { origin: new URL(page.url()).origin },
+		data: { action: "remove-mailbox", id: removed.id },
+	});
+	expect(deletion.ok()).toBe(true);
+	await page.reload();
+	await expect(page.getByText("A selected mailbox is no longer available.")).toBeVisible();
+	await expect(allow).toBeDisabled();
+	await expect(page.getByRole("list", { name: "Read only" }).getByRole("listitem")).toHaveText([
+		"Remaining",
+	]);
+	await page.getByRole("button", { name: "Edit access" }).click();
+	await expect(page.getByLabel("Read Remaining")).toBeChecked();
+	await expect(page.getByLabel("Read Temporary")).toHaveCount(0);
+	await page.getByRole("button", { name: "Review access" }).click();
+	await expect(allow).toBeEnabled();
+	await expect(page.getByText("A selected mailbox is no longer available.")).toHaveCount(0);
+	await page.getByRole("button", { name: "Deny" }).click();
+	await expect(page).toHaveURL(/callback\?.*error=access_denied/);
 });

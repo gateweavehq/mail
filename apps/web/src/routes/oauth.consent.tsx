@@ -466,8 +466,11 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 		};
 	}, [actionQuery]);
 
+	const hasRemovedMailbox = setup?.mailboxes.some((box) => box.removed);
+	const canApprove = !!setup?.workspace && !hasRemovedMailbox;
+
 	async function decide(accept: boolean) {
-		if (pending || (accept && !setup?.workspace)) return;
+		if (pending || (accept && !canApprove)) return;
 		setPending(accept ? "allow" : "deny");
 		try {
 			const { error } = await authClient.$fetch("/oauth2/consent", {
@@ -506,8 +509,8 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 		return <AgentSetup {...connection} initial={setup} cancelEdit={() => setEditing(false)} />;
 	}
 
-	const senders = setup.mailboxes.filter((box) => box.send);
-	const readers = setup.mailboxes.filter((box) => !box.send);
+	const senders = setup.mailboxes.filter((box) => !box.removed && box.send);
+	const readers = setup.mailboxes.filter((box) => !box.removed && !box.send);
 	const canSend = senders.length > 0 && setup.sendPerDay > 0;
 	return (
 		<Card title="Review access" step={2}>
@@ -553,11 +556,20 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 					</div>
 				</dl>
 				<dl className="grid grid-cols-3 divide-x rounded-lg bg-muted/60 py-3 text-center">
-					<Metric label="Read" count={setup.mailboxes.length} />
+					<Metric label="Read" count={senders.length + readers.length} />
 					<Metric label="Send from" count={senders.length} />
-					<Metric label="Daily limit" count={setup.sendPerDay} />
+					<Metric label="Daily limit" count={canSend ? setup.sendPerDay : 0} />
 				</dl>
 				<div className="space-y-3">
+					{hasRemovedMailbox && (
+						<p
+							role="alert"
+							className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/60 dark:text-amber-100"
+						>
+							<strong>A selected mailbox is no longer available.</strong> Edit access to review the
+							remaining mailboxes before connecting.
+						</p>
+					)}
 					<MailboxGroup name="Read & send" boxes={senders} />
 					<MailboxGroup name="Read only" boxes={readers} />
 					{!setup.mailboxes.length && (
@@ -589,7 +601,7 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 				<Button
 					className="h-11 w-full"
 					onClick={() => decide(true)}
-					disabled={!!pending || !setup.workspace}
+					disabled={!!pending || !canApprove}
 				>
 					{pending === "allow" ? "Connecting…" : "Create agent and allow"}
 				</Button>
