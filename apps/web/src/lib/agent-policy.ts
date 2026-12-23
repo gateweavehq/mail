@@ -3,6 +3,7 @@ import { toAscii } from "./addresses";
 import { isAddress } from "./outbox";
 
 export const MAX_AGENT_NAME = 80;
+export const MAX_CHOSEN_MAILBOXES = 500;
 
 /**
  * Which of an agent's mail waits for a person to approve it: none of it (`never`), what goes to

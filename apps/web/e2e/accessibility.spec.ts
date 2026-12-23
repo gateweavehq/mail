@@ -1,5 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import { accessible } from "./accessible";
 import { expect, test } from "./fixtures";
 import { startWorkspace, waitForHydration } from "./helpers";
 
@@ -8,14 +7,7 @@ import { startWorkspace, waitForHydration } from "./helpers";
 // so a redirect, an error or a loading shell can never pass for it. The bar is zero automated axe
 // violations on the tested states, not a blanket WCAG conformance claim.
 
-const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
 test.setTimeout(180_000);
-
-async function accessible(page: Page, state: string): Promise<void> {
-	const result = await new AxeBuilder({ page }).withTags(tags).analyze();
-	expect(result.violations, `${state}: ${JSON.stringify(result.violations, null, 2)}`).toEqual([]);
-}
 
 test("the sign-in state scans clean", async ({ page }) => {
 	await page.goto("/login", { waitUntil: "networkidle" });

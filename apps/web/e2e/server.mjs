@@ -41,6 +41,8 @@ writeFileSync(
 // the stand-ins and a key to seal with, so the built copy of the config lists them too.
 const builtConfig = resolve(root, "dist/server/wrangler.json");
 const config = JSON.parse(readFileSync(builtConfig, "utf8"));
+// MCP OAuth is enabled only with a pinned origin. Use this isolated preview's own port.
+config.vars = { ...config.vars, BETTER_AUTH_URL: `http://localhost:${appPort}` };
 config.secrets = {
 	required: ["BETTER_AUTH_SECRET", "DNS_RESOLVER_URL", "SECRETS_KEY", "RESEND_API_URL"],
 };

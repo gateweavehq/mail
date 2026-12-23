@@ -26,3 +26,5 @@ overrides:
   # (GHSA-67mh-4wv8-2f99). drizzle-kit brings 0.18.20 through @esbuild-kit/core-utils, which only
   # calls transform and transformSync and never starts that server.
   esbuild@<0.25.0: 0.25.12
+
+minimumReleaseAge: 20160
