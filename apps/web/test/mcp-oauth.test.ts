@@ -311,6 +311,39 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 			.first();
 		expect(noAgent).toBeNull();
 
+		// Every mailbox of a large workspace can be chosen at once: more than D1 binds to one query.
+		const many = Array.from({ length: 120 }, (_, index) => `many-${index}-${crypto.randomUUID()}`);
+		await mail.db
+			.prepare(
+				"INSERT INTO mailbox (id, organization_id, name) SELECT value, ?, 'Many' FROM json_each(?)",
+			)
+			.bind(space.workspaceId, JSON.stringify(many))
+			.run();
+		const large = await authOk("/oauth2/choose-agent-setup", {
+			organizationId: space.workspaceId,
+			name: "Agent for every mailbox",
+			mailboxes: many.map((id) => ({ id, send: false })),
+			sendPerDay: 0,
+			approvalRequired: true,
+			oauth_query: firstSetupUrl.search.slice(1),
+		});
+		const largeSetup = (await large.json()) as {
+			setup: { mailboxes: { id: string; removed?: boolean }[] };
+		};
+		expect(largeSetup.setup.mailboxes.map((mailbox) => mailbox.id)).toEqual(many);
+		expect(largeSetup.setup.mailboxes.some((mailbox) => mailbox.removed)).toBe(false);
+		// One that is not the workspace's is still refused among them.
+		const foreign = await authApi("/oauth2/choose-agent-setup", {
+			organizationId: space.workspaceId,
+			name: "Agent for every mailbox",
+			mailboxes: [...many, "someone-elses"].map((id) => ({ id, send: false })),
+			sendPerDay: 0,
+			approvalRequired: true,
+			oauth_query: firstSetupUrl.search.slice(1),
+		});
+		expect(foreign.status).toBe(404);
+		await mail.db.prepare("DELETE FROM mailbox WHERE id LIKE 'many-%'").run();
+
 		// Signed in, the owner chooses the agent's mailbox access and limits, then approves it.
 		const again = await mail.fetch(authorize, { headers: owner.headers });
 		expect(again.status).toBe(200);
