@@ -8,6 +8,31 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.7.0] - 2026-12-24
+
+Connecting an MCP client now asks which workspace to use and lets the owner or admin choose and review mailbox access before approving. Pages also tell the browser that Mail uses no camera, microphone, location, payment or USB.
+
+### Added
+
+- **Choose and review access when connecting an agent.** The consent page asks for the workspace by name, slug and mailbox count; a single workspace is chosen for you, and switching workspaces clears the grants. Read-only or read-and-send access can be applied to every mailbox or to the current search results, adjusted per row and undone. Before approving, a review shows the workspace, the new agent, who is signed in, the grants and the effective daily send limit, and marks sending that has not been reviewed. The send limit and the approval setting stay separate from the access presets, and a read-only agent still gets a limit of zero. [#138](https://github.com/gateweavehq/mail/pull/138)
+
+### Fixed
+
+- **Connecting an agent in a workspace with more than 100 mailboxes.** The consent's mailbox ids are bound as one value, so approving no longer fails when more than 100 mailboxes are chosen (up to the limit of 500). [#138](https://github.com/gateweavehq/mail/pull/138)
+
+### Security
+
+- **Browser features denied on pages.** HTML pages are sent with `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`. [#144](https://github.com/gateweavehq/mail/pull/144)
+
+### Changed
+
+- Dependencies are updated to versions published on or before 5 December, among them TanStack Router 1.171.0, TanStack Start 1.170.1 and jose 6.3.0, and a frozen install now refuses any version younger than 14 days. pnpm moves to 12.28.0, which drops an advisory in 12.4.2. [#131](https://github.com/gateweavehq/mail/pull/131), [#139](https://github.com/gateweavehq/mail/pull/139), [#140](https://github.com/gateweavehq/mail/pull/140), [#142](https://github.com/gateweavehq/mail/pull/142)
+- Deploy jobs run on the self-hosted cloud runners when the repository variable `DEPLOY_RUNNER` is `self`, and on GitHub-hosted runners otherwise. [#137](https://github.com/gateweavehq/mail/pull/137)
+
+### Upgrade
+
+No migration, variable or secret is new. Existing agents, grants and keys are unchanged. Deploy as usual.
+
 ## [0.6.0] - 2026-12-18
 
 An MCP client such as Claude can now connect to Mail with one sign-in, and what it may do is decided by a separate agent that a workspace owner or admin creates on the consent page.
