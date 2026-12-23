@@ -8,9 +8,13 @@ import {
 	sessionMiddleware,
 } from "better-auth/api";
 import { makeSignature } from "better-auth/crypto";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 import * as z from "zod";
-import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY } from "../../lib/agent-policy";
+import {
+	MAX_AGENT_NAME,
+	MAX_AGENT_SEND_PER_DAY,
+	MAX_CHOSEN_MAILBOXES,
+} from "../../lib/agent-policy";
 import { isAdminRole } from "../../lib/roles";
 import { noteAgent } from "../agent-log";
 import type { Database } from "../db";
@@ -27,7 +31,6 @@ export const MCP_AGENT_SETUP_TTL_MS = 10 * 60 * 1000;
 const SIGNED_NAMES_PARAM = "ba_param";
 const SIGNATURE_PARAM = "sig";
 const SETUP_IDENTIFIER_PREFIX = "mcp-agent-setup:";
-const MAX_CHOSEN_MAILBOXES = 500;
 
 const id = z.string().min(1).max(64);
 const chosenMailbox = z.object({ id, send: z.boolean() });
@@ -164,6 +167,11 @@ async function assertAdmin(db: Database, userId: string, organizationId: string)
 	}
 }
 
+/** These mailboxes as one bound value: D1 takes at most 100 to a query, and 500 can be chosen. */
+function isOneOf(ids: readonly string[]) {
+	return sql`${schema.mailbox.id} IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`;
+}
+
 async function validMailboxes(
 	db: Database,
 	organizationId: string,
@@ -177,7 +185,7 @@ async function validMailboxes(
 	const found = await db
 		.select({ id: schema.mailbox.id })
 		.from(schema.mailbox)
-		.where(and(eq(schema.mailbox.organizationId, organizationId), inArray(schema.mailbox.id, ids)))
+		.where(and(eq(schema.mailbox.organizationId, organizationId), isOneOf(ids)))
 		.all();
 	if (found.length !== ids.length) {
 		throw new APIError("NOT_FOUND", { message: "Mailbox not found" });
@@ -211,7 +219,7 @@ async function setupView(db: Database, setup: PendingAgentSetup) {
 		? await db
 				.select({ id: schema.mailbox.id, name: schema.mailbox.name })
 				.from(schema.mailbox)
-				.where(inArray(schema.mailbox.id, ids))
+				.where(and(eq(schema.mailbox.organizationId, setup.organizationId), isOneOf(ids)))
 				.all()
 		: [];
 	const names = new Map(mailboxes.map((mailbox) => [mailbox.id, mailbox.name]));
@@ -223,6 +231,7 @@ async function setupView(db: Database, setup: PendingAgentSetup) {
 		mailboxes: setup.mailboxes.map((mailbox) => ({
 			...mailbox,
 			name: names.get(mailbox.id) ?? "A mailbox that was removed",
+			...(!names.has(mailbox.id) && { removed: true }),
 		})),
 	};
 }
