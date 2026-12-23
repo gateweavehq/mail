@@ -22,7 +22,7 @@ Connecting an MCP client now asks which workspace to use and lets the owner or a
 
 ### Security
 
-- **Browser features denied on pages.** HTML pages are sent with `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`. [#144](https://github.com/gateweavehq/mail/pull/144)
+- **Browser features denied on pages.** The app's HTML pages are sent with `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`. A message's HTML, which sets its own Content Security Policy, does not get this header yet. [#144](https://github.com/gateweavehq/mail/pull/144)
 
 ### Changed
 
