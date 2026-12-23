@@ -134,11 +134,12 @@ export function MailboxAccess({
 								const selected =
 									visible.length > 0 && visible.every((box) => access.get(box.id) === mode);
 								return (
+									// Selecting inverts the colours; a fade would pass through unreadable text.
 									<Button
 										key={mode}
 										type="button"
 										variant={selected ? "default" : "outline"}
-										className="h-10 gap-1.5 px-1 text-xs sm:text-sm"
+										className="h-10 gap-1.5 px-1 text-xs transition-none sm:text-sm"
 										aria-pressed={selected}
 										disabled={unavailable}
 										onClick={() => apply(visible, mode, true)}

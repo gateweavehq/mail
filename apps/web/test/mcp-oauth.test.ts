@@ -332,11 +332,12 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		};
 		expect(largeSetup.setup.mailboxes.map((mailbox) => mailbox.id)).toEqual(many);
 		expect(largeSetup.setup.mailboxes.some((mailbox) => mailbox.removed)).toBe(false);
-		// One that is not the workspace's is still refused among them.
+		// One of another workspace is still refused among them, though its owner is the same person.
+		const elsewhere = await workspace();
 		const foreign = await authApi("/oauth2/choose-agent-setup", {
 			organizationId: space.workspaceId,
 			name: "Agent for every mailbox",
-			mailboxes: [...many, "someone-elses"].map((id) => ({ id, send: false })),
+			mailboxes: [...many, elsewhere.signUps.id].map((id) => ({ id, send: false })),
 			sendPerDay: 0,
 			approvalRequired: true,
 			oauth_query: firstSetupUrl.search.slice(1),
