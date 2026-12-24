@@ -52,7 +52,10 @@ const hashesOf = (packages) =>
 		]),
 	);
 
-/** What Bun locked that neither the pull request nor main has, as lines to print. */
+/**
+ * What Bun locked that neither the pull request nor main has, as lines to print. One version with a
+ * hash on main and another in the pull request is a reason to stop too, whichever Bun took.
+ */
 function problems({ main, proposed, made }) {
 	const found = [];
 	for (const [id, hash] of made) {
@@ -81,10 +84,18 @@ function repair(number) {
 	const head = git("rev-parse", "FETCH_HEAD").trim();
 	const base = git("merge-base", main, head).trim();
 
-	const changed = git("diff", "--name-only", base, head).trim().split("\n").filter(Boolean);
-	const manifests = changed.filter((path) => /(^|\/)package\.json$/.test(path));
-	const others = changed.filter((path) => path !== LOCK && !manifests.includes(path));
-	if (others.length > 0) throw new Stop(`#${number} changes other files too: ${others.join(", ")}`);
+	const paths = (...args) =>
+		git("diff", "--name-only", "--no-renames", ...args, base, head)
+			.split("\n")
+			.filter(Boolean);
+	// Only files that main has too, so that a stop can put them back.
+	const manifests = paths("--diff-filter=M").filter((path) => /(^|\/)package\.json$/.test(path));
+	const others = paths().filter((path) => path !== LOCK && !manifests.includes(path));
+	if (others.length > 0) {
+		throw new Stop(
+			`#${number} does more than change package.json files and ${LOCK}: ${others.join(", ")}`,
+		);
+	}
 	if (manifests.length === 0) throw new Stop(`#${number} changes no package.json.`);
 
 	const before = readFileSync(LOCK, "utf8");

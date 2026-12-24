@@ -145,10 +145,17 @@ test("says what to do when main has moved on in the same place", async () => {
 	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
 });
 
-test("refuses a pull request that changes other files", async () => {
+test("refuses a pull request that changes other files or adds a package", async () => {
 	await writeFile(join(origin, "script.mjs"), "");
+	await mkdir(join(origin, "new"));
+	await writeFile(join(origin, "new/package.json"), "{}");
 	await propose(damaged());
-	await assert.rejects(repair("1"), { code: 1, stderr: /changes other files too: script\.mjs/ });
+	await assert.rejects(repair("1"), {
+		code: 1,
+		stderr:
+			/does more than change package\.json files and bun\.lock: new\/package\.json, script\.mjs/,
+	});
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
 });
 
 test("does not touch a checkout with changes, or one that is not at main", async () => {
