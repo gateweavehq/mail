@@ -7,6 +7,9 @@ import { type SentEmail, startMail } from "./mail-worker";
 // stand-in for Email Service fails for addresses that ask it to (see `OUTBOX` in mail-worker.ts).
 
 const origin = "https://mail.test";
+// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a tenth
+// of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 10;
 
 /** How many messages a workspace may send a day in these tests. */
 const SEND_PER_DAY = 6;
@@ -301,6 +304,7 @@ async function join(workspaceId: string, role = "member") {
 beforeAll(async () => {
 	mail = await startMail(origin, {
 		hosts: { "cloudflare-dns.com": dns },
+		clockScale: CLOCK,
 		settings: { SEND_PER_DAY: String(SEND_PER_DAY) },
 	});
 	owner = await signUp(mail, origin, "Owner");

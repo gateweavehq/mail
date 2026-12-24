@@ -10,7 +10,11 @@ const origin = "https://mail.test";
 const world = agentWorld(origin, "pause");
 const { workspace, agentOf, auth, arrive } = world;
 
-beforeAll(() => world.start());
+// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a tenth
+// of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 10;
+
+beforeAll(() => world.start({}, false, CLOCK));
 afterAll(() => world.dispose());
 
 const PAUSED = /^This agent is paused\. An owner or admin of its workspace can resume it/;

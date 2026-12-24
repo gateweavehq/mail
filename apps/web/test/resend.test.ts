@@ -6,6 +6,9 @@ import { startMail } from "./mail-worker";
 // stand-in for Resend's API at api.resend.com.
 
 const origin = "https://mail.test";
+// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a tenth
+// of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 10;
 
 /** Keys the stand-in takes: one that may do anything, and one that may only send. */
 const FULL_KEY = "re_FullAccess_1234567890abcd";
@@ -260,6 +263,7 @@ const requestsTo = (address: string) => requests.filter((one) => one.body.to.inc
 beforeAll(async () => {
 	mail = await startMail(origin, {
 		hosts: { "cloudflare-dns.com": dns, "api.resend.com": resend },
+		clockScale: CLOCK,
 		settings: { SECRETS_KEY: Buffer.alloc(32, 9).toString("base64") },
 	});
 	owner = await signUp(mail, origin, "Owner");

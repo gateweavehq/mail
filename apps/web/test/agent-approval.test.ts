@@ -9,6 +9,9 @@ import { type SentEmail, startMail } from "./mail-worker";
 // workspace never waits. Through the built Worker in workerd, as an agent's key reaches it.
 
 const origin = "https://mail.test";
+// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a tenth
+// of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 10;
 const RECEIVER = "hooks.example";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -304,6 +307,7 @@ async function logOf(agent: Agent) {
 beforeAll(async () => {
 	mail = await startMail(origin, {
 		inspectMailboxes: true,
+		clockScale: CLOCK,
 		senderCheckTests: true,
 		hosts: {
 			"cloudflare-dns.com": dns,
