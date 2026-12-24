@@ -91,6 +91,17 @@ import { checkOldSenders, nextSenderCheck, pendingSenders } from "./sender-index
 import { mailboxStub } from "./store";
 import { MAX_REFERENCES, messageIds, subjectKey } from "./thread";
 
+/** When the mailbox last refused mail for want of space, in its key-value storage. */
+const REFUSED_FULL_AT = "refused-full-at";
+
+/** What a mailbox holds, as its page shows it. */
+export interface MailboxStorage {
+	used: number;
+	limit: number;
+	/** When mail was last refused because the mailbox was full; null once mail has arrived since. */
+	refusedAt: number | null;
+}
+
 /** How much one mailbox may hold unless `MAILBOX_BYTES` says otherwise, counting messages on their way in. */
 export const MAILBOX_BYTES = 1024 * 1024 * 1024;
 
@@ -661,6 +672,22 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		);
 	}
 
+	/**
+	 * How much the mailbox holds, of how much it may, and when it last turned mail away for want of
+	 * space, if nothing has arrived since.
+	 */
+	storage(): MailboxStorage {
+		const held = this.ctx.storage.sql
+			.exec<{ bytes: number; latest: number }>("SELECT bytes, latest FROM held")
+			.one();
+		const refusedAt = this.ctx.storage.kv.get<number>(REFUSED_FULL_AT) ?? null;
+		return {
+			used: held.bytes,
+			limit: mailboxLimit(this.env),
+			refusedAt: refusedAt !== null && refusedAt > held.latest ? refusedAt : null,
+		};
+	}
+
 	/** Gives a message a place in R2, or says the mailbox is full. */
 	async begin(arrival: Arrival): Promise<Begun> {
 		const sql = this.ctx.storage.sql;
@@ -668,7 +695,11 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const held = sql
 			.exec<{ bytes: number; latest: number }>("SELECT bytes, latest FROM held")
 			.one();
-		if (held.bytes + arrival.size > mailboxLimit(this.env)) return { ok: false, reason: "full" };
+		if (held.bytes + arrival.size > mailboxLimit(this.env)) {
+			// A sender is only told to try later, so the mailbox's page says it for them.
+			this.ctx.storage.kv.put(REFUSED_FULL_AT, Date.now());
+			return { ok: false, reason: "full" };
+		}
 		this.#place(arrival.workspaceId, arrival.mailboxId);
 		const id = crypto.randomUUID();
 		const object = `${arrival.workspaceId}/${arrival.mailboxId}/${id}.eml`;
