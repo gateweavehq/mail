@@ -16,7 +16,7 @@ export const Route = createRootRoute({
 			{
 				name: "description",
 				content:
-					"Mailboxes for people and agents, on Cloudflare. Early: sign-in and workspaces so far.",
+					"Mailboxes for people and AI agents on Cloudflare. Receive, read and send mail; agents work over MCP or an API, with webhooks.",
 			},
 		],
 		links: [
