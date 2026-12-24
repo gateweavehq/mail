@@ -123,6 +123,16 @@ const PAUSE_UNKNOWN_MS = 60 * 1000;
 /** The most messages or threads one listing returns. */
 export const MAX_LISTED = 100;
 
+/** A thread a listing shows: one with a message out of the Trash. */
+const OUT_OF_TRASH = `EXISTS (SELECT 1 FROM message
+	WHERE message.thread_id = thread.id AND message.state = 'stored' AND message.trashed_at IS NULL)`;
+
+/** How long a message stays in the Trash before it is deleted for good. */
+export const TRASH_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** How many the alarm deletes for good at a time, as resealing does. */
+const PURGE_BATCH = 20;
+
 /** The most senders a thread's listing names. */
 const MAX_SENDERS = 5;
 
@@ -411,6 +421,13 @@ export interface ThreadSummary {
 /** A thread's own row. */
 type ThreadRow = { id: string; latestAt: number; count: number };
 
+/** A message in the Trash, as its page lists it. */
+export type TrashedSummary = StoredSummary & {
+	trashedAt: number;
+	trashedBy: string | null;
+	fromImport: number;
+};
+
 /** A page of a thread. */
 export interface ThreadMessages {
 	/** How many messages it has, on every page. */
@@ -621,7 +638,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		};
 	}
 
-	/** Which of these addresses wrote mail this mailbox still keeps. */
+	/** Which of these addresses wrote mail this mailbox still keeps, out of the Trash. */
 	async receivedFrom(addresses: string[]): Promise<{ found: string[]; pending: string[] }> {
 		if (!addresses.length) return { found: [], pending: [] };
 		const placeholders = addresses.map(() => "?").join(", ");
@@ -629,7 +646,8 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			this.ctx.storage.sql
 				.exec<{ address: string }>(
 					`SELECT DISTINCT sender_address AS address FROM message
-			WHERE state = 'stored' AND sent_by IS NULL AND sender_check_at IS NULL AND sender_address IN (${placeholders})`,
+			WHERE state = 'stored' AND trashed_at IS NULL AND sent_by IS NULL AND sender_check_at IS NULL
+				AND sender_address IN (${placeholders})`,
 					...addresses,
 				)
 				.toArray()
@@ -997,7 +1015,22 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * first.
 	 */
 	async approve(id: string, approvedBy: string): Promise<SendStatus | null> {
+		// A person who put the thread's mail in the Trash hasn't meant an answer to go out.
+		if (this.threadHasTrash(id)) return null;
 		return this.#tryNow(id, "approve", approvedBy);
+	}
+
+	/** Whether the thread of this message holds mail in the Trash. */
+	threadHasTrash(id: string): boolean {
+		return (
+			this.ctx.storage.sql
+				.exec(
+					`SELECT 1 FROM message WHERE trashed_at IS NOT NULL AND state = 'stored'
+					AND thread_id = (SELECT thread_id FROM message WHERE id = ?) LIMIT 1`,
+					id,
+				)
+				.toArray().length > 0
+		);
 	}
 
 	/** The messages waiting for approval, the oldest first, with how many there are. */
@@ -1665,14 +1698,18 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	/** Brings a thread's row up to date with its messages, and removes it when it has none. */
 	#refreshThread(threadId: string): void {
 		const sql = this.ctx.storage.sql;
+		// What a listing counts is the mail out of the Trash. The thread itself stays while any of its
+		// mail is stored, so that a message restored from the Trash goes back into it.
 		const now = sql
-			.exec<{ count: number; firstAt: number | null; latestAt: number | null }>(
-				`SELECT count(*) AS count, min(arrived_at) AS firstAt, max(arrived_at) AS latestAt
+			.exec<{ stored: number; count: number; firstAt: number | null; latestAt: number | null }>(
+				`SELECT count(*) AS stored, count(*) FILTER (WHERE trashed_at IS NULL) AS count,
+					coalesce(min(arrived_at) FILTER (WHERE trashed_at IS NULL), min(arrived_at)) AS firstAt,
+					coalesce(max(arrived_at) FILTER (WHERE trashed_at IS NULL), max(arrived_at)) AS latestAt
 				FROM message WHERE thread_id = ? AND state = 'stored'`,
 				threadId,
 			)
 			.one();
-		if (now.count === 0 || now.firstAt === null || now.latestAt === null) {
+		if (now.stored === 0 || now.firstAt === null || now.latestAt === null) {
 			sql.exec("DELETE FROM thread WHERE id = ?", threadId);
 			return;
 		}
@@ -1685,20 +1722,137 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		);
 	}
 
+	/**
+	 * Puts a stored message in the Trash, from which it can be restored, as `by` (a person's
+	 * membership). Nothing leaves R2 and its space stays taken until it is deleted for good. False
+	 * when there is no such message here, it is in the Trash already, or it is mail this mailbox
+	 * hasn't sent yet, which is discarded rather than trashed, so that it can never go out later.
+	 */
+	async trash(id: string, by: string): Promise<boolean> {
+		const sql = this.ctx.storage.sql;
+		const trashed = this.ctx.storage.transactionSync(() => {
+			const unsent = sql
+				.exec(
+					`SELECT 1 FROM outgoing WHERE message = ? AND state IN ('held', 'waiting', 'refused', 'uncertain', 'sending')`,
+					id,
+				)
+				.toArray();
+			if (unsent.length > 0) return false;
+			const row = sql
+				.exec<{ threadId: string | null }>(
+					`UPDATE message SET trashed_at = ?, trashed_by = ?
+					WHERE id = ? AND state = 'stored' AND trashed_at IS NULL
+					RETURNING thread_id AS threadId`,
+					Date.now(),
+					by,
+					id,
+				)
+				.toArray()[0];
+			if (!row) return false;
+			if (row.threadId) this.#refreshThread(row.threadId);
+			return true;
+		});
+		if (trashed) await this.#alarmBy(Date.now() + TRASH_MS);
+		return trashed;
+	}
+
+	/** Takes a message out of the Trash, back where it was. False when it isn't in the Trash. */
+	restore(id: string): boolean {
+		const sql = this.ctx.storage.sql;
+		return this.ctx.storage.transactionSync(() => {
+			const row = sql
+				.exec<{ threadId: string | null }>(
+					`UPDATE message SET trashed_at = NULL, trashed_by = NULL, trashed_from_import = 0
+					WHERE id = ? AND state = 'stored' AND trashed_at IS NOT NULL
+					RETURNING thread_id AS threadId`,
+					id,
+				)
+				.toArray()[0];
+			if (!row) return false;
+			if (row.threadId) this.#refreshThread(row.threadId);
+			return true;
+		});
+	}
+
+	/** What the Trash holds, the most recently trashed first, and how many bytes it takes. */
+	trashed(limit: number): { messages: TrashedSummary[]; count: number; bytes: number } {
+		const take = Math.min(Math.max(1, limit), MAX_LISTED);
+		const sql = this.ctx.storage.sql;
+		const total = sql
+			.exec<{ count: number; bytes: number | null }>(
+				`SELECT count(*) AS count, sum(size) AS bytes FROM message
+				WHERE state = 'stored' AND trashed_at IS NOT NULL`,
+			)
+			.one();
+		const messages = sql
+			.exec<TrashedSummary>(
+				`SELECT ${SUMMARY}, trashed_at AS trashedAt, trashed_by AS trashedBy,
+					trashed_from_import AS fromImport
+				FROM message WHERE state = 'stored' AND trashed_at IS NOT NULL
+				ORDER BY trashed_at DESC, id DESC LIMIT ?`,
+				take,
+			)
+			.toArray();
+		return { messages, count: total.count, bytes: total.bytes ?? 0 };
+	}
+
+	/** Deletes one message in the Trash for good. False when it isn't in the Trash. */
+	async deleteForever(id: string, by: string): Promise<boolean> {
+		const inTrash = this.ctx.storage.sql
+			.exec(
+				"SELECT 1 FROM message WHERE id = ? AND state = 'stored' AND trashed_at IS NOT NULL",
+				id,
+			)
+			.toArray();
+		if (inTrash.length === 0) return false;
+		return this.remove(id, by);
+	}
+
+	/**
+	 * Deletes for good what is in the Trash: everything, for an owner who empties it, or what has
+	 * been there `TRASH_MS` and didn't come with an import, for the alarm. At most `PURGE_BATCH` at a
+	 * time; "more" when some are left.
+	 */
+	async purgeTrash(everything: boolean, by: string | null = null): Promise<"done" | "more"> {
+		const rows = this.ctx.storage.sql
+			.exec<{ id: string }>(
+				everything
+					? `SELECT id FROM message WHERE state = 'stored' AND trashed_at IS NOT NULL
+						ORDER BY trashed_at LIMIT ?`
+					: `SELECT id FROM message WHERE state = 'stored' AND trashed_at <= ?
+						AND trashed_from_import = 0 ORDER BY trashed_at LIMIT ?`,
+				...(everything ? [PURGE_BATCH + 1] : [Date.now() - TRASH_MS, PURGE_BATCH + 1]),
+			)
+			.toArray();
+		for (const { id } of rows.slice(0, PURGE_BATCH)) await this.remove(id, by);
+		return rows.length > PURGE_BATCH ? "more" : "done";
+	}
+
+	/** When the alarm next has Trash to delete for good, or null. */
+	#nextPurge(): number | null {
+		const at = this.ctx.storage.sql
+			.exec<{ at: number | null }>(
+				`SELECT min(trashed_at) AS at FROM message
+				WHERE state = 'stored' AND trashed_at IS NOT NULL AND trashed_from_import = 0`,
+			)
+			.one().at;
+		return at === null ? null : at + TRASH_MS;
+	}
+
 	/** Stored messages, newest first, after `before` when given. */
 	list(before: Cursor | null, limit: number): StoredSummary[] {
 		const take = Math.min(Math.max(1, limit), MAX_LISTED);
 		const sql = this.ctx.storage.sql;
 		const rows = before
 			? sql.exec<StoredSummary>(
-					`SELECT ${SUMMARY} FROM message WHERE state = 'stored' AND (arrived_at, id) < (?, ?)
+					`SELECT ${SUMMARY} FROM message WHERE state = 'stored' AND trashed_at IS NULL AND (arrived_at, id) < (?, ?)
 					ORDER BY arrived_at DESC, id DESC LIMIT ?`,
 					before.arrivedAt,
 					before.id,
 					take,
 				)
 			: sql.exec<StoredSummary>(
-					`SELECT ${SUMMARY} FROM message WHERE state = 'stored'
+					`SELECT ${SUMMARY} FROM message WHERE state = 'stored' AND trashed_at IS NULL
 					ORDER BY arrived_at DESC, id DESC LIMIT ?`,
 					take,
 				);
@@ -1718,7 +1872,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const newest = (column: "sent_by" | "came_for") =>
 			sql
 				.exec<StoredSummary>(
-					`SELECT ${SUMMARY} FROM message WHERE ${column} = ? AND state = 'stored'
+					`SELECT ${SUMMARY} FROM message WHERE ${column} = ? AND state = 'stored' AND trashed_at IS NULL
 					ORDER BY arrived_at DESC, id DESC LIMIT ?`,
 					memberId,
 					take,
@@ -1730,7 +1884,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			.exec<StoredSummary>(
 				`SELECT ${SUMMARY} FROM message
 				WHERE id IN (SELECT message FROM outgoing WHERE state = 'held')
-					AND +sent_by = ? AND +state = 'stored'
+					AND +sent_by = ? AND +state = 'stored' AND trashed_at IS NULL
 				ORDER BY arrived_at DESC, id DESC LIMIT ?`,
 				memberId,
 				take,
@@ -1750,14 +1904,14 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const rows = (
 			before
 				? sql.exec<ThreadRow>(
-						`SELECT id, latest_at AS latestAt, count FROM thread WHERE (latest_at, id) < (?, ?)
+						`SELECT id, latest_at AS latestAt, count FROM thread WHERE (latest_at, id) < (?, ?) AND ${OUT_OF_TRASH}
 						ORDER BY latest_at DESC, id DESC LIMIT ?`,
 						before.latestAt,
 						before.id,
 						take,
 					)
 				: sql.exec<ThreadRow>(
-						`SELECT id, latest_at AS latestAt, count FROM thread
+						`SELECT id, latest_at AS latestAt, count FROM thread WHERE ${OUT_OF_TRASH}
 						ORDER BY latest_at DESC, id DESC LIMIT ?`,
 						take,
 					)
@@ -1785,7 +1939,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const matching = `id IN (
 			SELECT message.thread_id FROM message_search
 			JOIN message ON message.search_id = message_search.rowid
-			WHERE message_search MATCH ? AND message.state = 'stored'
+			WHERE message_search MATCH ? AND message.state = 'stored' AND message.trashed_at IS NULL
 		)`;
 		const rows = (
 			before
@@ -1827,11 +1981,13 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	}
 
 	// A thread is unread for someone when a message came in (`sent_by` is null for what arrived)
-	// from their first look on, and after what they last read of it. Their own and their agents'
-	// sends never make it so.
+	// from their first look on, and after what they last read of it. Nothing this mailbox sends
+	// makes it so, whoever wrote it: a colleague's or an agent's mail as much as their own. Mail in
+	// the Trash doesn't either.
 	static readonly #UNREAD = `EXISTS (
 		SELECT 1 FROM message
-		WHERE message.thread_id = thread.id AND message.state = 'stored' AND message.sent_by IS NULL
+		WHERE message.thread_id = thread.id AND message.state = 'stored'
+			AND message.trashed_at IS NULL AND message.sent_by IS NULL
 			AND message.arrived_at >= ?
 			AND message.arrived_at > coalesce(
 				(SELECT read_upto FROM thread_read WHERE member = ? AND thread_id = thread.id), -1)
@@ -1906,7 +2062,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			.exec<{ from: string | null }>(
 				`SELECT "from" FROM (
 					SELECT from_header AS "from", arrived_at FROM message
-					WHERE thread_id = ? AND state = 'stored' ORDER BY arrived_at, id LIMIT ?
+					WHERE thread_id = ? AND state = 'stored' AND trashed_at IS NULL ORDER BY arrived_at, id LIMIT ?
 				)
 				GROUP BY "from" ORDER BY min(arrived_at) LIMIT ?`,
 				thread.id,
@@ -1928,7 +2084,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		return this.ctx.storage.sql
 			.exec<{ subject: string | null; verifiedDomain: string | null }>(
 				`SELECT subject, verified_domain AS verifiedDomain FROM message
-				WHERE thread_id = ? AND state = 'stored' ORDER BY arrived_at DESC, id DESC LIMIT 1`,
+				WHERE thread_id = ? AND state = 'stored' AND trashed_at IS NULL ORDER BY arrived_at DESC, id DESC LIMIT 1`,
 				threadId,
 			)
 			.toArray()[0];
@@ -1949,13 +2105,14 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const row = sql
 			.exec<{ count: number }>("SELECT count FROM thread WHERE id = ?", threadId)
 			.toArray()[0];
-		if (!row) return null;
+		// A thread whose mail is all in the Trash is found only there.
+		if (!row || row.count === 0) return null;
 		const take = Math.min(Math.max(1, limit), MAX_LISTED);
 		const messages = (
 			before
 				? sql.exec<StoredSummary>(
 						`SELECT ${SUMMARY} FROM message
-						WHERE thread_id = ? AND state = 'stored' AND (arrived_at, id) < (?, ?)
+						WHERE thread_id = ? AND state = 'stored' AND trashed_at IS NULL AND (arrived_at, id) < (?, ?)
 						ORDER BY arrived_at DESC, id DESC LIMIT ?`,
 						threadId,
 						before.arrivedAt,
@@ -1963,7 +2120,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 						take,
 					)
 				: sql.exec<StoredSummary>(
-						`SELECT ${SUMMARY} FROM message WHERE thread_id = ? AND state = 'stored'
+						`SELECT ${SUMMARY} FROM message WHERE thread_id = ? AND state = 'stored' AND trashed_at IS NULL
 						ORDER BY arrived_at DESC, id DESC LIMIT ?`,
 						threadId,
 						take,
@@ -1979,7 +2136,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				.exec<StoredMessage>(
 					`SELECT ${SUMMARY}, object, seal, envelope_from AS envelopeFrom,
 						message_id AS messageId
-					FROM message WHERE id = ? AND state = 'stored'`,
+					FROM message WHERE id = ? AND state = 'stored' AND trashed_at IS NULL`,
 					id,
 				)
 				.toArray()[0] ?? null
@@ -2345,6 +2502,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const due = sql
 			.exec<{ id: string }>(
 				`SELECT message AS id FROM outgoing WHERE state = 'waiting' AND next_at <= ?
+					AND message NOT IN (SELECT id FROM message WHERE trashed_at IS NOT NULL)
 				ORDER BY next_at LIMIT 20`,
 				Date.now(),
 			)
@@ -2352,6 +2510,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const taken = await this.#holdPaused(due.map(({ id }) => id));
 		// Each is tried only if it still waits when its turn comes.
 		for (const { id } of due) if (!taken.has(id)) await this.#tryNow(id, "due");
+		const purged = await this.purgeTrash(false);
 		const raw = rawMail(this.env);
 		await this.#checkOldSenders();
 		const indexed = await indexBatch(this.ctx.storage, (message) => searchable(raw, message));
@@ -2375,6 +2534,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			sends.sending === null ? null : sends.sending + STALE_SENDING_MS,
 			indexed === "more" ? Date.now() : indexed === "failed" ? Date.now() + INDEX_RETRY_MS : null,
 			told === "more" ? Date.now() : told === "failed" ? Date.now() + EVENT_RETRY_MS : null,
+			purged === "more" ? Date.now() : this.#nextPurge(),
 			sealed === "more"
 				? Date.now() + RESEAL_DELAY_MS
 				: sealed === "failed"

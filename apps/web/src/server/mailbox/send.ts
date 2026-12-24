@@ -275,6 +275,10 @@ export async function outboxAnswer(
 		// still sends it only from `held`, should two people approve it at once.
 		const row = await box.stub.get(action.message);
 		if (!row || !isHeld(row)) return refuse("It isn't waiting for approval any more.", 409);
+		// Someone put mail of its thread in the Trash: an answer to it goes out only once restored.
+		if (await box.stub.threadHasTrash(action.message)) {
+			return refuse("Its thread has mail in the Trash. Restore it first, or reject this.", 409);
+		}
 		// An address may have come onto the list while it waited.
 		const suppressed = await suppressedAmong(db, workspaceId, recipientsOf(row), Date.now());
 		if (suppressed.length > 0) return refuseSuppressed(suppressed, isAdminRole(role));

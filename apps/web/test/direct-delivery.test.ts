@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { type SentEmail, startMail } from "./mail-worker";
+import { deleteForGood } from "./trash";
 
 // Mail a mailbox sends to addresses this deployment hosts, which goes straight to their mailboxes
 // rather than out through Email Service and back in through Email Routing (`mailbox/direct.ts`).
@@ -233,10 +234,15 @@ async function fill(box: Box) {
 	return kept;
 }
 
-async function deleteMessage(box: Box, id: string) {
-	const removed = await box.app.fetch(`${origin}/api/mail/${box.slug}/${box.mailboxId}/${id}`, {
-		method: "DELETE",
-		headers: { ...box.person.headers, origin },
+async function deleteMessage(box: Box, id: string, unsent = false) {
+	// One not sent yet goes for good at once; other mail goes through the Trash.
+	const remove = unsent
+		? (app: Box["app"], mailbox: string, message: string, headers: Record<string, string>) =>
+				app.fetch(`${mailbox}/${message}`, { method: "DELETE", headers })
+		: deleteForGood;
+	const removed = await remove(box.app, `${origin}/api/mail/${box.slug}/${box.mailboxId}`, id, {
+		...box.person.headers,
+		origin,
 	});
 	expect(removed.status).toBe(200);
 }
@@ -493,7 +499,7 @@ describe("mail to an address here", () => {
 		const sent = await send(from, { to: [roomy.address, full.address], subject: "Stopped" });
 		expect(sent.state).toBe("waiting");
 
-		await deleteMessage(from, sent.id);
+		await deleteMessage(from, sent.id, true);
 		await deleteMessage(full, kept.id);
 		// Past the first wait on the Worker's clock, 20 seconds of it, when a try would have come.
 		await new Promise((resolve) => setTimeout(resolve, 20_000 / CLOCK));

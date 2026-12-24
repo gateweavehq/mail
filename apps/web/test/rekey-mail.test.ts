@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { secretsKeys } from "../src/server/secrets-key";
 import { createWorkspace, signUp } from "./accounts";
 import { startMail } from "./mail-worker";
+import { deleteForGood } from "./trash";
 
 const origin = "https://mail.test";
 const OLD = randomBytes(32).toString("base64");
@@ -197,10 +198,12 @@ describe("mail under the previous SECRETS_KEY", () => {
 		const box = await mailboxWithAddress();
 		const { id } = await keptUnderOld(box, "Goes");
 		await expect.poll(() => objects(prefixOf(box)), { timeout: 15_000 }).toHaveLength(2);
-		const deleted = await mail.fetch(`${origin}/api/mail/${box.slug}/${box.mailboxId}/${id}`, {
-			method: "DELETE",
-			headers: owner.headers,
-		});
+		const deleted = await deleteForGood(
+			mail,
+			`${origin}/api/mail/${box.slug}/${box.mailboxId}`,
+			id,
+			owner.headers,
+		);
 		expect(deleted.status).toBe(200);
 		expect(await objects(prefixOf(box))).toEqual([]);
 	});

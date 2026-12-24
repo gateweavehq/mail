@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { startMail } from "./mail-worker";
+import { deleteForGood } from "./trash";
 
 // Mailboxes, reached the way Email Routing and a browser reach them: through the built Worker's
 // entry, in workerd, with a stand-in for the DNS resolver that proves domains.
@@ -461,9 +462,11 @@ describe("sealing mail kept as it came", () => {
 					sealedKey(box, second.id),
 				].sort(),
 			);
-		const deleted = await mail.fetch(
-			`${origin}/api/mail/${box.slug}/${box.mailboxId}/${first.id}`,
-			{ method: "DELETE", headers: owner.headers },
+		const deleted = await deleteForGood(
+			mail,
+			`${origin}/api/mail/${box.slug}/${box.mailboxId}`,
+			first.id,
+			owner.headers,
 		);
 		expect(deleted.status).toBe(200);
 		// Its sealed copy and its original, still waiting out its window, both go at once.
@@ -1262,7 +1265,8 @@ describe("an agent", () => {
 			`${origin}/api/mail/${box.slug}/${box.mailboxId}/${listed?.id}`,
 			{ method: "DELETE", headers },
 		);
-		expect(removal.status).toBe(403);
+		// The Trash is a person's: to a key, it isn't there.
+		expect(removal.status).toBe(404);
 		expect((await messages(box.slug, box.mailboxId)).messages).toHaveLength(1);
 		// Better Auth's endpoints need a session, which a key never is.
 		const made = await auth(
@@ -1518,53 +1522,134 @@ describe("removing mail", () => {
 	});
 });
 
-describe("deleting a message", () => {
-	function remove(slug: string, mailboxId: string, id: string, headers: Record<string, string>) {
-		return mail.fetch(`${origin}/api/mail/${slug}/${mailboxId}/${id}`, {
-			method: "DELETE",
-			headers,
-		});
+describe("the Trash", () => {
+	const base = (box: { slug: string; mailboxId: string }) =>
+		`${origin}/api/mail/${box.slug}/${box.mailboxId}`;
+	function remove(box: { slug: string; mailboxId: string }, id: string, person: Asker) {
+		return mail.fetch(`${base(box)}/${id}`, { method: "DELETE", headers: person.headers });
+	}
+	function trash(box: { slug: string; mailboxId: string }, person: Asker, body?: unknown) {
+		return mail.fetch(
+			`${base(box)}/trash`,
+			body === undefined
+				? { headers: person.headers }
+				: {
+						method: "POST",
+						headers: { ...person.headers, "content-type": "application/json" },
+						body: JSON.stringify(body),
+					},
+		);
+	}
+	interface TrashBody {
+		count: number;
+		keptDays: number;
+		messages: { id: string; subject: string; trashedAt: number; purgedAt: number | null }[];
 	}
 
-	it("is for an owner or admin, and its mail goes", async () => {
+	it("takes what anyone who reads deletes, and gives it back to them", async () => {
 		const box = await mailboxWithAddress();
 		await kept(box.address, message(box.address, { subject: "Going" }));
 		await kept(box.address, message(box.address, { subject: "Staying" }));
 		const going = (await messages(box.slug, box.mailboxId)).messages.find(
 			(one) => one.subject === "Going",
 		);
+		const id = going?.id ?? "";
+		const reader = await join(box.workspaceId);
+		await giveAccess(box, { memberIds: [reader.memberId] });
 
-		const response = await remove(box.slug, box.mailboxId, going?.id ?? "", owner.headers);
-		expect(response.status).toBe(200);
+		expect((await remove(box, id, reader)).status).toBe(200);
 		expect((await messages(box.slug, box.mailboxId)).messages.map((one) => one.subject)).toEqual([
 			"Staying",
 		]);
-		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toHaveLength(1);
-		expect((await remove(box.slug, box.mailboxId, going?.id ?? "", owner.headers)).status).toBe(
-			404,
-		);
+		const opened = await mail.fetch(`${base(box)}/${id}`, { headers: owner.headers });
+		expect(opened.status).toBe(404);
+		// Nothing has left the bucket: it can still come back.
+		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toHaveLength(2);
+		const listed = (await (await trash(box, reader)).json()) as TrashBody;
+		expect(listed.keptDays).toBe(30);
+		expect(listed.messages.map((one) => one.subject)).toEqual(["Going"]);
+		const [only] = listed.messages;
+		expect(only?.purgedAt).toBe((only?.trashedAt ?? 0) + 30 * 24 * 60 * 60 * 1000);
+		// In the Trash already, it can't be put there twice.
+		expect((await remove(box, id, reader)).status).toBe(404);
+
+		expect((await trash(box, reader, { action: "restore", id })).status).toBe(200);
+		expect(
+			(await messages(box.slug, box.mailboxId)).messages.map((one) => one.subject).sort(),
+		).toEqual(["Going", "Staying"]);
+		expect(((await (await trash(box, reader)).json()) as TrashBody).count).toBe(0);
+		expect((await trash(box, reader, { action: "restore", id })).status).toBe(404);
 	});
 
-	it("isn't for a member, nor from another site, and nobody else finds the message", async () => {
+	it("deletes for good only for an owner or admin, and only from the app", async () => {
 		const box = await mailboxWithAddress();
-		await kept(box.address, message(box.address));
+		await kept(box.address, message(box.address, { subject: "One" }));
+		await kept(box.address, message(box.address, { subject: "Two" }));
+		const ids = (await messages(box.slug, box.mailboxId)).messages.map((one) => one.id);
+		const reader = await join(box.workspaceId);
+		// Without the mailbox, a member finds nothing to delete.
+		expect((await remove(box, ids[0] ?? "", reader)).status).toBe(404);
+		await giveAccess(box, { memberIds: [reader.memberId] });
+		for (const id of ids) expect((await remove(box, id, reader)).status).toBe(200);
+
+		const first = { action: "delete-forever", id: ids[0] };
+		expect((await trash(box, reader, first)).status).toBe(403);
+		expect((await trash(box, reader, { action: "empty" })).status).toBe(403);
+		const elsewhere = { headers: { ...owner.headers, origin: "https://elsewhere.test" } };
+		expect((await trash(box, elsewhere, first)).status).toBe(403);
+		expect((await remove(box, ids[1] ?? "", elsewhere)).status).toBe(403);
+		expect((await trash(box, outsider, first)).status).toBe(404);
+		expect((await trash(box, outsider)).status).toBe(404);
+		expect((await trash(box, reader, { action: "delete-forever" })).status).toBe(400);
+		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toHaveLength(2);
+
+		expect((await trash(box, owner, first)).status).toBe(200);
+		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toHaveLength(1);
+		expect((await trash(box, owner, first)).status).toBe(404);
+		expect((await trash(box, owner, { action: "empty" })).status).toBe(200);
+		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toEqual([]);
+		expect(((await (await trash(box, owner)).json()) as TrashBody).count).toBe(0);
+	});
+
+	it("is out of an agent's reach, and nobody can answer it", async () => {
+		const box = await mailboxWithAddress();
+		await kept(
+			box.address,
+			message(box.address, { subject: "Gone", messageId: "<gone@example.org>" }),
+		);
 		const [listed] = (await messages(box.slug, box.mailboxId)).messages;
 		const id = listed?.id ?? "";
-		const reader = await join(box.workspaceId);
-		// Without the mailbox, a member finds nothing to delete; with it, they still may not.
-		expect((await remove(box.slug, box.mailboxId, id, reader.headers)).status).toBe(404);
-		await giveAccess(box, { memberIds: [reader.memberId] });
-		expect((await remove(box.slug, box.mailboxId, id, reader.headers)).status).toBe(403);
-		expect(
-			(
-				await remove(box.slug, box.mailboxId, id, {
-					...owner.headers,
-					origin: "https://elsewhere.test",
-				})
-			).status,
-		).toBe(403);
-		expect((await remove(box.slug, box.mailboxId, id, outsider.headers)).status).toBe(404);
-		expect((await messages(box.slug, box.mailboxId)).messages).toHaveLength(1);
+		const agent = await makeAgent(box.workspaceId);
+		await giveAccess(box, { memberIds: [agent.memberId] });
+		expect((await mail.fetch(`${base(box)}/${id}`, { headers: agent.headers })).status).toBe(200);
+
+		expect((await remove(box, id, owner)).status).toBe(200);
+		// From the app's own origin too, so that only who asks is refused, never where from.
+		const fromApp = { headers: { ...agent.headers, origin } };
+		for (const path of [id, `${id}/original`, `${id}/html`, `${id}/attachments/0`]) {
+			expect((await mail.fetch(`${base(box)}/${path}`, { headers: agent.headers })).status).toBe(
+				404,
+			);
+		}
+		// A person's answer to it is refused the same way; an agent's is in agent-approval.test.ts.
+		const reply = await mail.fetch(`${base(box)}/outbox`, {
+			method: "POST",
+			headers: { ...owner.headers, origin, "content-type": "application/json" },
+			body: JSON.stringify({
+				action: "send",
+				draft: crypto.randomUUID(),
+				to: ["someone@example.org"],
+				subject: "Re: Gone",
+				text: "Still here?",
+				replyTo: id,
+			}),
+		});
+		expect(reply.status).toBe(404);
+		expect((await messages(box.slug, box.mailboxId, agent)).messages).toEqual([]);
+		// The Trash is a person's, so an agent can neither see nor empty it.
+		expect((await trash(box, fromApp)).status).toBe(404);
+		expect((await trash(box, fromApp, { action: "restore", id })).status).toBe(404);
+		expect((await remove(box, id, fromApp)).status).toBe(404);
 	});
 });
 
@@ -1581,10 +1666,21 @@ describe("a full mailbox", () => {
 		expect(refused.text).not.toContain("No such address");
 
 		const [first] = (await messages(box.slug, box.mailboxId)).messages;
-		const deleted = await mail.fetch(
-			`${origin}/api/mail/${box.slug}/${box.mailboxId}/${first?.id}`,
-			{ method: "DELETE", headers: owner.headers },
+		const base = `${origin}/api/mail/${box.slug}/${box.mailboxId}`;
+		const trashed = await mail.fetch(`${base}/${first?.id}`, {
+			method: "DELETE",
+			headers: owner.headers,
+		});
+		expect(trashed.status).toBe(200);
+		// Mail in the Trash still takes its space, so only deleting it for good makes room.
+		expect((await deliver(box.address, big(box.address, "Second"))).status).toBeGreaterThanOrEqual(
+			500,
 		);
+		const deleted = await mail.fetch(`${base}/trash`, {
+			method: "POST",
+			headers: { ...owner.headers, "content-type": "application/json" },
+			body: JSON.stringify({ action: "delete-forever", id: first?.id }),
+		});
 		expect(deleted.status).toBe(200);
 		await kept(box.address, big(box.address, "Second"));
 		expect((await messages(box.slug, box.mailboxId)).messages.map((one) => one.subject)).toEqual([
@@ -1856,7 +1952,7 @@ describe("threads", () => {
 		expect((await thread(box.slug, box.mailboxId, newer?.id ?? "")).status).toBe(404);
 	});
 
-	it("follows deletions: a thread shrinks, then goes with its last message", async () => {
+	it("follows the Trash: a thread shrinks, goes with its last message, and comes back", async () => {
 		const box = await mailboxWithAddress();
 		await kept(box.address, message(box.address, { subject: "Short", messageId: "<s@x>" }));
 		await kept(
@@ -1879,6 +1975,16 @@ describe("threads", () => {
 		expect((await remove(body.messages[0]?.id ?? "")).status).toBe(200);
 		expect((await threads(box.slug, box.mailboxId)).threads).toEqual([]);
 		expect((await thread(box.slug, box.mailboxId, only?.id ?? "")).status).toBe(404);
+
+		// Restored, the reply goes back into the thread it came from.
+		const restored = await mail.fetch(`${origin}/api/mail/${box.slug}/${box.mailboxId}/trash`, {
+			method: "POST",
+			headers: { ...owner.headers, "content-type": "application/json" },
+			body: JSON.stringify({ action: "restore", id: body.messages[1]?.id }),
+		});
+		expect(restored.status).toBe(200);
+		const back = (await threads(box.slug, box.mailboxId)).threads;
+		expect(back.map((one) => [one.id, one.count])).toEqual([[only?.id, 1]]);
 	});
 
 	it("shows a thread only to the workspace's members, through its own mailbox", async () => {

@@ -159,6 +159,11 @@ function MailboxPage() {
 							Imported history
 						</Link>
 					</Button>
+					<Button asChild variant="ghost">
+						<Link to="/$workspace/mailboxes/$mailbox/trash" params={{ workspace: slug, mailbox }}>
+							Trash
+						</Link>
+					</Button>
 					<Write name={page.name} senders={page.from} />
 				</div>
 			</header>

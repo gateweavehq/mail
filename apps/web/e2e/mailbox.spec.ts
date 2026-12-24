@@ -210,21 +210,34 @@ test("mail that arrives at an address shows in its mailbox, and opens as text", 
 	await first.getByRole("button", { name: /A Customer/ }).click();
 	await expect(first.getByText("It was due on Friday.")).toHaveCount(0);
 
-	// The owner can delete a message, after saying so, and the thread keeps the rest. The message
-	// that is newest now opens, and the focus goes to the thread's heading.
-	await reply.getByRole("button", { name: "Delete" }).click();
-	await page.getByRole("dialog").getByRole("button", { name: "Delete message" }).click();
+	// A message goes to the Trash at once, as it can come back, and the thread keeps the rest. The
+	// message that is newest now opens, and the focus goes to the thread's heading.
+	await reply.getByRole("button", { name: "Move to Trash" }).click();
 	await expect(reply).toHaveCount(0);
 	await expect(page.getByText("1 message", { exact: true })).toBeVisible();
 	await expect(first.getByText("It was due on Friday.")).toBeVisible();
 	await expect(page.getByRole("heading", { level: 1, name: "My order hasn't come" })).toBeFocused();
 
-	// Deleting its last message takes the thread with it, back to the mailbox.
-	await first.getByRole("button", { name: "Delete" }).click();
-	await page.getByRole("dialog").getByRole("button", { name: "Delete message" }).click();
+	// Trashing its last message takes the thread with it, back to the mailbox.
+	await first.getByRole("button", { name: "Move to Trash" }).click();
 	await expect(page).toHaveURL(`/${slug}/mailboxes/${mailboxId}`);
 	await expect(threads.getByRole("link", { name: /Your order has shipped/ })).toBeVisible();
 	await expect(threads.getByRole("link", { name: /My order hasn't come/ })).toHaveCount(0);
+
+	// The Trash says how long it keeps mail, gives it back, and lets the owner delete it for good.
+	await page.getByRole("link", { name: "Trash", exact: true }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Trash" })).toBeVisible();
+	await expect(page.getByText(/Deleted for good after 30 days/)).toBeVisible();
+	const trashed = page.getByRole("list", { name: "In the Trash" }).getByRole("listitem");
+	await expect(trashed).toHaveCount(2);
+	const customers = trashed.filter({ hasText: "A Customer" });
+	await customers.getByRole("button", { name: "Restore" }).click();
+	await expect(trashed).toHaveCount(1);
+	await trashed.getByRole("button", { name: "Delete forever" }).click();
+	await page.getByRole("dialog").getByRole("button", { name: "Delete for good" }).click();
+	await expect(page.getByText("The Trash is empty.")).toBeVisible();
+	await page.getByRole("link", { name: "Back to Support" }).click();
+	await expect(threads.getByRole("link", { name: /My order hasn't come/ })).toBeVisible();
 });
 
 test("a reply and a new message go from the mailbox, and their copies show in its threads", async ({
@@ -445,9 +458,8 @@ test("a long thread pages from its newest messages", async ({ page, request, bas
 	await expect(thread.getByRole("article")).toHaveCount(1);
 	await expect(thread.getByText("Where it began.")).toBeVisible();
 
-	// Deleting the only message of an older page goes back to the newest, not to an empty page.
-	await thread.getByRole("button", { name: "Delete" }).click();
-	await page.getByRole("dialog").getByRole("button", { name: "Delete message" }).click();
+	// Trashing the only message of an older page goes back to the newest, not to an empty page.
+	await thread.getByRole("button", { name: "Move to Trash" }).click();
 	await expect(page.getByText("50 messages", { exact: true })).toBeVisible();
 	await expect(page).not.toHaveURL(/beforeId/);
 	await expect(thread.getByRole("article")).toHaveCount(50);
