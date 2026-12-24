@@ -140,6 +140,14 @@ describe("a server that sends no email", () => {
 		const identifiers = (results as { identifier: string }[]).map((row) => row.identifier);
 		expect(identifiers).toContain(storedIdentifier(token));
 		expect(identifiers.some((identifier) => identifier.includes(token))).toBe(false);
+
+		// Better Auth also looks a token up under its plain identifier, so what the database holds
+		// must not work as a token: the hash has no prefix, and sent back it names no row.
+		expect(
+			(await post("/reset-password", { token: storedIdentifier(token), newPassword: NEW_PASSWORD }))
+				.status,
+		).toBe(400);
+		expect((await post("/sign-in/email", { email, password: PASSWORD })).status).toBe(200);
 	});
 	it("has nobody paste an address into a command", () => {
 		// An address can hold a quote or a $( ), and this runs in a shell and in SQL.
