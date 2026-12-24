@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace, signUp } from "./accounts";
 import { fromCloudflare } from "./agent-world";
 import { type SentEmail, startMail } from "./mail-worker";
+import { deleteForGood } from "./trash";
 
 // Which of an agent's mail waits for a person (MAIL-58): a new agent sends on its own, an owner or
 // admin may have all of its mail wait or what goes to anyone a list doesn't name, an agent from
@@ -1431,10 +1432,12 @@ describe("a paused agent", () => {
 
 		expect((await auth("/agents/pause", { agentId: agent.id })).status).toBe(200);
 		// Room now, so only the pause keeps it from arriving at the next try.
-		const removed = await mail.fetch(`${origin}/api/mail/${space.slug}/${billing.id}/${kept?.id}`, {
-			method: "DELETE",
-			headers: { ...owner.headers, origin },
-		});
+		const removed = await deleteForGood(
+			mail,
+			`${origin}/api/mail/${space.slug}/${billing.id}`,
+			kept?.id ?? "",
+			{ ...owner.headers, origin },
+		);
 		expect(removed.status).toBe(200);
 		let state = waiting.state;
 		for (let waited = 0; state !== "held" && waited < 60_000; waited += 1_000) {
@@ -1683,5 +1686,100 @@ describe("what is told of an agent's mail", () => {
 			{ action: "message.sent", detail: billing.address },
 			{ action: "message.held", detail: outside },
 		]);
+	});
+});
+
+describe("mail in the Trash", () => {
+	const base = (space: Space) => `${origin}/api/mail/${space.slug}/${space.desk.id}`;
+	// Signed in before every test, so read when a test asks.
+	const asOwner = () => ({ ...owner.headers, origin, "content-type": "application/json" });
+	const toTrash = (space: Space, id: string) =>
+		mail.fetch(`${base(space)}/${id}`, { method: "DELETE", headers: asOwner() });
+	const trashAction = (space: Space, body: unknown) =>
+		mail.fetch(`${base(space)}/trash`, {
+			method: "POST",
+			headers: asOwner(),
+			body: JSON.stringify(body),
+		});
+
+	it("is as gone to an agent as mail deleted: reading and answering it find nothing", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space);
+		await saved(agent, { approval: "never" });
+		const customer = `trashed-${++counter}@example.com`;
+		const id = await receive(space.desk, customer, [], "pass");
+		const path = `/mailboxes/${space.desk.id}/messages/${id}`;
+		expect((await api(agent, "GET", path)).status).toBe(200);
+
+		expect((await toTrash(space, id)).status).toBe(200);
+		expect((await api(agent, "GET", path)).status).toBe(404);
+		expect((await api(agent, "POST", `${path}/reply`, { text: "Still there?" })).status).toBe(404);
+		const replied = await agentSends(space, agent, [customer], [], { replyTo: id });
+		expect(replied.status).toBe(404);
+		expect(await sentTo(customer)).toHaveLength(0);
+
+		// Restored, it is the agent's to answer again.
+		expect((await trashAction(space, { action: "restore", id })).status).toBe(200);
+		expect((await api(agent, "GET", path)).status).toBe(200);
+	});
+
+	it("holds back a draft of its thread: shown to a person, never sent on approval", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space);
+		await saved(agent, { approval: "always" });
+		const customer = `held-${++counter}@example.com`;
+		const id = await receive(space.desk, customer, [], "pass");
+		const drafted = await api(agent, "POST", `/mailboxes/${space.desk.id}/messages/${id}/reply`, {
+			text: "Your refund is on its way.",
+		});
+		const held = (await drafted.json()) as Sent;
+		expect(held.state).toBe("held");
+
+		expect((await toTrash(space, id)).status).toBe(200);
+		expect((await messages(space.desk)).map((one) => one.id)).toContain(held.id);
+		const approve = () =>
+			mail.fetch(`${base(space)}/outbox`, {
+				method: "POST",
+				headers: asOwner(),
+				body: JSON.stringify({ action: "approve", message: held.id }),
+			});
+		const refused = await approve();
+		expect(refused.status).toBe(409);
+		expect(await sentTo(customer)).toHaveLength(0);
+
+		expect((await trashAction(space, { action: "restore", id })).status).toBe(200);
+		expect((await approve()).status).toBe(200);
+		expect(await sentTo(customer)).toHaveLength(1);
+	});
+
+	it("is emptied by the alarm after 30 days, except what came with an import", async () => {
+		const space = await workspace();
+		const ids: Record<string, string> = {};
+		for (const name of ["old", "imported", "recent"]) {
+			ids[name] = await receive(space.desk, `${name}@example.com`);
+			expect((await toTrash(space, ids[name] ?? "")).status).toBe(200);
+		}
+		const sql = await mail.mailboxStorage(space.desk.id);
+		const longAgo = Date.now() - 31 * 24 * 60 * 60 * 1000;
+		await sql.exec(
+			"UPDATE message SET trashed_at = ? WHERE id IN (?, ?)",
+			longAgo,
+			ids.old ?? "",
+			ids.imported ?? "",
+		);
+		await sql.exec("UPDATE message SET trashed_from_import = 1 WHERE id = ?", ids.imported ?? "");
+
+		await mail.triggerMailboxAlarm(space.desk.id);
+		const left = async () => {
+			const response = await mail.fetch(`${base(space)}/trash`, { headers: owner.headers });
+			const body = (await response.json()) as {
+				messages: { id: string; purgedAt: number | null }[];
+			};
+			return body.messages;
+		};
+		await expect
+			.poll(async () => (await left()).map((one) => one.id).sort(), { timeout: 15_000 })
+			.toEqual([ids.imported, ids.recent].sort());
+		expect((await left()).find((one) => one.id === ids.imported)?.purgedAt).toBeNull();
 	});
 });

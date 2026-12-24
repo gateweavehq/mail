@@ -8,6 +8,45 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.10.0] - 2026-12-24
+
+**Before you go back to an older release:** a release before 0.10.0 does not know the Trash. Mail in the Trash shows in the mailbox again as if never deleted, and Delete there deletes it at once, with no Trash. See "The Trash" in [the architecture notes](https://github.com/gateweavehq/mail/blob/main/docs/architecture.md#what-exists).
+
+Mail now shows each person what is new to them, and Delete puts mail in a Trash that can give it back for 30 days.
+
+### Added
+
+- **New mail, per person.** A thread with mail that came in since someone last read it is bold, with a dot, and screen readers hear "Unread:" before it. The sidebar lists the mailboxes a person may read, each with a count of threads holding new mail ("99+" past 99), on a phone's menu too. Opening a thread reads it for that person only. A person's own sends, and their agents' sends, never make a thread new, and an agent with its key is never told mail is new. Mail from before someone first looks counts as read, so a full mailbox does not show everything as new on the day you update. [#166](https://github.com/gateweavehq/mail/pull/166)
+- **Trash.** Delete moves a message to the mailbox's Trash. Anyone who may read the mailbox can trash and restore mail; only owners and admins delete for good, one message or the whole Trash. An agent's key reaches none of it. Mail is deleted for good after 30 days in the Trash, and the Trash page says so. Mail that an import brought in already trashed stays until an owner empties the Trash. To lists, search, threads, unread counts, reading, answering and downloads, trashed mail is gone. A draft held for approval in a thread with trashed mail cannot be approved until that mail is restored. Unsent mail never goes in the Trash: an owner or admin still deletes it for good, as before. Trashed mail takes its space until it is deleted for good. [#169](https://github.com/gateweavehq/mail/pull/169)
+
+### Changed
+
+- **The workspace opens the mail.** `/<workspace>` opens the first mailbox the person may read. Setting up mailboxes moved to Settings › Mailboxes, and an owner or admin with no mailbox yet is sent there. A member with no mailbox sees "No mailboxes you can read". [#166](https://github.com/gateweavehq/mail/pull/166)
+- **Back from a thread.** The mailbox name over a thread is now a Back control ("← Support"), so a phone no longer needs the menu to get back to the list. [#166](https://github.com/gateweavehq/mail/pull/166)
+
+### Upgrade
+
+Run `bun run deploy` as for 0.9.0. There is no D1 migration, and no new variable, secret or binding. Each mailbox adds its new tables and columns by itself when it next wakes (mailbox schema 23 and 24); nothing moves to the Trash on its own. Going back to 0.9.0 loses no mail, but read the note at the top of this entry about the Trash first.
+
+## [0.9.0] - 2026-12-24
+
+**Before you update a copy that Workers Builds deploys:** this release builds with Bun. If the build command under the Worker's Settings › Build starts with `pnpm`, change it to `npm run build` and the deploy command to `npm run deploy` first. Both also work with the release you run now. Otherwise the build stops and your copy keeps its old version. See [Updating](https://github.com/gateweavehq/mail/blob/main/docs/self-hosting.md#updating).
+
+Mail can now import an archive exported from Cloudflare's Agentic Inbox on a page under Settings. It is also installed and run with Bun 1.5 instead of pnpm.
+
+### Added
+
+- **Import mail from Agentic Inbox.** Owners and admins find "Import mail" under Settings. They choose an exported archive and its private key, pick a mailbox for each old address and see how much each one brings before anything is written. The archive is opened in the browser, and the key is not sent to the server. An import brings at most 8 MiB, 500 messages, 500 folders and 1,000 files to a mailbox. Prove the domain and make the mailboxes first. If an import stops, running it again leaves alone what is already there. Making the archive still takes the command line: see [the guide](https://github.com/gateweavehq/mail/blob/main/docs/agentic-inbox-export.md). [#163](https://github.com/gateweavehq/mail/pull/163)
+
+### Changed
+
+- **Built with Bun.** `bun install` and `bun run deploy` take the place of `pnpm install` and `pnpm run deploy`, and `bun run wrangler` that of `pnpm wrangler`. Node.js stays: Wrangler, the build and the tests run on it. A new version of a package still has to be 14 days old before an install takes it. [#155](https://github.com/gateweavehq/mail/pull/155)
+- **Dependencies:** Wrangler 4.173.0 and Miniflare 5.20261208.0, which build, deploy and test Mail. [#159](https://github.com/gateweavehq/mail/pull/159)
+
+### Upgrade
+
+Install [Bun](https://bun.com/docs/installation) 1.5 if you deploy from the command line, then run `bun install` and `bun run deploy`. The first `bun install` replaces what pnpm put in `node_modules`. There is no migration, and no new variable, secret or binding, so you can go back to 0.8.1 without losing anything.
+
 ## [0.8.1] - 2026-12-24
 
 A security fix: password reset links are stored so that someone who can read the database, a backup or an export can no longer use one. Reset links that are open when you upgrade stop working, and the person asks for a new one.

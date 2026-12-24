@@ -25,6 +25,8 @@ import { Route as WorkspaceSettingsIndexRouteImport } from './routes/$workspace/
 import { Route as WorkspaceSettingsAgentsRouteImport } from './routes/$workspace/settings.agents'
 import { Route as WorkspaceSettingsDomainsRouteImport } from './routes/$workspace/settings.domains'
 import { Route as WorkspaceSettingsImagesRouteImport } from './routes/$workspace/settings.images'
+import { Route as WorkspaceSettingsImportRouteImport } from './routes/$workspace/settings.import'
+import { Route as WorkspaceSettingsMailboxesRouteImport } from './routes/$workspace/settings.mailboxes'
 import { Route as WorkspaceSettingsMembersRouteImport } from './routes/$workspace/settings.members'
 import { Route as WorkspaceSettingsSuppressionsRouteImport } from './routes/$workspace/settings.suppressions'
 import { Route as WorkspaceSettingsTemplatesRouteImport } from './routes/$workspace/settings.templates'
@@ -40,6 +42,7 @@ import { Route as ApiWebhooksWorkspaceRouteImport } from './routes/api/webhooks/
 import { Route as WorkspaceMailboxesMailboxIndexRouteImport } from './routes/$workspace/mailboxes.$mailbox.index'
 import { Route as WorkspaceMailboxesMailboxMessageRouteImport } from './routes/$workspace/mailboxes.$mailbox.$message'
 import { Route as WorkspaceMailboxesMailboxHistoryRouteImport } from './routes/$workspace/mailboxes.$mailbox.history'
+import { Route as WorkspaceMailboxesMailboxTrashRouteImport } from './routes/$workspace/mailboxes.$mailbox.trash'
 import { Route as WorkspaceSettingsAgentsAgentRouteImport } from './routes/$workspace/settings.agents_.$agent'
 import { Route as ApiAgentsWorkspaceIndexRouteImport } from './routes/api/agents/$workspace.index'
 import { Route as ApiInboundResendChannelRouteImport } from './routes/api/inbound/resend.$channel'
@@ -50,6 +53,7 @@ import { Route as ApiMailWorkspaceMailboxIndexRouteImport } from './routes/api/m
 import { Route as ApiMailWorkspaceMailboxAddressesRouteImport } from './routes/api/mail/$workspace.$mailbox.addresses'
 import { Route as ApiMailWorkspaceMailboxHistoryRouteImport } from './routes/api/mail/$workspace.$mailbox.history'
 import { Route as ApiMailWorkspaceMailboxOutboxRouteImport } from './routes/api/mail/$workspace.$mailbox.outbox'
+import { Route as ApiMailWorkspaceMailboxTrashRouteImport } from './routes/api/mail/$workspace.$mailbox.trash'
 import { Route as ApiMailWorkspaceMailboxMessageIndexRouteImport } from './routes/api/mail/$workspace.$mailbox.$message.index'
 import { Route as ApiMailWorkspaceMailboxMessageHtmlRouteImport } from './routes/api/mail/$workspace.$mailbox.$message.html'
 import { Route as ApiMailWorkspaceMailboxMessageOriginalRouteImport } from './routes/api/mail/$workspace.$mailbox.$message.original'
@@ -139,6 +143,17 @@ const WorkspaceSettingsImagesRoute = WorkspaceSettingsImagesRouteImport.update({
   path: '/images',
   getParentRoute: () => WorkspaceSettingsRoute,
 } as any)
+const WorkspaceSettingsImportRoute = WorkspaceSettingsImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => WorkspaceSettingsRoute,
+} as any)
+const WorkspaceSettingsMailboxesRoute =
+  WorkspaceSettingsMailboxesRouteImport.update({
+    id: '/mailboxes',
+    path: '/mailboxes',
+    getParentRoute: () => WorkspaceSettingsRoute,
+  } as any)
 const WorkspaceSettingsMembersRoute =
   WorkspaceSettingsMembersRouteImport.update({
     id: '/members',
@@ -223,6 +238,12 @@ const WorkspaceMailboxesMailboxHistoryRoute =
     path: '/mailboxes/$mailbox/history',
     getParentRoute: () => WorkspaceRoute,
   } as any)
+const WorkspaceMailboxesMailboxTrashRoute =
+  WorkspaceMailboxesMailboxTrashRouteImport.update({
+    id: '/mailboxes/$mailbox/trash',
+    path: '/mailboxes/$mailbox/trash',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
 const WorkspaceSettingsAgentsAgentRoute =
   WorkspaceSettingsAgentsAgentRouteImport.update({
     id: '/agents_/$agent',
@@ -279,6 +300,12 @@ const ApiMailWorkspaceMailboxOutboxRoute =
   ApiMailWorkspaceMailboxOutboxRouteImport.update({
     id: '/api/mail/$workspace/$mailbox/outbox',
     path: '/api/mail/$workspace/$mailbox/outbox',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMailWorkspaceMailboxTrashRoute =
+  ApiMailWorkspaceMailboxTrashRouteImport.update({
+    id: '/api/mail/$workspace/$mailbox/trash',
+    path: '/api/mail/$workspace/$mailbox/trash',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiMailWorkspaceMailboxMessageIndexRoute =
@@ -340,6 +367,8 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
+  '/$workspace/settings/mailboxes': typeof WorkspaceSettingsMailboxesRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/suppressions': typeof WorkspaceSettingsSuppressionsRoute
   '/$workspace/settings/templates': typeof WorkspaceSettingsTemplatesRoute
@@ -355,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/': typeof WorkspaceSettingsIndexRoute
   '/$workspace/mailboxes/$mailbox/$message': typeof WorkspaceMailboxesMailboxMessageRoute
   '/$workspace/mailboxes/$mailbox/history': typeof WorkspaceMailboxesMailboxHistoryRoute
+  '/$workspace/mailboxes/$mailbox/trash': typeof WorkspaceMailboxesMailboxTrashRoute
   '/$workspace/settings/agents/$agent': typeof WorkspaceSettingsAgentsAgentRoute
   '/api/inbound/resend/$channel': typeof ApiInboundResendChannelRoute
   '/$workspace/mailboxes/$mailbox/': typeof WorkspaceMailboxesMailboxIndexRoute
@@ -364,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/api/mail/$workspace/$mailbox/addresses': typeof ApiMailWorkspaceMailboxAddressesRoute
   '/api/mail/$workspace/$mailbox/history': typeof ApiMailWorkspaceMailboxHistoryRouteWithChildren
   '/api/mail/$workspace/$mailbox/outbox': typeof ApiMailWorkspaceMailboxOutboxRoute
+  '/api/mail/$workspace/$mailbox/trash': typeof ApiMailWorkspaceMailboxTrashRoute
   '/api/agents/$workspace/$agent/': typeof ApiAgentsWorkspaceAgentIndexRoute
   '/api/mail/$workspace/$mailbox/': typeof ApiMailWorkspaceMailboxIndexRoute
   '/api/mail/$workspace/$mailbox/$message/html': typeof ApiMailWorkspaceMailboxMessageHtmlRoute
@@ -388,6 +419,8 @@ export interface FileRoutesByTo {
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
+  '/$workspace/settings/mailboxes': typeof WorkspaceSettingsMailboxesRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/suppressions': typeof WorkspaceSettingsSuppressionsRoute
   '/$workspace/settings/templates': typeof WorkspaceSettingsTemplatesRoute
@@ -403,6 +436,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings': typeof WorkspaceSettingsIndexRoute
   '/$workspace/mailboxes/$mailbox/$message': typeof WorkspaceMailboxesMailboxMessageRoute
   '/$workspace/mailboxes/$mailbox/history': typeof WorkspaceMailboxesMailboxHistoryRoute
+  '/$workspace/mailboxes/$mailbox/trash': typeof WorkspaceMailboxesMailboxTrashRoute
   '/$workspace/settings/agents/$agent': typeof WorkspaceSettingsAgentsAgentRoute
   '/api/inbound/resend/$channel': typeof ApiInboundResendChannelRoute
   '/$workspace/mailboxes/$mailbox': typeof WorkspaceMailboxesMailboxIndexRoute
@@ -412,6 +446,7 @@ export interface FileRoutesByTo {
   '/api/mail/$workspace/$mailbox/addresses': typeof ApiMailWorkspaceMailboxAddressesRoute
   '/api/mail/$workspace/$mailbox/history': typeof ApiMailWorkspaceMailboxHistoryRouteWithChildren
   '/api/mail/$workspace/$mailbox/outbox': typeof ApiMailWorkspaceMailboxOutboxRoute
+  '/api/mail/$workspace/$mailbox/trash': typeof ApiMailWorkspaceMailboxTrashRoute
   '/api/agents/$workspace/$agent': typeof ApiAgentsWorkspaceAgentIndexRoute
   '/api/mail/$workspace/$mailbox': typeof ApiMailWorkspaceMailboxIndexRoute
   '/api/mail/$workspace/$mailbox/$message/html': typeof ApiMailWorkspaceMailboxMessageHtmlRoute
@@ -439,6 +474,8 @@ export interface FileRoutesById {
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
+  '/$workspace/settings/mailboxes': typeof WorkspaceSettingsMailboxesRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/suppressions': typeof WorkspaceSettingsSuppressionsRoute
   '/$workspace/settings/templates': typeof WorkspaceSettingsTemplatesRoute
@@ -454,6 +491,7 @@ export interface FileRoutesById {
   '/$workspace/settings/': typeof WorkspaceSettingsIndexRoute
   '/$workspace/mailboxes/$mailbox/$message': typeof WorkspaceMailboxesMailboxMessageRoute
   '/$workspace/mailboxes/$mailbox/history': typeof WorkspaceMailboxesMailboxHistoryRoute
+  '/$workspace/mailboxes/$mailbox/trash': typeof WorkspaceMailboxesMailboxTrashRoute
   '/$workspace/settings/agents_/$agent': typeof WorkspaceSettingsAgentsAgentRoute
   '/api/inbound/resend/$channel': typeof ApiInboundResendChannelRoute
   '/$workspace/mailboxes/$mailbox/': typeof WorkspaceMailboxesMailboxIndexRoute
@@ -463,6 +501,7 @@ export interface FileRoutesById {
   '/api/mail/$workspace/$mailbox/addresses': typeof ApiMailWorkspaceMailboxAddressesRoute
   '/api/mail/$workspace/$mailbox/history': typeof ApiMailWorkspaceMailboxHistoryRouteWithChildren
   '/api/mail/$workspace/$mailbox/outbox': typeof ApiMailWorkspaceMailboxOutboxRoute
+  '/api/mail/$workspace/$mailbox/trash': typeof ApiMailWorkspaceMailboxTrashRoute
   '/api/agents/$workspace/$agent/': typeof ApiAgentsWorkspaceAgentIndexRoute
   '/api/mail/$workspace/$mailbox/': typeof ApiMailWorkspaceMailboxIndexRoute
   '/api/mail/$workspace/$mailbox/$message/html': typeof ApiMailWorkspaceMailboxMessageHtmlRoute
@@ -491,6 +530,8 @@ export interface FileRouteTypes {
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
+    | '/$workspace/settings/import'
+    | '/$workspace/settings/mailboxes'
     | '/$workspace/settings/members'
     | '/$workspace/settings/suppressions'
     | '/$workspace/settings/templates'
@@ -506,6 +547,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/'
     | '/$workspace/mailboxes/$mailbox/$message'
     | '/$workspace/mailboxes/$mailbox/history'
+    | '/$workspace/mailboxes/$mailbox/trash'
     | '/$workspace/settings/agents/$agent'
     | '/api/inbound/resend/$channel'
     | '/$workspace/mailboxes/$mailbox/'
@@ -515,6 +557,7 @@ export interface FileRouteTypes {
     | '/api/mail/$workspace/$mailbox/addresses'
     | '/api/mail/$workspace/$mailbox/history'
     | '/api/mail/$workspace/$mailbox/outbox'
+    | '/api/mail/$workspace/$mailbox/trash'
     | '/api/agents/$workspace/$agent/'
     | '/api/mail/$workspace/$mailbox/'
     | '/api/mail/$workspace/$mailbox/$message/html'
@@ -539,6 +582,8 @@ export interface FileRouteTypes {
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
+    | '/$workspace/settings/import'
+    | '/$workspace/settings/mailboxes'
     | '/$workspace/settings/members'
     | '/$workspace/settings/suppressions'
     | '/$workspace/settings/templates'
@@ -554,6 +599,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings'
     | '/$workspace/mailboxes/$mailbox/$message'
     | '/$workspace/mailboxes/$mailbox/history'
+    | '/$workspace/mailboxes/$mailbox/trash'
     | '/$workspace/settings/agents/$agent'
     | '/api/inbound/resend/$channel'
     | '/$workspace/mailboxes/$mailbox'
@@ -563,6 +609,7 @@ export interface FileRouteTypes {
     | '/api/mail/$workspace/$mailbox/addresses'
     | '/api/mail/$workspace/$mailbox/history'
     | '/api/mail/$workspace/$mailbox/outbox'
+    | '/api/mail/$workspace/$mailbox/trash'
     | '/api/agents/$workspace/$agent'
     | '/api/mail/$workspace/$mailbox'
     | '/api/mail/$workspace/$mailbox/$message/html'
@@ -589,6 +636,8 @@ export interface FileRouteTypes {
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
+    | '/$workspace/settings/import'
+    | '/$workspace/settings/mailboxes'
     | '/$workspace/settings/members'
     | '/$workspace/settings/suppressions'
     | '/$workspace/settings/templates'
@@ -604,6 +653,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/'
     | '/$workspace/mailboxes/$mailbox/$message'
     | '/$workspace/mailboxes/$mailbox/history'
+    | '/$workspace/mailboxes/$mailbox/trash'
     | '/$workspace/settings/agents_/$agent'
     | '/api/inbound/resend/$channel'
     | '/$workspace/mailboxes/$mailbox/'
@@ -613,6 +663,7 @@ export interface FileRouteTypes {
     | '/api/mail/$workspace/$mailbox/addresses'
     | '/api/mail/$workspace/$mailbox/history'
     | '/api/mail/$workspace/$mailbox/outbox'
+    | '/api/mail/$workspace/$mailbox/trash'
     | '/api/agents/$workspace/$agent/'
     | '/api/mail/$workspace/$mailbox/'
     | '/api/mail/$workspace/$mailbox/$message/html'
@@ -648,6 +699,7 @@ export interface RootRouteChildren {
   ApiMailWorkspaceMailboxAddressesRoute: typeof ApiMailWorkspaceMailboxAddressesRoute
   ApiMailWorkspaceMailboxHistoryRoute: typeof ApiMailWorkspaceMailboxHistoryRouteWithChildren
   ApiMailWorkspaceMailboxOutboxRoute: typeof ApiMailWorkspaceMailboxOutboxRoute
+  ApiMailWorkspaceMailboxTrashRoute: typeof ApiMailWorkspaceMailboxTrashRoute
   ApiAgentsWorkspaceAgentIndexRoute: typeof ApiAgentsWorkspaceAgentIndexRoute
   ApiMailWorkspaceMailboxIndexRoute: typeof ApiMailWorkspaceMailboxIndexRoute
   ApiMailWorkspaceMailboxMessageHtmlRoute: typeof ApiMailWorkspaceMailboxMessageHtmlRoute
@@ -772,6 +824,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceSettingsImagesRouteImport
       parentRoute: typeof WorkspaceSettingsRoute
     }
+    '/$workspace/settings/import': {
+      id: '/$workspace/settings/import'
+      path: '/import'
+      fullPath: '/$workspace/settings/import'
+      preLoaderRoute: typeof WorkspaceSettingsImportRouteImport
+      parentRoute: typeof WorkspaceSettingsRoute
+    }
+    '/$workspace/settings/mailboxes': {
+      id: '/$workspace/settings/mailboxes'
+      path: '/mailboxes'
+      fullPath: '/$workspace/settings/mailboxes'
+      preLoaderRoute: typeof WorkspaceSettingsMailboxesRouteImport
+      parentRoute: typeof WorkspaceSettingsRoute
+    }
     '/$workspace/settings/members': {
       id: '/$workspace/settings/members'
       path: '/members'
@@ -877,6 +943,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceMailboxesMailboxHistoryRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/$workspace/mailboxes/$mailbox/trash': {
+      id: '/$workspace/mailboxes/$mailbox/trash'
+      path: '/mailboxes/$mailbox/trash'
+      fullPath: '/$workspace/mailboxes/$mailbox/trash'
+      preLoaderRoute: typeof WorkspaceMailboxesMailboxTrashRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/$workspace/settings/agents_/$agent': {
       id: '/$workspace/settings/agents_/$agent'
       path: '/agents/$agent'
@@ -947,6 +1020,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMailWorkspaceMailboxOutboxRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mail/$workspace/$mailbox/trash': {
+      id: '/api/mail/$workspace/$mailbox/trash'
+      path: '/api/mail/$workspace/$mailbox/trash'
+      fullPath: '/api/mail/$workspace/$mailbox/trash'
+      preLoaderRoute: typeof ApiMailWorkspaceMailboxTrashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail/$workspace/$mailbox/$message/': {
       id: '/api/mail/$workspace/$mailbox/$message/'
       path: '/api/mail/$workspace/$mailbox/$message'
@@ -1003,6 +1083,8 @@ interface WorkspaceSettingsRouteChildren {
   WorkspaceSettingsAgentsRoute: typeof WorkspaceSettingsAgentsRoute
   WorkspaceSettingsDomainsRoute: typeof WorkspaceSettingsDomainsRoute
   WorkspaceSettingsImagesRoute: typeof WorkspaceSettingsImagesRoute
+  WorkspaceSettingsImportRoute: typeof WorkspaceSettingsImportRoute
+  WorkspaceSettingsMailboxesRoute: typeof WorkspaceSettingsMailboxesRoute
   WorkspaceSettingsMembersRoute: typeof WorkspaceSettingsMembersRoute
   WorkspaceSettingsSuppressionsRoute: typeof WorkspaceSettingsSuppressionsRoute
   WorkspaceSettingsTemplatesRoute: typeof WorkspaceSettingsTemplatesRoute
@@ -1016,6 +1098,8 @@ const WorkspaceSettingsRouteChildren: WorkspaceSettingsRouteChildren = {
   WorkspaceSettingsAgentsRoute: WorkspaceSettingsAgentsRoute,
   WorkspaceSettingsDomainsRoute: WorkspaceSettingsDomainsRoute,
   WorkspaceSettingsImagesRoute: WorkspaceSettingsImagesRoute,
+  WorkspaceSettingsImportRoute: WorkspaceSettingsImportRoute,
+  WorkspaceSettingsMailboxesRoute: WorkspaceSettingsMailboxesRoute,
   WorkspaceSettingsMembersRoute: WorkspaceSettingsMembersRoute,
   WorkspaceSettingsSuppressionsRoute: WorkspaceSettingsSuppressionsRoute,
   WorkspaceSettingsTemplatesRoute: WorkspaceSettingsTemplatesRoute,
@@ -1033,6 +1117,7 @@ interface WorkspaceRouteChildren {
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
   WorkspaceMailboxesMailboxMessageRoute: typeof WorkspaceMailboxesMailboxMessageRoute
   WorkspaceMailboxesMailboxHistoryRoute: typeof WorkspaceMailboxesMailboxHistoryRoute
+  WorkspaceMailboxesMailboxTrashRoute: typeof WorkspaceMailboxesMailboxTrashRoute
   WorkspaceMailboxesMailboxIndexRoute: typeof WorkspaceMailboxesMailboxIndexRoute
   WorkspaceMailboxesMailboxThreadsThreadRoute: typeof WorkspaceMailboxesMailboxThreadsThreadRoute
 }
@@ -1042,6 +1127,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceIndexRoute: WorkspaceIndexRoute,
   WorkspaceMailboxesMailboxMessageRoute: WorkspaceMailboxesMailboxMessageRoute,
   WorkspaceMailboxesMailboxHistoryRoute: WorkspaceMailboxesMailboxHistoryRoute,
+  WorkspaceMailboxesMailboxTrashRoute: WorkspaceMailboxesMailboxTrashRoute,
   WorkspaceMailboxesMailboxIndexRoute: WorkspaceMailboxesMailboxIndexRoute,
   WorkspaceMailboxesMailboxThreadsThreadRoute:
     WorkspaceMailboxesMailboxThreadsThreadRoute,
@@ -1091,6 +1177,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailWorkspaceMailboxHistoryRoute:
     ApiMailWorkspaceMailboxHistoryRouteWithChildren,
   ApiMailWorkspaceMailboxOutboxRoute: ApiMailWorkspaceMailboxOutboxRoute,
+  ApiMailWorkspaceMailboxTrashRoute: ApiMailWorkspaceMailboxTrashRoute,
   ApiAgentsWorkspaceAgentIndexRoute: ApiAgentsWorkspaceAgentIndexRoute,
   ApiMailWorkspaceMailboxIndexRoute: ApiMailWorkspaceMailboxIndexRoute,
   ApiMailWorkspaceMailboxMessageHtmlRoute:

@@ -3,6 +3,7 @@ import { Button } from "#/components/ui/button";
 import { AppShell } from "#/components/workspace/app-shell";
 import { WorkspaceProvider } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
+import { getInboxes } from "#/lib/mailbox";
 import { getSession } from "#/lib/session";
 import { getWorkspace } from "#/lib/workspace";
 
@@ -12,19 +13,22 @@ export const Route = createFileRoute("/$workspace")({
 			throw redirect({ to: "/login", search: { redirect: location.href } });
 	},
 	loader: async ({ params }) => {
-		const workspace = await getWorkspace({ data: params.workspace });
+		const [workspace, inboxes] = await Promise.all([
+			getWorkspace({ data: params.workspace }),
+			getInboxes({ data: params.workspace }),
+		]);
 		if (!workspace) throw notFound();
-		return workspace;
+		return { workspace, inboxes: inboxes ?? [] };
 	},
 	component: WorkspaceLayout,
 	notFoundComponent: WorkspaceNotFound,
 });
 
 function WorkspaceLayout() {
-	const workspace = Route.useLoaderData();
+	const { workspace, inboxes } = Route.useLoaderData();
 	return (
 		<WorkspaceProvider workspace={workspace}>
-			<AppShell>
+			<AppShell inboxes={inboxes}>
 				<Outlet />
 			</AppShell>
 		</WorkspaceProvider>

@@ -199,7 +199,20 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   - **A mailbox holds up to 1 GiB**, or `MAILBOX_BYTES`. Its object keeps the total in a row of its
     own, which triggers update as messages come and go, so a delivery doesn't add them up. Past the
     limit, a message gets a temporary refusal, so it arrives if room is made before the sender
-    gives up. Owners and admins can delete a message, which frees its space.
+    gives up. Mail in the Trash still takes its space; deleting it for good frees it.
+  - **The Trash.** Delete puts a stored message in the Trash (`message.trashed_at`, schema 24)
+    rather than ending it. Anyone who may read the mailbox may do that and restore it; only an
+    owner or admin deletes from it for good, one message or all of it, and an agent's key reaches
+    none of it. To everything else the message is as good as deleted: lists, search, threads and
+    unread counts leave it out, opening, answering or downloading it is the same 404 as for mail
+    that is gone, and it confirms no From. A thread holding mail in the Trash keeps its row, so a
+    restored message goes back into it, and a draft waiting for approval in it is shown but not
+    sent until the mail is restored or the draft rejected. Mail not sent yet never goes in the
+    Trash: an owner or admin deletes it for good, as before, so that it can't go out from there.
+    The alarm deletes for good what has been in the Trash 30 days (`TRASH_MS`), except what came
+    in already trashed with an import (`trashed_from_import`), which only an owner empties.
+    Rolling back to a release from before schema 24 leaves the columns in place but unread: mail in
+    the Trash shows in the mailbox again as if never deleted, and Delete there deletes at once.
   - **Threads.** A message joins a thread when it is stored, if it names a stored message of the
     mailbox in `In-Reply-To` or `References`, a stored message names it, or the two name the same
     message, which the mailbox may never have got (mail its people sent from elsewhere), **and**

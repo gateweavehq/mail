@@ -25,11 +25,12 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
+import { type Inbox as InboxEntry, UNREAD_SHOWN } from "#/lib/mailbox";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { cn } from "#/lib/utils";
 import { isAdminRole, useMyRole, useWorkspace } from "./context";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, inboxes }: { children: ReactNode; inboxes: InboxEntry[] }) {
 	const { name } = useWorkspace();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 					menuOpen ? "translate-x-0" : "-translate-x-full",
 				)}
 			>
-				<Sidebar />
+				<Sidebar inboxes={inboxes} />
 			</aside>
 			<div className="flex min-w-0 flex-1 flex-col">
 				<div className="flex h-12 shrink-0 items-center gap-2 border-b px-2 md:hidden">
@@ -78,7 +79,7 @@ const navLink =
 	"flex h-8 items-center gap-2 rounded-md px-2 text-sm text-foreground/80 hover:bg-accent hover:text-foreground";
 const activeNavLink = "bg-accent font-medium text-foreground";
 
-function Sidebar() {
+function Sidebar({ inboxes }: { inboxes: InboxEntry[] }) {
 	const { slug, user } = useWorkspace();
 
 	return (
@@ -87,16 +88,42 @@ function Sidebar() {
 				<WorkspaceMenu />
 			</div>
 			<nav aria-label="Workspace" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2">
-				<Link
-					to="/$workspace"
-					params={{ workspace: slug }}
-					activeOptions={{ exact: true }}
-					className={navLink}
-					activeProps={{ className: activeNavLink }}
-				>
-					<Inbox className="size-4" />
-					Mailboxes
-				</Link>
+				{inboxes.length > 0 ? (
+					<ul aria-label="Mailboxes" className="space-y-0.5">
+						{inboxes.map((inbox) => (
+							<li key={inbox.id}>
+								<Link
+									to="/$workspace/mailboxes/$mailbox"
+									params={{ workspace: slug, mailbox: inbox.id }}
+									className={navLink}
+									activeProps={{ className: activeNavLink }}
+								>
+									<Inbox className="size-4 shrink-0" />
+									<span className={cn("min-w-0 flex-1 truncate", inbox.unread && "font-semibold")}>
+										{inbox.name}
+									</span>
+									{inbox.unread ? (
+										<span className="shrink-0 text-xs tabular-nums">
+											<span className="sr-only">, unread: </span>
+											{inbox.unread > UNREAD_SHOWN ? `${UNREAD_SHOWN}+` : inbox.unread}
+										</span>
+									) : null}
+								</Link>
+							</li>
+						))}
+					</ul>
+				) : (
+					<Link
+						to="/$workspace"
+						params={{ workspace: slug }}
+						activeOptions={{ exact: true }}
+						className={navLink}
+						activeProps={{ className: activeNavLink }}
+					>
+						<Inbox className="size-4" />
+						Mail
+					</Link>
+				)}
 				<Link
 					to="/$workspace/settings"
 					params={{ workspace: slug }}

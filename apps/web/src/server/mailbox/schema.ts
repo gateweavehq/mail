@@ -397,6 +397,28 @@ export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	) STRICT;
 	CREATE UNIQUE INDEX history_one_active ON history_pointer(state) WHERE state = 'active';
 	CREATE INDEX history_expiry ON history_pointer(expires_at) WHERE expires_at IS NOT NULL;`),
+	// What each person has read, kept apart from anything an agent does. A reader's `since` is
+	// when they first looked: mail from before then counts as read, or every mailbox that was
+	// already full would show all of it as new the day this ships.
+	(sql) =>
+		sql.exec(`CREATE TABLE reader (
+		member TEXT PRIMARY KEY,
+		since INTEGER NOT NULL
+	) STRICT;
+	CREATE TABLE thread_read (
+		member TEXT NOT NULL,
+		thread_id TEXT NOT NULL,
+		read_upto INTEGER NOT NULL,
+		PRIMARY KEY (member, thread_id)
+	) STRICT;`),
+	// Delete puts a message in the Trash rather than ending it. `trashed_from_import` marks what came
+	// in already trashed with an import: nobody agreed to lose that after 30 days, so only an owner
+	// empties it. Additive, so an older version reads the table as before.
+	(sql) =>
+		sql.exec(`ALTER TABLE message ADD COLUMN trashed_at INTEGER;
+	ALTER TABLE message ADD COLUMN trashed_by TEXT;
+	ALTER TABLE message ADD COLUMN trashed_from_import INTEGER NOT NULL DEFAULT 0;
+	CREATE INDEX message_trashed ON message (trashed_at) WHERE trashed_at IS NOT NULL;`),
 ];
 
 /** What migrating needs of a Durable Object's storage. */

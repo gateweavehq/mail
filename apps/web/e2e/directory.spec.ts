@@ -13,7 +13,7 @@ test("an owner proves a domain, makes a mailbox and gives it an address that can
 	const { slug } = await createWorkspace(page);
 	const domain = `mail-${stamp}.example.com`;
 
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	await expect(page.getByRole("heading", { name: "No mailboxes yet" })).toBeVisible();
 	await page.getByLabel("New mailbox").fill("Support");
@@ -54,7 +54,7 @@ test("an owner proves a domain, makes a mailbox and gives it an address that can
 	await row.getByText("Its TXT record").click();
 	await expect(row.locator("dd").nth(1)).toHaveText(proof);
 
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	await expect(page.getByRole("heading", { name: "No mailboxes yet" })).toBeHidden();
 	await box.getByLabel("New address").fill("Help");

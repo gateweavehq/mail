@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
+import { getRequestHeaders } from "@tanstack/react-start/server";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import PostalMime from "postal-mime";
+import { z } from "zod";
 import { normalTarget } from "../../lib/agent-policy";
 import type { Delivery } from "../../lib/delivery";
 import type {
@@ -13,17 +15,23 @@ import type {
 	ThreadPage,
 	ThreadsPage,
 } from "../../lib/mailbox";
-import { MAX_QUERY_SENT } from "../../lib/mailbox";
+import { MAX_QUERY_SENT, UNREAD_SHOWN } from "../../lib/mailbox";
 import { isAddress, keptContext, MAX_RECIPIENTS, type SendStatus } from "../../lib/outbox";
-import { canReadMailbox, isAdminRole } from "../../lib/roles";
-import { type Caller, currentCaller, currentMember, type InternalKeyAccess } from "../access";
+import { canReadMailbox, isAdminRole, isPersonRole } from "../../lib/roles";
+import {
+	bearsKey,
+	type Caller,
+	currentCaller,
+	currentMember,
+	type InternalKeyAccess,
+} from "../access";
 import { noteAgent } from "../agent-log";
 import { db } from "../auth";
 import { schema } from "../db";
 import { appOrigin } from "../origin";
 import { replySubject } from "./compose";
 import { fileDownload, type SentFile } from "./download";
-import type { StoredSummary } from "./durable-object";
+import { type StoredSummary, TRASH_MS } from "./durable-object";
 import { cleanHtml, framePolicy, MAX_SHOWN_HTML, mayLoadImages } from "./html";
 import { allowsImages } from "./image-senders";
 import { mailboxStub } from "./index";
@@ -84,6 +92,46 @@ export async function openMailbox(
 		agentMaySend: box.send === true,
 		stub: mailboxStub(box.id),
 	};
+}
+
+/**
+ * The mailboxes the person signed in may read, by name, each with how many of its threads have
+ * mail they haven't read. A mailbox whose count can't be had is listed without one, so one that
+ * fails doesn't take the others with it.
+ */
+export async function readableMailboxes(slug: string) {
+	const member = await signedIn(slug);
+	if (!member) return null;
+	const { memberId, workspaceId, role } = member.membership;
+	const { mailbox, mailboxAccess } = schema;
+	const rows = await db
+		.select({
+			id: mailbox.id,
+			name: mailbox.name,
+			everyone: mailbox.everyone,
+			granted: mailboxAccess.memberId,
+		})
+		.from(mailbox)
+		.leftJoin(
+			mailboxAccess,
+			and(eq(mailboxAccess.mailboxId, mailbox.id), eq(mailboxAccess.memberId, memberId)),
+		)
+		.where(eq(mailbox.organizationId, workspaceId))
+		.orderBy(mailbox.name, mailbox.id);
+	const readable = rows.filter((row) =>
+		canReadMailbox(role, { everyone: row.everyone, granted: row.granted !== null }),
+	);
+	const counts = await Promise.allSettled(
+		readable.map((row) => mailboxStub(row.id).unreadCount(memberId, UNREAD_SHOWN + 1)),
+	);
+	return readable.map((row, at) => {
+		const counted = counts[at];
+		return {
+			id: row.id,
+			name: row.name,
+			unread: counted?.status === "fulfilled" ? counted.value : null,
+		};
+	});
 }
 
 /** What a mailbox holds of its limit, for whoever may read it; for its page, only a person. */
@@ -249,8 +297,12 @@ export async function listThreads(
 		});
 	}
 	const first = before === null && !query;
+	// Unread is a person's: an agent reads with its key and never changes what people see as new.
+	const reader = box.member.keyed ? null : box.member.membership.memberId;
 	const [rows, from, held] = await Promise.all([
-		query ? box.stub.search(query, before, PAGE_SIZE + 1) : box.stub.threads(before, PAGE_SIZE + 1),
+		query
+			? box.stub.search(query, before, PAGE_SIZE + 1, reader)
+			: box.stub.threads(before, PAGE_SIZE + 1, reader),
 		senderAddresses(box.member.membership.workspaceId, box.id),
 		first ? box.stub.awaiting(AWAITING_SHOWN) : null,
 	]);
@@ -280,6 +332,7 @@ export async function listThreads(
 			subject: threadSubject(decoded(row.subject)),
 			senders: senders(row.senders),
 			latestVerifiedDomain: row.latestVerifiedDomain,
+			unread: row.unread === true,
 		})),
 		next: rows.length > PAGE_SIZE && last ? { latestAt: last.latestAt, id: last.id } : null,
 	};
@@ -300,6 +353,10 @@ export async function openThread(
 	if (!box) return null;
 	const thread = await box.stub.thread(threadId, before, PAGE_SIZE + 1);
 	if (!thread) return null;
+	// Opening a thread reads it for the person who opened it, and for nobody else.
+	if (!box.member.keyed && before === null) {
+		await box.stub.markThreadRead(box.member.membership.memberId, threadId);
+	}
 	const shown = thread.messages.slice(0, PAGE_SIZE);
 	const [newest] = shown;
 	const oldest = shown.at(-1);
@@ -686,8 +743,9 @@ export async function messageAnswer(
 }
 
 /**
- * Deletes a message, for `DELETE /api/mail/<workspace>/<mailbox>/<message>`. Only an owner or
- * admin may, as it can't be undone; it frees the message's space in the mailbox.
+ * Puts a message in the Trash, for `DELETE /api/mail/<workspace>/<mailbox>/<message>`. Anyone who
+ * may read the mailbox may, as it can be restored; only a person, never an agent's key. Mail this
+ * mailbox hasn't sent yet never goes in the Trash, so that it can't go out later from there.
  */
 export async function deleteMessageAnswer(
 	request: Request,
@@ -699,12 +757,100 @@ export async function deleteMessageAnswer(
 	if (request.headers.get("origin") !== appOrigin()) {
 		return answer({ ok: false, error: "Not allowed from there" }, 403);
 	}
-	const box = await openMailbox(slug, mailboxId);
+	const box = await openPeopleMailbox(slug, mailboxId);
 	if (!box) return notFoundJson();
-	if (!isAdminRole(box.member.membership.role)) {
-		return answer({ ok: false, error: "Only an owner or admin can delete mail." }, 403);
+	const { memberId, role } = box.member.membership;
+	if (await box.stub.trash(messageId, memberId)) return answer({ ok: true });
+	// Missing, in the Trash already, or not sent yet. One not sent yet goes for good, as before the
+	// Trash, by an owner or admin: restored, nobody could say whether it should go on being tried.
+	if (!(await box.stub.get(messageId))) return notFoundJson();
+	if (!isAdminRole(role)) {
+		return answer(
+			{ ok: false, error: "It isn't sent yet. Only an owner or admin can delete it, for good." },
+			403,
+		);
 	}
-	return (await box.stub.remove(messageId, box.member.membership.memberId))
-		? answer({ ok: true })
-		: notFoundJson();
+	return (await box.stub.remove(messageId, memberId)) ? answer({ ok: true }) : notFoundJson();
+}
+
+/** A mailbox as a person who may read it opens it, never with an agent's key. */
+async function openPeopleMailbox(slug: string, mailboxId: string) {
+	if (bearsKey(getRequestHeaders())) return null;
+	const box = await openMailbox(slug, mailboxId, { people: true });
+	if (!box || !isPersonRole(box.member.membership.role)) return null;
+	return box;
+}
+
+/** How many messages the Trash page lists. */
+const TRASH_SHOWN = 100;
+
+/** The Trash, for `GET /api/mail/<workspace>/<mailbox>/trash`. People only. */
+export async function trashAnswer(slug: string, mailboxId: string): Promise<Response> {
+	const page = await trashPage(slug, mailboxId);
+	return page ? answer(page) : notFoundJson();
+}
+
+/** What a mailbox's Trash holds, as its page shows it, for a person who may read the mailbox. */
+export async function trashPage(slug: string, mailboxId: string) {
+	const box = await openPeopleMailbox(slug, mailboxId);
+	if (!box) return null;
+	const { messages, count, bytes } = await box.stub.trashed(TRASH_SHOWN);
+	return {
+		name: box.name,
+		count,
+		bytes,
+		keptDays: TRASH_MS / (24 * 60 * 60 * 1000),
+		messages: messages.map((row) => ({
+			id: row.id,
+			threadId: row.threadId,
+			from: sender(decoded(row.from)),
+			subject: threadSubject(decoded(row.subject)),
+			arrivedAt: row.arrivedAt,
+			trashedAt: row.trashedAt,
+			// What came with an import is emptied by an owner, never after the 30 days by itself.
+			purgedAt: row.fromImport ? null : row.trashedAt + TRASH_MS,
+			size: row.size,
+		})),
+	};
+}
+
+const trashAction = z.discriminatedUnion("action", [
+	z.strictObject({ action: z.literal("restore"), id: z.string().min(1).max(100) }),
+	z.strictObject({ action: z.literal("delete-forever"), id: z.string().min(1).max(100) }),
+	z.strictObject({ action: z.literal("empty") }),
+]);
+
+/**
+ * Restores a message from the Trash, or deletes from it for good, for
+ * `POST /api/mail/<workspace>/<mailbox>/trash`. Anyone who may read restores; only an owner or
+ * admin deletes for good.
+ */
+export async function changeTrashAnswer(
+	request: Request,
+	slug: string,
+	mailboxId: string,
+): Promise<Response> {
+	if (request.headers.get("origin") !== appOrigin()) {
+		return answer({ ok: false, error: "Not allowed from there" }, 403);
+	}
+	const box = await openPeopleMailbox(slug, mailboxId);
+	if (!box) return notFoundJson();
+	const parsed = trashAction.safeParse(await request.json().catch(() => null));
+	if (!parsed.success)
+		return answer({ ok: false, error: "That isn't something the Trash does." }, 400);
+	const action = parsed.data;
+	const { memberId, role } = box.member.membership;
+	if (action.action === "restore") {
+		return (await box.stub.restore(action.id)) ? answer({ ok: true }) : notFoundJson();
+	}
+	if (!isAdminRole(role)) {
+		return answer({ ok: false, error: "Only an owner or admin can delete mail for good." }, 403);
+	}
+	if (action.action === "delete-forever") {
+		return (await box.stub.deleteForever(action.id, memberId))
+			? answer({ ok: true })
+			: notFoundJson();
+	}
+	const left = await box.stub.purgeTrash(true, memberId);
+	return answer({ ok: true, more: left === "more" });
 }

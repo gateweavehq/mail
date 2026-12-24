@@ -34,8 +34,10 @@ describe("migrate", () => {
 			"message_search_idx",
 			"outgoing",
 			"place",
+			"reader",
 			"schema_migration",
 			"thread",
+			"thread_read",
 		]);
 		expect(db.prepare("SELECT version FROM schema_migration").all()).toEqual([
 			{ version: 1 },
@@ -60,6 +62,8 @@ describe("migrate", () => {
 			{ version: 20 },
 			{ version: 21 },
 			{ version: 22 },
+			{ version: 23 },
+			{ version: 24 },
 		]);
 	});
 

@@ -151,19 +151,17 @@ function MailboxPage() {
 		<div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
 			<header className="flex flex-wrap items-end justify-between gap-3">
 				<div className="min-w-0 space-y-1">
-					<Link
-						to="/$workspace"
-						params={{ workspace: slug }}
-						className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-					>
-						Mailboxes
-					</Link>
 					<h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">{page.name}</h1>
 				</div>
 				<div className="flex items-center gap-2">
 					<Button asChild variant="ghost">
 						<Link to="/$workspace/mailboxes/$mailbox/history" params={{ workspace: slug, mailbox }}>
 							Imported history
+						</Link>
+					</Button>
+					<Button asChild variant="ghost">
+						<Link to="/$workspace/mailboxes/$mailbox/trash" params={{ workspace: slug, mailbox }}>
+							Trash
 						</Link>
 					</Button>
 					<Write name={page.name} senders={page.from} />
@@ -286,8 +284,14 @@ function ThreadRow({ thread }: { thread: ListedThread }) {
 				className="flex flex-col gap-1 px-4 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none sm:flex-row sm:items-baseline sm:gap-3"
 			>
 				<span className="flex min-w-0 items-baseline gap-3 sm:w-48 sm:shrink-0">
-					<span className="flex min-w-0 flex-1 items-baseline gap-1.5 text-sm font-medium">
+					<span
+						className={`flex min-w-0 flex-1 items-baseline gap-1.5 text-sm ${thread.unread ? "font-semibold" : "font-normal text-foreground/80"}`}
+					>
+						{thread.unread && (
+							<span aria-hidden className="size-2 shrink-0 self-center rounded-full bg-primary" />
+						)}
 						<span className="truncate">
+							{thread.unread && <span className="sr-only">Unread: </span>}
 							{named.length > 0 ? named.join(", ") : "(no sender)"}
 							{others > 0 && ` +${others}`}
 							{/* Browsers put a space before text that is only for screen readers. */}
@@ -302,7 +306,9 @@ function ThreadRow({ thread }: { thread: ListedThread }) {
 					{latest("sm:hidden")}
 				</span>
 				<span className="flex min-w-0 flex-1 items-baseline gap-3">
-					<span className="min-w-0 flex-1 truncate text-sm">
+					<span
+						className={`min-w-0 flex-1 truncate text-sm ${thread.unread ? "font-semibold" : "text-foreground/80"}`}
+					>
 						{thread.subject || <span className="text-muted-foreground">(no subject)</span>}
 					</span>
 					{thread.latestVerifiedDomain && (

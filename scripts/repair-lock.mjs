@@ -101,11 +101,12 @@ function repair(number) {
 	const before = readFileSync(LOCK, "utf8");
 	const patch = git("diff", "--binary", base, head, "--", ...manifests);
 	try {
-		try {
-			run("git", ["apply"], patch);
-		} catch (error) {
-			throw new Stop(`${error.message}\n${MOVED}`);
-		}
+		// All of it or nothing, so a failure here leaves nothing to put back.
+		run("git", ["apply"], patch);
+	} catch (error) {
+		throw new Stop(`${error.message}\n${MOVED}`);
+	}
+	try {
 		run("bun", ["install", "--lockfile-only", "--ignore-scripts"]);
 		const made = hashesOf(packagesOf(readFileSync(LOCK, "utf8")));
 		const proposed = hashesOf(packagesOf(git("show", `${head}:${LOCK}`)));

@@ -11,8 +11,6 @@ import {
 import { useState } from "react";
 import { SentFor } from "#/components/mail/sent-context";
 import { Button } from "#/components/ui/button";
-import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
-import { isAdminRole, useMyRole } from "#/components/workspace/context";
 import { formatDateTime } from "#/lib/dates";
 import { fileName } from "#/lib/file-names";
 import { changeImageSenders, rememberImageChoice, useImageChoice } from "#/lib/images";
@@ -39,12 +37,11 @@ export function MessageView({
 	workspace: string;
 	mailbox: string;
 	message: OpenedMessage;
-	/** After an owner or admin deleted it. */
+	/** After someone moved it to the Trash. */
 	onDeleted: () => Promise<void> | void;
 	/** The level of its own headings, one below the page's heading for it. */
 	level?: 2 | 3;
 }) {
-	const admin = isAdminRole(useMyRole());
 	const Heading = level === 2 ? "h2" : "h3";
 	return (
 		<div className="space-y-6">
@@ -115,14 +112,12 @@ export function MessageView({
 						Download the original ({formatSize(message.size)})
 					</a>
 				</Button>
-				{admin && (
-					<DeleteMessage
-						workspace={workspace}
-						mailbox={mailbox}
-						id={message.id}
-						onDeleted={onDeleted}
-					/>
-				)}
+				<DeleteMessage
+					workspace={workspace}
+					mailbox={mailbox}
+					id={message.id}
+					onDeleted={onDeleted}
+				/>
 			</div>
 		</div>
 	);
@@ -257,7 +252,7 @@ function Body({
 	);
 }
 
-/** Deletes the message for everyone, after asking. Owners and admins only. */
+/** Moves the message to the Trash, from which anyone who reads the mailbox can restore it. */
 function DeleteMessage({
 	workspace,
 	mailbox,
@@ -269,37 +264,34 @@ function DeleteMessage({
 	id: string;
 	onDeleted: () => Promise<void> | void;
 }) {
-	const [asking, setAsking] = useState(false);
+	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	return (
 		<>
-			<Button size="sm" variant="outline" onClick={() => setAsking(true)}>
+			<Button
+				size="sm"
+				variant="outline"
+				disabled={busy}
+				onClick={async () => {
+					setBusy(true);
+					setError(null);
+					const result = await deleteMessage(workspace, mailbox, id);
+					setBusy(false);
+					if (!result.ok) {
+						setError(result.error);
+						return;
+					}
+					await onDeleted();
+				}}
+			>
 				<Trash2 aria-hidden />
-				Delete
+				Move to Trash
 			</Button>
 			{error && (
 				<p role="alert" className="basis-full text-sm text-destructive">
 					{error}
 				</p>
-			)}
-			{asking && (
-				<ConfirmDialog
-					title="Delete this message?"
-					confirmLabel="Delete message"
-					onConfirm={async () => {
-						const result = await deleteMessage(workspace, mailbox, id);
-						if (!result.ok) {
-							setError(result.error);
-							return;
-						}
-						setAsking(false);
-						await onDeleted();
-					}}
-					onClose={() => setAsking(false)}
-				>
-					It goes from the mailbox for everyone, with its original. This can't be undone.
-				</ConfirmDialog>
 			)}
 		</>
 	);

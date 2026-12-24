@@ -298,7 +298,7 @@ export function RoleAddressPlan({
 						<p className="text-sm text-muted-foreground">
 							Check any addresses already handled by another provider before adding them here.{" "}
 							<Link
-								to="/$workspace"
+								to="/$workspace/settings/mailboxes"
 								params={{ workspace }}
 								className="font-medium text-foreground underline underline-offset-2"
 							>

@@ -147,6 +147,15 @@ test("says what to do when main has moved on in the same place", async () => {
 	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
 });
 
+test("says so too when main no longer has the file", async () => {
+	await propose(damaged());
+	await git(origin, "rm", "-q", "package.json");
+	await git(origin, "commit", "-qm", "remove");
+	await git(clone, "pull", "-q");
+	await assert.rejects(repair("1"), { code: 1, stderr: /If main has moved on/ });
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
 test("refuses a pull request that changes other files or adds a package", async () => {
 	await writeFile(join(origin, "script.mjs"), "");
 	await mkdir(join(origin, "new"));
