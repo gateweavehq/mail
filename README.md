@@ -93,7 +93,7 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
   trigger, signed per [Standard Webhooks](https://www.standardwebhooks.com), with who sent it and
   what it is about but not what it says. It tells of mail you send too: held for approval,
   rejected, sent, and delivered, bounced or marked as spam at each recipient. It retries for about
-  a day while the receiver fails. An agent can make a few webhooks of its own, which hear only of
+  17 hours while the receiver fails, and an owner or admin can then send a failed delivery again. An agent can make a few webhooks of its own, which hear only of
   the mailboxes it may read, not of what it did itself, and last as long as the key or MCP sign-in
   that made them.
 - **Templates.** Owners and admins write message templates under Settings → Templates: a subject

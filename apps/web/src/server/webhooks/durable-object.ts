@@ -188,6 +188,8 @@ type DeliveryRow = {
 
 type Claim = {
 	id: string;
+	/** This round's mark on the delivery: what it records counts only while the mark is still there. */
+	token: string;
 	attempts: number;
 	mailboxId: string | null;
 	agent: string | null;
@@ -225,7 +227,7 @@ function refusedTarget(url: string, targets: string[] | null): Refused | null {
 /**
  * A workspace's webhooks, with their secrets, and the deliveries on their way to them. Mailboxes
  * hand it what they stored, from an outbox of their own; it queues one delivery for each webhook
- * that listens, and sends them from its alarm, retrying for about a day. Only the Worker reaches
+ * that listens, and sends them from its alarm, retrying for about 17 hours. Only the Worker reaches
  * it: the gateway, after checking that an owner or admin asks; the agent API, for an agent's own,
  * with the agent's key; and the workspace's mailboxes.
  */
@@ -495,6 +497,59 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		return queued;
 	}
 
+	/**
+	 * Sends a failed delivery again, from its first try: the same body under the same `webhook-id`,
+	 * so a receiver that did get it can tell. Only of a webhook that runs and still listens to what
+	 * it tells of. An agent's own still goes only as `#deliverDue` lets it then. Says which agent's
+	 * webhook it is, if any.
+	 */
+	async redeliver(
+		deliveryId: string,
+		asker: Asker,
+	): Promise<{ ok: true; agentMemberId: string | null } | Refused> {
+		const sql = this.ctx.storage.sql;
+		const targets = await this.#targets(asker);
+		const now = Date.now();
+		const check = (): { ok: true; agentMemberId: string | null } | Refused => {
+			const delivery = sql
+				.exec<{ webhookId: string; status: string; event: string; mailboxId: string | null }>(
+					`SELECT webhook_id AS webhookId, status, event, mailbox_id AS mailboxId FROM delivery
+					WHERE id = ?`,
+					deliveryId,
+				)
+				.toArray()[0];
+			const row = delivery ? this.#row(delivery.webhookId, asker) : null;
+			if (!delivery || !row) return refused(404, "No such delivery.");
+			if (delivery.status !== "failed") return refused(409, "Only a failed delivery goes again.");
+			const target = refusedTarget(row.url, targets);
+			if (target) return target;
+			if (row.active !== 1) return refused(409, "Resume the webhook first.");
+			const reason = unwanted(row, delivery);
+			if (reason) return refused(409, reason);
+			return { ok: true, agentMemberId: row.agentMemberId };
+		};
+		const allowed = check();
+		if (!allowed.ok) return allowed;
+		// The alarm first: should setting it fail, the delivery is still failed and can be sent again,
+		// and an alarm with nothing due does nothing.
+		await this.#alarmBy(now);
+		// Asked again, as the webhook could have changed while the alarm was set. A new round marks it
+		// as its own, so one that claimed it before it failed records nothing over this one.
+		return this.ctx.storage.transactionSync(() => {
+			const still = check();
+			if (!still.ok) return still;
+			sql.exec(
+				`UPDATE delivery SET status = 'pending', attempts = 0, response_status = NULL, error = NULL,
+					next_attempt_at = ?, claim = NULL, updated_at = ?
+				WHERE id = ? AND status = 'failed'`,
+				now,
+				now,
+				deliveryId,
+			);
+			return still;
+		});
+	}
+
 	/** Removes the webhooks an agent made for itself, and what they had not delivered. */
 	removeAgent(memberId: string): void {
 		this.ctx.storage.transactionSync(() => this.#forget("agent_member_id", memberId));
@@ -687,7 +742,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		const claims = this.ctx.storage.transactionSync(() => {
 			const now = Date.now();
 			const due = sql
-				.exec<Claim>(
+				.exec<Omit<Claim, "token">>(
 					`SELECT delivery.id, delivery.attempts + 1 AS attempts, delivery.mailbox_id AS mailboxId,
 						webhook.agent_member_id AS agent, webhook.agent_key_id AS key
 					FROM delivery LEFT JOIN webhook ON webhook.id = delivery.webhook_id
@@ -698,15 +753,17 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 				)
 				.toArray();
 			// Out of the way while they are sent; should this object stop, they are tried again.
-			for (const claim of due) {
+			return due.map((row): Claim => {
+				const token = crypto.randomUUID();
 				sql.exec(
-					"UPDATE delivery SET next_attempt_at = ?, updated_at = ? WHERE id = ?",
+					"UPDATE delivery SET next_attempt_at = ?, claim = ?, updated_at = ? WHERE id = ?",
 					now + CLAIM_MS,
+					token,
 					now,
-					claim.id,
+					row.id,
 				);
-			}
-			return due;
+				return { ...row, token };
+			});
 		});
 		// Asked again as the round goes on, since slow receivers can make it long.
 		let readers: { at: number; known: Promise<Readers | null> } | null = null;
@@ -735,17 +792,17 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 									? UNREAD
 									: null;
 					if (why) {
-						this.#failOne(claim.id, why, Date.now());
+						this.#failOne(claim.id, why, Date.now(), claim.token);
 						continue;
 					}
 				}
 				// It may have waited behind slow receivers, and its webhook may have been paused, changed
 				// or deleted, or its secret replaced, since.
-				const sending = this.#stillToSend(claim.id);
+				const sending = this.#stillToSend(claim);
 				if (!sending) continue;
 				if ("unwanted" in sending) {
 					// It goes no further, rather than being claimed again.
-					this.#failOne(claim.id, sending.unwanted, Date.now());
+					this.#failOne(claim.id, sending.unwanted, Date.now(), claim.token);
 					continue;
 				}
 				let secret: string;
@@ -774,7 +831,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	 * is now, no longer wants it; or null when it is no longer waiting at all.
 	 */
 	#stillToSend(
-		id: string,
+		claim: Claim,
 	):
 		| { payload: string; secret: string; url: string; webhookId: string }
 		| { unwanted: string }
@@ -782,8 +839,9 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		const delivery = this.ctx.storage.sql
 			.exec<{ payload: string; event: string; mailboxId: string | null; webhookId: string }>(
 				`SELECT payload, event, mailbox_id AS mailboxId, webhook_id AS webhookId FROM delivery
-				WHERE id = ? AND status = 'pending'`,
-				id,
+				WHERE id = ? AND status = 'pending' AND claim = ?`,
+				claim.id,
+				claim.token,
 			)
 			.toArray()[0];
 		if (!delivery) return null;
@@ -826,11 +884,12 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	#record(claim: Claim, outcome: Outcome, now: number): void {
 		const delay = RETRY_DELAYS_MS[claim.attempts - 1];
 		const status = outcome.ok ? "delivered" : delay === undefined ? "failed" : "pending";
-		// Paused or deleted while it was being sent: left as that made it.
+		// Paused or deleted while it was being sent, or since sent again and claimed by another round:
+		// left as that made it.
 		this.ctx.storage.sql.exec(
 			`UPDATE delivery SET status = ?, attempts = ?, response_status = ?, error = ?,
 				next_attempt_at = ?, updated_at = ?
-			WHERE id = ? AND status = 'pending'`,
+			WHERE id = ? AND status = 'pending' AND claim = ?`,
 			status,
 			claim.attempts,
 			outcome.responseStatus,
@@ -838,6 +897,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			status === "pending" && delay !== undefined ? now + delay : null,
 			now,
 			claim.id,
+			claim.token,
 		);
 	}
 
@@ -910,13 +970,16 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		}
 	}
 
-	#failOne(id: string, error: string, now: number): void {
+	/** Fails a delivery still waiting; with a round's token, only while that round holds it. */
+	#failOne(id: string, error: string, now: number, token?: string): void {
 		this.ctx.storage.sql.exec(
 			`UPDATE delivery SET status = 'failed', error = ?, next_attempt_at = NULL, updated_at = ?
-			WHERE id = ? AND status = 'pending'`,
+			WHERE id = ? AND status = 'pending' AND (? IS NULL OR claim = ?)`,
 			error,
 			now,
 			id,
+			token ?? null,
+			token ?? null,
 		);
 	}
 
