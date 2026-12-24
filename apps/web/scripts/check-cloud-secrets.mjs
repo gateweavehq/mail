@@ -47,7 +47,7 @@ export function refusal(missing, env, name) {
 		`This release is stopped: the Worker "${name}" (the "${env}" environment) lacks ${missing.length === 1 ? "a secret" : "secrets"} it must have before it answers anyone.`,
 		...missing.map((name) => `  - ${name}`),
 		"Without them it would go live with sign-up open, no sign-in provider, or mail kept unsealed.",
-		`Set each one, then run the release again:  pnpm wrangler secret put <NAME> --env ${env}`,
+		`Set each one, then run the release again:  bun run wrangler secret put <NAME> --env ${env}`,
 		'See "Gateweave Cloud" in docs/self-hosting.md. Nothing was migrated or deployed.',
 	].join("\n");
 }

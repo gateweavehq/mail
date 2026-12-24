@@ -16,7 +16,7 @@
 	"pages": [
 		{
 			"title": "Overview",
-			"purpose": "What Gateweave Mail is, what runs where (one Worker, D1, a Mailbox Durable Object per mailbox, R2, a Webhooks object per workspace, the email() and queue() handlers), what exists today and what is only planned, how to run it locally (pnpm dev on port 4750) and self-host it (docs/self-hosting.md)."
+			"purpose": "What Gateweave Mail is, what runs where (one Worker, D1, a Mailbox Durable Object per mailbox, R2, a Webhooks object per workspace, the email() and queue() handlers), what exists today and what is only planned, how to run it locally (bun run dev on port 4750) and self-host it (docs/self-hosting.md)."
 		},
 		{
 			"title": "Repository Layout",

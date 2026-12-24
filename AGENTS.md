@@ -41,33 +41,34 @@ Add another package only when a second consumer needs the same code, not before.
 
 Wrangler commands that use the build output (`deploy`, `versions upload`, `preview`) must run
 from the repository root, where the build leaves its pointer next to `wrangler.jsonc`. Use
-`pnpm wrangler …`, which does that.
+`bun run wrangler …`, which does that.
 
 ## Commands
 
-Requirements: Node.js 24 (see `.node-version`; 22+ works) and pnpm 12. Run from the repository
-root unless noted.
+Requirements: Node.js 24 (see `.node-version`; 22+ works) and Bun 1.5. Bun installs packages and runs
+scripts, and the scripts run on Node: see [docs/bun.md](docs/bun.md). Always write `bun run`, since
+`bun build` and `bun test` are commands of Bun's own. Run from the repository root unless noted.
 
-| Command           | Purpose                                                                      |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `pnpm install`    | Install dependencies                                                         |
-| `pnpm doctor`     | Check the local toolchain and setup, with fixes for anything missing         |
-| `pnpm dev:setup`  | One-time: create `.dev.vars` and migrate the local D1 database               |
-| `pnpm dev`        | Run the app on http://localhost:4750 (Workers, D1 and Durable Objects local) |
-| `pnpm check`      | Biome lint and format check (`pnpm format` fixes most findings)              |
-| `pnpm typecheck`  | Type-check every package (regenerates Wrangler and route types first)        |
-| `pnpm test`       | Run every test suite                                                         |
-| `pnpm test:e2e`   | Build, then run the browser tests (Playwright, Chromium) on port 4752        |
-| `pnpm test:smoke` | Check a live deployment from outside (`MAIL_SMOKE_URL=https://…`)            |
-| `pnpm build`      | Production build                                                             |
-| `pnpm verify`     | Everything CI runs: check, typecheck, test, build                            |
-| `pnpm run deploy` | Build, apply D1 migrations, deploy                                           |
-| `pnpm wrangler`   | The pinned Wrangler, run from the repository root                            |
+| Command              | Purpose                                                                      |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `bun install`        | Install dependencies                                                         |
+| `bun run doctor`     | Check the local toolchain and setup, with fixes for anything missing         |
+| `bun run dev:setup`  | One-time: create `.dev.vars` and migrate the local D1 database               |
+| `bun run dev`        | Run the app on http://localhost:4750 (Workers, D1 and Durable Objects local) |
+| `bun run check`      | Biome lint and format check (`bun run format` fixes most findings)           |
+| `bun run typecheck`  | Type-check every package (regenerates Wrangler and route types first)        |
+| `bun run test`       | Run every test suite                                                         |
+| `bun run test:e2e`   | Build, then run the browser tests (Playwright, Chromium) on port 4752        |
+| `bun run test:smoke` | Check a live deployment from outside (`MAIL_SMOKE_URL=https://…`)            |
+| `bun run build`      | Production build                                                             |
+| `bun run verify`     | Everything CI runs: check, typecheck, test, build                            |
+| `bun run deploy`     | Build, apply D1 migrations, deploy                                           |
+| `bun run wrangler`   | The pinned Wrangler, run from the repository root                            |
 
 Gateweave's products use the 47xx ports locally: Mail is 475x (dev 4750, browser tests 4752).
 
-Scope a command to one package with `pnpm --filter <name> <script>`, for example
-`pnpm --filter @gateweave/mail-web test`. Run `pnpm verify` before you consider a change done.
+Scope a command to one package with `bun run --cwd <folder> <script>`, for example
+`bun run --cwd apps/web test`. Run `bun run verify` before you consider a change done.
 
 ## Invariants
 
@@ -170,8 +171,8 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
     [gateweavehq/agents](https://github.com/gateweavehq/agents)), which nothing here updates:
     whenever the skill changes, change that copy too, in a pull request there. The SDK's
     types in `packages/mail` are generated from them, through the OpenAPI document: after a
-    change, update the document's snapshot (`pnpm --filter @gateweave/mail-web exec vitest run
-    --project unit -u src/server/agent-api`), then run `pnpm --filter @gateweave/mail generate`.
+    change, update the document's snapshot (`bun run --cwd apps/web vitest run
+    --project unit -u src/server/agent-api`), then run `bun run --cwd packages/mail generate`.
     What they hand an agent from a message is marked as the sender's words, beside the proved
     domain, and `get_verification_code` hands over only the code and the From's domain.
 14. **A message that may have gone is never sent again by itself.** Email Service has no
@@ -281,19 +282,20 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
 ## Code style
 
 - TypeScript is strict, with `noUncheckedIndexedAccess`. Avoid `any` and non-null assertions.
-- Biome formats: tabs, 100 columns, double quotes. Don't hand-format; run `pnpm format`.
+- Biome formats: tabs, 100 columns, double quotes. Don't hand-format; run `bun run format`.
 - Validate untrusted input at the boundary with zod. Inside, trust the types.
 - Prefer `#private` fields, named exports and small modules. Default exports only where a
   framework requires them.
 - Comments explain why, not what. Match the tone and density of the file you are editing.
 - Generated files are not edited by hand: `routeTree.gen.ts`, `worker-configuration.d.ts`,
-  `apps/web/src/server/db/auth-schema.ts` (`pnpm --filter @gateweave/mail-web auth:schema`),
+  `apps/web/src/server/db/auth-schema.ts` (`bun run --cwd apps/web auth:schema`),
   `packages/mail/openapi.json` (a snapshot `openapi.test.ts` writes with `vitest -u`),
-  `packages/mail/src/api.gen.ts` (`pnpm --filter @gateweave/mail generate`), and everything
+  `packages/mail/src/api.gen.ts` (`bun run --cwd packages/mail generate`), and everything
   under `apps/web/migrations/` except custom migrations
   (`drizzle-kit generate --custom`, such as `0001_owner_triggers.sql`).
-- Dependencies are pinned to exact versions. Shared ones go in the `catalog:` of
-  `pnpm-workspace.yaml`. `drizzle-orm` stays on 0.45 while 1.0 is a release candidate.
+- Dependencies are pinned to exact versions. Shared ones go in `workspaces.catalog`
+  of the root `package.json`, and a new version must be 14 days old
+  ([docs/bun.md](docs/bun.md#changing-dependencies)). `drizzle-orm` stays on 0.45 while 1.0 is a release candidate.
   Moving later is its own change: Wrangler reads 1.0's folder per migration through
   `migrations_pattern`, but the names each D1 has recorded and the tests' migration loader would
   have to follow.
@@ -324,12 +326,12 @@ the cost.
 - `apps/web/e2e` has browser tests: Playwright drives Chromium against the production build
   (`vite preview`, port 4752, its own empty local database). They cover what the other suites
   cannot: sign-up, the account page, and a page a policy breaks (`e2e/fixtures.ts` fails a test on
-  any refusal). `pnpm test:e2e` builds and runs them; the first time, run
-  `pnpm --filter @gateweave/mail-web exec playwright install chromium`. They are not part of
-  `pnpm verify`; CI runs them as the `e2e` job. Every test signs up its own user and workspace.
+  any refusal). `bun run test:e2e` builds and runs them; the first time, run
+  `bun run --cwd apps/web playwright install chromium`. They are not part of
+  `bun run verify`; CI runs them as the `e2e` job. Every test signs up its own user and workspace.
   To run them in two checkouts at once, give each its own port with `MAIL_E2E_PORT`.
 - `apps/web/smoke` holds the smoke tests, for a live deployment rather than a local build:
-  `MAIL_SMOKE_URL=https://mail.example.com pnpm test:smoke`. They load the sign-in page and check
+  `MAIL_SMOKE_URL=https://mail.example.com bun run test:smoke`. They load the sign-in page and check
   that `/mcp` and `/api/v1` turn away a stranger and that a sign-up with nothing in it makes no
   account, with `fetch` and no browser. They sign in to nothing and change nothing. Gateweave
   Cloud's deploy runs them after production, with `MAIL_SMOKE_SSO=1` so that the page must offer
@@ -359,7 +361,7 @@ the cost.
 - Pull requests leave `CHANGELOG.md` alone, so parallel branches do not conflict there. A
   maintainer adds each version's entry when releasing.
 - `@gateweave/mail` is released apart from the app, to `pkg.gateweave.com` with
-  `pnpm --filter @gateweave/mail release`, not to npm; `packages/mail/README.md` says how.
+  `bun run --cwd packages/mail release`, not to npm; `packages/mail/README.md` says how.
 
 ## Playbooks
 

@@ -9,15 +9,15 @@ description: Start Gateweave Mail locally (Workers, D1 and Durable Objects via V
 ## Start
 
 ```sh
-pnpm doctor       # toolchain, setup and port check, with fixes
-pnpm dev:setup    # first time only: .dev.vars + local D1 migrations
-pnpm dev          # http://localhost:4750
+bun run doctor       # toolchain, setup and port check, with fixes
+bun run dev:setup    # first time only: .dev.vars + local D1 migrations
+bun run dev          # http://localhost:4750
 ```
 
 - Gateweave products use 47xx ports (site 4700, Track 4710, Mail 475x), and
-  `pnpm dev` fails instead of moving when 4750 is taken. Check whether a Mail dev server is
+  `bun run dev` fails instead of moving when 4750 is taken. Check whether a Mail dev server is
   already running and reuse it. Otherwise pick another port in Mail's range:
-  `pnpm --filter @gateweave/mail-web exec vite dev --port 4751`. The browser tests use 4752.
+  `bun run --cwd apps/web vite dev --port 4751`. The browser tests use 4752.
 - Don't run two dev servers at once. They would share the local state in
   `apps/web/.wrangler/state`.
 - Server code reloads on save. After installing a dependency, restart the server.
@@ -31,10 +31,10 @@ pnpm dev          # http://localhost:4750
 3. Check the page you changed, then the members page (`/<slug>/settings/members`): inviting
    creates a link to share.
 
-The dev server does not receive mail. To try the `email()` handler, run `pnpm test`: the Worker
+The dev server does not receive mail. To try the `email()` handler, run `bun run test`: the Worker
 test `test/inbound.test.ts` delivers messages to it the way Email Routing does.
 
 ## Reset local data
 
 Stop the dev server first. To start over, delete `apps/web/.wrangler/state` (all local users and
-workspaces) and run `pnpm dev:setup` again.
+workspaces) and run `bun run dev:setup` again.

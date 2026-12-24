@@ -241,19 +241,19 @@ serves it at `/api/v1/openapi.json`, which a test in `apps/web` keeps current. A
 operation in `apps/web/src/server/agent-api`:
 
 ```sh
-pnpm --filter @gateweave/mail-web exec vitest run --project unit -u src/server/agent-api
-pnpm --filter @gateweave/mail generate
+bun run --cwd apps/web vitest run --project unit -u src/server/agent-api
+bun run --cwd packages/mail generate
 ```
 
-`pnpm --filter @gateweave/mail test` fails while `src/api.gen.ts` isn't what the document makes.
+`bun run --cwd packages/mail test` fails while `src/api.gen.ts` isn't what the document makes.
 `apps/web/test/sdk.test.ts` runs the SDK and the command line against the built Worker.
 
 A maintainer releases the package from a clean commit on `main`, once `version` in `package.json`
 and `src/version.ts` names the new one:
 
 ```sh
-pnpm --filter @gateweave/mail release --dry-run   # builds, packs and checks it; CI does this too
-pnpm --filter @gateweave/mail release             # and puts it on pkg.gateweave.com
+bun run --cwd packages/mail release --dry-run   # builds, packs and checks it; CI does this too
+bun run --cwd packages/mail release             # and puts it on pkg.gateweave.com
 ```
 
 It packs the package as npm would publish it, checks that the tarball holds only `dist/`,

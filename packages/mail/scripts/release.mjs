@@ -1,11 +1,11 @@
 // Puts a release of @gateweave/mail on pkg.gateweave.com, Gateweave's own place for its packages,
 // an R2 bucket, until the package goes to npm:
 //
-//   pnpm --filter @gateweave/mail release --dry-run   builds, packs and checks; uploads nothing
-//   pnpm --filter @gateweave/mail release             and uploads, from a clean commit on main
+//   bun run --cwd packages/mail release --dry-run   builds, packs and checks; uploads nothing
+//   bun run --cwd packages/mail release             and uploads, from a clean commit on main
 //
-// It builds dist/ afresh and packs the package as npm would publish it: `pnpm pack` applies
-// publishConfig. It checks what the tarball holds, unpacks it and runs it, then uploads it with
+// It builds dist/ afresh and packs what the package ships from a folder of its own, with the
+// package.json that `publishedManifest` makes, since Bun's pack doesn't apply publishConfig. It checks what the tarball holds, unpacks it and runs it, then uploads it with
 // the pinned Wrangler as whoever runs it, who needs write access to the bucket. With more than one
 // Cloudflare account, set CLOUDFLARE_ACCOUNT_ID.
 //
@@ -17,7 +17,15 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,7 +54,31 @@ export function releaseKeys(/** @type {string} */ version) {
 }
 
 /**
- * The regular files in an uncompressed tar archive, by name. It reads what `pnpm pack` writes:
+ * The package.json a release carries: publishConfig's fields in place of the workspace's own, and
+ * a version wherever the workspace says `catalog:`.
+ * @param {Record<string, unknown>} manifest
+ * @param {Record<string, string>} catalog
+ * @returns {Record<string, unknown>}
+ */
+export function publishedManifest(manifest, catalog) {
+	const { publishConfig, ...own } = manifest;
+	/** @type {Record<string, unknown>} */
+	const published = { ...own, .../** @type {object} */ (publishConfig) };
+	for (const field of ["dependencies", "devDependencies", "peerDependencies"]) {
+		const specs = published[field];
+		if (typeof specs !== "object" || specs === null) continue;
+		published[field] = Object.fromEntries(
+			Object.entries(specs).map(([name, spec]) => [
+				name,
+				spec === "catalog:" ? (catalog[name] ?? spec) : spec,
+			]),
+		);
+	}
+	return published;
+}
+
+/**
+ * The regular files in an uncompressed tar archive, by name. It reads what `bun pm pack` writes:
  * ustar headers, with a pax header now and then for a long name.
  * @param {Uint8Array} archive
  * @returns {Map<string, Buffer>}
@@ -266,15 +298,8 @@ async function main() {
 	const here = dirname(fileURLToPath(import.meta.url));
 	const packageDir = resolve(here, "..");
 	const root = resolve(packageDir, "../..");
-	const pnpm = process.env.npm_execpath;
-	if (!pnpm) stop("Run it through pnpm: pnpm --filter @gateweave/mail release");
-	/** @param {string[]} args @param {string} cwd */
-	const runPnpm = (args, cwd) =>
-		/\.[cm]?js$/.test(pnpm)
-			? run(process.execPath, [pnpm, ...args], { cwd })
-			: run(pnpm, args, { cwd });
 	const wrangler = join(root, "apps/web/node_modules/wrangler/bin/wrangler.js");
-	if (!existsSync(wrangler)) stop("Wrangler isn't installed: run pnpm install first.");
+	if (!existsSync(wrangler)) stop("Wrangler isn't installed: run bun install first.");
 
 	const manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
 	const version = String(manifest.version);
@@ -296,12 +321,22 @@ async function main() {
 
 	console.log(`Building and packing ${NAME} ${version}.`);
 	rmSync(join(packageDir, "dist"), { recursive: true, force: true });
-	runPnpm(["run", "build"], packageDir);
+	run("bun", ["run", "build"], { cwd: packageDir });
 	const work = mkdtempSync(join(tmpdir(), "gateweave-mail-release-"));
 	try {
-		runPnpm(["pack", "--pack-destination", work], packageDir);
+		const staged = join(work, "package");
+		mkdirSync(staged);
+		for (const name of [...manifest.files, "README.md"]) {
+			cpSync(join(packageDir, name), join(staged, name), { recursive: true });
+		}
+		const { catalog } = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).workspaces;
+		writeFileSync(
+			join(staged, "package.json"),
+			`${JSON.stringify(publishedManifest(manifest, catalog), null, "\t")}\n`,
+		);
+		run("bun", ["pm", "pack", "--ignore-scripts", "--destination", work], { cwd: staged });
 		const tarball = join(work, tarballName(version));
-		if (!existsSync(tarball)) stop(`pnpm pack made no ${tarballName(version)}.`);
+		if (!existsSync(tarball)) stop(`bun pm pack made no ${tarballName(version)}.`);
 		const bytes = readFileSync(tarball);
 		const files = readTar(gunzipSync(bytes));
 		const problems = checkPackage(files, version);

@@ -1,4 +1,4 @@
-// Entry point for `pnpm auth:schema` only. The Better Auth CLI reads the configuration to
+// Entry point for `bun run auth:schema` only. The Better Auth CLI reads the configuration to
 // generate the Drizzle schema; it never connects to a database.
 import { createDb } from "../db";
 import { createAuth } from "./config";

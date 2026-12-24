@@ -1,7 +1,7 @@
 import { beforeAll, describe } from "vitest";
 import { isOwnAnswer, smokeChecks } from "./checks";
 
-// A live deployment, from outside: `MAIL_SMOKE_URL=https://mail.example.com pnpm test:smoke`.
+// A live deployment, from outside: `MAIL_SMOKE_URL=https://mail.example.com bun run test:smoke`.
 // Gateweave Cloud's deploy runs this after production (.github/workflows/deploy.yml). With
 // `MAIL_SMOKE_SSO=1` the sign-in page must also offer an OpenID Connect provider, and with
 // `MAIL_SMOKE_CLOSED=1` the deployment must take no new account from a stranger.

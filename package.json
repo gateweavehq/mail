@@ -3,26 +3,51 @@
 	"private": true,
 	"license": "AGPL-3.0-only",
 	"type": "module",
-	"packageManager": "pnpm@12.28.0",
+	"packageManager": "bun@1.5.0",
 	"engines": {
 		"node": ">=22"
 	},
+	"workspaces": {
+		"packages": [
+			"apps/*",
+			"packages/*"
+		],
+		"catalog": {
+			"@types/node": "26.6.11",
+			"drizzle-kit": "0.31.11",
+			"drizzle-orm": "0.45.4",
+			"typescript": "7.0.2",
+			"vite": "8.4.2",
+			"vitest": "5.1.2",
+			"wrangler": "4.172.1",
+			"zod": "4.6.7"
+		}
+	},
 	"scripts": {
 		"prepare": "node scripts/secret-scan/install-hook.mjs",
-		"dev": "pnpm --filter @gateweave/mail-web dev",
-		"dev:setup": "pnpm --filter @gateweave/mail-web dev:setup",
+		"dev": "bun run --cwd apps/web dev",
+		"dev:setup": "bun run --cwd apps/web dev:setup",
 		"doctor": "node scripts/doctor.mjs",
-		"build": "pnpm -r build",
-		"deploy": "pnpm --filter @gateweave/mail-web run deploy",
-		"wrangler": "pnpm --filter @gateweave/mail-web exec wrangler --cwd ../..",
-		"typecheck": "pnpm -r typecheck",
-		"test": "pnpm -r test && node --test scripts/update-copy.test.mjs scripts/settings-list.test.mjs scripts/agentic-inbox/export.test.mjs scripts/agentic-inbox/import.test.mjs scripts/agentic-inbox/routing.test.mjs scripts/check-dependency-audit.test.mjs scripts/dependabot-policy.test.mjs",
+		"build": "bun run --workspaces --if-present build",
+		"deploy": "bun run --cwd apps/web deploy",
+		"wrangler": "bun run --cwd apps/web wrangler --cwd ../..",
+		"typecheck": "bun run --workspaces --if-present typecheck",
+		"test": "bun run --workspaces --if-present test && node --test scripts/update-copy.test.mjs scripts/settings-list.test.mjs scripts/agentic-inbox/export.test.mjs scripts/agentic-inbox/import.test.mjs scripts/agentic-inbox/routing.test.mjs scripts/check-dependency-audit.test.mjs scripts/dependabot-policy.test.mjs scripts/install-policy.test.mjs scripts/test-files.test.mjs",
 		"audit:dependencies": "node scripts/check-dependency-audit.mjs",
-		"test:e2e": "pnpm --filter @gateweave/mail-web test:e2e",
-		"test:smoke": "pnpm --filter @gateweave/mail-web test:smoke",
+		"test:e2e": "bun run --cwd apps/web test:e2e",
+		"test:smoke": "bun run --cwd apps/web test:smoke",
 		"check": "biome check",
 		"format": "biome check --write",
-		"verify": "pnpm check && pnpm typecheck && pnpm test && pnpm build"
+		"verify": "bun run check && bun run typecheck && bun run test && bun run build"
+	},
+	"trustedDependencies": [
+		"esbuild",
+		"workerd"
+	],
+	"overrides": {
+		"undici@>=7.0.0 <7.30.1": "7.30.1",
+		"ws@>=8.0.0 <8.23.0": "8.23.0",
+		"esbuild@<0.25.0": "0.25.12"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",

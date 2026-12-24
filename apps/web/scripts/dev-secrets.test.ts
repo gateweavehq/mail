@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { devSecrets, OPTIONAL_SECRETS } from "./dev-secrets";
 
-// A setting missing from the list works once deployed and silently does nothing in `pnpm dev`.
+// A setting missing from the list works once deployed and silently does nothing in `bun run dev`.
 it("lets local dev load every optional setting the Worker reads", () => {
 	const declared = readFileSync(new URL("../src/server/env.d.ts", import.meta.url), "utf8");
 	const optional = [...declared.matchAll(/^\s+([A-Z][A-Z0-9_]+)\?:/gm)].map((match) => match[1]);

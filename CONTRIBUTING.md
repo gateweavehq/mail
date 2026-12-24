@@ -14,16 +14,16 @@ mind, open an issue first for anything large.
 ## Setup
 
 ```sh
-pnpm install
-pnpm doctor      # checks Node, pnpm and the local setup, with fixes for anything missing
-pnpm dev:setup
-pnpm dev
+bun install
+bun run doctor      # checks Node, Bun and the local setup, with fixes for anything missing
+bun run dev:setup
+bun run dev
 ```
 
 The app runs on http://localhost:4750.
 
-The browser tests (`pnpm test:e2e`) are not part of `pnpm verify`; the first time, run
-`pnpm --filter @gateweave/mail-web exec playwright install chromium`.
+The browser tests (`bun run test:e2e`) are not part of `bun run verify`; the first time, run
+`bun run --cwd apps/web playwright install chromium`.
 
 See the [README](README.md) for details and [docs/architecture.md](docs/architecture.md) for how
 the system fits together.
@@ -40,11 +40,11 @@ A bot asks you to sign on your first pull request. To sign, reply with the sente
 ## Before you open a pull request
 
 ```sh
-pnpm verify      # Biome check, typecheck, tests and a production build: what CI runs
+bun run verify      # Biome check, typecheck, tests and a production build: what CI runs
 ```
 
-`pnpm format` fixes most Biome findings. While iterating, scope a command to one package, for
-example `pnpm --filter @gateweave/mail-web test`.
+`bun run format` fixes most Biome findings. While iterating, scope a command to one package, for
+example `bun run --cwd apps/web test`.
 
 Fill in the pull request template: it asks how you tested the change and whether it needs a
 migration. You don't need to edit `CHANGELOG.md`; it is written when a
@@ -56,7 +56,7 @@ version is released.
   large features or anything that changes the data model.
 - **Test behavior, not implementation.** Worker tests build the app and run it in workerd
   (`apps/web/test`). Add a test for every bug fix.
-- **Schema changes need migrations.** Edit the Drizzle schema, then run `pnpm db:generate` in the
+- **Schema changes need migrations.** Edit the Drizzle schema, then run `bun run db:generate` in the
   package that owns it. Commit the generated migration. Never edit a migration that has already
   been merged.
 - **Match the surrounding code.** Biome enforces formatting. For everything else, follow the
@@ -85,7 +85,7 @@ work with:
 [AGENTS.md](AGENTS.md) gives agents the project's commands,
 invariants and conventions, and `.claude/skills/` holds step-by-step playbooks for recurring
 tasks such as changing a schema or opening a pull request. You remain responsible for the change:
-review it, run `pnpm verify`, and make sure you can explain it in review.
+review it, run `bun run verify`, and make sure you can explain it in review.
 
 ## Reporting bugs
 

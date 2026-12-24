@@ -14,7 +14,7 @@ describe("the agent API's OpenAPI document", () => {
 	});
 
 	it("is kept as packages/mail/openapi.json, which the SDK's types are made from", async () => {
-		// After a change, `vitest -u` writes it again; then run `pnpm --filter @gateweave/mail generate`.
+		// After a change, `vitest -u` writes it again; then run `bun run --cwd packages/mail generate`.
 		await expect(`${JSON.stringify(document, null, 2)}\n`).toMatchFileSnapshot(
 			"../../../../../packages/mail/openapi.json",
 		);

@@ -76,7 +76,7 @@ export function toolsTable(operations: readonly Operation[] = OPERATIONS): strin
 	});
 	const head = ["Tool", "What it does", "Input", "Output", "HTTP", "What it needs"];
 	// Padded to the widest cell of each column, as Biome writes a Markdown table, so that
-	// `pnpm format` leaves the block as it is.
+	// `bun run format` leaves the block as it is.
 	const widths = head.map((title, column) =>
 		Math.max(title.length, ...rows.map((row) => row[column]?.length ?? 0)),
 	);

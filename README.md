@@ -175,13 +175,13 @@ Cloudflare Workers, Durable Objects, D1 and R2 · TypeScript 7 · Vitest · Biom
 
 ## Getting started
 
-Requirements: Node.js 24 (22+ works) and pnpm 12.
+Requirements: Node.js 24 (22+ works) and Bun 1.5.
 
 ```sh
-pnpm install
-pnpm doctor      # checks your toolchain and setup, and explains how to fix anything missing
-pnpm dev:setup   # creates .dev.vars with a random secret, migrates the local database
-pnpm dev         # http://localhost:4750
+bun install
+bun run doctor      # checks your toolchain and setup, and explains how to fix anything missing
+bun run dev:setup   # creates .dev.vars with a random secret, migrates the local database
+bun run dev         # http://localhost:4750
 ```
 
 Sign up with any email and password, then create a workspace. To enable "Sign in with GitHub" or
@@ -189,17 +189,17 @@ a provider such as Gateweave ID, uncomment and fill in its keys in `.dev.vars`.
 
 ## Scripts
 
-| Command          | What it does                                             |
-| ---------------- | -------------------------------------------------------- |
-| `pnpm dev`       | Run the app locally with Workers, D1 and Durable Objects |
-| `pnpm doctor`    | Check the local toolchain and setup                      |
-| `pnpm check`     | Lint and format check (Biome)                            |
-| `pnpm format`    | Apply formatting and safe lint fixes                     |
-| `pnpm typecheck` | Type-check the app                                       |
-| `pnpm test`      | Run the test suites                                      |
-| `pnpm test:e2e`  | Build, then run the browser tests (Playwright)           |
-| `pnpm build`     | Production build                                         |
-| `pnpm verify`    | Everything CI runs: check, typecheck, test and build     |
+| Command             | What it does                                             |
+| ------------------- | -------------------------------------------------------- |
+| `bun run dev`       | Run the app locally with Workers, D1 and Durable Objects |
+| `bun run doctor`    | Check the local toolchain and setup                      |
+| `bun run check`     | Lint and format check (Biome)                            |
+| `bun run format`    | Apply formatting and safe lint fixes                     |
+| `bun run typecheck` | Type-check the app                                       |
+| `bun run test`      | Run the test suites                                      |
+| `bun run test:e2e`  | Build, then run the browser tests (Playwright)           |
+| `bun run build`     | Production build                                         |
+| `bun run verify`    | Everything CI runs: check, typecheck, test and build     |
 
 ## Self-hosting
 
@@ -211,8 +211,8 @@ your Cloudflare account; every push to your copy deploys again. The
 the command line:
 
 ```sh
-pnpm wrangler login
-pnpm run deploy    # builds, applies D1 migrations, deploys
+bun run wrangler login
+bun run deploy    # builds, applies D1 migrations, deploys
 ```
 
 You need a Cloudflare account with the Workers Paid plan: a password sign-in takes more CPU than
