@@ -15,7 +15,7 @@ A security fix: password reset links are stored so that someone who can read the
 ### Fixed
 
 - **A stored reset link can't be used.** The database kept a reset link's token as it was sent. It now keeps only a hash of it, and the hash itself is not accepted as a link. [#153](https://github.com/gateweavehq/mail/pull/153)
-- **The guides:** the statement that lets someone back in on a server without email writes the hash; an agent made with a key sends on its own, while one connected through the browser has approval ticked by default; a second deployment needs its own queue name; and the README speaks of a retired model in the past tense. [#153](https://github.com/gateweavehq/mail/pull/153)
+- **The guides:** the statement that lets someone back in on a server without email writes the hash; an agent made with a key sends on its own, while one connected through the browser has approval ticked by default; a second deployment needs its own queue name; and the README no longer speaks of receiving mail as something still to come. [#153](https://github.com/gateweavehq/mail/pull/153)
 
 ### Changed
 
