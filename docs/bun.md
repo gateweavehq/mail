@@ -2,7 +2,8 @@
 
 Bun 1.5 installs Mail's packages and runs its scripts. Node.js stays on PATH, because the scripts
 themselves run on it: Vite, Vitest, Wrangler and the files in `scripts/`. The deployed Worker runs
-in workerd.
+in workerd. Wrangler does not support Bun's runtime: under it, `wrangler dev` can't pass requests on
+to the Worker. So don't add `--bun` to a script.
 
 ```sh
 bun install --frozen-lockfile
@@ -34,6 +35,12 @@ A command for one package names its folder: `bun run --cwd apps/web test`.
 `bun run audit:dependencies` reads what the npm registry reports for `bun.lock`. A critical finding
 always fails. So does a high one: Bun's report leaves out the paths that an exception in
 `scripts/dependency-audit-policy.json` has to match, so a high finding is fixed, not accepted.
+
+## Copies that Workers Builds deploys
+
+A build command that starts with `pnpm` stops as soon as `package.json` names Bun, and the copy
+keeps its old version. `npm run build` and `npm run deploy` work before and after the move, so the
+guides and release notes name those two. See [Updating](self-hosting.md#updating).
 
 ## Overrides
 
