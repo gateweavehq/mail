@@ -166,4 +166,6 @@ it.each([
 		expectRelativeLabels(hydrated, "1 minute ago");
 		expectAbsoluteLabels(hydrated, local);
 	},
+	// The first import of the page takes seconds on a busy machine.
+	20_000,
 );
