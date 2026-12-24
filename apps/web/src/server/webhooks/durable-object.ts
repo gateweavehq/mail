@@ -225,7 +225,7 @@ function refusedTarget(url: string, targets: string[] | null): Refused | null {
 /**
  * A workspace's webhooks, with their secrets, and the deliveries on their way to them. Mailboxes
  * hand it what they stored, from an outbox of their own; it queues one delivery for each webhook
- * that listens, and sends them from its alarm, retrying for about a day. Only the Worker reaches
+ * that listens, and sends them from its alarm, retrying for about 17 hours. Only the Worker reaches
  * it: the gateway, after checking that an owner or admin asks; the agent API, for an agent's own,
  * with the agent's key; and the workspace's mailboxes.
  */
@@ -489,6 +489,49 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 				data: { workspace: { id: link.workspaceId, slug: link.slug }, webhookId: id },
 			};
 			this.#queue(id, WEBHOOK_TEST_EVENT, null, JSON.stringify(payload), now);
+			return { ok: true as const, agentMemberId: row.agentMemberId };
+		});
+		if (queued.ok) await this.#alarmBy(now);
+		return queued;
+	}
+
+	/**
+	 * Sends a failed delivery again, from its first try: the same body under the same `webhook-id`,
+	 * so a receiver that did get it can tell. Only of a webhook that runs and still listens to what
+	 * it tells of. An agent's own still goes only as `#deliverDue` lets it then. Says which agent's
+	 * webhook it is, if any.
+	 */
+	async redeliver(
+		deliveryId: string,
+		asker: Asker,
+	): Promise<{ ok: true; agentMemberId: string | null } | Refused> {
+		const sql = this.ctx.storage.sql;
+		const targets = await this.#targets(asker);
+		const now = Date.now();
+		const queued = this.ctx.storage.transactionSync(() => {
+			const delivery = sql
+				.exec<{ webhookId: string; status: string; event: string; mailboxId: string | null }>(
+					`SELECT webhook_id AS webhookId, status, event, mailbox_id AS mailboxId FROM delivery
+					WHERE id = ?`,
+					deliveryId,
+				)
+				.toArray()[0];
+			const row = delivery ? this.#row(delivery.webhookId, asker) : null;
+			if (!delivery || !row) return refused(404, "No such delivery.");
+			if (delivery.status !== "failed") return refused(409, "Only a failed delivery goes again.");
+			const target = refusedTarget(row.url, targets);
+			if (target) return target;
+			if (row.active !== 1) return refused(409, "Resume the webhook first.");
+			const reason = unwanted(row, delivery);
+			if (reason) return refused(409, reason);
+			sql.exec(
+				`UPDATE delivery SET status = 'pending', attempts = 0, response_status = NULL, error = NULL,
+					next_attempt_at = ?, updated_at = ?
+				WHERE id = ? AND status = 'failed'`,
+				now,
+				now,
+				deliveryId,
+			);
 			return { ok: true as const, agentMemberId: row.agentMemberId };
 		});
 		if (queued.ok) await this.#alarmBy(now);

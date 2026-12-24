@@ -520,6 +520,46 @@ describe("webhooks", () => {
 		expect(signedWith(second, secret)).toBe(true);
 	});
 
+	it("send a failed delivery again when an admin asks, from its first try and under the same id", async () => {
+		const space = await workspace();
+		const path = newPath();
+		answers.set(path, [500]);
+		const webhook = await hook(space.slug, path);
+		await arrive(space.signUps.address, { subject: "Lost while it was down" });
+		const [first] = await deliveredTo(path);
+		const deliveryId = first?.headers.get("webhook-id") ?? "";
+		expect(deliveryId).not.toBe("");
+
+		// Paused while its retry waits, it fails for good, as one does after its last retry.
+		await changed(space.slug, { action: "update", id: webhook.id, patch: { active: false } });
+		await pause(7000);
+		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
+		const redeliver = { action: "redeliver", deliveryId };
+		expect(await refusal(space.slug, redeliver)).toEqual({
+			status: 409,
+			error: "Resume the webhook first.",
+		});
+
+		await changed(space.slug, { action: "update", id: webhook.id, patch: { active: true } });
+		await changed(space.slug, redeliver);
+		const [, again] = await deliveredTo(path, 2);
+		if (!first || !again) throw new Error("expected the delivery again");
+		expect(again.headers.get("webhook-id")).toBe(deliveryId);
+		expect(again.body).toBe(first.body);
+		expect(signedWith(again, webhook.secret)).toBe(true);
+
+		// Only a failed one goes again, and only in its own workspace.
+		expect(await refusal(space.slug, redeliver)).toEqual({
+			status: 409,
+			error: "Only a failed delivery goes again.",
+		});
+		const other = await workspace();
+		expect(await refusal(other.slug, redeliver)).toEqual({
+			status: 404,
+			error: "No such delivery.",
+		});
+	});
+
 	it("send a test, one at a time, while active, and sign with a new secret once it's made", async () => {
 		const space = await workspace();
 		const path = newPath();

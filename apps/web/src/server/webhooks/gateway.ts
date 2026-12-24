@@ -25,6 +25,7 @@ const Action = z.discriminatedUnion("action", [
 	z.object({ action: z.literal("delete"), id }),
 	z.object({ action: z.literal("rotate"), id }),
 	z.object({ action: z.literal("test"), id }),
+	z.object({ action: z.literal("redeliver"), deliveryId: id }),
 ]);
 
 /** No caching: this names where the workspace's mail is told of, and changes at any moment. */
@@ -131,6 +132,8 @@ export async function changeWebhooks(request: Request, slug: string): Promise<Re
 		}
 		case "rotate":
 			return reply(await hooks.rotate(change.id, ADMIN));
+		case "redeliver":
+			return reply(await hooks.redeliver(change.deliveryId, ADMIN));
 		case "test": {
 			const queued = await hooks.test(link, change.id, ADMIN);
 			if (!queued.ok) return reply(queued);

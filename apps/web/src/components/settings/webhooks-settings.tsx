@@ -342,6 +342,24 @@ function WebhookRow({
 }
 
 function Deliveries({ deliveries }: { deliveries: WebhookDelivery[] }) {
+	const { slug } = useWorkspace();
+	const router = useRouter();
+	const [sending, setSending] = useState<string | null>(null);
+
+	// After its last retry a delivery is final; whoever fixed the receiver can send it once more.
+	async function sendAgain(deliveryId: string) {
+		setSending(deliveryId);
+		const result = await change(slug, { action: "redeliver", deliveryId });
+		setSending(null);
+		if (!result.ok) {
+			toast.error("Couldn't send it again", { description: result.error });
+			return;
+		}
+		toast.success("Delivery queued again");
+		setTimeout(() => void router.invalidate(), 1500);
+		await router.invalidate();
+	}
+
 	if (deliveries.length === 0) {
 		return <p className="text-xs text-muted-foreground">Nothing sent yet.</p>;
 	}
@@ -361,6 +379,17 @@ function Deliveries({ deliveries }: { deliveries: WebhookDelivery[] }) {
 						<span className="min-w-0 flex-1 truncate text-muted-foreground">
 							{describeDelivery(delivery)}
 						</span>
+						{delivery.status === "failed" && (
+							<Button
+								variant="link"
+								size="sm"
+								className="h-auto p-0 text-xs"
+								disabled={sending === delivery.id}
+								onClick={() => void sendAgain(delivery.id)}
+							>
+								Send again
+							</Button>
+						)}
 					</li>
 				))}
 			</ul>

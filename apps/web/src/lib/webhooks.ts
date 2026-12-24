@@ -242,7 +242,8 @@ export type WebhookAction =
 	| { action: "update"; id: string; patch: WebhookPatch }
 	| { action: "delete"; id: string }
 	| { action: "rotate"; id: string }
-	| { action: "test"; id: string };
+	| { action: "test"; id: string }
+	| { action: "redeliver"; deliveryId: string };
 
 export type WebhookAnswer<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
