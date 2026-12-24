@@ -8,6 +8,24 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.8.0] - 2026-12-24
+
+A webhook delivery that failed for good can be sent again, and a mailbox says how full it is before mail is lost.
+
+### Added
+
+- **Send a failed webhook delivery again.** After its last retry, 17 hours 35 minutes after the first try, a delivery is failed and stays listed for seven days. An owner or admin can now send it again under Settings, Webhooks, or with `POST /api/webhooks/<workspace>`. It starts from its first try with the same body and `webhook-id`, so a receiver can tell that it is the same event. An older try that is still waiting for an answer can't change the new round. [#147](https://github.com/gateweavehq/mail/pull/147)
+- **Mailbox storage on its page.** A mailbox shows how much it holds of its limit, warns when it is nearly full, and says when it is full and since when it turned mail away. `GET /api/mail/<workspace>/<mailbox>` gives the same figures. [#148](https://github.com/gateweavehq/mail/pull/148)
+
+### Fixed
+
+- The webhook docs state how long Mail retries: 17 hours 35 minutes, not about a day. [#147](https://github.com/gateweavehq/mail/pull/147)
+- Every page's description says what Mail does today. [#146](https://github.com/gateweavehq/mail/pull/146)
+
+### Upgrade
+
+There is no D1 migration, variable or secret. The webhook object adds one empty column to its own storage when it next starts.
+
 ## [0.7.0] - 2026-12-24
 
 Connecting an MCP client now asks which workspace to use and lets the owner or admin choose and review mailbox access before approving. Pages also tell the browser that Mail uses no camera, microphone, location, payment or USB.
