@@ -8,6 +8,24 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.8.1] - 2026-12-24
+
+A security fix: password reset links are stored so that someone who can read the database, a backup or an export can no longer use one. Reset links that are open when you upgrade stop working, and the person asks for a new one.
+
+### Fixed
+
+- **A stored reset link can't be used.** The database kept a reset link's token as it was sent. It now keeps only a hash of it, and the hash itself is not accepted as a link. [#153](https://github.com/gateweavehq/mail/pull/153)
+- **The guides:** the statement that lets someone back in on a server without email writes the hash; an agent made with a key sends on its own, while one connected through the browser has approval ticked by default; a second deployment needs its own queue name; and the README no longer speaks of receiving mail as something still to come. [#153](https://github.com/gateweavehq/mail/pull/153)
+
+### Changed
+
+- **Dependencies:** Better Auth and its MCP and OAuth provider plugins 1.7.30, the MCP server 2.5.0, jose 6.3.1 and lucide-react 1.89.0, with other updates. Dependabot waits 14 days before proposing a version. [#143](https://github.com/gateweavehq/mail/pull/143), [#150](https://github.com/gateweavehq/mail/pull/150)
+- The guides say that Gateweave Cloud takes new accounts by invitation.
+
+### Upgrade
+
+D1 migration `0035_expire-reset-links` deletes the reset links stored the old way, so links that are open when you upgrade stop working and the person asks for a new one. `pnpm run deploy` applies it. There is no new variable or secret. If you kept a copy of the statement for letting someone back in without email, use the one in [docs/self-hosting.md](https://github.com/gateweavehq/mail/blob/main/docs/self-hosting.md) now.
+
 ## [0.8.0] - 2026-12-24
 
 A webhook delivery that failed for good can be sent again, and a mailbox says how full it is before mail is lost.
