@@ -64,11 +64,16 @@ interface Received {
 const received: Received[] = [];
 /** How the receiver answers each path next, one status a request; 200 once these run out. */
 const answers = new Map<string, number[]>();
+/** How long the receiver waits before answering each path next, in ms; at once once these run out. */
+const holds = new Map<string, number[]>();
 
 async function receiver(request: Request): Promise<Response> {
 	const path = new URL(request.url).pathname;
 	received.push({ path, headers: request.headers, body: await request.text() });
-	return new Response("ok", { status: answers.get(path)?.shift() ?? 200 });
+	const status = answers.get(path)?.shift() ?? 200;
+	const hold = holds.get(path)?.shift() ?? 0;
+	if (hold > 0) await new Promise((resolve) => setTimeout(resolve, hold));
+	return new Response("ok", { status });
 }
 
 beforeAll(() => world.start({ [RECEIVER]: receiver }, true));
@@ -540,13 +545,17 @@ describe("webhooks", () => {
 			error: "Resume the webhook first.",
 		});
 
+		// It starts again from its first try: failing once more, it is retried after 5 seconds, not
+		// after the 5 minutes its second retry would wait.
+		answers.set(path, [500]);
 		await changed(space.slug, { action: "update", id: webhook.id, patch: { active: true } });
 		await changed(space.slug, redeliver);
-		const [, again] = await deliveredTo(path, 2);
-		if (!first || !again) throw new Error("expected the delivery again");
+		const [, again, retried] = await deliveredTo(path, 3, 20_000);
+		if (!first || !again || !retried) throw new Error("expected the delivery again, and its retry");
 		expect(again.headers.get("webhook-id")).toBe(deliveryId);
 		expect(again.body).toBe(first.body);
 		expect(signedWith(again, webhook.secret)).toBe(true);
+		expect(retried.headers.get("webhook-id")).toBe(deliveryId);
 
 		// Only a failed one goes again, and only in its own workspace.
 		expect(await refusal(space.slug, redeliver)).toEqual({
@@ -558,6 +567,28 @@ describe("webhooks", () => {
 			status: 404,
 			error: "No such delivery.",
 		});
+	});
+
+	it("keep a try that was still on its way from undoing the delivery sent again", async () => {
+		const space = await workspace();
+		const path = newPath();
+		// The first try is slow and then succeeds; the delivery sent again fails at once.
+		answers.set(path, [200, 500]);
+		holds.set(path, [4000]);
+		const webhook = await hook(space.slug, path);
+		await arrive(space.signUps.address, { subject: "Slow receiver" });
+		const [first] = await deliveredTo(path);
+		const deliveryId = first?.headers.get("webhook-id") ?? "";
+
+		// Paused while that try waits for its answer, the delivery fails, and is sent again.
+		await changed(space.slug, { action: "update", id: webhook.id, patch: { active: false } });
+		await changed(space.slug, { action: "update", id: webhook.id, patch: { active: true } });
+		await changed(space.slug, { action: "redeliver", deliveryId });
+		await deliveredTo(path, 2);
+
+		// The slow try's success lands after the new round's failure, and must not end its retry.
+		const [, , retried] = await deliveredTo(path, 3, 20_000);
+		expect(retried?.headers.get("webhook-id")).toBe(deliveryId);
 	});
 
 	it("send a test, one at a time, while active, and sign with a new secret once it's made", async () => {
