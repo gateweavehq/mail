@@ -76,7 +76,13 @@ async function receiver(request: Request): Promise<Response> {
 	return new Response("ok", { status });
 }
 
-beforeAll(() => world.start({ [RECEIVER]: receiver }, true));
+// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a tenth
+// of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 10;
+/** Past a delivery's first retry, 5 seconds after it failed, on the Worker's clock. */
+const PAST_FIRST_RETRY = 7000 / CLOCK;
+
+beforeAll(() => world.start({ [RECEIVER]: receiver }, true, CLOCK));
 afterAll(() => world.dispose());
 
 /** Every path its own, so each test reads only what was sent to its webhooks. */
@@ -209,7 +215,7 @@ describe("webhooks", () => {
 		expect(signedWith(delivery, secret)).toBe(true);
 		expect(delivery.headers.get("content-type")).toBe("application/json");
 		expect(delivery.headers.get("user-agent")).toBe("Gateweave-Mail-Webhooks/1");
-		const age = Date.now() / 1000 - Number(delivery.headers.get("webhook-timestamp"));
+		const age = (await world.mail.now()) / 1000 - Number(delivery.headers.get("webhook-timestamp"));
 		expect(age).toBeGreaterThanOrEqual(0);
 		expect(age).toBeLessThan(60);
 
@@ -537,7 +543,7 @@ describe("webhooks", () => {
 
 		// Paused while its retry waits, it fails for good, as one does after its last retry.
 		await changed(space.slug, { action: "update", id: webhook.id, patch: { active: false } });
-		await pause(7000);
+		await pause(PAST_FIRST_RETRY);
 		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
 		const redeliver = { action: "redeliver", deliveryId };
 		expect(await refusal(space.slug, redeliver)).toEqual({
@@ -706,7 +712,7 @@ describe("webhooks", () => {
 			body: JSON.stringify({ organizationId: space.workspaceId }),
 		});
 		expect(deleted.status).toBe(200);
-		await pause(7000);
+		await pause(PAST_FIRST_RETRY);
 		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
 	});
 });
@@ -1170,7 +1176,7 @@ describe("an agent's own webhooks", () => {
 		await arrive(space.signUps.address, { subject: "Retried" });
 		await deliveredTo(path);
 		await grant(space, agent.memberId, false);
-		await pause(7000);
+		await pause(PAST_FIRST_RETRY);
 		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
 		expect((await ownHooks(agent.key)).webhooks[0]?.deliveries).toEqual([
 			expect.objectContaining({
@@ -1196,7 +1202,7 @@ describe("an agent's own webhooks", () => {
 		await deliveredTo(path);
 		expect((await world.auth("/agents/pause", { agentId: agent.id })).status).toBe(200);
 		await arrive(space.signUps.address, { subject: "While paused" });
-		await pause(7000);
+		await pause(PAST_FIRST_RETRY);
 		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
 
 		// Paused, its webhooks are kept, as its keys are, and they hear what arrives once it runs.
@@ -1224,7 +1230,7 @@ describe("an agent's own webhooks", () => {
 		await deliveredTo(path);
 		// Whoever held the key may have made it, and they no longer may hear of the mail.
 		await world.revokeKey(space, agent.id);
-		await pause(7000);
+		await pause(PAST_FIRST_RETRY);
 		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
 		const pausing = { action: "update", id: made.webhook.id, patch: { active: false } };
 		expect((await refusal(space.slug, pausing)).status).toBe(404);

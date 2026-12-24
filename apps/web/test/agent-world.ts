@@ -211,9 +211,12 @@ export function agentWorld(origin: string, prefix: string) {
 		async start(
 			hosts: Record<string, (request: Request) => Response | Promise<Response>> = {},
 			inspectMailboxes = false,
+			/** Runs the Worker's clock this many times as fast (see `fastClock` in mail-worker.ts). */
+			clockScale = 1,
 		) {
 			mail = await startMail(origin, {
 				inspectMailboxes,
+				clockScale,
 				hosts: { ...hosts, "cloudflare-dns.com": dns },
 			});
 			owner = await signUp(mail, origin, "Owner");

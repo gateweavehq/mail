@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare, type V4ModuleDefinition } from "miniflare";
 
 const app = resolve(import.meta.dirname, "..");
@@ -234,6 +234,97 @@ function builtModules(): V4ModuleDefinition[] {
 }
 
 /**
+ * Runs the Worker's clock `scale` times as fast, so that a test waits out the app's own retry
+ * delays (15 seconds before a send is tried again, 5 before a webhook) in a fraction of the time.
+ * `Date` is read through this clock everywhere in the isolate, and every Durable Object's alarm is
+ * set and read on it, so the code sees the same delays it would in production. Only the harness
+ * changes: what the app waits is its own, untouched. Timers (`setTimeout`, a request's timeout)
+ * keep real time, so leave this off where a test races one against a delay.
+ */
+const fastClock = (inner: string, scale: number) => `
+export * from "./${inner}";
+import * as built from "./${inner}";
+
+// What the Worker's clock reads, for a test that compares a time the app wrote with now.
+export default {
+	...built.default,
+	fetch(request, env, ctx) {
+		if (new URL(request.url).pathname === "/__clock") return Response.json(Date.now());
+		return built.default.fetch(request, env, ctx);
+	},
+};
+
+const SCALE = ${scale};
+const RealDate = Date;
+const realNow = RealDate.now.bind(RealDate);
+// workerd's clock reads 0 while a module loads, so the clock starts from the first request.
+let start = null;
+const begin = () => (start ??= realNow());
+const fast = (real) => begin() + (real - begin()) * SCALE;
+const slow = (at) => Math.ceil(begin() + (at - begin()) / SCALE);
+globalThis.Date = class extends RealDate {
+	constructor(...args) {
+		if (args.length === 0) super(fast(realNow()));
+		else super(...args);
+	}
+	static now() {
+		return fast(realNow());
+	}
+};
+
+// workerd checks the state it is given, so the object is built with the real one and then reads
+// its state through the clock.
+function onClock(object, ctx) {
+	const storage = new Proxy(ctx.storage, {
+		get(target, name) {
+			if (name === "setAlarm")
+				return (at, options) => target.setAlarm(slow(at instanceof RealDate ? at.getTime() : at), options);
+			if (name === "getAlarm")
+				return async (options) => {
+					const at = await target.getAlarm(options);
+					return at === null ? null : fast(at);
+				};
+			const value = Reflect.get(target, name, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+	const state = new Proxy(ctx, {
+		get(target, name) {
+			if (name === "storage") return storage;
+			const value = Reflect.get(target, name, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+	Object.defineProperty(object, "ctx", { value: state, configurable: true, writable: true });
+}
+
+export class Mailbox extends built.Mailbox {
+	constructor(ctx, env) {
+		super(ctx, env);
+		onClock(this, ctx);
+	}
+}
+export class Webhooks extends built.Webhooks {
+	constructor(ctx, env) {
+		super(ctx, env);
+		onClock(this, ctx);
+	}
+}
+export class Audience extends built.Audience {
+	constructor(ctx, env) {
+		super(ctx, env);
+		onClock(this, ctx);
+	}
+}
+export class RateLimiter extends built.RateLimiter {
+	constructor(ctx, env) {
+		super(ctx, env);
+		onClock(this, ctx);
+	}
+}
+`;
+
+/**
  * The built Worker in workerd, as deployed: D1 migrated and served at `origin` without a
  * network. Requests go in through `fetch`.
  *
@@ -265,6 +356,7 @@ export async function startMail(
 		inspectMailboxes = false,
 		senderCheckTests = false,
 		audienceDestroyFails = false,
+		clockScale = 1,
 	}: {
 		isolates?: number;
 		hosts?: Record<string, (request: Request) => Response | Promise<Response>>;
@@ -281,6 +373,8 @@ export async function startMail(
 		senderCheckTests?: boolean;
 		/** Makes the first Audience destroy throw; later ones use the real object. */
 		audienceDestroyFails?: boolean;
+		/** Runs the Worker's clock this many times as fast (see `fastClock`). */
+		clockScale?: number;
 	} = {},
 ) {
 	const config = JSON.parse(readFileSync(join(serverDir, "wrangler.json"), "utf8")) as BuiltConfig;
@@ -298,6 +392,13 @@ export async function startMail(
 			type: "ESModule",
 			path: join(serverDir, "audience-destroy-test.js"),
 			contents: FAILING_AUDIENCE,
+		});
+	const entry = modules[0];
+	if (clockScale !== 1 && entry)
+		modules.unshift({
+			type: "ESModule",
+			path: join(serverDir, "fast-clock-test.js"),
+			contents: fastClock(relative(serverDir, entry.path), clockScale),
 		});
 	const secret = randomBytes(32).toString("base64url");
 	// Raw mail is sealed, as a deployment with this setting seals it. `settings` may name another.
@@ -472,6 +573,12 @@ export async function startMail(
 		},
 		/** The D1 database, for setting up state the app has no endpoint for. */
 		db,
+		/** What the Worker's clock reads now: real time, unless `clockScale` runs it faster. */
+		async now(): Promise<number> {
+			if (clockScale === 1) return Date.now();
+			const response = await mf.dispatchFetch(`${origin}/__clock`);
+			return (await response.json()) as number;
+		},
 		/** The bucket raw mail goes to, to see what is kept. */
 		bucket,
 		webhooksStorage: (name: string) =>

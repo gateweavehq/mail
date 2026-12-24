@@ -9,6 +9,9 @@ const origin = "https://mail.test";
 
 /** Small, so that a mailbox fills up with one message. */
 const MAILBOX_BYTES = 400_000;
+// The Worker's clock runs this many times as fast, so the 15 seconds before a try comes again pass
+// in less than two (see `fastClock` in mail-worker.ts).
+const CLOCK = 10;
 
 const proofs = new Map<string, string>();
 /** Where each domain's mail goes. A domain made here takes its mail through Cloudflare. */
@@ -256,8 +259,8 @@ async function deliveries(box: Box, sent: Sent) {
 /** Polls the sent message's record until it is in this state, for what the alarm does. */
 async function untilState(box: Box, sent: Sent, state: string) {
 	let now = sent.state;
-	for (let waited = 0; now !== state && waited < 45_000; waited += 1_000) {
-		await new Promise((resolve) => setTimeout(resolve, 1_000));
+	for (let waited = 0; now !== state && waited < 45_000; waited += 250) {
+		await new Promise((resolve) => setTimeout(resolve, 250));
 		const copy = (await thread(box, sent.threadId)).messages.find((one) => one.id === sent.id);
 		now = copy?.sent?.status?.state ?? "";
 	}
@@ -268,10 +271,12 @@ beforeAll(async () => {
 	[mail, off] = await Promise.all([
 		startMail(origin, {
 			hosts: { "cloudflare-dns.com": dns },
+			clockScale: CLOCK,
 			settings: { MAILBOX_BYTES: String(MAILBOX_BYTES) },
 		}),
 		startMail(origin, {
 			hosts: { "cloudflare-dns.com": dns },
+			clockScale: CLOCK,
 			settings: { DIRECT_DELIVERY: "off" },
 		}),
 	]);
@@ -490,8 +495,8 @@ describe("mail to an address here", () => {
 
 		await deleteMessage(from, sent.id);
 		await deleteMessage(full, kept.id);
-		// Past the first wait, when a try would have come.
-		await new Promise((resolve) => setTimeout(resolve, 20_000));
+		// Past the first wait on the Worker's clock, 20 seconds of it, when a try would have come.
+		await new Promise((resolve) => setTimeout(resolve, 20_000 / CLOCK));
 		expect(await messages(full)).toHaveLength(0);
 		expect((await messages(roomy)).map((one) => one.subject)).toEqual(["Stopped"]);
 	});
