@@ -433,19 +433,19 @@ describe("where an agent may send on its own", () => {
 			Date.now(),
 			checking,
 		);
-		let deleted: number | undefined;
+		let deleting: ReturnType<typeof mail.fetch> | undefined;
 		originalRead = async () => {
-			deleted = (
-				await mail.fetch(`${origin}/api/mail/${space.slug}/${space.desk.id}/${confirmed}`, {
-					method: "DELETE",
-					headers: { ...owner.headers, origin },
-				})
-			).status;
+			// The alarm may read this original too, to index it for search. Only the first read deletes.
+			deleting ??= mail.fetch(`${origin}/api/mail/${space.slug}/${space.desk.id}/${confirmed}`, {
+				method: "DELETE",
+				headers: { ...owner.headers, origin },
+			});
+			await deleting;
 			return new Response(`From: ${b}\r\n\r\n`);
 		};
 		try {
 			const result = await agentSends(space, agent, [a, b]);
-			expect(deleted).toBe(200);
+			expect((await deleting)?.status).toBe(200);
 			expect(result.status).toBe(503);
 			expect(
 				await sql.exec(
