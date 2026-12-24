@@ -7,7 +7,10 @@ export const DELIVERY_TIMEOUT_MS = 10_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
-/** The waits before each retry: after the last, a delivery has failed. About a day in all. */
+/**
+ * The waits before each retry: after the last, a delivery has failed. 17 hours 35 minutes in all.
+ * An owner or admin can then send a failed one again from settings, while it is kept.
+ */
 export const RETRY_DELAYS_MS = [5_000, 5 * MINUTE, 30 * MINUTE, 2 * HOUR, 5 * HOUR, 10 * HOUR];
 
 /** How long finished deliveries are kept for the settings page to show. */

@@ -3,7 +3,7 @@ import { Clock, PenLine, Search as SearchIcon, ShieldCheck } from "lucide-react"
 import { useState } from "react";
 import { z } from "zod";
 import { Composer } from "#/components/mail/composer";
-import { senderName } from "#/components/mail/message-view";
+import { formatSize, senderName } from "#/components/mail/message-view";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -16,7 +16,13 @@ import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatShortDate } from "#/lib/dates";
-import { type AwaitingMessage, getThreads, type ListedThread, MAX_QUERY_SENT } from "#/lib/mailbox";
+import {
+	type AwaitingMessage,
+	getMailboxStorage,
+	getThreads,
+	type ListedThread,
+	MAX_QUERY_SENT,
+} from "#/lib/mailbox";
 
 /** What agents wrote here that waits for someone to approve it, the oldest first. */
 function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingMessage[] } }) {
@@ -81,18 +87,23 @@ const Search = z.object({
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/")({
 	validateSearch: Search,
 	loaderDeps: ({ search }) => search,
-	loader: ({ params, deps }) =>
-		getThreads({
-			data: {
-				workspace: params.workspace,
-				mailbox: params.mailbox,
-				before:
-					deps.beforeAt !== undefined && deps.beforeId
-						? { latestAt: deps.beforeAt, id: deps.beforeId }
-						: null,
-				query: deps.q?.trim() || null,
-			},
-		}),
+	loader: async ({ params, deps }) => {
+		const [page, storage] = await Promise.all([
+			getThreads({
+				data: {
+					workspace: params.workspace,
+					mailbox: params.mailbox,
+					before:
+						deps.beforeAt !== undefined && deps.beforeId
+							? { latestAt: deps.beforeAt, id: deps.beforeId }
+							: null,
+					query: deps.q?.trim() || null,
+				},
+			}),
+			getMailboxStorage({ data: { workspace: params.workspace, mailbox: params.mailbox } }),
+		]);
+		return page && { ...page, storage };
+	},
 	head: ({ loaderData }) => ({
 		meta: [{ title: `${loaderData?.name ?? "Mailbox"} · Gateweave Mail` }],
 	}),
@@ -158,6 +169,8 @@ function MailboxPage() {
 					<Write name={page.name} senders={page.from} />
 				</div>
 			</header>
+
+			{page.storage && <Storage storage={page.storage} />}
 
 			<search>
 				<form onSubmit={find} className="flex gap-2">
@@ -369,4 +382,45 @@ function Write({ name, senders }: { name: string; senders: string[] }) {
 			</Dialog>
 		</>
 	);
+}
+
+/** Past this share of its limit, the page says the mailbox is nearly full. */
+const NEARLY_FULL = 0.9;
+
+/**
+ * How much the mailbox holds, and a warning once it is nearly or quite full. A full mailbox turns
+ * mail away with a temporary refusal, so senders only find out days later, when they give up.
+ */
+function Storage({
+	storage,
+}: {
+	storage: { used: number; limit: number; refusedAt: number | null };
+}) {
+	const { used, limit, refusedAt } = storage;
+	const usage = `${formatSize(used)} of ${formatSize(limit)} used`;
+	if (refusedAt !== null || used >= limit) {
+		return (
+			<div
+				role="alert"
+				className="space-y-1 rounded-md border border-destructive/50 bg-destructive/5 px-4 py-3 text-sm"
+			>
+				<p className="font-medium text-destructive">This mailbox is full</p>
+				<p className="text-muted-foreground">
+					{refusedAt !== null
+						? `Mail sent to it has been turned away since ${formatDateTime(refusedAt)}. `
+						: "New mail will be turned away. "}
+					Senders are told to try again later, and give up after a few days. Delete messages to make
+					room. ({usage})
+				</p>
+			</div>
+		);
+	}
+	if (used >= limit * NEARLY_FULL) {
+		return (
+			<p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+				This mailbox is nearly full: {usage}. Once it is full, new mail is turned away.
+			</p>
+		);
+	}
+	return <p className="text-xs text-muted-foreground">{usage}</p>;
 }

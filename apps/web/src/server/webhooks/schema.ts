@@ -63,11 +63,18 @@ ALTER TABLE webhook ADD COLUMN secret_start TEXT NOT NULL DEFAULT '';
 UPDATE webhook SET secret_start = substr(secret, 1, 10);
 `;
 
+// Each round that claims a delivery marks it as its own, so that a round still waiting for its answer
+// changes nothing once the delivery has failed, been sent again and been claimed anew.
+const VERSION_4 = `
+ALTER TABLE delivery ADD COLUMN claim TEXT;
+`;
+
 /** Each brings the schema from the version before it. Append only: objects keep what they ran. */
 export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	(sql) => sql.exec(VERSION_1),
 	(sql) => sql.exec(VERSION_2),
 	(sql) => sql.exec(VERSION_3),
+	(sql) => sql.exec(VERSION_4),
 ];
 
 /** Runs the migrations this object hasn't, all or none. */
