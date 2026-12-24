@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	checkPackage,
 	compareVersions,
+	publishedManifest,
 	readTar,
 	releaseKeys,
 	sha256sums,
@@ -157,5 +158,34 @@ describe("a release's files", () => {
 		expect(sha256sums([["gateweave-mail-0.1.0.tgz", "ab12"]])).toBe(
 			"ab12  gateweave-mail-0.1.0.tgz\n",
 		);
+	});
+});
+
+describe("publishedManifest", () => {
+	it("puts publishConfig's fields in place and gives catalog versions their numbers", () => {
+		const made = publishedManifest(
+			{
+				name: "@gateweave/mail",
+				exports: { ".": "./src/index.ts" },
+				publishConfig: { exports: { ".": "./dist/index.js" }, types: "./dist/index.d.ts" },
+				devDependencies: { typescript: "catalog:", other: "1.0.0" },
+			},
+			{ typescript: "7.0.2" },
+		);
+		expect(made).toEqual({
+			name: "@gateweave/mail",
+			exports: { ".": "./dist/index.js" },
+			types: "./dist/index.d.ts",
+			devDependencies: { typescript: "7.0.2", other: "1.0.0" },
+		});
+	});
+
+	it("leaves a dependency the catalog lacks for checkPackage to refuse", () => {
+		const made = publishedManifest({ dependencies: { zod: "catalog:" } }, {});
+		const problems = checkPackage(
+			readTar(tar([["package/package.json", JSON.stringify(made)]])),
+			"1.2.3",
+		);
+		expect(problems).toContain("dependencies has zod as catalog:, which only this workspace has.");
 	});
 });

@@ -22,4 +22,4 @@ if (existsSync(DEV_VARS)) {
 	console.log("Created .dev.vars with a fresh BETTER_AUTH_SECRET and SECRETS_KEY.");
 }
 
-execSync("pnpm db:migrate:local", { stdio: "inherit" });
+execSync("bun run db:migrate:local", { stdio: "inherit" });

@@ -18,11 +18,11 @@ git switch -c feat/short-description   # or fix/, docs/, chore/, refactor/, test
 ## 2. Verify
 
 ```sh
-pnpm verify   # check, typecheck, test, build: exactly what CI runs
+bun run verify   # check, typecheck, test, build: exactly what CI runs
 ```
 
-Fix what fails. Don't skip or weaken tests. `pnpm format` fixes most lint and format findings.
-The browser tests are not part of `verify`; run `pnpm test:e2e` when you changed a page.
+Fix what fails. Don't skip or weaken tests. `bun run format` fixes most lint and format findings.
+The browser tests are not part of `verify`; run `bun run test:e2e` when you changed a page.
 
 ## 3. Commit
 
@@ -31,11 +31,11 @@ The browser tests are not part of `verify`; run `pnpm test:e2e` when you changed
 - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`. Scopes are area names:
   `web`, `auth`, `inbound`, `deps`.
 - The body says why the change is needed and anything a reviewer could not tell from the diff.
-- Commit the generated files that belong to the change (migrations, `pnpm-lock.yaml`). Never
+- Commit the generated files that belong to the change (migrations, `bun.lock`). Never
   commit `.dev.vars`.
 - No AI attribution anywhere: no `Co-authored-by` trailer naming an AI, no "Generated with" line,
   no session link.
-- Each commit should pass on its own. In particular, keep `package.json` and `pnpm-lock.yaml` in
+- Each commit should pass on its own. In particular, keep `package.json` and `bun.lock` in
   the same commit.
 
 ## 4. Push and open the pull request

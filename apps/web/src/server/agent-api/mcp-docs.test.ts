@@ -7,8 +7,7 @@ import { firstSentence, NEEDS, TOOLS_END, TOOLS_START, toolsTable } from "./tool
 // OPERATIONS: a tool it lacks or describes wrongly would send a reader wrong.
 
 const page = "../../../../../docs/mcp.md";
-const REWRITE =
-	"pnpm --filter @gateweave/mail-web exec vitest run --project unit src/server/agent-api/mcp-docs -u";
+const REWRITE = "bun run --cwd apps/web vitest run --project unit src/server/agent-api/mcp-docs -u";
 
 describe("docs/mcp.md", () => {
 	it("has the tools table between its markers, as OPERATIONS make it", async () => {

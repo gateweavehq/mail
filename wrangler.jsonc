@@ -52,7 +52,7 @@
 	// domain onboarded to Email Sending; without it, Mail runs with email off.
 	"send_email": [{ "name": "EMAIL" }],
 	// Email Service's delivery events: each sending domain gets an event subscription that publishes
-	// to this queue (docs/self-hosting.md). The Deploy button and `pnpm run deploy` create the queue.
+	// to this queue (docs/self-hosting.md). The Deploy button and `bun run deploy` create the queue.
 	"queues": {
 		"consumers": [
 			{
@@ -79,7 +79,7 @@
 		// the queries a request makes one after another don't each cross an ocean.
 		//
 		// Its name is its own, not the top level's, on purpose. With the top level's name, a plain
-		// `pnpm run deploy` or the Deploy button in Gateweave's account, whose form picks an
+		// `bun run deploy` or the Deploy button in Gateweave's account, whose form picks an
 		// existing Worker of the same name, would have put the top level's config on production:
 		// a new, empty database and bucket outside the EU. docs/self-hosting.md, "Gateweave
 		// Cloud", has the rest.

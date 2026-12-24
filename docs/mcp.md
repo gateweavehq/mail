@@ -135,7 +135,7 @@ it here. After a change to an operation, or to what an operation needs in
 `apps/web/src/server/agent-api/tools-table.ts`, run
 
 ```sh
-pnpm --filter @gateweave/mail-web exec vitest run --project unit src/server/agent-api/mcp-docs -u
+bun run --cwd apps/web vitest run --project unit src/server/agent-api/mcp-docs -u
 ```
 
 to write it again. `?` marks an optional input or output. The HTTP column gives each route under

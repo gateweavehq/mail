@@ -38,7 +38,7 @@ describe("environment builds", () => {
 	// script and Wrangler take from CLOUDFLARE_ENV (.github/workflows/deploy.yml). It has the top
 	// level's bindings, so the code finds what it expects, and its own database, bucket and queue.
 	//
-	// Its name must be its own too. Were it the top level's, a plain `pnpm run deploy` in
+	// Its name must be its own too. Were it the top level's, a plain `bun run deploy` in
 	// Gateweave's account, or the Deploy button there, whose form picks an existing Worker of the
 	// same name, would put the top level's config on production: a new, empty database and bucket
 	// outside the EU, in place of the ones that hold everyone's mail. With a name of its own, such
@@ -98,9 +98,9 @@ describe("environment builds", () => {
 		).replaceAll("\r\n", "\n");
 		const production = workflow.slice(workflow.indexOf("\n  production:\n"));
 		expect(production).toContain("url: https://mail.gateweave.com");
-		const migrate = production.indexOf("run: pnpm --filter @gateweave/mail-web db:migrate:cloud");
+		const migrate = production.indexOf("run: bun run --cwd apps/web db:migrate:cloud");
 		const deploy = production.indexOf(
-			"env:\n          CLOUDFLARE_ENV: cloud\n        run: pnpm --filter @gateweave/mail-web run deploy",
+			"env:\n          CLOUDFLARE_ENV: cloud\n        run: bun run --cwd apps/web deploy\n",
 		);
 		const smoke = production.indexOf("MAIL_SMOKE_URL: https://mail.gateweave.com");
 		expect(migrate).toBeGreaterThan(0);
@@ -118,12 +118,12 @@ describe("environment builds", () => {
 		).replaceAll("\r\n", "\n");
 		const at = workflow.indexOf("\n  production:\n");
 		const production = workflow.slice(at);
-		const guard = production.indexOf("run: pnpm --filter @gateweave/mail-web deploy:guard:cloud");
+		const guard = production.indexOf("run: bun run --cwd apps/web deploy:guard:cloud");
 		const queues = production.indexOf(
-			"env:\n          CLOUDFLARE_ENV: cloud\n        run: pnpm --filter @gateweave/mail-web deploy:queues",
+			"env:\n          CLOUDFLARE_ENV: cloud\n        run: bun run --cwd apps/web deploy:queues",
 		);
-		const migrate = production.indexOf("run: pnpm --filter @gateweave/mail-web db:migrate:cloud");
-		expect(guard).toBeGreaterThan(production.indexOf("pnpm install --frozen-lockfile"));
+		const migrate = production.indexOf("run: bun run --cwd apps/web db:migrate:cloud");
+		expect(guard).toBeGreaterThan(production.indexOf("bun install --frozen-lockfile"));
 		expect(queues).toBeGreaterThan(guard);
 		expect(migrate).toBeGreaterThan(queues);
 		expect(manifest.scripts["deploy:queues"]).toBe("node scripts/deploy.mjs --queues");

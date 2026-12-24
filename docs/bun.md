@@ -1,0 +1,43 @@
+# Working with Bun
+
+Bun 1.5 installs Mail's packages and runs its scripts. Node.js stays on PATH, because the scripts
+themselves run on it: Vite, Vitest, Wrangler and the files in `scripts/`. The deployed Worker runs
+in workerd.
+
+```sh
+bun install --frozen-lockfile
+bun run verify
+```
+
+Use `bun run <script>`, with `run`. `bun build`, `bun test` and `bun check` without it are commands
+of Bun's own, and `bun test` would run Mail's Vitest suites without their setup.
+
+A command for one package names its folder: `bun run --cwd apps/web test`.
+
+## Changing dependencies
+
+- Pin exact versions. A version shared by several packages goes in `workspaces.catalog` in the root
+  `package.json`, and packages refer to it as `catalog:`.
+- `bunfig.toml` refuses a version younger than 14 days. An exception is a package in
+  `minimumReleaseAgeExcludes`, with its reason in a comment.
+- **Bun applies that rule when it resolves a version, not when it installs from `bun.lock`.** A
+  frozen install, in CI too, accepts a younger version that the lock already holds. Look at the
+  newly locked versions when you review a pull request.
+- Only the packages in `trustedDependencies` (esbuild and workerd) may run install scripts.
+- `scripts/install-policy.test.mjs` checks these rules, and that `bun.lock` keeps the fields that
+  choose the right Linux binary. If that test fails after an automatic update, start from `main`,
+  apply the change to `package.json` alone and run `bun install --lockfile-only`.
+
+`bun run audit:dependencies` reads what the npm registry reports for `bun.lock`. A critical finding
+always fails. So does a high one: Bun's report leaves out the paths that an exception in
+`scripts/dependency-audit-policy.json` has to match, so a high finding is fixed, not accepted.
+
+## Overrides
+
+`overrides` in `package.json` keep dependencies of dependencies on patched versions:
+
+| Package    | Kept at | Why                                                                                                                                                                                                     |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `undici` 7 | 7.30.1  | High advisories below it (GHSA-xjj6-f33q-929c, GHSA-4w7w-5xrc-9h26, GHSA-2m5v-pch6-74hx and others). It only comes in through miniflare, for local dev and tests.                                       |
+| `ws` 8     | 8.23.0  | GHSA-37g9-w4hg-h9qr.                                                                                                                                                                                    |
+| `esbuild`  | 0.25.12 | Up to 0.24.2 any website can read a running esbuild dev server (GHSA-67mh-4wv8-2f99). drizzle-kit brings 0.18.20 through `@esbuild-kit/core-utils`, which only transforms and never starts that server. |

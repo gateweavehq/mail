@@ -12,7 +12,7 @@ import { startResendStandIn } from "./resend-stand-in.mjs";
 const root = resolve(import.meta.dirname, "..");
 process.chdir(root);
 
-// Kept apart from `pnpm dev` data, and wiped on every start so each run begins empty.
+// Kept apart from `bun run dev` data, and wiped on every start so each run begins empty.
 const state = resolve(root, ".wrangler", "e2e-state");
 rmSync(state, { recursive: true, force: true });
 

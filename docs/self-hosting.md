@@ -77,7 +77,7 @@ own URL. A Preview gets none of the Worker's bindings or secrets, so its address
 is not set up, and it cannot reach your data. To make Previews work, create another D1 database and
 apply the migrations to it, name it and the Durable Objects under `previews` in `wrangler.jsonc` as
 [Cloudflare's guide](https://developers.cloudflare.com/workers/previews/resources/) shows, and give
-them a secret of their own with `pnpm wrangler preview base-config secret put BETTER_AUTH_SECRET`.
+them a secret of their own with `bun run wrangler preview base-config secret put BETTER_AUTH_SECRET`.
 If you don't need them, untick **Enable Preview builds** on the form, or turn them off later under
 Settings › Build › Branch control.
 
@@ -88,18 +88,19 @@ file unless you want them, and close what it opened.
 
 ## Deploy from the command line
 
-Requirements: Node.js 24 (22+ works) and pnpm 12. The [quickstart](quickstart.md) takes these
+Requirements: [Node.js](https://nodejs.org) 24 (22+ works) and
+[Bun](https://bun.com/docs/installation) 1.5. The [quickstart](quickstart.md) takes these
 steps one at a time, up to a first address.
 
 ```sh
 git clone https://github.com/gateweavehq/mail.git
 cd mail
-pnpm install
-pnpm wrangler login
-pnpm run deploy
+bun install
+bun run wrangler login
+bun run deploy
 ```
 
-`pnpm wrangler` runs the Wrangler version Mail pins, from the repository root. The Worker, its
+`bun run wrangler` runs the Wrangler version Mail pins, from the repository root. The Worker, its
 database and its bucket are named `gateweave-mail`, and its queue `gateweave-mail-events`. To use other
 names, change `name`, `database_name`, `bucket_name` and the queue's name under `queues.consumers`
 in `wrangler.jsonc` before the first deploy. A second deployment on the
@@ -112,7 +113,7 @@ The first deploy does three things:
 2. It generates `BETTER_AUTH_SECRET`, which is never shown.
 3. It applies the migrations.
 
-Every later `pnpm run deploy` builds, applies new migrations, and only then deploys.
+Every later `bun run deploy` builds, applies new migrations, and only then deploys.
 
 Then set `SECRETS_KEY`, which encrypts mail (see [Where mail is kept](#where-mail-is-kept)), open
 the Worker's address, create an account and then a workspace. Anyone who can reach the address can
@@ -126,7 +127,7 @@ people. To choose, make the database yourself before the first deploy, with a lo
 (`wnam`, `enam`, `weur`, `eeur`, `apac` or `oc`):
 
 ```sh
-pnpm wrangler d1 create gateweave-mail --location apac
+bun run wrangler d1 create gateweave-mail --location apac
 ```
 
 Then pick it instead of **+ Create new** on the button's form, or put its id in `wrangler.jsonc` as
@@ -139,12 +140,12 @@ on its own, and all of it before the first deploy: a database's, a bucket's and 
 jurisdiction can't change once they exist, and a Durable Object in a jurisdiction is another
 object than the one of the same name outside it.
 
-- **The database**: `pnpm wrangler d1 create gateweave-mail --jurisdiction eu`, then use it as
+- **The database**: `bun run wrangler d1 create gateweave-mail --jurisdiction eu`, then use it as
   above.
-- **Mail as it arrived**: `pnpm wrangler r2 bucket create gateweave-mail --jurisdiction eu`, and
+- **Mail as it arrived**: `bun run wrangler r2 bucket create gateweave-mail --jurisdiction eu`, and
   `"jurisdiction": "eu"` on the `RAW_MAIL` binding in `wrangler.jsonc`.
-- **Delivery events**: `pnpm wrangler queues create gateweave-mail-events --jurisdiction eu`.
-  `pnpm run deploy` makes a missing queue there by itself when `wrangler.jsonc` sets the variable
+- **Delivery events**: `bun run wrangler queues create gateweave-mail-events --jurisdiction eu`.
+  `bun run deploy` makes a missing queue there by itself when `wrangler.jsonc` sets the variable
   below under `vars`.
 - **Mailboxes, webhooks, templates and rate limits**, which are Durable Objects: set
   `DURABLE_OBJECT_JURISDICTION` to `eu`. Set it before the first mailbox exists. On a deployment
@@ -180,7 +181,7 @@ somewhere safe, such as a password manager, and give them to the Worker:
 
 ```sh
 openssl rand -base64 32
-pnpm wrangler secret put SECRETS_KEY
+bun run wrangler secret put SECRETS_KEY
 ```
 
 Wrangler never shows a secret again. **Mail encrypted under one `SECRETS_KEY` can't be read under
@@ -195,9 +196,9 @@ webhooks object next wakes, and a version from before that can't sign with them.
 `SECRETS_KEY_PREVIOUS` first, then set the new one:
 
 ```sh
-pnpm wrangler secret put SECRETS_KEY_PREVIOUS   # the key you have now
+bun run wrangler secret put SECRETS_KEY_PREVIOUS   # the key you have now
 openssl rand -base64 32
-pnpm wrangler secret put SECRETS_KEY            # the new one
+bun run wrangler secret put SECRETS_KEY            # the new one
 ```
 
 From then on, everything new is encrypted under the new key, and what is under the old one still
@@ -218,7 +219,7 @@ the Worker's log says how far it got:
 Once all three say `"left":0`, nothing needs the old key, and it can go:
 
 ```sh
-pnpm wrangler secret delete SECRETS_KEY_PREVIOUS
+bun run wrangler secret delete SECRETS_KEY_PREVIOUS
 ```
 
 Until then, **keep `SECRETS_KEY_PREVIOUS` set**: removing it loses what is still under the old
@@ -250,7 +251,7 @@ Everything except `BETTER_AUTH_SECRET` is optional. Set them in the Cloudflare d
 Pages › your Worker › Settings › Variables and Secrets), or from the repository root:
 
 ```sh
-pnpm wrangler secret put BETTER_AUTH_URL
+bun run wrangler secret put BETTER_AUTH_URL
 ```
 
 Keep tokens, keys and email addresses as secrets. Plain variables stay through a deploy too,
@@ -308,7 +309,7 @@ continuing means agreeing to them.
 ### Email
 
 Mail sends email through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/).
-Onboard the sender's domain once with `pnpm wrangler email sending enable example.com`, then set
+Onboard the sender's domain once with `bun run wrangler email sending enable example.com`, then set
 `EMAIL_FROM` to an address on it. Without email, Mail works, but invitations have to be accepted
 from a link that an admin copies, and nobody can reset a forgotten password for themselves.
 
@@ -386,7 +387,7 @@ a subscription for each domain that sends through Email Service, with the domain
 its Overview page in the dashboard:
 
 ```sh
-pnpm wrangler queues subscription create gateweave-mail-events --source email.sending \
+bun run wrangler queues subscription create gateweave-mail-events --source email.sending \
   --events message.delivered,message.deferred,message.bounced,message.failed,message.rejected,message.complained \
   --zone-id <zone id> --domain example.com --name mail-events-example-com
 ```
@@ -449,7 +450,7 @@ Without email nobody can reset a forgotten password for themselves. As you hold 
 can do it for them, from the repository root. Find their `id` in this list. Don't paste an address someone sent you into a command, as it could run as part of it:
 
 ```sh
-pnpm wrangler d1 execute DB --remote --command "SELECT id, email FROM user ORDER BY email"
+bun run wrangler d1 execute DB --remote --command "SELECT id, email FROM user ORDER BY email"
 ```
 
 Then make a link for that `id`. It works once, for an hour, and using it signs them out everywhere.
@@ -461,7 +462,7 @@ PERSON=the-id-from-that-list
 TOKEN=$(openssl rand -hex 32)
 HASH=$(printf %s "reset-password:$TOKEN" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
 ROW_ID=$(openssl rand -hex 16)
-pnpm wrangler d1 execute DB --remote --command \
+bun run wrangler d1 execute DB --remote --command \
   "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$ROW_ID', '$HASH', '$PERSON', (unixepoch() + 3600) * 1000)"
 echo "https://your-server/reset-password#$TOKEN"
 ```
@@ -511,7 +512,7 @@ people who may: whole addresses (`ada@example.com`) and domains with an `@` in f
 that domain, not at its subdomains.
 
 ```sh
-pnpm wrangler secret put SIGN_UP_ALLOW
+bun run wrangler secret put SIGN_UP_ALLOW
 ```
 
 With it set, new people come in through GitHub or your
@@ -589,7 +590,7 @@ this order, and stops at the first step that fails:
 3. **The migrations**, applied to the `cloud` database.
 4. **The Worker**, built and deployed with `CLOUDFLARE_ENV=cloud`.
 5. **The smoke tests** ask the live deployment what a stranger would
-   (`MAIL_SMOKE_URL=https://mail.example.com pnpm test:smoke`): the sign-in page with its provider
+   (`MAIL_SMOKE_URL=https://mail.example.com bun run test:smoke`): the sign-in page with its provider
    (`MAIL_SMOKE_SSO=1`), no offer of an account and the sign-up form refused as closed
    (`MAIL_SMOKE_CLOSED=1`), and `/mcp` and `/api/v1` turning away whoever has no key. They wait up
    to three minutes for a new domain to answer as itself, sign in to nothing and change nothing,
@@ -597,18 +598,18 @@ this order, and stops at the first step that fails:
    `SIGN_UP_ALLOW`, since without it the checks want sign-up to be open, and `MAIL_SMOKE_SSO=1`
    if it has a provider.
 
-None of this changes what the top level is, which the Deploy button and `pnpm run deploy` use, or
+None of this changes what the top level is, which the Deploy button and `bun run deploy` use, or
 staging. Production's Worker has a name of its own so that the top level can't reach it: a plain
-`pnpm run deploy` in Gateweave's account, without `CLOUDFLARE_ENV=cloud`, or the Deploy button
+`bun run deploy` in Gateweave's account, without `CLOUDFLARE_ENV=cloud`, or the Deploy button
 there, makes a second, separate Worker named `gateweave-mail` with a new, empty database, bucket
 and queue of its own, outside the EU. That leaves production alone, but it is still not wanted
 there: only the release job deploys in that account, and such a stray Worker is to be deleted.
 
 **The first release** therefore goes: secrets first, then the release, then a look by hand.
 
-1. Put the secrets, each with `pnpm wrangler secret put <NAME> --env cloud`. The first one makes
+1. Put the secrets, each with `bun run wrangler secret put <NAME> --env cloud`. The first one makes
    the Worker `gateweave-mail-cloud`, empty and without a route, when Wrangler asks. Check with
-   `pnpm --filter @gateweave/mail-web deploy:guard:cloud`, which is what the release runs first. The seven above are required.
+   `bun run --cwd apps/web deploy:guard:cloud`, which is what the release runs first. The seven above are required.
    `OIDC_PROVIDER_NAME`, `EMAIL_FROM`, `SIGN_UP_REQUEST_URL` and the legal pages' addresses belong
    with them. `SIGN_UP_ALLOW` holds the addresses that may make an account, the first owner's
    among them.
@@ -624,11 +625,19 @@ there: only the release job deploys in that account, and such a stray Worker is 
 
 ```sh
 git pull
-pnpm install
-pnpm run deploy
+bun install
+bun run deploy
 ```
 
 The deploy applies new D1 migrations before the new code goes live.
+
+**From a release that used pnpm:** releases up to 0.8.1 were installed with pnpm, and later ones are
+installed with Bun. Install [Bun](https://bun.com/docs/installation) 1.5 and keep Node.js. The first
+`bun install` replaces what pnpm put in `node_modules`. If Workers Builds deploys your copy, open the
+Worker's Settings › Build before you push the update. A build or deploy command that starts with
+`pnpm` stops with "This project is configured to use bun": change `pnpm run build` to
+`bun run build` and `pnpm run deploy` to `bun run deploy`. A command that starts with `npm run` can
+stay. Workers Builds takes the Bun version from `package.json`.
 
 **Button:** your copy does not follow this repository on its own, and shares no history with it,
 so `git pull` refuses. This takes the latest release into your copy instead, as one commit on top

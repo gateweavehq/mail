@@ -22,7 +22,8 @@ sending are in [self-hosting.md](self-hosting.md).
   deploy fails when it makes the bucket.
 - [Git](https://git-scm.com/downloads).
 - [Node.js](https://nodejs.org) 24, the version in `.node-version`, and
-  [pnpm](https://pnpm.io/installation) 12.
+  [Bun](https://bun.com/docs/installation) 1.5. Both are needed: Bun installs the packages, and
+  Wrangler runs on Node.
 - A browser, for signing in to Cloudflare and for Mail itself.
 - A domain whose DNS you can edit, to add one TXT record. `example.com` below stands for yours.
 
@@ -47,28 +48,26 @@ sending are in [self-hosting.md](self-hosting.md).
 2. Install the dependencies.
 
    ```sh
-   pnpm install
+   bun install
    ```
 
    <details>
    <summary>Expected output</summary>
 
    ```text
-   Packages: +…
-   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-   Progress: resolved …, reused …, downloaded …, added …, done
+   bun install v1.5.0 (…)
 
-   devDependencies:
-   + @biomejs/biome 2.…
-   + typescript 7.…
+   $ node scripts/secret-scan/install-hook.mjs
+   ...
 
-   Done in …s using pnpm v12.…
+   + @biomejs/biome@2.…
+   + typescript@7.…
+
+   … packages installed […s]
    ```
 
-   Before these lines you may see download-progress lines, and lines from the install scripts of
-   `workerd` and `esbuild`. The counts, versions and time differ a little from release to release
-   and machine to machine. On a machine that has installed these packages before, `reused` is high
-   and `downloaded` is 0.
+   The counts, versions and time differ a little from release to release and machine to machine.
+   With an empty package cache, Bun downloads every package first, which takes longer.
 
    </details>
 
@@ -76,7 +75,7 @@ sending are in [self-hosting.md](self-hosting.md).
    its request there.
 
    ```sh
-   pnpm wrangler login
+   bun run wrangler login
    ```
 
    <details>
@@ -91,12 +90,12 @@ sending are in [self-hosting.md](self-hosting.md).
    </details>
 
 4. Deploy. If your login can reach more than one Cloudflare account, the deploy can't ask which
-   to use: run `pnpm wrangler whoami` to see them with their ids, then set
+   to use: run `bun run wrangler whoami` to see them with their ids, then set
    `export CLOUDFLARE_ACCOUNT_ID=<id>` (in PowerShell, `$env:CLOUDFLARE_ACCOUNT_ID = "<id>"`) for
    the one you want.
 
    ```sh
-   pnpm run deploy
+   bun run deploy
    ```
 
    Nothing needs setting first. The deploy builds Mail, makes the queue for Email Service's delivery
@@ -224,7 +223,7 @@ sending are in [self-hosting.md](self-hosting.md).
 6. Give the key to the Worker. Wrangler asks for the value: paste the key from step 5.
 
    ```sh
-   pnpm wrangler secret put SECRETS_KEY
+   bun run wrangler secret put SECRETS_KEY
    ```
 
    <details>

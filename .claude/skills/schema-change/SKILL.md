@@ -24,8 +24,8 @@ tables, in `apps/web/src/server/db/`, and exported from `schema.ts`.
 2. Regenerate the Drizzle schema for Better Auth's tables, then the migration:
 
    ```sh
-   pnpm --filter @gateweave/mail-web auth:schema
-   pnpm --filter @gateweave/mail-web db:generate
+   bun run --cwd apps/web auth:schema
+   bun run --cwd apps/web db:generate
    ```
 
    Drizzle Kit also runs directly, from `apps/web`:
@@ -35,7 +35,7 @@ tables, in `apps/web/src/server/db/`, and exported from `schema.ts`.
 4. Read the SQL in `apps/web/migrations/`, then apply it locally and run the app:
 
    ```sh
-   pnpm --filter @gateweave/mail-web db:migrate:local
+   bun run --cwd apps/web db:migrate:local
    ```
 
 5. Deploys apply D1 migrations before the new code goes live (`apps/web/scripts/deploy.mjs`), for
@@ -49,7 +49,7 @@ has recorded and the tests' migration loader would have to follow.
 ## Verify
 
 ```sh
-pnpm verify
+bun run verify
 ```
 
 The Worker tests apply every migration in `apps/web/migrations/` to a fresh database, so one
