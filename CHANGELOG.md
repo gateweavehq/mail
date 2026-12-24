@@ -26,7 +26,7 @@ Mail now shows each person what is new to them, and Delete puts mail in a Trash 
 
 ### Upgrade
 
-Run `bun run deploy` as for 0.9.0. There is no D1 migration, and no new variable, secret or binding. Each mailbox adds its new tables and columns by itself when it next wakes (mailbox schema 24 and 25); nothing moves to the Trash on its own. Going back to 0.9.0 loses no mail, but read the note at the top of this entry about the Trash first.
+Run `bun run deploy` as for 0.9.0. There is no D1 migration, and no new variable, secret or binding. Each mailbox adds its new tables and columns by itself when it next wakes (mailbox schema 23 and 24); nothing moves to the Trash on its own. Going back to 0.9.0 loses no mail, but read the note at the top of this entry about the Trash first.
 
 ## [0.9.0] - 2026-12-24
 
