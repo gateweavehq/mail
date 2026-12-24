@@ -183,7 +183,11 @@ test("an unverified OIDC invitee verifies by email in a second tab and joins", a
 		"Join posts the invitation ID",
 	).toBe(true);
 	await expect(verificationTab).toHaveURL(`${origin}/${slug}`);
-	await expect(verificationTab.getByRole("heading", { name, exact: true })).toBeVisible();
+	// A member nobody has shared a mailbox with yet is told so, in the workspace they joined.
+	await expect(verificationTab.getByRole("button", { name: new RegExp(name) })).toBeVisible();
+	await expect(
+		verificationTab.getByRole("heading", { name: "No mailboxes you can read" }),
+	).toBeVisible();
 	await expect
 		.poll(() =>
 			verificationTab.evaluate(

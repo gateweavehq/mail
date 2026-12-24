@@ -22,6 +22,21 @@ Preflight reports how many mailboxes, folders, and eligible messages it found. E
 
 Each source response has a 25 MiB limit and the archive has a 256 MiB limit. A larger source needs a separate export plan. Keep the original service active until you have verified the destination and its mail delivery.
 
+## Import from Settings
+
+An owner or admin can import the archive in the browser instead of with the commands below. In
+Mail, open **Settings**, then **Import mail**, and choose the archive and its private key in PKCS #8
+PEM form (convert an older `BEGIN RSA PRIVATE KEY` file with
+`openssl pkcs8 -topk8 -nocrypt -in old.pem -out new.pem`). The page decrypts the archive with Web
+Crypto and sends neither the archive nor the key anywhere. For each archived address it picks the
+mailbox the server accepts: the one holding that exact address, or else the only mailbox named
+like its local part. It shows each mailbox's messages, folders, files and size against the limits
+below before anything is written. Importing posts the same history bodies as `apply-import`,
+byte for byte, then reads each one back. Running it again after a fault skips the mailboxes that
+already hold exactly that history. A mailbox that holds a different history is replaced only when
+its box is ticked. The prerequisites are the same as for the commands: a proved domain and the
+destination mailboxes, made through the normal Mail UI.
+
 ## Plan and apply an archive import
 
 The destination import is a separate operator action. First create the destination workspace, prove its domain, and prepare its mailboxes through the normal Mail UI. Grant the people who need access to those mailboxes through the normal team membership and mailbox access controls. This importer does not create addresses or change access.

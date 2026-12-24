@@ -61,7 +61,7 @@ describe("a deployment that sets its legal pages", () => {
 		const { cookie } = headers;
 		expectLinks(await page(mail, "/", { cookie }));
 		// The menu opens only in the browser, but what it shows comes with the page.
-		const inside = await page(mail, "/legal-links", { cookie });
+		const inside = await page(mail, "/legal-links/settings/mailboxes", { cookie });
 		expect(inside).toContain("https://legal.test/terms");
 		expect(inside).toContain("https://legal.test/privacy");
 	});

@@ -632,12 +632,13 @@ bun run deploy
 The deploy applies new D1 migrations before the new code goes live.
 
 **From a release that used pnpm:** releases up to 0.8.1 were installed with pnpm, and later ones are
-installed with Bun. Install [Bun](https://bun.com/docs/installation) 1.5 and keep Node.js. The first
-`bun install` replaces what pnpm put in `node_modules`. If Workers Builds deploys your copy, open the
-Worker's Settings › Build before you push the update. A build or deploy command that starts with
-`pnpm` stops with "This project is configured to use bun": change `pnpm run build` to
-`bun run build` and `pnpm run deploy` to `bun run deploy`. A command that starts with `npm run` can
-stay. Workers Builds takes the Bun version from `package.json`.
+installed with Bun. On the command line, install [Bun](https://bun.com/docs/installation) 1.5 first
+and keep Node.js. The first `bun install` replaces what pnpm put in `node_modules`. If Workers
+Builds deploys your copy, open the Worker's Settings › Build before you push the update, and set the
+build command to `npm run build` and the deploy command to `npm run deploy`. Both work before and
+after the update. A build command that starts with `pnpm` stops with `Unsupported package manager
+specification (bun@1.5.0)`, and nothing is deployed. Workers Builds takes the Bun version from
+`package.json`.
 
 **Button:** your copy does not follow this repository on its own, and shares no history with it,
 so `git pull` refuses. This takes the latest release into your copy instead, as one commit on top

@@ -1602,6 +1602,7 @@ describe("threads", () => {
 			subject: string;
 			senders: { name: string; address: string }[];
 			latestVerifiedDomain: string | null;
+			unread: boolean;
 		}[];
 		next: { latestAt: number; id: string } | null;
 	}
@@ -1615,9 +1616,14 @@ describe("threads", () => {
 		latest: (Opened & { threadId: string }) | null;
 	}
 
-	async function threads(slug: string, mailboxId: string, query = "") {
+	async function threads(
+		slug: string,
+		mailboxId: string,
+		query = "",
+		headers: Record<string, string> = owner.headers,
+	) {
 		const response = await mail.fetch(`${origin}/api/mail/${slug}/${mailboxId}/threads${query}`, {
-			headers: owner.headers,
+			headers,
 		});
 		expect(response.status).toBe(200);
 		return (await response.json()) as Threads;
@@ -1627,7 +1633,7 @@ describe("threads", () => {
 		slug: string,
 		mailboxId: string,
 		id: string,
-		headers = owner.headers,
+		headers: Record<string, string> = owner.headers,
 		query = "",
 	) {
 		return mail.fetch(`${origin}/api/mail/${slug}/${mailboxId}/threads/${id}${query}`, {
@@ -1942,6 +1948,74 @@ describe("threads", () => {
 		);
 		expect(second.threads.map((one) => one.subject)).toEqual(["Thread 0"]);
 		expect(second.next).toBeNull();
+	});
+
+	describe("unread", () => {
+		const unread = async (
+			slug: string,
+			mailboxId: string,
+			headers: Record<string, string> = owner.headers,
+		) =>
+			Object.fromEntries(
+				(await threads(slug, mailboxId, "", headers)).threads.map((one) => [
+					one.subject,
+					one.unread,
+				]),
+			);
+
+		it("is each person's: what one reads stays new for another", async () => {
+			const box = await mailboxWithAddress();
+			const reader = await join(box.workspaceId);
+			await giveAccess(box, { memberIds: [reader.memberId] });
+			// Both look once, so what comes after is new to them.
+			expect(await unread(box.slug, box.mailboxId)).toEqual({});
+			expect(await unread(box.slug, box.mailboxId, reader.headers)).toEqual({});
+			await kept(box.address, message(box.address, { subject: "Plan", messageId: "<plan@u>" }));
+			await kept(box.address, message(box.address, { subject: "Other" }));
+			const [plan] = (await threads(box.slug, box.mailboxId)).threads.filter(
+				(one) => one.subject === "Plan",
+			);
+
+			expect(await unread(box.slug, box.mailboxId)).toEqual({ Plan: true, Other: true });
+			expect((await thread(box.slug, box.mailboxId, plan?.id ?? "")).status).toBe(200);
+			expect(await unread(box.slug, box.mailboxId)).toEqual({ Plan: false, Other: true });
+			expect(await unread(box.slug, box.mailboxId, reader.headers)).toEqual({
+				Plan: true,
+				Other: true,
+			});
+
+			// A reply makes the thread new again, for the person who had read it.
+			await kept(
+				box.address,
+				message(box.address, {
+					subject: "Re: Plan",
+					extra: ["In-Reply-To: <plan@u>", "References: <plan@u>"],
+				}),
+			);
+			expect(await unread(box.slug, box.mailboxId)).toEqual({ Plan: true, Other: true });
+		});
+
+		it("doesn't change when an agent reads the mail with its key", async () => {
+			const box = await mailboxWithAddress();
+			const agent = await makeAgent(box.workspaceId);
+			await giveAccess(box, { memberIds: [agent.memberId] });
+			expect(await unread(box.slug, box.mailboxId)).toEqual({});
+			expect(await unread(box.slug, box.mailboxId, agent.headers)).toEqual({});
+			await kept(box.address, message(box.address, { subject: "For the agent" }));
+			const [listed] = (await threads(box.slug, box.mailboxId, "", agent.headers)).threads;
+			// An agent is never told mail is new, and its reading doesn't make it old for people.
+			expect(listed?.unread).toBe(false);
+			expect((await thread(box.slug, box.mailboxId, listed?.id ?? "", agent.headers)).status).toBe(
+				200,
+			);
+			expect(await unread(box.slug, box.mailboxId)).toEqual({ "For the agent": true });
+		});
+
+		it("counts mail from before someone's first look as read", async () => {
+			const box = await mailboxWithAddress();
+			await kept(box.address, message(box.address, { subject: "Long ago" }));
+			expect(await unread(box.slug, box.mailboxId)).toEqual({ "Long ago": false });
+		});
 	});
 });
 

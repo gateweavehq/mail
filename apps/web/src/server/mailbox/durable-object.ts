@@ -395,6 +395,8 @@ export interface ThreadSummary {
 	id: string;
 	latestAt: number;
 	count: number;
+	/** Whether mail came in that the reader asked for hasn't read; absent when nobody was named. */
+	unread?: boolean;
 	/**
 	 * The newest message's, like the proved domain beside it: anyone who knows a message's id and
 	 * subject can start its thread, and their subject mustn't seem to come from whoever was proved.
@@ -1738,7 +1740,11 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	}
 
 	/** Threads, the one with the newest message first, after `before` when given. */
-	threads(before: ThreadCursor | null, limit: number): ThreadSummary[] {
+	threads(
+		before: ThreadCursor | null,
+		limit: number,
+		reader: string | null = null,
+	): ThreadSummary[] {
 		const take = Math.min(Math.max(1, limit), MAX_LISTED);
 		const sql = this.ctx.storage.sql;
 		const rows = (
@@ -1756,14 +1762,22 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 						take,
 					)
 		).toArray();
-		return rows.map((thread) => this.#summary(thread));
+		return this.#withUnread(
+			rows.map((thread) => this.#summary(thread)),
+			reader,
+		);
 	}
 
 	/**
 	 * Threads with a message that has every word someone typed, the one with the newest message
 	 * first, after `before` when given. Nothing when what they typed has nothing to look for.
 	 */
-	search(typed: string, before: ThreadCursor | null, limit: number): ThreadSummary[] {
+	search(
+		typed: string,
+		before: ThreadCursor | null,
+		limit: number,
+		reader: string | null = null,
+	): ThreadSummary[] {
 		const query = ftsQuery(typed);
 		if (query === null) return [];
 		const take = Math.min(Math.max(1, limit), MAX_LISTED);
@@ -1791,7 +1805,97 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 						take,
 					)
 		).toArray();
-		return rows.map((thread) => this.#summary(thread));
+		return this.#withUnread(
+			rows.map((thread) => this.#summary(thread)),
+			reader,
+		);
+	}
+
+	/**
+	 * When a person first looks at this mailbox. Mail that came before then counts as read for
+	 * them, so a mailbox full of old mail doesn't show it all as new.
+	 */
+	#readerSince(reader: string): number {
+		const sql = this.ctx.storage.sql;
+		const found = sql
+			.exec<{ since: number }>("SELECT since FROM reader WHERE member = ?", reader)
+			.toArray()[0];
+		if (found) return found.since;
+		const now = Date.now();
+		sql.exec("INSERT INTO reader (member, since) VALUES (?, ?)", reader, now);
+		return now;
+	}
+
+	// A thread is unread for someone when a message came in (`sent_by` is null for what arrived)
+	// from their first look on, and after what they last read of it. Their own and their agents'
+	// sends never make it so.
+	static readonly #UNREAD = `EXISTS (
+		SELECT 1 FROM message
+		WHERE message.thread_id = thread.id AND message.state = 'stored' AND message.sent_by IS NULL
+			AND message.arrived_at >= ?
+			AND message.arrived_at > coalesce(
+				(SELECT read_upto FROM thread_read WHERE member = ? AND thread_id = thread.id), -1)
+	)`;
+
+	#withUnread(summaries: ThreadSummary[], reader: string | null): ThreadSummary[] {
+		if (reader === null) return summaries;
+		// Even an empty page is a first look: what arrives after it is new.
+		const since = this.#readerSince(reader);
+		if (summaries.length === 0) return summaries;
+		const ids = summaries.map((summary) => summary.id);
+		const unread = new Set(
+			this.ctx.storage.sql
+				.exec<{ id: string }>(
+					`SELECT id FROM thread WHERE id IN (${ids.map(() => "?").join(", ")})
+					AND ${Mailbox.#UNREAD}`,
+					...ids,
+					since,
+					reader,
+				)
+				.toArray()
+				.map((row) => row.id),
+		);
+		return summaries.map((summary) => ({ ...summary, unread: unread.has(summary.id) }));
+	}
+
+	/** How many threads have mail this person hasn't read, counted up to `cap`. */
+	unreadCount(reader: string, cap: number): number {
+		const since = this.#readerSince(reader);
+		const take = Math.min(Math.max(1, cap), MAX_LISTED);
+		return this.ctx.storage.sql
+			.exec<{ n: number }>(
+				`SELECT count(*) AS n FROM (
+					SELECT 1 FROM thread WHERE ${Mailbox.#UNREAD}
+					ORDER BY latest_at DESC LIMIT ?
+				)`,
+				since,
+				reader,
+				take,
+			)
+			.one().n;
+	}
+
+	/**
+	 * Marks a thread read for one person, up to the newest message it holds now: one that comes
+	 * in later makes it unread again. Nobody else's state changes, and an agent never calls this.
+	 */
+	markThreadRead(reader: string, threadId: string): void {
+		const sql = this.ctx.storage.sql;
+		const newest = sql
+			.exec<{ at: number | null }>(
+				"SELECT max(arrived_at) AS at FROM message WHERE thread_id = ? AND state = 'stored'",
+				threadId,
+			)
+			.one().at;
+		if (newest === null) return;
+		this.#readerSince(reader);
+		sql.exec(
+			`INSERT INTO thread_read (member, thread_id, read_upto) VALUES (?, ?, ?)
+			ON CONFLICT (member, thread_id) DO UPDATE SET read_upto = max(read_upto, excluded.read_upto)`,
+			reader,
+			threadId,
+			newest,
+		);
 	}
 
 	/** A thread as a listing shows it. */

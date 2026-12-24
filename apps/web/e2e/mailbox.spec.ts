@@ -277,7 +277,7 @@ test("a reply and a new message go from the mailbox, and their copies show in it
 	await expect(reply.getByRole("button", { name: "Reply" })).toBeFocused();
 
 	// A new message, written from the mailbox's page, opens its own thread once sent.
-	await page.getByRole("link", { name: "Support" }).click();
+	await page.getByRole("link", { name: "Back to Support" }).click();
 	await page.getByRole("button", { name: "Write" }).click();
 	const dialog = page.getByRole("dialog", { name: "New message" });
 	await dialog.getByLabel("To").fill("someone@example.net");
@@ -798,7 +798,7 @@ test("an owner chooses who reads a mailbox, and only they find it", async ({
 	await expect(theirs.getByRole("link", { name: "Support" })).toHaveCount(0);
 
 	// A new mailbox is for owners and admins until someone says otherwise.
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	const card = page
 		.getByRole("listitem")
@@ -900,7 +900,7 @@ test("an admin makes an agent, gives it a mailbox, and its key reads the mail un
 	await expect(page.getByText("Sorter")).toHaveCount(0);
 
 	// Opening the mailbox to everyone doesn't open it to the agent; ticking the agent does.
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	const card = page
 		.getByRole("listitem")
@@ -977,7 +977,7 @@ test("an agent's mail to someone its settings don't name waits until a person ap
 	).toBeVisible();
 
 	// The mailbox lets it send as well as read.
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	const card = page
 		.getByRole("listitem")
@@ -1054,7 +1054,7 @@ test("an agent's mail to someone its settings don't name waits until a person ap
 
 	// The page may first show what it had, waiting list and all, while it asks again; the thread's
 	// row is there either way, and the waiting list goes once the new answer is in.
-	await page.getByRole("link", { name: "Support" }).click();
+	await page.getByRole("link", { name: "Back to Support" }).click();
 	await expect(page.getByRole("link", { name: /^Support Your parcel/ })).toBeVisible();
 	await expect(
 		page.getByRole("region", { name: /wait for approval|waits for approval/ }),
@@ -1101,7 +1101,7 @@ test("an agent sends on its own until an owner chooses, on its page, that its ma
 	).toBeVisible();
 
 	// The mailbox lets it send as well as read.
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	const card = page
 		.getByRole("listitem")
@@ -1252,7 +1252,7 @@ test("an owner creates a draft-replies key for a mailbox the agent can read", as
 	await page.getByRole("link", { name, exact: true }).click();
 	await expect(page.getByRole("button", { name: "Draft-replies key" })).toHaveCount(0);
 
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	await page.getByRole("button", { name: "Choose who can read Support" }).click();
 	const access = page.getByRole("dialog", { name: "Who can read Support" });
@@ -1312,7 +1312,7 @@ test("an admin lets an agent make addresses, and the workspace's page says which
 	).toBeVisible();
 
 	// The mailbox lets it send, which an address of its own needs.
-	await page.goto(`/${slug}`);
+	await page.goto(`/${slug}/settings/mailboxes`);
 	await waitForHydration(page);
 	const card = page
 		.getByRole("listitem")
@@ -1622,4 +1622,41 @@ test("an agent makes a webhook of its own, which an admin sees as the agent's an
 	await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
 	await expect(page.getByText("No webhooks yet.")).toBeVisible();
 	expect((await (await request.get("/api/v1/webhooks", { headers })).json()).webhooks).toEqual([]);
+});
+
+test("new mail is bold, counted beside its mailbox, and read once opened", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId, to, deliver } = await supportMailbox(page, request, baseURL);
+	// The home is the mail now: it opens the only mailbox, which is the first look at it.
+	await page.goto(`/${slug}`);
+	await expect(page).toHaveURL(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await deliver("guest@example.org", [
+		"From: A Guest <guest@example.org>",
+		`To: ${to}`,
+		"Subject: Is lunch included?",
+		"Date: Sun, 08 Nov 2026 12:00:00 +0000",
+		`Message-ID: <${Date.now()}.guest@example.org>`,
+		"",
+		"We'd like to know before we book.",
+		"",
+	]);
+
+	await page.reload();
+	await waitForHydration(page);
+	const mailboxes = page.getByRole("list", { name: "Mailboxes" });
+	await expect(mailboxes.getByRole("link", { name: /Support.*unread: 1/ })).toBeVisible();
+	const threads = page.getByRole("list", { name: "Threads in Support" });
+	await threads.getByRole("link", { name: /^Unread: A Guest.*Is lunch included\?/ }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Is lunch included?" })).toBeVisible();
+	await expect(mailboxes.getByRole("link", { name: /unread/ })).toHaveCount(0);
+
+	// On a phone the way back is on the page, not behind the menu.
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.getByRole("link", { name: "Back to Support" }).click();
+	await expect(page).toHaveURL(`/${slug}/mailboxes/${mailboxId}`);
+	await expect(threads.getByRole("link", { name: /^A Guest.*Is lunch included\?/ })).toBeVisible();
 });
