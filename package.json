@@ -32,10 +32,11 @@
 		"deploy": "bun run --cwd apps/web deploy",
 		"wrangler": "bun run --cwd apps/web wrangler --cwd ../..",
 		"typecheck": "bun run --workspaces --if-present typecheck",
-		"test": "bun run --workspaces --if-present test && node --test scripts/update-copy.test.mjs scripts/settings-list.test.mjs scripts/agentic-inbox/export.test.mjs scripts/agentic-inbox/import.test.mjs scripts/agentic-inbox/routing.test.mjs scripts/check-dependency-audit.test.mjs scripts/dependabot-policy.test.mjs scripts/install-policy.test.mjs scripts/test-files.test.mjs",
+		"test": "bun run --workspaces --if-present test && node --test scripts/update-copy.test.mjs scripts/settings-list.test.mjs scripts/agentic-inbox/export.test.mjs scripts/agentic-inbox/import.test.mjs scripts/agentic-inbox/routing.test.mjs scripts/check-dependency-audit.test.mjs scripts/dependabot-policy.test.mjs scripts/install-policy.test.mjs scripts/repair-lock.test.mjs scripts/test-files.test.mjs",
 		"audit:dependencies": "node scripts/check-dependency-audit.mjs",
 		"test:e2e": "bun run --cwd apps/web test:e2e",
 		"test:smoke": "bun run --cwd apps/web test:smoke",
+		"repair:lock": "node scripts/repair-lock.mjs",
 		"check": "biome check",
 		"format": "biome check --write",
 		"verify": "bun run check && bun run typecheck && bun run test && bun run build"
