@@ -25,6 +25,7 @@ import { Route as WorkspaceSettingsIndexRouteImport } from './routes/$workspace/
 import { Route as WorkspaceSettingsAgentsRouteImport } from './routes/$workspace/settings.agents'
 import { Route as WorkspaceSettingsDomainsRouteImport } from './routes/$workspace/settings.domains'
 import { Route as WorkspaceSettingsImagesRouteImport } from './routes/$workspace/settings.images'
+import { Route as WorkspaceSettingsImportRouteImport } from './routes/$workspace/settings.import'
 import { Route as WorkspaceSettingsMembersRouteImport } from './routes/$workspace/settings.members'
 import { Route as WorkspaceSettingsSuppressionsRouteImport } from './routes/$workspace/settings.suppressions'
 import { Route as WorkspaceSettingsTemplatesRouteImport } from './routes/$workspace/settings.templates'
@@ -137,6 +138,11 @@ const WorkspaceSettingsDomainsRoute =
 const WorkspaceSettingsImagesRoute = WorkspaceSettingsImagesRouteImport.update({
   id: '/images',
   path: '/images',
+  getParentRoute: () => WorkspaceSettingsRoute,
+} as any)
+const WorkspaceSettingsImportRoute = WorkspaceSettingsImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => WorkspaceSettingsRoute,
 } as any)
 const WorkspaceSettingsMembersRoute =
@@ -340,6 +346,7 @@ export interface FileRoutesByFullPath {
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/suppressions': typeof WorkspaceSettingsSuppressionsRoute
   '/$workspace/settings/templates': typeof WorkspaceSettingsTemplatesRoute
@@ -388,6 +395,7 @@ export interface FileRoutesByTo {
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/suppressions': typeof WorkspaceSettingsSuppressionsRoute
   '/$workspace/settings/templates': typeof WorkspaceSettingsTemplatesRoute
@@ -439,6 +447,7 @@ export interface FileRoutesById {
   '/$workspace/settings/agents': typeof WorkspaceSettingsAgentsRoute
   '/$workspace/settings/domains': typeof WorkspaceSettingsDomainsRoute
   '/$workspace/settings/images': typeof WorkspaceSettingsImagesRoute
+  '/$workspace/settings/import': typeof WorkspaceSettingsImportRoute
   '/$workspace/settings/members': typeof WorkspaceSettingsMembersRoute
   '/$workspace/settings/suppressions': typeof WorkspaceSettingsSuppressionsRoute
   '/$workspace/settings/templates': typeof WorkspaceSettingsTemplatesRoute
@@ -491,6 +500,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/suppressions'
     | '/$workspace/settings/templates'
@@ -539,6 +549,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/suppressions'
     | '/$workspace/settings/templates'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/$workspace/settings/agents'
     | '/$workspace/settings/domains'
     | '/$workspace/settings/images'
+    | '/$workspace/settings/import'
     | '/$workspace/settings/members'
     | '/$workspace/settings/suppressions'
     | '/$workspace/settings/templates'
@@ -770,6 +782,13 @@ declare module '@tanstack/react-router' {
       path: '/images'
       fullPath: '/$workspace/settings/images'
       preLoaderRoute: typeof WorkspaceSettingsImagesRouteImport
+      parentRoute: typeof WorkspaceSettingsRoute
+    }
+    '/$workspace/settings/import': {
+      id: '/$workspace/settings/import'
+      path: '/import'
+      fullPath: '/$workspace/settings/import'
+      preLoaderRoute: typeof WorkspaceSettingsImportRouteImport
       parentRoute: typeof WorkspaceSettingsRoute
     }
     '/$workspace/settings/members': {
@@ -1003,6 +1022,7 @@ interface WorkspaceSettingsRouteChildren {
   WorkspaceSettingsAgentsRoute: typeof WorkspaceSettingsAgentsRoute
   WorkspaceSettingsDomainsRoute: typeof WorkspaceSettingsDomainsRoute
   WorkspaceSettingsImagesRoute: typeof WorkspaceSettingsImagesRoute
+  WorkspaceSettingsImportRoute: typeof WorkspaceSettingsImportRoute
   WorkspaceSettingsMembersRoute: typeof WorkspaceSettingsMembersRoute
   WorkspaceSettingsSuppressionsRoute: typeof WorkspaceSettingsSuppressionsRoute
   WorkspaceSettingsTemplatesRoute: typeof WorkspaceSettingsTemplatesRoute
@@ -1016,6 +1036,7 @@ const WorkspaceSettingsRouteChildren: WorkspaceSettingsRouteChildren = {
   WorkspaceSettingsAgentsRoute: WorkspaceSettingsAgentsRoute,
   WorkspaceSettingsDomainsRoute: WorkspaceSettingsDomainsRoute,
   WorkspaceSettingsImagesRoute: WorkspaceSettingsImagesRoute,
+  WorkspaceSettingsImportRoute: WorkspaceSettingsImportRoute,
   WorkspaceSettingsMembersRoute: WorkspaceSettingsMembersRoute,
   WorkspaceSettingsSuppressionsRoute: WorkspaceSettingsSuppressionsRoute,
   WorkspaceSettingsTemplatesRoute: WorkspaceSettingsTemplatesRoute,
