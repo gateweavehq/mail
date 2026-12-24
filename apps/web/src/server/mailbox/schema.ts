@@ -397,6 +397,20 @@ export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	) STRICT;
 	CREATE UNIQUE INDEX history_one_active ON history_pointer(state) WHERE state = 'active';
 	CREATE INDEX history_expiry ON history_pointer(expires_at) WHERE expires_at IS NOT NULL;`),
+	// What each person has read, kept apart from anything an agent does. A reader's `since` is
+	// when they first looked: mail from before then counts as read, or every mailbox that was
+	// already full would show all of it as new the day this ships.
+	(sql) =>
+		sql.exec(`CREATE TABLE reader (
+		member TEXT PRIMARY KEY,
+		since INTEGER NOT NULL
+	) STRICT;
+	CREATE TABLE thread_read (
+		member TEXT NOT NULL,
+		thread_id TEXT NOT NULL,
+		read_upto INTEGER NOT NULL,
+		PRIMARY KEY (member, thread_id)
+	) STRICT;`),
 ];
 
 /** What migrating needs of a Durable Object's storage. */

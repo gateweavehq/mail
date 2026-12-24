@@ -5,6 +5,7 @@ export const Route = createFileRoute("/$workspace/settings")({
 });
 
 const TABS = [
+	{ to: "/$workspace/settings/mailboxes", label: "Mailboxes" },
 	{ to: "/$workspace/settings/members", label: "Members" },
 	{ to: "/$workspace/settings/agents", label: "Agents" },
 	{ to: "/$workspace/settings/webhooks", label: "Webhooks" },
