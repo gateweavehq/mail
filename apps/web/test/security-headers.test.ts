@@ -99,7 +99,9 @@ describe("a page", () => {
 	);
 
 	it("gives a signed-in page's scripts the nonce too", async () => {
-		const response = await mail.fetch(`${origin}/headers`, { headers: { cookie } });
+		const response = await mail.fetch(`${origin}/headers/settings/mailboxes`, {
+			headers: { cookie },
+		});
 		expect(response.status).toBe(200);
 		const nonce = nonceOf(response.headers.get("content-security-policy"));
 		const tags = scriptTags(await response.text());

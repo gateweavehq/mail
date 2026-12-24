@@ -107,9 +107,13 @@ export function AgentsSettings({
 					{admin ? (
 						<>
 							{" "}
-							Give it a mailbox from the mailbox's card on the{" "}
-							<Link to="/$workspace" params={{ workspace: slug }} className="underline">
-								workspace's home
+							Give it a mailbox from the mailbox's card in{" "}
+							<Link
+								to="/$workspace/settings/mailboxes"
+								params={{ workspace: slug }}
+								className="underline"
+							>
+								Settings, Mailboxes
 							</Link>
 							.
 						</>

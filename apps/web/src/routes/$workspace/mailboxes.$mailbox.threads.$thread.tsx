@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { ChevronDown, ChevronRight, Reply, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Reply, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { Composer } from "#/components/mail/composer";
@@ -53,6 +53,13 @@ function ThreadPage() {
 	const navigate = useNavigate();
 	const heading = useRef<HTMLHeadingElement>(null);
 
+	// The loader marked the thread read, maybe after the sidebar counted it, which loads beside it.
+	// Counting again once the thread is open keeps the sidebar's number true.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per thread opened.
+	useEffect(() => {
+		void router.invalidate({ filter: (match) => match.routeId === "/$workspace" });
+	}, [thread]);
+
 	if (!page) {
 		return (
 			<Notice
@@ -99,8 +106,10 @@ function ThreadPage() {
 				<Link
 					to="/$workspace/mailboxes/$mailbox"
 					params={{ workspace: slug, mailbox }}
-					className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+					aria-label={`Back to ${page.mailbox}`}
+					className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
 				>
+					<ArrowLeft className="size-4" aria-hidden />
 					{page.mailbox}
 				</Link>
 				<h1

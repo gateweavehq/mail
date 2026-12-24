@@ -90,6 +90,8 @@ export interface ListedThread {
 	senders: Person[];
 	/** As `verifiedDomain` in a listing, for its newest message. */
 	latestVerifiedDomain: string | null;
+	/** Whether mail came in that the person looking hasn't read. Always false for an agent. */
+	unread: boolean;
 }
 
 /** Where a listing of threads goes on from. */
@@ -208,6 +210,19 @@ export const getMailboxStorage = createServerFn({ method: "GET" })
  * A page of a mailbox's threads, the newest news first, or of those a query finds. Null when the
  * caller can't see the mailbox.
  */
+/** Counted no further: the sidebar shows "99+" past it. */
+export const UNREAD_SHOWN = 99;
+
+/** The mailboxes a person may read, with how many threads hold mail new to them. */
+export const getInboxes = createServerFn({ method: "GET" })
+	.validator(z.string().min(1))
+	.handler(async ({ data: slug }) => {
+		const { readableMailboxes } = await import("#/server/mailbox/read");
+		return readableMailboxes(slug);
+	});
+
+export type Inbox = NonNullable<Awaited<ReturnType<typeof getInboxes>>>[number];
+
 export const getThreads = createServerFn({ method: "GET" })
 	.validator(
 		z.object({

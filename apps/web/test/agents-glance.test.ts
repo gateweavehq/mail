@@ -145,7 +145,7 @@ describe("the agents at a glance", () => {
 		});
 
 		// The home shows them, from the server, before any script runs.
-		const home = await world.mail.fetch(`${origin}/${space.slug}`, {
+		const home = await world.mail.fetch(`${origin}/${space.slug}/settings/mailboxes`, {
 			headers: world.owner.headers,
 		});
 		expect(home.status).toBe(200);
@@ -189,7 +189,9 @@ describe("the agents at a glance", () => {
 		}
 
 		// A member's home has no agents on it.
-		const home = await world.mail.fetch(`${origin}/${space.slug}`, { headers: member.headers });
+		const home = await world.mail.fetch(`${origin}/${space.slug}/settings/mailboxes`, {
+			headers: member.headers,
+		});
 		expect(home.status).toBe(200);
 		const html = await home.text();
 		expect(html).not.toContain('aria-label="Agents"');

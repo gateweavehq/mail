@@ -13,7 +13,7 @@ import type {
 	ThreadPage,
 	ThreadsPage,
 } from "../../lib/mailbox";
-import { MAX_QUERY_SENT } from "../../lib/mailbox";
+import { MAX_QUERY_SENT, UNREAD_SHOWN } from "../../lib/mailbox";
 import { isAddress, keptContext, MAX_RECIPIENTS, type SendStatus } from "../../lib/outbox";
 import { canReadMailbox, isAdminRole } from "../../lib/roles";
 import { type Caller, currentCaller, currentMember, type InternalKeyAccess } from "../access";
@@ -84,6 +84,46 @@ export async function openMailbox(
 		agentMaySend: box.send === true,
 		stub: mailboxStub(box.id),
 	};
+}
+
+/**
+ * The mailboxes the person signed in may read, by name, each with how many of its threads have
+ * mail they haven't read. A mailbox whose count can't be had is listed without one, so one that
+ * fails doesn't take the others with it.
+ */
+export async function readableMailboxes(slug: string) {
+	const member = await signedIn(slug);
+	if (!member) return null;
+	const { memberId, workspaceId, role } = member.membership;
+	const { mailbox, mailboxAccess } = schema;
+	const rows = await db
+		.select({
+			id: mailbox.id,
+			name: mailbox.name,
+			everyone: mailbox.everyone,
+			granted: mailboxAccess.memberId,
+		})
+		.from(mailbox)
+		.leftJoin(
+			mailboxAccess,
+			and(eq(mailboxAccess.mailboxId, mailbox.id), eq(mailboxAccess.memberId, memberId)),
+		)
+		.where(eq(mailbox.organizationId, workspaceId))
+		.orderBy(mailbox.name, mailbox.id);
+	const readable = rows.filter((row) =>
+		canReadMailbox(role, { everyone: row.everyone, granted: row.granted !== null }),
+	);
+	const counts = await Promise.allSettled(
+		readable.map((row) => mailboxStub(row.id).unreadCount(memberId, UNREAD_SHOWN + 1)),
+	);
+	return readable.map((row, at) => {
+		const counted = counts[at];
+		return {
+			id: row.id,
+			name: row.name,
+			unread: counted?.status === "fulfilled" ? counted.value : null,
+		};
+	});
 }
 
 /** What a mailbox holds of its limit, for whoever may read it; for its page, only a person. */
@@ -249,8 +289,12 @@ export async function listThreads(
 		});
 	}
 	const first = before === null && !query;
+	// Unread is a person's: an agent reads with its key and never changes what people see as new.
+	const reader = box.member.keyed ? null : box.member.membership.memberId;
 	const [rows, from, held] = await Promise.all([
-		query ? box.stub.search(query, before, PAGE_SIZE + 1) : box.stub.threads(before, PAGE_SIZE + 1),
+		query
+			? box.stub.search(query, before, PAGE_SIZE + 1, reader)
+			: box.stub.threads(before, PAGE_SIZE + 1, reader),
 		senderAddresses(box.member.membership.workspaceId, box.id),
 		first ? box.stub.awaiting(AWAITING_SHOWN) : null,
 	]);
@@ -280,6 +324,7 @@ export async function listThreads(
 			subject: threadSubject(decoded(row.subject)),
 			senders: senders(row.senders),
 			latestVerifiedDomain: row.latestVerifiedDomain,
+			unread: row.unread === true,
 		})),
 		next: rows.length > PAGE_SIZE && last ? { latestAt: last.latestAt, id: last.id } : null,
 	};
@@ -300,6 +345,10 @@ export async function openThread(
 	if (!box) return null;
 	const thread = await box.stub.thread(threadId, before, PAGE_SIZE + 1);
 	if (!thread) return null;
+	// Opening a thread reads it for the person who opened it, and for nobody else.
+	if (!box.member.keyed && before === null) {
+		await box.stub.markThreadRead(box.member.membership.memberId, threadId);
+	}
 	const shown = thread.messages.slice(0, PAGE_SIZE);
 	const [newest] = shown;
 	const oldest = shown.at(-1);
