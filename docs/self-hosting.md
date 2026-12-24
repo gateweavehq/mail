@@ -548,7 +548,9 @@ restoring D1 to a time before a deletion brings the person back.
 
 ## Gateweave Cloud
 
-Gateweave's own deployment is `https://mail.gateweave.com`, the `cloud` environment in
+Gateweave's own deployment is `https://mail.gateweave.com`. It takes new accounts by invitation,
+and its sign-in page links to the [waitlist](https://gateweave.com/waitlist) as "Ask for access".
+It is the `cloud` environment in
 `wrangler.jsonc`. It is a Worker of its own name, `gateweave-mail-cloud`, with resources of its
 own, so that everything it keeps stays in the EU: the database `gateweave-mail-eu` and the bucket
 `gateweave-mail-eu` were made with the `eu` jurisdiction, the queue `gateweave-mail-events-eu` is

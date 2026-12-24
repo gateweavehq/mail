@@ -15,7 +15,9 @@ use them, read the skill,
 | Gateweave Cloud | `https://mail.gateweave.com/mcp` | `https://mail.gateweave.com/api/v1` |
 | Your own Mail   | `https://mail.example.com/mcp`   | `https://mail.example.com/api/v1`   |
 
-For a copy you host yourself, use the address of your Worker in place of `mail.example.com`.
+Gateweave Cloud takes new accounts by invitation, so its addresses answer 401 to anyone without an
+account there; ask for one on the [waitlist](https://gateweave.com/waitlist). For a copy you host
+yourself, use the address of your Worker in place of `mail.example.com`.
 
 The one-command way needs no copied secret. An OAuth-capable MCP client uses only the MCP address:
 
