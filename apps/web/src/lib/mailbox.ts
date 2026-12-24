@@ -196,6 +196,14 @@ export const getMailbox = createServerFn({ method: "GET" })
 		return listMessages(data.workspace, data.mailbox, data.before);
 	});
 
+/** How much a mailbox holds of its limit, and whether it is turning mail away; null as for a page. */
+export const getMailboxStorage = createServerFn({ method: "GET" })
+	.validator(z.object({ workspace: Slug, mailbox: Id }))
+	.handler(async ({ data }) => {
+		const { mailboxStorage } = await import("#/server/mailbox/read");
+		return mailboxStorage(data.workspace, data.mailbox);
+	});
+
 /**
  * A page of a mailbox's threads, the newest news first, or of those a query finds. Null when the
  * caller can't see the mailbox.

@@ -285,6 +285,50 @@ afterAll(async () => {
 	await Promise.all([mail?.dispose(), off?.dispose()]);
 });
 
+describe("a mailbox's storage", () => {
+	it("is shown on its page, which says once it turns mail away for want of space", {
+		timeout: 60_000,
+	}, async () => {
+		const box = await mailboxWithAddress();
+		const page = async () => {
+			const response = await box.app.fetch(`${origin}/${box.slug}/mailboxes/${box.mailboxId}`, {
+				headers: box.person.headers,
+			});
+			expect(response.status).toBe(200);
+			return response.text();
+		};
+		const storage = async () => {
+			const response = await box.app.fetch(`${origin}/api/mail/${box.slug}/${box.mailboxId}`, {
+				headers: box.person.headers,
+			});
+			return ((await response.json()) as { storage: unknown }).storage;
+		};
+		expect(await storage()).toEqual({ used: 0, limit: MAILBOX_BYTES, refusedAt: null });
+		expect(await page()).toContain("0 B of 391 KB used");
+
+		await fill(box);
+		const before = await page();
+		expect(before).toContain("This mailbox is nearly full");
+		expect(before).not.toContain("This mailbox is full");
+
+		// The next is refused for now, which the sender hears of and the mailbox's people don't.
+		const more = [
+			"From: ada@example.org",
+			`To: ${box.address}`,
+			"Subject: One more",
+			"Date: Sun, 08 Nov 2026 10:00:00 +0000",
+			`Message-ID: <more-${++counter}@example.org>`,
+			"",
+			"Hi",
+			"",
+		];
+		const refused = await box.app.deliver("ada@example.org", box.address, more.join("\r\n"));
+		expect(refused.status).not.toBe(200);
+		expect(await storage()).toMatchObject({ refusedAt: expect.any(Number) });
+		expect(await page()).toContain("This mailbox is full");
+	});
+});
+
 describe("mail to an address here", () => {
 	it("goes straight to its mailbox, proved by the sender's domain, without Email Service", async () => {
 		const from = await mailboxWithAddress();

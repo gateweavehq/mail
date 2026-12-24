@@ -86,6 +86,14 @@ export async function openMailbox(
 	};
 }
 
+/** What a mailbox holds of its limit, for whoever may read it; for its page, only a person. */
+export async function mailboxStorage(slug: string, mailboxId: string, { people = true } = {}) {
+	const box = await openMailbox(slug, mailboxId, { people });
+	if (!box) return null;
+	const { used, limit, refusedAt } = await box.stub.storage();
+	return { used, limit, refusedAt };
+}
+
 /** The member signed in, as a caller. */
 async function signedIn(slug: string): Promise<Caller | null> {
 	const member = await currentMember(slug);
@@ -636,7 +644,8 @@ function messageCursor(url: URL): MessageCursor | null {
 /** A page of a mailbox, for `GET /api/mail/<workspace>/<mailbox>`. */
 export async function mailboxAnswer(slug: string, mailboxId: string, url: URL): Promise<Response> {
 	const page = await listMessages(slug, mailboxId, messageCursor(url));
-	return page ? answer(page) : notFoundJson();
+	if (!page) return notFoundJson();
+	return answer({ ...page, storage: await mailboxStorage(slug, mailboxId, { people: false }) });
 }
 
 /**
