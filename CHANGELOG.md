@@ -8,6 +8,25 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.9.0] - 2026-12-24
+
+**Before you update a copy that Workers Builds deploys:** this release builds with Bun. If the build command under the Worker's Settings › Build starts with `pnpm`, change it to `npm run build` and the deploy command to `npm run deploy` first. Both also work with the release you run now. Otherwise the build stops and your copy keeps its old version. See [Updating](https://github.com/gateweavehq/mail/blob/main/docs/self-hosting.md#updating).
+
+Mail can now import an archive exported from Cloudflare's Agentic Inbox on a page under Settings. It is also installed and run with Bun 1.5 instead of pnpm.
+
+### Added
+
+- **Import mail from Agentic Inbox.** Owners and admins find "Import mail" under Settings. They choose an exported archive and its private key, pick a mailbox for each old address and see how much each one brings before anything is written. The archive is opened in the browser, and the key is not sent to the server. An import brings at most 8 MiB, 500 messages, 500 folders and 1,000 files to a mailbox. Prove the domain and make the mailboxes first. If an import stops, running it again leaves alone what is already there. Making the archive still takes the command line: see [the guide](https://github.com/gateweavehq/mail/blob/main/docs/agentic-inbox-export.md). [#163](https://github.com/gateweavehq/mail/pull/163)
+
+### Changed
+
+- **Built with Bun.** `bun install` and `bun run deploy` take the place of `pnpm install` and `pnpm run deploy`, and `bun run wrangler` that of `pnpm wrangler`. Node.js stays: Wrangler, the build and the tests run on it. A new version of a package still has to be 14 days old before an install takes it. [#155](https://github.com/gateweavehq/mail/pull/155)
+- **Dependencies:** Wrangler 4.173.0 and Miniflare 5.20261208.0, which build, deploy and test Mail. [#159](https://github.com/gateweavehq/mail/pull/159)
+
+### Upgrade
+
+Install [Bun](https://bun.com/docs/installation) 1.5 if you deploy from the command line, then run `bun install` and `bun run deploy`. The first `bun install` replaces what pnpm put in `node_modules`. There is no migration, and no new variable, secret or binding, so you can go back to 0.8.1 without losing anything.
+
 ## [0.8.1] - 2026-12-24
 
 A security fix: password reset links are stored so that someone who can read the database, a backup or an export can no longer use one. Reset links that are open when you upgrade stop working, and the person asks for a new one.
