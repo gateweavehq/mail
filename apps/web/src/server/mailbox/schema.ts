@@ -411,6 +411,14 @@ export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 		read_upto INTEGER NOT NULL,
 		PRIMARY KEY (member, thread_id)
 	) STRICT;`),
+	// Delete puts a message in the Trash rather than ending it. `trashed_from_import` marks what came
+	// in already trashed with an import: nobody agreed to lose that after 30 days, so only an owner
+	// empties it. Additive, so an older version reads the table as before.
+	(sql) =>
+		sql.exec(`ALTER TABLE message ADD COLUMN trashed_at INTEGER;
+	ALTER TABLE message ADD COLUMN trashed_by TEXT;
+	ALTER TABLE message ADD COLUMN trashed_from_import INTEGER NOT NULL DEFAULT 0;
+	CREATE INDEX message_trashed ON message (trashed_at) WHERE trashed_at IS NOT NULL;`),
 ];
 
 /** What migrating needs of a Durable Object's storage. */

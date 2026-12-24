@@ -210,6 +210,38 @@ export const getMailboxStorage = createServerFn({ method: "GET" })
  * A page of a mailbox's threads, the newest news first, or of those a query finds. Null when the
  * caller can't see the mailbox.
  */
+/** What a mailbox's Trash holds, for a person who may read the mailbox. */
+export const getTrash = createServerFn({ method: "GET" })
+	.validator(z.object({ workspace: z.string().min(1), mailbox: z.string().min(1) }))
+	.handler(async ({ data }) => {
+		const { trashPage } = await import("#/server/mailbox/read");
+		return trashPage(data.workspace, data.mailbox);
+	});
+
+export type TrashPage = NonNullable<Awaited<ReturnType<typeof getTrash>>>;
+
+/** Restores a message from the Trash, deletes one for good, or empties it. */
+export async function changeTrash(
+	workspace: string,
+	mailbox: string,
+	change: { action: "restore" | "delete-forever"; id: string } | { action: "empty" },
+): Promise<{ ok: true; more?: boolean } | { ok: false; error: string }> {
+	try {
+		const response = await fetch(
+			`/api/mail/${encodeURIComponent(workspace)}/${encodeURIComponent(mailbox)}/trash`,
+			{
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(change),
+			},
+		);
+		if (response.status === 404) return { ok: false, error: "That message isn't in the Trash." };
+		return (await response.json()) as { ok: true; more?: boolean } | { ok: false; error: string };
+	} catch {
+		return { ok: false, error: "That didn't reach the server. Try again." };
+	}
+}
+
 /** Counted no further: the sidebar shows "99+" past it. */
 export const UNREAD_SHOWN = 99;
 
@@ -290,7 +322,9 @@ export async function deleteMessage(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
 	try {
 		const response = await fetch(messageUrl(workspace, mailbox, message), { method: "DELETE" });
-		if (response.status === 404) return { ok: false, error: "That message is gone already." };
+		if (response.status === 404) {
+			return { ok: false, error: "That message is gone already, or in the Trash." };
+		}
 		return (await response.json()) as { ok: true } | { ok: false; error: string };
 	} catch {
 		return { ok: false, error: "That didn't reach the server. Try again." };
