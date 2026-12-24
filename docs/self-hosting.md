@@ -100,8 +100,11 @@ pnpm run deploy
 ```
 
 `pnpm wrangler` runs the Wrangler version Mail pins, from the repository root. The Worker, its
-database and its bucket are named `gateweave-mail`. To use other names, change `name`,
-`database_name` and `bucket_name` in `wrangler.jsonc` before the first deploy.
+database and its bucket are named `gateweave-mail`, and its queue `gateweave-mail-events`. To use other
+names, change `name`, `database_name`, `bucket_name` and the queue's name under `queues.consumers`
+in `wrangler.jsonc` before the first deploy. A second deployment on the
+same account needs all four: a queue's name is unique in the account, and two deployments on one queue
+would take each other's delivery events.
 
 The first deploy does three things:
 
@@ -317,7 +320,10 @@ address that bounced or complained before. An agent also has a day's count of it
 owner or admin sets on the Agents page, and mail it writes that waits for approval counts against
 the workspace's day only once it is approved.
 
-An agent is made to send on its own, up to 20 messages a day. On its page an owner or admin can
+How an agent starts depends on how it was connected. One made on the Agents page, which signs in
+with a key, sends on its own, up to 20 messages a day. One connected through the browser (MCP
+sign-in) waits for approval by default: the page that connects it has "Require approval" ticked,
+and the person connecting it can untick it there. Either way, on its page an owner or admin can
 have its mail wait for a person instead: all of it, or what goes to anyone a list doesn't name.
 Mail whose every recipient is an address of the agent's own workspace never waits. After upgrading,
 an agent set to send on its own (`never`) is refused if any To or Cc is outside the workspace,
@@ -437,21 +443,26 @@ in later, as one from another Resend account, gets the webhook made in its accou
 Resend takes mail for every address on the domain, so mail to an address that doesn't exist in
 Mail is left out rather than refused, and stays in Resend.
 
-As you hold the database, you can do it for them, from the repository root. Find their `id` in this
-list. Don't paste an address someone sent you into a command, as it could run as part of it:
+#### A forgotten password on a server without email
+
+Without email nobody can reset a forgotten password for themselves. As you hold the database, you
+can do it for them, from the repository root. Find their `id` in this list. Don't paste an address someone sent you into a command, as it could run as part of it:
 
 ```sh
 pnpm wrangler d1 execute DB --remote --command "SELECT id, email FROM user ORDER BY email"
 ```
 
 Then make a link for that `id`. It works once, for an hour, and using it signs them out everywhere.
-Whoever opens it can choose the password, so send it only to them:
+Whoever opens it can choose the password, so send it only to them. The database keeps only the
+link's SHA-256, so the token itself is never stored:
 
 ```sh
 PERSON=the-id-from-that-list
 TOKEN=$(openssl rand -hex 32)
+HASH=$(printf %s "reset-password:$TOKEN" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
+ROW_ID=$(openssl rand -hex 16)
 pnpm wrangler d1 execute DB --remote --command \
-  "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$TOKEN', 'reset-password:$TOKEN', '$PERSON', (unixepoch() + 3600) * 1000)"
+  "INSERT INTO verification (id, identifier, value, expires_at) VALUES ('$ROW_ID', '$HASH', '$PERSON', (unixepoch() + 3600) * 1000)"
 echo "https://your-server/reset-password#$TOKEN"
 ```
 

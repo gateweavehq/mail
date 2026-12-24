@@ -80,6 +80,15 @@ export function createAuth(config: AuthConfig) {
 		baseURL: config.baseURL,
 		database: drizzleAdapter(config.db, { provider: "sqlite", schema }),
 		telemetry: { enabled: false },
+		// A reset link signs whoever holds it in, so the database keeps only its SHA-256: someone who
+		// can read the verification table, or a backup of it, cannot use a link waiting there. The
+		// other identifiers stay plain, as the codes they name are checked against their value.
+		verification: {
+			storeIdentifier: {
+				default: "plain",
+				overrides: { "reset-password:": "hashed" },
+			},
+		},
 		// Where a sign-in through GitHub or the provider comes back to when it is refused and did
 		// not say where itself, as a request the sign-in page did not make would not. Otherwise
 		// that is Better Auth's own error page, which shows the words in the link it was given.
