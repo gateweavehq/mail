@@ -176,6 +176,13 @@ export interface OpenedMessage {
 		subject: string;
 		from: string | null;
 	};
+	/**
+	 * Who a person's reply to all goes to: those the reply goes to and everyone else the message was
+	 * to or copied to, each once, without the mailbox's own addresses. `left` is how many more
+	 * there were than one message may go to. Null when there is nobody but those the reply goes to,
+	 * and always for an agent's key, whose reply already keeps those the message was copied to.
+	 */
+	replyAll: { to: string[]; cc: string[]; left: number } | null;
 }
 
 /** The most of a query that is sent. Search itself looks at less. */

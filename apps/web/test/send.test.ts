@@ -63,6 +63,7 @@ interface ThreadPage {
 		id: string;
 		text: string;
 		reply: { to: string[]; cc: string[]; subject: string; from: string | null };
+		replyAll: { to: string[]; cc: string[]; left: number } | null;
 	};
 }
 
@@ -166,10 +167,17 @@ async function thread(box: Box, threadId: string): Promise<ThreadPage> {
 }
 
 /** Mail that arrives at the mailbox, as Email Routing hands it to the Worker. */
-async function arrive(box: Box, lines: string[], body = "Hello.", to = box.address) {
+async function arrive(
+	box: Box,
+	lines: string[],
+	body = "Hello.",
+	to = box.address,
+	/** Everyone its To names, when that is more than the mailbox. */
+	named = to,
+) {
 	const raw = [
 		"From: Ada Lovelace <ada@example.org>",
-		`To: ${to}`,
+		`To: ${named}`,
 		"Date: Sun, 08 Nov 2026 09:00:00 +0000",
 		...lines,
 		"",
@@ -386,72 +394,106 @@ describe("a reply", () => {
 		});
 	});
 
-	it("keeps those the message was copied to, for a person as for an agent", async () => {
+	it("goes to the writer alone, and to all with everyone on the message", async () => {
 		const box = await mailboxWithAddress();
+		await directory(box.slug, owner.headers, {
+			action: "add-address",
+			domainId: box.domainId,
+			mailboxId: box.mailboxId,
+			localPart: "second",
+			expiresInDays: null,
+		});
+		const second = `second@${box.domain}`;
 		const answered = `lunch.${box.slug}@example.org`;
 		const bo = `bo.${box.slug}@example.net`;
 		const carol = `carol.${box.slug}@example.com`;
-		// The colleague twice, the mailbox itself in capitals and the one answered anyway: only the
-		// colleagues stay.
-		const copied = await arrive(box, [
-			"Subject: Lunch",
-			"Message-ID: <lunch@example.org>",
-			`Reply-To: ${answered}`,
-			`Cc: Bo <${bo}>, ${bo.toUpperCase()}, ${box.address.toUpperCase()}, ${answered}, ${carol}`,
-		]);
+		const dan = `dan.${box.slug}@example.com`;
+		// Dan is in To beside the mailbox. The colleague twice, the mailbox's own two addresses, one
+		// in capitals, and the ones there anyway: each other person stays once, where they were.
+		const copied = await arrive(
+			box,
+			[
+				"Subject: Lunch",
+				"Message-ID: <lunch@example.org>",
+				`Reply-To: ${answered}`,
+				`Cc: Bo <${bo}>, ${bo.toUpperCase()}, ${box.address.toUpperCase()}, ${second}, ${answered}, ${dan}, ${carol}`,
+			],
+			"Hello.",
+			box.address,
+			`${box.address}, Dan <${dan}>, not an address`,
+		);
 		const opened = await thread(box, copied.threadId);
 		expect(opened.latest.reply).toEqual({
 			to: [answered],
-			cc: [bo, carol],
+			cc: [],
 			subject: "Re: Lunch",
 			from: box.address,
 		});
+		expect(opened.latest.replyAll).toEqual({ to: [answered, dan], cc: [bo, carol], left: 0 });
 
 		const sent = await send(box, {
-			to: opened.latest.reply.to,
-			cc: opened.latest.reply.cc,
+			to: opened.latest.replyAll?.to ?? [],
+			cc: opened.latest.replyAll?.cc,
 			subject: opened.latest.reply.subject,
 			text: "Yes, at one.",
 			replyTo: copied.id,
 		});
 		expect(sent).toMatchObject({ ok: true, state: "sent" });
-		expect(await sentTo(carol)).toMatchObject([{ to: [answered], cc: [bo, carol] }]);
+		expect(await sentTo(carol)).toMatchObject([{ to: [answered, dan], cc: [bo, carol] }]);
 
-		// A reply takes no more people than one message may go to.
-		const many = Array.from({ length: 25 }, (_, i) => `guest${i}.${box.slug}@example.net`);
-		const crowded = await arrive(box, [
-			"Subject: Party",
-			"Message-ID: <party@example.org>",
-			`Reply-To: ${answered}`,
-			`Cc: ${many.join(", ")}`,
-		]);
-		const reply = (await thread(box, crowded.threadId)).latest.reply;
-		expect(reply.cc).toEqual(many.slice(0, 19));
+		// Another word to those the mailbox wrote to: to all adds the copied ones.
+		const after = await thread(box, copied.threadId);
+		expect(after.latest.id).toBe(sent.id);
+		expect(after.latest.reply).toMatchObject({ to: [answered, dan], cc: [] });
+		expect(after.latest.replyAll).toEqual({ to: [answered, dan], cc: [bo, carol], left: 0 });
 	});
 
-	it("leaves out a copied address the workspace's mail won't go to, so the reply still goes", async () => {
+	it("offers no reply to all when nobody else is on the message", async () => {
 		const box = await mailboxWithAddress();
-		const answered = `bounce.${box.slug}@example.org`;
-		const gone = `gone.${box.slug}@example.net`;
-		const kept = `kept.${box.slug}@example.net`;
+		const copied = await arrive(box, [
+			"Subject: Alone",
+			"Message-ID: <alone@example.org>",
+			`Cc: ada@example.org, ${box.address}`,
+		]);
+		expect((await thread(box, copied.threadId)).latest.replyAll).toBeNull();
+	});
+
+	it("takes no more people to all than one message may go to, and says how many it left out", async () => {
+		const box = await mailboxWithAddress();
+		const answered = `party.${box.slug}@example.org`;
+		const guest = (i: number) => `guest${i}.${box.slug}@example.net`;
+		// More than D1 takes values in one statement, so a message to that many must still open.
+		const many = Array.from({ length: 120 }, (_, i) => guest(i));
 		await mail.db
 			.prepare(
 				"INSERT INTO mail_suppression (id, organization_id, address, reason, provider, first_at, last_at) VALUES (?, ?, ?, 'bounced', 'cloudflare', ?, ?)",
 			)
-			.bind(crypto.randomUUID(), box.workspaceId, gone, Date.now(), Date.now())
+			.bind(crypto.randomUUID(), box.workspaceId, guest(1), Date.now(), Date.now())
 			.run();
-		const copied = await arrive(box, [
-			"Subject: Minutes",
-			"Message-ID: <minutes@example.org>",
-			`Reply-To: ${answered}`,
-			`Cc: ${gone.toUpperCase()}, ${kept}`,
-		]);
-		const reply = (await thread(box, copied.threadId)).latest.reply;
-		expect(reply.cc).toEqual([kept]);
+		const crowded = await arrive(
+			box,
+			[
+				"Subject: Party",
+				"Message-ID: <party@example.org>",
+				`Reply-To: ${answered}`,
+				`Cc: ${many.slice(2).join(", ")}`,
+			],
+			"Hello.",
+			box.address,
+			[box.address, ...many.slice(0, 2)].join(", "),
+		);
+		// Not the address the workspace's mail won't go to, for which the whole reply would be refused.
+		const all = (await thread(box, crowded.threadId)).latest.replyAll;
+		expect(all).toEqual({ to: [answered, guest(0)], cc: many.slice(2, 20), left: 100 });
 
-		const sent = await send(box, { ...reply, text: "Thanks.", replyTo: copied.id });
+		const sent = await send(box, {
+			to: all?.to ?? [],
+			cc: all?.cc,
+			subject: "Re: Party",
+			text: "We'll be there.",
+			replyTo: crowded.id,
+		});
 		expect(sent).toMatchObject({ ok: true, state: "sent" });
-		expect(await sentTo(kept)).toMatchObject([{ to: [answered], cc: [kept] }]);
 	});
 
 	it("names each Reply-To address once, as first written", async () => {

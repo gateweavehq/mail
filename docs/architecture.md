@@ -708,6 +708,11 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     Email Sending. It goes to at most 20 people, To and Cc together, with a
     subject that has no line break. A workspace sends at most 200 messages a day (`SEND_PER_DAY`),
     counted by the rate-limit object, besides Email Service's own limits.
+    - **Reply and Reply to all** (`read.ts`). A person's reply goes to the message's Reply-To, or
+      else its From. Reply to all adds everyone else in its To and Cc, each once and where they were,
+      without any address of the mailbox, also one that has ended, or any the workspace's mail won't
+      go to. It takes the first 20 people and says how many it left out. It is offered only when
+      there is somebody else. An agent has the one `reply`, which keeps the permitted Cc addresses.
     - **Its copy is in the mailbox before it goes.** The object takes the message as Mail wrote it,
       as an RFC 5322 copy for R2 named pending first as arriving mail is, with an `outgoing` row,
       in one transaction, and only then calls the binding. So the copy is in its thread at once,
