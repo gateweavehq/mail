@@ -1,4 +1,4 @@
-import { addedFilesRefusal, MAX_INLINE_IMAGES, PICTURE_TYPES } from "./outbox";
+import { MAX_INLINE_IMAGES, PICTURE_TYPES } from "./outbox";
 
 /** A picture in a message's text: the file it goes as, and what shows it while it is written. */
 export interface Picture {
@@ -39,28 +39,44 @@ export function pictureName(name: string, taken: string[]): string {
 }
 
 /**
- * Pictures ready for the text, or why one can't go there. One with a side longer than
- * `MAX_PICTURE_SIDE` is made smaller, except a GIF, which may move.
+ * Whether a file holds a picture that moves, which drawing would stop. A GIF counts as one. A PNG
+ * says so in a chunk before its first picture data, and a WebP in a flag of its header.
  */
-export async function readPictures(
-	files: File[],
-	has: { name: string; size: number }[],
-): Promise<Picture[] | string> {
-	const taken = has.map((file) => file.name);
+export function moves(bytes: Uint8Array, type: string): boolean {
+	const name = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4));
+	if (type === "image/webp") return name(12) === "VP8X" && ((bytes[20] ?? 0) & 2) !== 0;
+	if (type !== "image/png") return type === "image/gif";
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	for (let at = 8; at + 8 <= bytes.length; at += 12 + view.getUint32(at)) {
+		if (name(at + 4) === "acTL") return true;
+		if (name(at + 4) === "IDAT") return false;
+	}
+	return false;
+}
+
+/**
+ * Pictures ready for the text, or why one can't go there. Each is drawn anew: that leaves out what
+ * the camera wrote beside the picture, such as the place it was taken, and makes one with a side
+ * longer than `MAX_PICTURE_SIDE` smaller. One that moves goes as it is. None gets a name in `used`.
+ */
+export async function readPictures(files: File[], used: string[]): Promise<Picture[] | string> {
+	const taken = [...used];
 	const made: Picture[] = [];
 	for (const file of files) {
 		if (!PICTURE_TYPES.includes(file.type)) {
 			return `Only a PNG, JPEG, GIF or WebP picture goes in the text. Attach ${file.name} instead.`;
 		}
-		const name = pictureName(file.name, taken);
-		taken.push(name);
 		try {
 			const bitmap = await createImageBitmap(file);
 			const size = pictureSize(bitmap.width, bitmap.height);
-			const smaller = size.width < bitmap.width || size.height < bitmap.height;
-			const body = smaller && file.type !== "image/gif" ? await drawn(bitmap, size, file) : file;
+			const still = !moves(new Uint8Array(await file.arrayBuffer()), file.type);
+			const body = still ? await drawn(bitmap, size, file.type) : file;
 			bitmap.close();
-			const ready = new File([body], name, { type: file.type });
+			// Safari can't write WebP and gives a PNG instead, which is then named as one.
+			const own = body.type === file.type ? file.name : `${file.name.replace(/\.\w+$/, "")}.png`;
+			const name = pictureName(own, taken);
+			taken.push(name);
+			const ready = new File([body], name, { type: body.type });
 			made.push({
 				file: ready,
 				src: await dataUrl(ready),
@@ -70,26 +86,26 @@ export async function readPictures(
 			return `${file.name} couldn't be read as a picture.`;
 		}
 	}
-	return (
-		addedFilesRefusal(
-			has,
-			made.map(({ file }) => file),
-		) ?? made
-	);
+	return made;
 }
 
-/** The picture drawn in this size, or its own file where the browser can't write its type. */
+/** The picture alone, drawn in this size, as this type or else as a PNG. */
 async function drawn(
 	bitmap: ImageBitmap,
 	size: { width: number; height: number },
-	file: File,
+	type: string,
 ): Promise<Blob> {
 	const canvas = document.createElement("canvas");
 	canvas.width = size.width;
 	canvas.height = size.height;
-	canvas.getContext("2d")?.drawImage(bitmap, 0, 0, size.width, size.height);
-	const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, file.type, 0.85));
-	return blob?.type === file.type ? blob : file;
+	const context = canvas.getContext("2d");
+	const blob = await new Promise<Blob | null>((resolve) => {
+		context?.drawImage(bitmap, 0, 0, size.width, size.height);
+		canvas.toBlob(resolve, type, 0.85);
+	});
+	// Never the file itself in its place: it may say where it was taken.
+	if (!context || !blob) throw new Error("The browser can't draw this picture");
+	return blob;
 }
 
 /**

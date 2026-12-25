@@ -107,8 +107,9 @@ export function Composer({
 	const [cc, setCc] = useState(draft.cc.join(", "));
 	const [subject, setSubject] = useState(draft.subject);
 	const [text, setText] = useState(draft.text);
-	const [files, setFiles] = useState<File[]>(draft.files ?? []);
-	// The files among them that were put into the text, which show there while it names them.
+	const [added, setAdded] = useState<File[]>(draft.files ?? []);
+	// The files among them that were put into the text. Each goes only while the text names it, and
+	// is kept all the same, so that undoing brings it back.
 	const [pictures, setPictures] = useState<Picture[]>([]);
 	// While pictures are read, so that the message doesn't go without them.
 	const [reading, setReading] = useState(false);
@@ -142,6 +143,16 @@ export function Composer({
 			pictures.map((picture) => [picture.file.name, { src: src(picture), width: picture.width }]),
 		);
 
+	const inText = new Set(
+		formatted(
+			text,
+			picturesBy(() => ""),
+		).shown,
+	);
+	const isPicture = (file: File) => pictures.some((picture) => picture.file === file);
+	/** The files the message goes with. */
+	const files = added.filter((file) => !isPicture(file) || inText.has(file.name));
+
 	/** What the HTML names a picture's file by: the draft's id keeps it apart from other mail's. */
 	const idOf = (picture: Picture) => `picture${pictures.indexOf(picture) + 1}.${draftId}@mail`;
 
@@ -158,9 +169,10 @@ export function Composer({
 			text,
 			picturesBy((picture) => `cid:${idOf(picture)}`),
 		);
-		const shown = new Set(made.shown);
 		const problem =
 			problemWith(message) ??
+			// Undoing can bring a picture back beside files added since.
+			addedFilesRefusal([], files) ??
 			shownPicturesRefusal(
 				made.shown,
 				(name) => pictures.find((picture) => picture.file.name === name)?.src ?? "",
@@ -174,7 +186,7 @@ export function Composer({
 		let result: Awaited<ReturnType<typeof changeOutbox<Sent>>>;
 		try {
 			const attachments = await readFiles(files, (file) => {
-				const picture = pictures.find((one) => one.file === file && shown.has(file.name));
+				const picture = pictures.find((one) => one.file === file);
 				return picture ? idOf(picture) : null;
 			});
 			if (typeof attachments === "string") {
@@ -263,26 +275,36 @@ export function Composer({
 	}
 
 	/** Adds files, unless one can't go; then none of them are added, and it says why. */
-	function addFiles(added: File[]) {
-		if (locked || pending || reading || added.length === 0) return;
-		const refusal = addedFilesRefusal(files, added);
+	function addFiles(more: File[]) {
+		if (locked || pending || reading || more.length === 0) return;
+		const refusal = addedFilesRefusal(files, more);
 		setError(refusal);
-		if (!refusal) setFiles([...files, ...added]);
+		if (!refusal) setAdded([...added, ...more]);
 	}
 
 	/** Puts pictures into the text at the caret, unless one can't go; then none, and it says why. */
-	async function addPictures(added: File[]) {
-		if (locked || pending || reading || added.length === 0) return;
+	async function addPictures(more: File[]) {
+		if (locked || pending || reading || more.length === 0) return;
 		setReading(true);
 		setError(null);
 		try {
-			const made = await readPictures(added, files);
-			if (typeof made === "string") {
-				setError(made);
+			const made = await readPictures(
+				more,
+				added.map((file) => file.name),
+			);
+			const refusal =
+				typeof made === "string"
+					? made
+					: addedFilesRefusal(
+							files,
+							made.map((picture) => picture.file),
+						);
+			if (typeof made === "string" || refusal) {
+				setError(refusal);
 				return;
 			}
 			const names = made.map((picture) => picture.file.name);
-			setFiles([...files, ...made.map((picture) => picture.file)]);
+			setAdded([...added, ...made.map((picture) => picture.file)]);
 			setPictures([...pictures, ...made]);
 			edit((value, _start, end) => insertPictures(value, end, names));
 		} finally {
@@ -311,10 +333,9 @@ export function Composer({
 		else addFiles(all);
 	}
 
-	function removeFile(at: number) {
-		const file = files[at];
-		setFiles(files.filter((_, index) => index !== at));
-		if (file && pictures.some((picture) => picture.file === file)) {
+	function removeFile(file: File) {
+		setAdded(added.filter((one) => one !== file));
+		if (isPicture(file)) {
 			setPictures(pictures.filter((picture) => picture.file !== file));
 			setText(withoutPicture(text, file.name));
 		}
@@ -343,14 +364,6 @@ export function Composer({
 		inputMode: "email",
 	} as const;
 	const fixed = locked || pending || reading;
-	const inText = new Set(
-		formatted(
-			text,
-			picturesBy(() => ""),
-		).shown,
-	);
-	const showsInText = (file: File) =>
-		inText.has(file.name) && pictures.some((picture) => picture.file === file);
 	const bytes = files.reduce((sum, file) => sum + file.size, 0);
 
 	return (
@@ -508,11 +521,11 @@ export function Composer({
 						{files.map((file, index) => (
 							<li
 								// A file has no id of its own, and two may share a name.
-								// biome-ignore lint/suspicious/noArrayIndexKey: the list only grows at its end or loses one by its place.
+								// biome-ignore lint/suspicious/noArrayIndexKey: a file's row holds nothing of its own to mix up.
 								key={index}
 								className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border py-1 pr-1 pl-2 text-sm"
 							>
-								{showsInText(file) ? (
+								{isPicture(file) ? (
 									<ImagePlus className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
 								) : (
 									<Paperclip className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -522,7 +535,7 @@ export function Composer({
 								</span>
 								<span className="shrink-0 text-xs text-muted-foreground">
 									{formatSize(file.size)}
-									{showsInText(file) && ", in the text"}
+									{isPicture(file) && ", in the text"}
 								</span>
 								<Button
 									type="button"
@@ -531,7 +544,7 @@ export function Composer({
 									className="size-6"
 									aria-label={`Remove ${file.name}`}
 									disabled={fixed}
-									onClick={() => removeFile(index)}
+									onClick={() => removeFile(file)}
 								>
 									<X aria-hidden />
 								</Button>

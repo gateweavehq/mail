@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { INLINE_TYPES, MAX_INLINE_IMAGES as SHOWN_BY_SERVER } from "#/server/mailbox/html";
 import { formatted, htmlOfText, insertPictures, withoutPicture } from "./formatting";
 import { MAX_INLINE_IMAGES, PICTURE_TYPES } from "./outbox";
-import { pictureName, pictureSize, shownPicturesRefusal } from "./pictures";
+import { moves, pictureName, pictureSize, shownPicturesRefusal } from "./pictures";
 
 const pictures = new Map([
 	["cat.png", { src: "cid:cat", width: 600 }],
@@ -70,6 +70,29 @@ describe("a picture's file", () => {
 		expect(pictureSize(800, 600)).toEqual({ width: 800, height: 600 });
 		expect(pictureSize(4000, 3000)).toEqual({ width: 1600, height: 1200 });
 		expect(pictureSize(1, 9000)).toEqual({ width: 1, height: 1600 });
+	});
+
+	it("is known to move by what its bytes say, so that drawing doesn't stop it", () => {
+		const text = (value: string) => [...value].map((letter) => letter.charCodeAt(0));
+		const chunk = (name: string, size: number) => [
+			...[0, 0, 0, size],
+			...text(name),
+			...new Array(size + 4).fill(0),
+		];
+		const png = (...chunks: number[][]) =>
+			new Uint8Array([...new Array(8).fill(0), ...chunks.flat()]);
+		const header = chunk("IHDR", 13);
+		expect(moves(png(header, chunk("acTL", 8), chunk("IDAT", 2)), "image/png")).toBe(true);
+		expect(moves(png(header, chunk("IDAT", 2), chunk("acTL", 8)), "image/png")).toBe(false);
+		expect(moves(png(header).subarray(0, 20), "image/png")).toBe(false);
+
+		const webp = (name: string, flags: number) =>
+			new Uint8Array([...text(`RIFF....WEBP${name}....`), flags, 0, 0, 0]);
+		expect(moves(webp("VP8X", 0b10), "image/webp")).toBe(true);
+		expect(moves(webp("VP8X", 0b1000), "image/webp")).toBe(false);
+		expect(moves(webp("VP8 ", 0b10), "image/webp")).toBe(false);
+		expect(moves(new Uint8Array(), "image/gif")).toBe(true);
+		expect(moves(new Uint8Array(), "image/jpeg")).toBe(false);
 	});
 
 	it("is refused when the copy in the mailbox couldn't show them all, each use counted", () => {
