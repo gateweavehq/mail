@@ -161,7 +161,6 @@ workspace and copies its key, which is shown once. Then:
 None of this exists yet; it is the direction, and it may change.
 
 - Agents that act on mail as well as read and send it, such as filing or labelling it.
-- Images in the composer's HTML, and replying to all.
 - Aliases that point at a mailbox.
 - Transactional sending in Resend's shape, through Cloudflare Email Service.
 
