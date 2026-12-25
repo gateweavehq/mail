@@ -3,6 +3,9 @@
  * that Markdown grew from: **bold**, *italic* (or _italic_), [links](https://…), lists and > quotes.
  * The text goes as it was written, and when it uses any of these, HTML made from it goes beside it.
  *
+ * A picture the person put in the text is there as ![its name]. Only the names the composer gives
+ * are read so, and an address never is, as it would load from there once the mail is read.
+ *
  * Nothing else is read, and nothing is taken away: a line that only looks like a heading, a rule,
  * code, a table or HTML, a backslash, an entity, a mark that pairs with nothing, all stay as they
  * were typed. The marks are few, so they are read here rather than by a Markdown parser with most
@@ -153,8 +156,16 @@ function honest(seen: string, target: string): boolean {
 	});
 }
 
+/** The pictures a text may show, by the name in their mark: where each is, and how wide it shows. */
+export type Pictures = ReadonlyMap<string, { src: string; width: number }>;
+const NO_PICTURES: Pictures = new Map();
+
 type Run = { char: "*" | "_"; size: number; at: number; open: boolean; close: boolean };
-type Piece = { text: string } | { link: string; words: string } | { run: Run };
+type Piece =
+	| { text: string }
+	| { picture: string }
+	| { link: string; words: string }
+	| { run: Run };
 
 const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
 /** What `_` may follow to start emphasis, and come before to end it: a space, or these. */
@@ -177,7 +188,10 @@ function nextOf(line: string, found: (character: string) => boolean): Int32Array
  * of the same size, the nearest first, `*` inside a word too and `_` only at a word's edge, and a
  * mark between a pair that pairs with nothing inside it stays as it was typed.
  */
-function piecesOf(line: string): { pieces: Piece[]; partner: Map<number, number> } {
+function piecesOf(
+	line: string,
+	pictures = NO_PICTURES,
+): { pieces: Piece[]; partner: Map<number, number> } {
 	const pieces: Piece[] = [];
 	const bracket = nextOf(line, (character) => character === "[" || character === "]");
 	const closing = nextOf(line, (character) => character === ")");
@@ -190,6 +204,16 @@ function piecesOf(line: string): { pieces: Piece[]; partner: Map<number, number>
 	let at = 0;
 	while (at < line.length) {
 		const character = line[at] ?? "";
+		if (character === "!" && line[at + 1] === "[" && pictures.size > 0) {
+			const end = bracket[at + 2] ?? -1;
+			const name = end === -1 || line[end] !== "]" ? "" : line.slice(at + 2, end);
+			if (pictures.has(name)) {
+				flush();
+				pieces.push({ picture: name });
+				at = end + 1;
+				continue;
+			}
+		}
 		if (character === "[") {
 			const end = bracket[at + 1] ?? -1;
 			const close =
@@ -284,14 +308,23 @@ function piecesOf(line: string): { pieces: Piece[]; partner: Map<number, number>
 const OPEN = ["", "<em>", "<strong>", "<strong><em>"];
 const CLOSE = ["", "</em>", "</strong>", "</em></strong>"];
 
-/** A line of the person's own as HTML, and whether it uses any marks. */
-function inline(line: string): { html: string; formatting: boolean } {
-	const { pieces, partner } = piecesOf(line);
+/** Text read: its HTML, whether it uses any marks, and the pictures it shows, at every use. */
+type Read = { html: string; formatting: boolean; shown: string[] };
+
+/** A line of the person's own as HTML. */
+function inline(line: string, pictures: Pictures): Read {
+	const { pieces, partner } = piecesOf(line, pictures);
 	let html = "";
 	let formatting = false;
+	const shown: string[] = [];
 	pieces.forEach((piece, index) => {
 		if ("text" in piece) {
 			html += index === 0 ? lineHtml(piece.text) : textHtml(piece.text);
+		} else if ("picture" in piece) {
+			const { src, width } = pictures.get(piece.picture) ?? { src: "", width: 0 };
+			html += `<img src="${escapeHtml(src)}" alt="${escapeHtml(piece.picture)}" width="${width}">`;
+			shown.push(piece.picture);
+			formatting = true;
 		} else if ("link" in piece) {
 			html += `<a href="${escapeHtml(piece.link)}">${textHtml(piece.words)}</a>`;
 			formatting = true;
@@ -305,7 +338,7 @@ function inline(line: string): { html: string; formatting: boolean } {
 			}
 		}
 	});
-	return { html, formatting };
+	return { html, formatting, shown };
 }
 
 /** The runs of a line that pair, as offsets in it: where each pair opens and closes, and its size. */
@@ -377,25 +410,27 @@ type List = { numbered: boolean; next: number; delimiter: string; items: string[
  * its items do, a numbered one only with the next number, so that "9. November" or a "15." after
  * a list stays as typed. A line that doesn't start with a space ends the list above it.
  */
-function own(lines: string[]): { html: string; formatting: boolean } {
+function own(lines: string[], pictures: Pictures): Read {
 	let html = "";
 	let formatting = false;
+	const shown: string[] = [];
 	let paragraph: string[] = [];
 	let list: List | null = null;
 	let blank = false;
-	const shown = (line: string) => {
-		const one = inline(line);
+	const read = (line: string) => {
+		const one = inline(line, pictures);
 		formatting ||= one.formatting;
+		shown.push(...one.shown);
 		return one.html;
 	};
 	const endParagraph = () => {
-		if (paragraph.length > 0) html += `<p>${paragraph.map(shown).join("<br>")}</p>\n`;
+		if (paragraph.length > 0) html += `<p>${paragraph.map(read).join("<br>")}</p>\n`;
 		paragraph = [];
 	};
 	const endList = () => {
 		if (!list) return;
 		const tag = list.numbered ? "ol" : "ul";
-		const items = list.items.map((item) => `<li>${item.map(shown).join("<br>")}</li>\n`);
+		const items = list.items.map((item) => `<li>${item.map(read).join("<br>")}</li>\n`);
 		html += `<${tag}>\n${items.join("")}</${tag}>\n`;
 		formatting = true;
 		list = null;
@@ -444,25 +479,27 @@ function own(lines: string[]): { html: string; formatting: boolean } {
 	}
 	endParagraph();
 	endList();
-	return { html, formatting };
+	return { html, formatting, shown };
 }
 
-/** The text as HTML, and whether it uses any formatting. */
-export function formatted(text: string): { html: string; formatting: boolean } {
+/** The text as HTML, whether it uses any formatting, and the pictures it shows, at every use. */
+export function formatted(text: string, pictures: Pictures = NO_PICTURES): Read {
 	const lines = text.replace(/\r\n?/g, "\n").split("\n");
 	let html = "";
 	let formatting = false;
+	const shown: string[] = [];
 	for (const run of runs(lines)) {
 		if (run.quote) {
 			html += quoted(run.lines, 1);
 			formatting = true;
 		} else {
-			const mine = own(run.lines);
+			const mine = own(run.lines, pictures);
 			html += mine.html;
+			shown.push(...mine.shown);
 			formatting ||= mine.formatting;
 		}
 	}
-	return { html, formatting };
+	return { html, formatting, shown };
 }
 
 /** The HTML to send beside this text, or null when it uses no formatting and goes as text alone. */
@@ -705,6 +742,37 @@ export function insertLink(value: string, start: number, end: number): TextEdit 
 		selectFrom: words ? address : at + 1,
 		selectTo: words ? address + LINK_PLACEHOLDER.length : at + 1,
 	};
+}
+
+/**
+ * Puts pictures into the text where the selection ends, each on a line of its own, and the caret
+ * after them. In a quote, whose marks aren't read, they go under the line instead.
+ */
+export function insertPictures(value: string, end: number, names: string[]): TextEdit {
+	const line = lineAround(value, end);
+	const at = QUOTE_LINE.test(value.slice(line.start, line.end)) ? line.end : end;
+	const before = at === 0 || value[at - 1] === "\n" ? "" : "\n";
+	const insert = `${before}${names.map((name) => `![${name}]\n`).join("")}`;
+	return {
+		from: at,
+		to: at,
+		insert,
+		selectFrom: at + insert.length,
+		selectTo: at + insert.length,
+	};
+}
+
+/** The text without a picture's marks, and without the lines that held nothing else. */
+export function withoutPicture(value: string, name: string): string {
+	const mark = `![${name}]`;
+	return value
+		.split("\n")
+		.flatMap((line) => {
+			if (QUOTE_LINE.test(line) || !line.includes(mark)) return [line];
+			const rest = line.split(mark).join("");
+			return rest.trim() ? [rest] : [];
+		})
+		.join("\n");
 }
 
 export type LineKind = "bullet" | "number" | "quote";

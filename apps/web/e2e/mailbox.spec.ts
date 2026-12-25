@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, newBrowserContext, test } from "./fixtures";
 import { newPerson, startWorkspace, unique, waitForHydration } from "./helpers";
 
@@ -240,6 +240,79 @@ test("mail that arrives at an address shows in its mailbox, and opens as text", 
 	await expect(threads.getByRole("link", { name: /My order hasn't come/ })).toBeVisible();
 });
 
+test("a picture put or pasted into the text shows there, in the preview and in the copy", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId } = await supportMailbox(page, request, baseURL);
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Write" }).click();
+	const dialog = page.getByRole("dialog", { name: "New message" });
+	await dialog.getByLabel("To", { exact: true }).fill("someone@example.net");
+	await dialog.getByLabel("Subject").fill("Two pictures");
+	const text = dialog.getByLabel("Message");
+	await text.fill("Before");
+
+	// As large as a phone's photo, so it is made smaller first.
+	const photo = await page.evaluate(() => {
+		const canvas = document.createElement("canvas");
+		canvas.width = 3200;
+		canvas.height = 2400;
+		canvas.getContext("2d")?.fillRect(0, 0, 3200, 1200);
+		return canvas.toDataURL("image/jpeg").split(",")[1] ?? "";
+	});
+	const chooser = page.waitForEvent("filechooser");
+	await dialog.getByRole("button", { name: "Picture" }).click();
+	await (await chooser).setFiles({
+		name: "photo.jpg",
+		mimeType: "image/jpeg",
+		buffer: Buffer.from(photo, "base64"),
+	});
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n");
+	await expect(text).toBeFocused();
+
+	// Two pictures pasted, both called image.png as a browser calls them. One is taken out again.
+	const paste = () =>
+		text.evaluate(async (field) => {
+			const canvas = document.createElement("canvas");
+			canvas.width = 30;
+			canvas.height = 20;
+			const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
+			const clipboardData = new DataTransfer();
+			clipboardData.items.add(new File([blob ?? ""], "image.png", { type: "image/png" }));
+			field.dispatchEvent(
+				new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+			);
+		});
+	await paste();
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n![image.png]\n");
+	await paste();
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n![image.png]\n![image (2).png]\n");
+	const list = dialog.getByRole("list", { name: "Files" });
+	await expect(list.getByRole("listitem").filter({ hasText: "in the text" })).toHaveCount(3);
+	await list.getByRole("button", { name: "Remove image.png" }).click();
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n![image (2).png]\n");
+
+	const widthOf = (picture: Locator) =>
+		picture.evaluate((image) => (image as HTMLImageElement).naturalWidth);
+	await dialog.getByRole("button", { name: "Preview" }).click();
+	const preview = dialog.getByRole("region", { name: "Preview" });
+	await expect.poll(() => widthOf(preview.getByAltText("photo.jpg"))).toBe(1600);
+	await expect.poll(() => widthOf(preview.getByAltText("image (2).png"))).toBe(30);
+
+	await dialog.getByRole("button", { name: "Send" }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Two pictures" })).toBeVisible();
+	const copy = page
+		.getByRole("list", { name: "Messages in this thread" })
+		.getByRole("article", { name: /Support/ })
+		.frameLocator('iframe[title="The message, as its sender formatted it"]');
+	await expect.poll(() => widthOf(copy.getByAltText("photo.jpg"))).toBe(1600);
+	await expect(copy.getByAltText("photo.jpg")).toHaveAttribute("width", "600");
+	await expect.poll(() => widthOf(copy.getByAltText("image (2).png"))).toBe(30);
+});
+
 test("a reply to all keeps everyone on the message, apart from Reply on a phone too", async ({
 	page,
 	request,
@@ -427,7 +500,7 @@ test("a message's formatting and files go with it, and its copy shows them", asy
 	await expect(text).toBeVisible();
 
 	// A kind of file Mail doesn't send is refused as it is added.
-	const files = dialog.locator('input[type="file"]');
+	const files = dialog.locator('input[type="file"]:not([accept])');
 	await files.setInputFiles({
 		name: "setup.exe",
 		mimeType: "application/x-msdownload",

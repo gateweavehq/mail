@@ -75,6 +75,17 @@ export const MAX_ATTACHMENTS = 20;
  */
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+/** Kinds of picture a message shows in its text: `INLINE_TYPES` of `server/mailbox/html.ts`. */
+export const PICTURE_TYPES: readonly string[] = [
+	"image/png",
+	"image/jpeg",
+	"image/gif",
+	"image/webp",
+];
+
+/** The most the pictures in one message's text add to its page, in characters: the same as there. */
+export const MAX_INLINE_IMAGES = 5_000_000;
+
 /** The most bytes a request to send may be: its files in Base64, a third larger, and the rest. */
 export const MAX_SEND_BODY = 16_000_000;
 
