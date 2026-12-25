@@ -386,6 +386,49 @@ describe("a reply", () => {
 		});
 	});
 
+	it("keeps those the message was copied to, for a person as for an agent", async () => {
+		const box = await mailboxWithAddress();
+		const answered = `lunch.${box.slug}@example.org`;
+		const bo = `bo.${box.slug}@example.net`;
+		const carol = `carol.${box.slug}@example.com`;
+		// The colleague twice, the mailbox itself in capitals and the one answered anyway: only the
+		// colleagues stay.
+		const copied = await arrive(box, [
+			"Subject: Lunch",
+			"Message-ID: <lunch@example.org>",
+			`Reply-To: ${answered}`,
+			`Cc: Bo <${bo}>, ${bo.toUpperCase()}, ${box.address.toUpperCase()}, ${answered}, ${carol}`,
+		]);
+		const opened = await thread(box, copied.threadId);
+		expect(opened.latest.reply).toEqual({
+			to: [answered],
+			cc: [bo, carol],
+			subject: "Re: Lunch",
+			from: box.address,
+		});
+
+		const sent = await send(box, {
+			to: opened.latest.reply.to,
+			cc: opened.latest.reply.cc,
+			subject: opened.latest.reply.subject,
+			text: "Yes, at one.",
+			replyTo: copied.id,
+		});
+		expect(sent).toMatchObject({ ok: true, state: "sent" });
+		expect(await sentTo(carol)).toMatchObject([{ to: [answered], cc: [bo, carol] }]);
+
+		// A reply takes no more people than one message may go to.
+		const many = Array.from({ length: 25 }, (_, i) => `guest${i}.${box.slug}@example.net`);
+		const crowded = await arrive(box, [
+			"Subject: Party",
+			"Message-ID: <party@example.org>",
+			`Reply-To: ${answered}`,
+			`Cc: ${many.join(", ")}`,
+		]);
+		const reply = (await thread(box, crowded.threadId)).latest.reply;
+		expect(reply.cc).toEqual(many.slice(0, 19));
+	});
+
 	it("still threads a reply to a message whose sealed mail doesn't open, by the id in its row", async () => {
 		const box = await mailboxWithAddress();
 		const first = await arrive(box, [

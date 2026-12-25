@@ -478,6 +478,8 @@ export async function readMessage(
 	// A copied address cannot prevent a reply by repeating the sender or naming malformed addresses.
 	// The outbox checks the remaining candidates against the agent's current policy and mailboxes.
 	const recipients = new Set(replyTo.map(normalTarget));
+	const senders = from ?? (await senderAddresses(box.member.membership.workspaceId, box.id));
+	const own = new Set(senders.map(normalTarget));
 	const replyCc = sent
 		? copied.filter((address) => {
 				const target = normalTarget(address);
@@ -486,14 +488,14 @@ export async function readMessage(
 				recipients.add(target);
 				return true;
 			})
-		: box.member.keyed
-			? [...new Set(copied.map(normalTarget))]
-					.filter(
-						(address): address is string =>
-							address !== null && isAddress(address) && !recipients.has(address),
-					)
-					.slice(0, Math.max(0, MAX_RECIPIENTS - replyTo.length))
-			: [];
+		: // Everyone the message was copied to stays copied, for a person as for an agent, but not
+			// the mailbox itself: that would only bring the reply back in.
+			[...new Set(copied.map(normalTarget))]
+				.filter(
+					(address): address is string =>
+						address !== null && isAddress(address) && !recipients.has(address) && !own.has(address),
+				)
+				.slice(0, Math.max(0, MAX_RECIPIENTS - replyTo.length));
 	const remoteImages = email.html ? mayLoadImages(email.html) : false;
 	// By the domain the message was proved to come from, and for a person: a key reads no HTML.
 	const imagesAllowed =
@@ -535,10 +537,7 @@ export async function readMessage(
 			to: replyTo,
 			cc: replyCc,
 			subject: replySubject(decoded(row.subject)),
-			from: replySender(
-				envelopeAddresses(row),
-				from ?? (await senderAddresses(box.member.membership.workspaceId, box.id)),
-			),
+			from: replySender(envelopeAddresses(row), senders),
 		},
 	};
 }
