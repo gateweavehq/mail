@@ -2,7 +2,8 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { APIRequestContext, Page } from "@playwright/test";
+import { crc32 } from "node:zlib";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, newBrowserContext, test } from "./fixtures";
 import { newPerson, startWorkspace, unique, waitForHydration } from "./helpers";
 
@@ -240,6 +241,284 @@ test("mail that arrives at an address shows in its mailbox, and opens as text", 
 	await expect(threads.getByRole("link", { name: /My order hasn't come/ })).toBeVisible();
 });
 
+test("a picture put or pasted into the text shows there, in the preview and in the copy", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId } = await supportMailbox(page, request, baseURL);
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Write" }).click();
+	const dialog = page.getByRole("dialog", { name: "New message" });
+	await dialog.getByLabel("To", { exact: true }).fill("someone@example.net");
+	await dialog.getByLabel("Subject").fill("Two pictures");
+	const text = dialog.getByLabel("Message");
+	await text.fill("Before");
+
+	// As large as a phone's photo, so it is made smaller first.
+	const photo = await page.evaluate(() => {
+		const canvas = document.createElement("canvas");
+		canvas.width = 3200;
+		canvas.height = 2400;
+		canvas.getContext("2d")?.fillRect(0, 0, 3200, 1200);
+		return canvas.toDataURL("image/jpeg").split(",")[1] ?? "";
+	});
+	const chooser = page.waitForEvent("filechooser");
+	await dialog.getByRole("button", { name: "Picture" }).click();
+	await (await chooser).setFiles({
+		name: "photo.jpg",
+		mimeType: "image/jpeg",
+		buffer: Buffer.from(photo, "base64"),
+	});
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n");
+	await expect(text).toBeFocused();
+
+	// Two pictures pasted, both called image.png as a browser calls them. One is taken out again.
+	const paste = () =>
+		text.evaluate(async (field) => {
+			const canvas = document.createElement("canvas");
+			canvas.width = 30;
+			canvas.height = 20;
+			const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
+			const clipboardData = new DataTransfer();
+			clipboardData.items.add(new File([blob ?? ""], "image.png", { type: "image/png" }));
+			field.dispatchEvent(
+				new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+			);
+		});
+	await paste();
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n![image.png]\n");
+	await paste();
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n![image.png]\n![image (2).png]\n");
+	const list = dialog.getByRole("list", { name: "Files" });
+	await expect(list.getByRole("listitem").filter({ hasText: "in the text" })).toHaveCount(3);
+	await list.getByRole("button", { name: "Remove image.png" }).click();
+	await expect(text).toHaveValue("Before\n![photo.jpg]\n![image (2).png]\n");
+
+	const widthOf = (picture: Locator) =>
+		picture.evaluate((image) => (image as HTMLImageElement).naturalWidth);
+	await dialog.getByRole("button", { name: "Preview" }).click();
+	const preview = dialog.getByRole("region", { name: "Preview" });
+	await expect.poll(() => widthOf(preview.getByAltText("photo.jpg"))).toBe(1600);
+	await expect.poll(() => widthOf(preview.getByAltText("image (2).png"))).toBe(30);
+
+	await dialog.getByRole("button", { name: "Send" }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Two pictures" })).toBeVisible();
+	const copy = page
+		.getByRole("list", { name: "Messages in this thread" })
+		.getByRole("article", { name: /Support/ })
+		.frameLocator('iframe[title="The message, as its sender formatted it"]');
+	await expect.poll(() => widthOf(copy.getByAltText("photo.jpg"))).toBe(1600);
+	await expect(copy.getByAltText("photo.jpg")).toHaveAttribute("width", "600");
+	await expect.poll(() => widthOf(copy.getByAltText("image (2).png"))).toBe(30);
+});
+
+/** A latitude as a camera writes it: 41 degrees and 7.6543 minutes. */
+const LATITUDE = Buffer.from(
+	[41, 1, 76543, 10000, 0, 1].flatMap((n) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, 0]),
+);
+
+/** A camera's data: the picture lies on its side, and the latitude it was taken at. */
+function cameraData() {
+	const entry = (tag: number, type: number, count: number, value: number) => {
+		const bytes = Buffer.alloc(12);
+		bytes.writeUInt16LE(tag, 0);
+		bytes.writeUInt16LE(type, 2);
+		bytes.writeUInt32LE(count, 4);
+		bytes.writeUInt32LE(value, 8);
+		return bytes;
+	};
+	const list = (...entries: Buffer[]) =>
+		Buffer.concat([Buffer.from([entries.length, 0]), ...entries, Buffer.alloc(4)]);
+	const north = "N".charCodeAt(0);
+	return Buffer.concat([
+		Buffer.from([0x49, 0x49, 42, 0, 8, 0, 0, 0]),
+		list(entry(0x0112, 3, 1, 6), entry(0x8825, 4, 1, 38)),
+		list(entry(1, 2, 2, north), entry(2, 5, 3, 68)),
+		LATITUDE,
+	]);
+}
+
+/** The picture with a camera's data in it, where its type keeps that. */
+function taken(picture: Buffer, type: string) {
+	const camera = cameraData();
+	const length = (bytes: number, value: number, little = false) => {
+		const size = Buffer.alloc(bytes);
+		if (little) size.writeUIntLE(value, 0, bytes);
+		else size.writeUIntBE(value, 0, bytes);
+		return size;
+	};
+	if (type === "image/jpeg") {
+		const body = Buffer.concat([Buffer.from("Exif\0\0"), camera]);
+		const segment = [Buffer.from([0xff, 0xe1]), length(2, body.length + 2), body];
+		return Buffer.concat([picture.subarray(0, 2), ...segment, picture.subarray(2)]);
+	}
+	if (type === "image/png") {
+		// After the header, which is always the first 33 bytes.
+		const named = Buffer.concat([Buffer.from("eXIf"), camera]);
+		const chunk = [length(4, camera.length), named, length(4, crc32(named))];
+		return Buffer.concat([picture.subarray(0, 33), ...chunk, picture.subarray(33)]);
+	}
+	// The browser writes the header that has a flag for it, and the data goes last.
+	expect(picture.subarray(12, 16).toString()).toBe("VP8X");
+	const chunk = [Buffer.from("EXIF"), length(4, camera.length, true), camera];
+	const body = Buffer.concat([picture.subarray(8), ...chunk]);
+	body[12] = (body[12] ?? 0) | 0b1000;
+	return Buffer.concat([Buffer.from("RIFF"), length(4, body.length, true), body]);
+}
+
+test("a picture in the text goes without the place it was taken, and an attached one as it is", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId } = await supportMailbox(page, request, baseURL);
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Write" }).click();
+	const dialog = page.getByRole("dialog", { name: "New message" });
+	await dialog.getByLabel("To", { exact: true }).fill("someone@example.net");
+	await dialog.getByLabel("Subject").fill("Where I was");
+
+	// Small ones, which need no other size.
+	const files = await Promise.all(
+		["jpeg", "png", "webp"].map(async (kind) => {
+			const type = `image/${kind}`;
+			const plain = await page.evaluate((wanted) => {
+				const canvas = document.createElement("canvas");
+				canvas.width = 40;
+				canvas.height = 20;
+				canvas.getContext("2d")?.fillRect(0, 0, 40, 10);
+				return canvas.toDataURL(wanted);
+			}, type);
+			expect(plain).toContain(`data:${type};base64,`);
+			const buffer = taken(Buffer.from(plain.split(",")[1] ?? "", "base64"), type);
+			expect(buffer.includes(LATITUDE)).toBe(true);
+			return { name: `place.${kind}`, mimeType: type, buffer };
+		}),
+	);
+	const choose = async (button: string, chosen: typeof files) => {
+		const chooser = page.waitForEvent("filechooser");
+		await dialog.getByRole("button", { name: button }).click();
+		await (await chooser).setFiles(chosen);
+	};
+	await choose("Picture", files);
+	await expect(dialog.getByLabel("Message")).toHaveValue(
+		/!\[place\.jpeg\]\n!\[place\.png\]\n!\[place\.webp\]\n/,
+	);
+	const [photo] = files;
+	if (!photo) throw new Error("No photo was made");
+	await choose("Attach files", [{ ...photo, name: "original.jpeg" }]);
+
+	await dialog.getByRole("button", { name: "Send" }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Where I was" })).toBeVisible();
+	const sent = page
+		.getByRole("list", { name: "Messages in this thread" })
+		.getByRole("article", { name: /Support/ });
+	const copy = sent.frameLocator('iframe[title="The message, as its sender formatted it"]');
+	for (const { name, mimeType } of files) {
+		const picture = copy.getByAltText(name);
+		const src = (await picture.getAttribute("src")) ?? "";
+		expect(src).toContain(`data:${mimeType};base64,`);
+		const bytes = Buffer.from(src.split(",")[1] ?? "", "base64");
+		expect(bytes.length).toBeGreaterThan(20);
+		expect(bytes.includes(LATITUDE), name).toBe(false);
+		expect(bytes.toString("latin1"), name).not.toMatch(/exif/i);
+	}
+	// The photo lay on its side by the camera's data alone: it is upright without them.
+	await expect
+		.poll(() =>
+			copy.getByAltText("place.jpeg").evaluate((image) => {
+				const { naturalWidth, naturalHeight } = image as HTMLImageElement;
+				return [naturalWidth, naturalHeight];
+			}),
+		)
+		.toEqual([20, 40]);
+
+	const saved = page.waitForEvent("download");
+	await sent
+		.getByRole("region", { name: "Attachments" })
+		.getByRole("link", { name: "original.jpeg" })
+		.click();
+	expect(readFileSync(await (await saved).path())).toEqual(photo.buffer);
+});
+
+test("a picture leaves the message with its mark, and undoing brings both back", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId } = await supportMailbox(page, request, baseURL);
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Write" }).click();
+	const dialog = page.getByRole("dialog", { name: "New message" });
+	await dialog.getByLabel("To", { exact: true }).fill("someone@example.net");
+	await dialog.getByLabel("Subject").fill("Not that one");
+	const text = dialog.getByLabel("Message");
+	const files = dialog.getByRole("list", { name: "Files" }).getByRole("listitem");
+	const paste = () =>
+		text.evaluate(async (field) => {
+			const canvas = document.createElement("canvas");
+			canvas.width = 30;
+			canvas.height = 20;
+			const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
+			const clipboardData = new DataTransfer();
+			clipboardData.items.add(new File([blob ?? ""], "image.png", { type: "image/png" }));
+			field.dispatchEvent(
+				new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }),
+			);
+		});
+
+	await text.pressSequentially("Hello ");
+	await paste();
+	await expect(text).toHaveValue("Hello \n![image.png]\n");
+	await expect(files).toHaveText([/image\.png.*in the text/]);
+	const chooser = page.waitForEvent("filechooser");
+	await dialog.getByRole("button", { name: "Attach files" }).click();
+	await (await chooser).setFiles({
+		name: "plan.txt",
+		mimeType: "text/plain",
+		buffer: Buffer.from("The plan"),
+	});
+	await expect(files).toHaveCount(2);
+
+	// The end of the mark is enough, as nobody can see the picture then.
+	await text.press("Control+End");
+	await text.press("Backspace");
+	await text.press("Backspace");
+	await expect(text).toHaveValue("Hello \n![image.png");
+	await expect(files).toHaveText([/plan\.txt/]);
+	await expect(dialog.getByText("1 of 20 files")).toBeVisible();
+	await text.press("ControlOrMeta+z");
+	await expect(text).toHaveValue(/!\[image\.png\]/);
+	await expect(files).toHaveText([/image\.png.*in the text/, /plan\.txt/]);
+
+	// Another one pasted, and the first deleted: only what the text still shows goes.
+	await text.press("Control+End");
+	await paste();
+	await expect(text).toHaveValue(/!\[image\.png\]\n!\[image \(2\)\.png\]\n$/);
+	await text.evaluate((field) => {
+		const { value } = field as HTMLTextAreaElement;
+		const at = value.indexOf("![image.png]");
+		(field as HTMLTextAreaElement).setSelectionRange(at, at + "![image.png]\n".length);
+	});
+	await text.press("Delete");
+	await dialog.getByRole("button", { name: "Send" }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "Not that one" })).toBeVisible();
+	const sent = page
+		.getByRole("list", { name: "Messages in this thread" })
+		.getByRole("article", { name: /Support/ });
+	await expect(sent.getByRole("region", { name: "Attachments" }).getByRole("listitem")).toHaveText([
+		/^image \(2\)\.png/,
+		/^plan\.txt/,
+	]);
+	const copy = sent.frameLocator('iframe[title="The message, as its sender formatted it"]');
+	await expect(copy.getByRole("img")).toHaveCount(1);
+	await expect(copy.getByAltText("image (2).png")).toBeVisible();
+});
+
 test("a reply to all keeps everyone on the message, apart from Reply on a phone too", async ({
 	page,
 	request,
@@ -427,7 +706,7 @@ test("a message's formatting and files go with it, and its copy shows them", asy
 	await expect(text).toBeVisible();
 
 	// A kind of file Mail doesn't send is refused as it is added.
-	const files = dialog.locator('input[type="file"]');
+	const files = dialog.locator('input[type="file"]:not([accept])');
 	await files.setInputFiles({
 		name: "setup.exe",
 		mimeType: "application/x-msdownload",

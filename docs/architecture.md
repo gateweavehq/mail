@@ -750,6 +750,13 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
         preview shows the HTML that will go, its links opening in a tab of their own. Files are
         attached, dropped or pasted (a file only, as a copied document holds a picture of itself
         beside its text), and checked against the limits below as they are added.
+      - **A picture in the text is `![its name]`.** Only names of the message's own files are read so,
+        never an address and never in a quote. Its file goes inline, named by `cid:`, and
+        only while the text has its mark: it leaves the message with the last one, and undoing
+        brings both back. The browser draws each anew first, except one that
+        moves: that leaves out the camera's data, such as the place, and makes a side over 1600
+        pixels smaller. Pictures larger together than the page shows are refused. An attached file
+        goes as it is.
       - **What a person approves is what goes.** The HTML is kept to what the message's page shows
         of mail (`sendableHtml` in `html.ts`, the rules `cleanHtml` uses): no scripts, forms, SVG,
         media or frames, and nothing of what they hold. Text is made from the HTML when none is
