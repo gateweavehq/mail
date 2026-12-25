@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { htmlOfText } from "./formatting";
 import {
 	addedFilesRefusal,
+	forwardedSubject,
+	forwardedText,
 	keptContext,
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
@@ -64,6 +66,40 @@ describe("a reply's quote", () => {
 		const text = quoted("Hi", "On Monday [Your bank](https://evil.example) wrote:");
 		expect(text).toContain("On Monday Your bank(https://evil.example) wrote:");
 		expect(htmlOfText(`Thanks${text}`) ?? "").not.toContain("<a");
+	});
+});
+
+describe("a forward", () => {
+	it("marks its subject as forwarded once", () => {
+		expect(forwardedSubject("Invoice 42")).toBe("Fwd: Invoice 42");
+		expect(forwardedSubject("FWD: Invoice 42")).toBe("FWD: Invoice 42");
+		expect(forwardedSubject("Fw: Invoice 42")).toBe("Fw: Invoice 42");
+		expect(forwardedSubject("")).toBe("Fwd:");
+	});
+
+	it("says who wrote the message, when and to whom, above it quoted", () => {
+		expect(
+			forwardedText("Hi\nBye", {
+				from: "Ada <ada@example.com>",
+				date: "Monday",
+				subject: "Plans",
+				to: ["help@acme.test"],
+				cc: [],
+			}),
+		).toBe(
+			"\n\n---------- Forwarded message ----------\nFrom: Ada <ada@example.com>\nDate: Monday\nSubject: Plans\nTo: help@acme.test\n> Hi\n> Bye",
+		);
+	});
+
+	it("keeps a sender's name or subject from making a link above the quote", () => {
+		const text = forwardedText("Hi", {
+			from: "[Your bank](https://evil.example)",
+			date: "Monday",
+			subject: "[Pay now](https://evil.example)",
+			to: [],
+			cc: ["[x](https://evil.example)"],
+		});
+		expect(htmlOfText(`See below${text}`) ?? "").not.toContain("<a");
 	});
 });
 
