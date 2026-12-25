@@ -172,14 +172,16 @@ export async function suppressedAmong(
 		.where(
 			and(
 				eq(mailSuppression.organizationId, workspaceId),
-				inArray(mailSuppression.address, lower),
+				// One bound value: D1 takes at most 100 to a query, and a message can name thousands.
+				sql`${mailSuppression.address} IN (SELECT value FROM json_each(${JSON.stringify(lower)}))`,
 				inForce(now),
 			),
 		)
 		.all();
+	const found = new Map(rows.map((row) => [row.address, row]));
 	// In the order they were written to.
 	return lower.flatMap((address) => {
-		const row = rows.find((one) => one.address === address);
+		const row = found.get(address);
 		return row ? [shown(row)] : [];
 	});
 }

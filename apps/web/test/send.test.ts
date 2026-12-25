@@ -458,18 +458,63 @@ describe("a reply", () => {
 		expect((await thread(box, copied.threadId)).latest.replyAll).toBeNull();
 	});
 
+	/** Mail the workspace no longer sends to this address, as after a bounce. */
+	const block = (box: Box, address: string) =>
+		mail.db
+			.prepare(
+				"INSERT INTO mail_suppression (id, organization_id, address, reason, provider, first_at, last_at) VALUES (?, ?, ?, 'bounced', 'cloudflare', ?, ?)",
+			)
+			.bind(crypto.randomUUID(), box.workspaceId, address, Date.now(), Date.now())
+			.run();
+
+	it("goes to all without the writer when the workspace's mail won't go to the writer", async () => {
+		const box = await mailboxWithAddress();
+		const writer = `writer.${box.slug}@example.org`;
+		const bo = `bo.${box.slug}@example.net`;
+		await block(box, writer);
+		const alone = await arrive(box, [
+			"Subject: Minutes",
+			"Message-ID: <minutes@example.org>",
+			`Reply-To: ${writer}`,
+			`Cc: ${bo}`,
+		]);
+		const all = (await thread(box, alone.threadId)).latest.replyAll;
+		expect(all).toEqual({ to: [bo], cc: [], left: 0 });
+
+		const sent = await send(box, {
+			to: all?.to ?? [],
+			subject: "Re: Minutes",
+			text: "Thanks.",
+			replyTo: alone.id,
+		});
+		expect(sent).toMatchObject({ ok: true, state: "sent" });
+	});
+
+	it("still offers to all when those the reply goes to fill the message, and counts who is left", async () => {
+		const box = await mailboxWithAddress();
+		const team = Array.from({ length: 21 }, (_, i) => `team${i}.${box.slug}@example.org`);
+		const full = await arrive(box, [
+			"Subject: Team",
+			"Message-ID: <team@example.org>",
+			`Reply-To: ${team.join(", ")}`,
+			`Cc: bo.${box.slug}@example.net`,
+		]);
+		expect((await thread(box, full.threadId)).latest.replyAll).toEqual({
+			to: team.slice(0, 20),
+			cc: [],
+			left: 2,
+		});
+	});
+
 	it("takes no more people to all than one message may go to, and says how many it left out", async () => {
 		const box = await mailboxWithAddress();
 		const answered = `party.${box.slug}@example.org`;
 		const guest = (i: number) => `guest${i}.${box.slug}@example.net`;
 		// More than D1 takes values in one statement, so a message to that many must still open.
 		const many = Array.from({ length: 120 }, (_, i) => guest(i));
-		await mail.db
-			.prepare(
-				"INSERT INTO mail_suppression (id, organization_id, address, reason, provider, first_at, last_at) VALUES (?, ?, ?, 'bounced', 'cloudflare', ?, ?)",
-			)
-			.bind(crypto.randomUUID(), box.workspaceId, guest(1), Date.now(), Date.now())
-			.run();
+		// One among the first, and one far behind those there is room for.
+		await block(box, guest(1));
+		await block(box, guest(110));
 		const crowded = await arrive(
 			box,
 			[
@@ -482,9 +527,10 @@ describe("a reply", () => {
 			box.address,
 			[box.address, ...many.slice(0, 2)].join(", "),
 		);
-		// Not the address the workspace's mail won't go to, for which the whole reply would be refused.
+		// Not the addresses the workspace's mail won't go to: one would have the whole reply refused,
+		// and neither is left out for want of room.
 		const all = (await thread(box, crowded.threadId)).latest.replyAll;
-		expect(all).toEqual({ to: [answered, guest(0)], cc: many.slice(2, 20), left: 100 });
+		expect(all).toEqual({ to: [answered, guest(0)], cc: many.slice(2, 20), left: 99 });
 
 		const sent = await send(box, {
 			to: all?.to ?? [],

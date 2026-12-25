@@ -509,7 +509,7 @@ export async function readMessage(
 						address !== null && isAddress(address) && !recipients.has(address) && !own.has(address),
 				);
 	const room = sent ? suggestedCc.length : Math.max(0, MAX_RECIPIENTS - replyTo.length);
-	const { kept: replyCc } = await writableAmong(workspaceId, suggestedCc, room);
+	const replyCc = (await writableAmong(workspaceId, suggestedCc)).slice(0, room);
 	const replyAll = box.member.keyed
 		? null
 		: await everyone(box, replyTo, sent ? [] : to.map((person) => person.address), copied);
@@ -560,38 +560,18 @@ export async function readMessage(
 	};
 }
 
-/** D1 takes at most 100 values in a statement, and the lookup has a few of its own. */
-const SUPPRESSIONS_AT_ONCE = 90;
-
-/**
- * The first `room` of the addresses that the workspace's mail goes to, and how many more there
- * were. The outbox would refuse the whole reply for one it won't go to.
- */
-async function writableAmong(
-	workspaceId: string,
-	addresses: string[],
-	room: number,
-): Promise<{ kept: string[]; left: number }> {
-	const kept: string[] = [];
-	let asked = 0;
-	// A message can name thousands: only as many are looked up as the reply has room for.
-	while (asked < addresses.length && kept.length < room) {
-		const some = addresses.slice(asked, asked + SUPPRESSIONS_AT_ONCE);
-		const suppressed = new Set(
-			(await suppressedAmong(db, workspaceId, some, Date.now())).map((entry) => entry.address),
-		);
-		kept.push(...some.filter((address) => !suppressed.has(address.trim().toLowerCase())));
-		asked += some.length;
-	}
-	return {
-		kept: kept.slice(0, room),
-		left: Math.max(0, kept.length - room) + addresses.length - asked,
-	};
+/** Those of the addresses the outbox would not refuse the whole reply for. */
+async function writableAmong(workspaceId: string, addresses: string[]): Promise<string[]> {
+	const suppressed = new Set(
+		(await suppressedAmong(db, workspaceId, addresses, Date.now())).map((entry) => entry.address),
+	);
+	return addresses.filter((address) => !suppressed.has(address.trim().toLowerCase()));
 }
 
 /**
  * Who a reply to all goes to: `answered`, whom the reply goes to anyway, then the others the
- * message was `addressed` to and those it was `copied` to, each where the message had them.
+ * message was `addressed` to and those it was `copied` to, each where the message had them. The
+ * first that one message may go to, and how many more there were.
  */
 async function everyone(
 	box: OpenMailbox,
@@ -612,15 +592,16 @@ async function everyone(
 
 	const { workspaceId } = box.member.membership;
 	const own = new Set((await ownAddresses(workspaceId, box.id)).map(normalTarget));
-	const notOwn = (address: string) => !own.has(normalTarget(address));
-	const to = answered.filter(notOwn);
-	const { kept, left } = await writableAmong(
-		workspaceId,
-		[...others, ...inCc].filter(notOwn),
-		Math.max(0, MAX_RECIPIENTS - to.length),
+	const people = [...answered, ...others, ...inCc].filter(
+		(address) => !own.has(normalTarget(address)),
 	);
-	if (kept.length === 0) return null;
-	to.push(...kept.filter((address) => !inCc.has(address)));
+	// Those the reply goes to anyway are asked about too: one of them would have it refused as well.
+	const writable = await writableAmong(workspaceId, people);
+	const anyway = new Set(answered);
+	if (writable.every((address) => anyway.has(address))) return null;
+	const kept = writable.slice(0, MAX_RECIPIENTS);
+	const left = writable.length - kept.length;
+	const to = kept.filter((address) => !inCc.has(address));
 	const cc = kept.filter((address) => inCc.has(address));
 	// A message needs someone in To, as when the mailbox itself wrote what it answers.
 	return to.length > 0 ? { to, cc, left } : { to: cc, cc: [], left };
