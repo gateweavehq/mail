@@ -29,6 +29,7 @@ import { noteAgent } from "../agent-log";
 import { db } from "../auth";
 import { schema } from "../db";
 import { appOrigin } from "../origin";
+import { suppressedAmong } from "../suppressions";
 import { replySubject } from "./compose";
 import { fileDownload, type SentFile } from "./download";
 import { type StoredSummary, TRASH_MS } from "./durable-object";
@@ -466,7 +467,17 @@ export async function readMessage(
 		: mayRedirect && people(email.replyTo).length > 0
 			? people(email.replyTo)
 			: people(email.from ? [email.from] : []);
-	const replyTo = answerTo.map((person) => person.address).filter(Boolean);
+	// Each address once, as first written: the composer and the outbox refuse one there twice.
+	const answered = new Set<string>();
+	const replyTo = answerTo
+		.map((person) => person.address)
+		.filter((address) => {
+			if (!address) return false;
+			const key = normalTarget(address) ?? address.trim().toLowerCase();
+			if (answered.has(key)) return false;
+			answered.add(key);
+			return true;
+		});
 	const copied = cc.map((person) => person.address).filter(Boolean);
 	// Take the domain from the original. The listing may have shortened the From header.
 	const fromHeaders = email.headers.filter(
@@ -478,7 +489,9 @@ export async function readMessage(
 	// A copied address cannot prevent a reply by repeating the sender or naming malformed addresses.
 	// The outbox checks the remaining candidates against the agent's current policy and mailboxes.
 	const recipients = new Set(replyTo.map(normalTarget));
-	const replyCc = sent
+	const senders = from ?? (await senderAddresses(box.member.membership.workspaceId, box.id));
+	const own = new Set(senders.map(normalTarget));
+	const suggestedCc = sent
 		? copied.filter((address) => {
 				const target = normalTarget(address);
 				if (target === null) return isAddress(address);
@@ -486,14 +499,18 @@ export async function readMessage(
 				recipients.add(target);
 				return true;
 			})
-		: box.member.keyed
-			? [...new Set(copied.map(normalTarget))]
-					.filter(
-						(address): address is string =>
-							address !== null && isAddress(address) && !recipients.has(address),
-					)
-					.slice(0, Math.max(0, MAX_RECIPIENTS - replyTo.length))
-			: [];
+		: // Everyone the message was copied to stays copied, for a person as for an agent, but not
+			// the mailbox itself: that would only bring the reply back in.
+			[...new Set(copied.map(normalTarget))].filter(
+				(address): address is string =>
+					address !== null && isAddress(address) && !recipients.has(address) && !own.has(address),
+			);
+	// Not an address the workspace's mail won't go to: the outbox would refuse the whole reply for it.
+	const suppressed = new Set(
+		(await suppressedAmong(db, workspaceId, suggestedCc, Date.now())).map((entry) => entry.address),
+	);
+	const writable = suggestedCc.filter((address) => !suppressed.has(address.trim().toLowerCase()));
+	const replyCc = sent ? writable : writable.slice(0, Math.max(0, MAX_RECIPIENTS - replyTo.length));
 	const remoteImages = email.html ? mayLoadImages(email.html) : false;
 	// By the domain the message was proved to come from, and for a person: a key reads no HTML.
 	const imagesAllowed =
@@ -535,10 +552,7 @@ export async function readMessage(
 			to: replyTo,
 			cc: replyCc,
 			subject: replySubject(decoded(row.subject)),
-			from: replySender(
-				envelopeAddresses(row),
-				from ?? (await senderAddresses(box.member.membership.workspaceId, box.id)),
-			),
+			from: replySender(envelopeAddresses(row), senders),
 		},
 	};
 }
