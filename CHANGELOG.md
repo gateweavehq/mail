@@ -8,6 +8,22 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.11.0] - 2026-12-25
+
+A message can now be forwarded with its files, and a reply keeps the people the message was copied to.
+
+### Added
+
+- **Forward.** Each opened message in a thread has Forward. It opens the composer with To empty, From set to the address the message came to, "Fwd: " before the subject once, and the message quoted under a "Forwarded message" block that says who wrote it, when, about what and to whom. The message's files are already attached; a file Mail won't send is refused when the composer opens, as one added by hand would be. The forward starts a thread of its own. [#172](https://github.com/gateweavehq/mail/pull/172)
+
+### Fixed
+
+- **A reply keeps the people the message was copied to.** A person's Reply to mail that came in left the Cc empty, so colleagues on the message silently dropped out. Reply now offers them in Cc, as an agent's reply already did: each address once, not the people the reply already goes to, not the mailbox's own addresses, not an address the workspace's mail won't go to, and no more than one message may go to. A Reply-To that names an address twice now gives it once. An agent's reply also leaves the mailbox's own addresses out of Cc now. [#171](https://github.com/gateweavehq/mail/pull/171)
+
+### Upgrade
+
+Run `bun run deploy` as for 0.10.0. There is no D1 migration, no mailbox schema change, and no new variable, secret or binding. Going back to 0.10.0 loses nothing.
+
 ## [0.10.0] - 2026-12-24
 
 **Before you go back to an older release:** a release before 0.10.0 does not know the Trash. Mail in the Trash shows in the mailbox again as if never deleted, and Delete there deletes it at once, with no Trash. See "The Trash" in [the architecture notes](https://github.com/gateweavehq/mail/blob/main/docs/architecture.md#what-exists).
