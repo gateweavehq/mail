@@ -1337,8 +1337,7 @@ the API, auth and `email()`, with D1 for accounts and the address directory, a D
 mailbox and R2 for raw mail.
 
 - **Aliases that point at a mailbox.**
-- **Images in the composer's HTML**, as agents send them already, forwarding, and replying to
-  all.
+- **Images in the composer's HTML**, as agents send them already, and replying to all.
 - **Transactional sending in Resend's shape**, through Cloudflare Email Service.
 
 ## What Cloudflare does with mail
