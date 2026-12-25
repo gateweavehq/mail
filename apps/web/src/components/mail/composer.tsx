@@ -57,6 +57,8 @@ export interface Draft {
 	text: string;
 	/** Which of the mailbox's addresses it goes from. */
 	from: string;
+	/** Files it carries from the start, as a forward carries the message's own. */
+	files?: File[];
 }
 
 /**
@@ -99,9 +101,12 @@ export function Composer({
 	const [cc, setCc] = useState(draft.cc.join(", "));
 	const [subject, setSubject] = useState(draft.subject);
 	const [text, setText] = useState(draft.text);
-	const [files, setFiles] = useState<File[]>([]);
+	const [files, setFiles] = useState<File[]>(draft.files ?? []);
 	const [preview, setPreview] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+	// Files it starts with are checked as any added ones are, so one Mail won't send says so at once.
+	const [error, setError] = useState<string | null>(() =>
+		draft.files?.length ? addedFilesRefusal([], draft.files) : null,
+	);
 	const [pending, setPending] = useState(false);
 	// Once an answer is lost the message may have gone as it was, and sending it again only says
 	// what became of it, so a change made then would be dropped without a word: it can't be made.
