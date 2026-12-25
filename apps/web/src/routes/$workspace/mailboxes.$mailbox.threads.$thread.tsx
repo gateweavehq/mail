@@ -14,8 +14,15 @@ import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import { formatDateTime, formatShortDate } from "#/lib/dates";
-import { getMessage, getThread, type ListedMessage, type OpenedMessage } from "#/lib/mailbox";
-import { canSendAgain, quoted, type Sent } from "#/lib/outbox";
+import { fileName } from "#/lib/file-names";
+import {
+	attachmentUrl,
+	getMessage,
+	getThread,
+	type ListedMessage,
+	type OpenedMessage,
+} from "#/lib/mailbox";
+import { canSendAgain, forwardedSubject, forwardedText, quoted, type Sent } from "#/lib/outbox";
 
 const Search = z.object({
 	// Where a page of older messages starts: the oldest message of the page after it.
@@ -145,6 +152,7 @@ function ThreadPage() {
 							key={opened ? `${listed.id}:opened` : listed.id}
 							listed={listed}
 							opened={opened}
+							senders={page.from}
 							onDeleted={deleted}
 							onChanged={() => router.invalidate()}
 						/>
@@ -266,12 +274,15 @@ function ReplyToLatest({ latest, senders }: { latest: OpenedMessage; senders: st
 function ThreadMessage({
 	listed,
 	opened,
+	senders,
 	onDeleted,
 	onChanged,
 }: {
 	listed: ListedMessage;
 	/** Already read, for the newest message, which starts open. */
 	opened: OpenedMessage | null;
+	/** The addresses the mailbox may send from, for a forward. */
+	senders: string[];
 	onDeleted: () => Promise<void>;
 	/** After it was sent again, to read how it went. */
 	onChanged: () => Promise<void>;
@@ -284,6 +295,7 @@ function ThreadMessage({
 	const [loaded, setLoaded] = useState<OpenedMessage | null>(null);
 	const message = opened ?? loaded;
 	const [trouble, setTrouble] = useState<string | null>(null);
+	const [forwarding, setForwarding] = useState(false);
 	const id = useId();
 	const Chevron = open ? ChevronDown : ChevronRight;
 
@@ -370,13 +382,23 @@ function ThreadMessage({
 						)}
 						{listed.sent && <DeliveryList deliveries={listed.sent.deliveries} />}
 						{message ? (
-							<MessageView
-								workspace={slug}
-								mailbox={mailbox}
-								message={message}
-								onDeleted={onDeleted}
-								level={3}
-							/>
+							<>
+								<MessageView
+									workspace={slug}
+									mailbox={mailbox}
+									message={message}
+									onDeleted={onDeleted}
+									onForward={senders.length > 0 ? () => setForwarding(true) : undefined}
+									level={3}
+								/>
+								{forwarding && (
+									<ForwardMessage
+										message={message}
+										senders={senders}
+										onDone={() => setForwarding(false)}
+									/>
+								)}
+							</>
 						) : trouble ? (
 							<p role="alert" className="text-sm text-destructive">
 								{trouble}
@@ -388,5 +410,99 @@ function ThreadMessage({
 				)}
 			</article>
 		</li>
+	);
+}
+
+/**
+ * A forward of one message, from the mailbox: to nobody yet, with "Fwd:" on its subject, the
+ * message quoted below who wrote it, and its files, read again from the mailbox through the same
+ * downloads its page links. Once sent, its copy opens in a thread of its own.
+ */
+function ForwardMessage({
+	message,
+	senders,
+	onDone,
+}: {
+	message: OpenedMessage;
+	senders: string[];
+	onDone: () => void;
+}) {
+	const { slug } = useWorkspace();
+	const { mailbox, thread } = Route.useParams();
+	const router = useRouter();
+	const navigate = useNavigate();
+	const [files, setFiles] = useState<File[] | null>(null);
+	const [trouble, setTrouble] = useState<string | null>(null);
+
+	useEffect(() => {
+		let current = true;
+		Promise.all(
+			message.attachments.map(async (attachment, index) => {
+				const answer = await fetch(attachmentUrl(slug, mailbox, message.id, index));
+				if (!answer.ok) throw new Error(`attachment ${index}: ${answer.status}`);
+				// As the download is saved, so the file goes on under the name the reader saw.
+				const name = attachment.name ? fileName(attachment.name) : "attachment";
+				return new File([await answer.blob()], name, { type: attachment.type });
+			}),
+		).then(
+			(read) => current && setFiles(read),
+			() => current && setTrouble("Its files didn't load. Close this and forward it again."),
+		);
+		return () => {
+			current = false;
+		};
+	}, [slug, mailbox, message]);
+
+	const sent = async (copy: Sent) => {
+		onDone();
+		if (copy.threadId !== thread) {
+			await navigate({
+				to: "/$workspace/mailboxes/$mailbox/threads/$thread",
+				params: { workspace: slug, mailbox, thread: copy.threadId },
+			});
+		} else {
+			await router.invalidate();
+		}
+	};
+
+	return (
+		<section aria-label="Forward" className="rounded-lg border p-4">
+			{trouble ? (
+				<div className="flex flex-wrap items-center gap-3">
+					<p role="alert" className="text-sm text-destructive">
+						{trouble}
+					</p>
+					<Button size="sm" variant="outline" onClick={onDone}>
+						Close
+					</Button>
+				</div>
+			) : files === null ? (
+				<p role="status" className="text-sm text-muted-foreground">
+					Getting its files…
+				</p>
+			) : (
+				<Composer
+					workspace={slug}
+					mailbox={mailbox}
+					senders={senders}
+					draft={{
+						to: [],
+						cc: [],
+						subject: forwardedSubject(message.subject),
+						text: forwardedText(message.text, {
+							from: message.from ? person(message.from) : "(none)",
+							date: formatDateTime(message.arrivedAt),
+							subject: message.subject,
+							to: message.to.map(person),
+							cc: message.cc.map(person),
+						}),
+						from: message.reply.from ?? senders[0] ?? "",
+						files,
+					}}
+					onSent={sent}
+					onCancel={onDone}
+				/>
+			)}
+		</section>
 	);
 }

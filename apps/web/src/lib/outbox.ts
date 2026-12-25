@@ -315,6 +315,31 @@ export function quoted(text: string, said: string): string {
 	return `\n\n${plain}\n${quote}`.slice(0, MAX_TEXT - 10_000);
 }
 
+/** A forward's subject: the message's own, marked as forwarded once. */
+export function forwardedSubject(subject: string): string {
+	return /^\s*fwd?\s*:/i.test(subject) ? subject : `Fwd: ${subject}`.trimEnd();
+}
+
+/**
+ * A forward's text: room to write, then who wrote the message, when, about what and to whom, and
+ * the message itself, quoted as a reply quotes it. The lines about it stand among the person's own,
+ * so `quoted` takes the brackets out of them too.
+ */
+export function forwardedText(
+	text: string,
+	about: { from: string; date: string; subject: string; to: string[]; cc: string[] },
+): string {
+	const lines = [
+		"---------- Forwarded message ----------",
+		`From: ${about.from}`,
+		`Date: ${about.date}`,
+		`Subject: ${about.subject}`,
+		...(about.to.length > 0 ? [`To: ${about.to.join(", ")}`] : []),
+		...(about.cc.length > 0 ? [`Cc: ${about.cc.join(", ")}`] : []),
+	];
+	return quoted(text, lines.join("\n"));
+}
+
 /** A legacy mailbox is still checking original From headers for this agent's recipients. */
 export const SENDER_CHECK_PENDING =
 	"Mail could not finish checking this agent's recipients. Try sending again shortly.";

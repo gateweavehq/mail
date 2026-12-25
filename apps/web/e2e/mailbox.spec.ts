@@ -418,6 +418,73 @@ test("a message's formatting and files go with it, and its copy shows them", asy
 	await expect(copy.getByText("Read **this** first and *soon*")).toBeVisible();
 });
 
+test("a message forwards with its subject marked, its text quoted and its files", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId, to, deliver } = await supportMailbox(page, request, baseURL);
+	await deliver("customer@example.org", [
+		"From: A Customer <customer@example.org>",
+		`To: ${to}`,
+		"Subject: My invoice",
+		`Message-ID: <${Date.now()}.invoice@example.org>`,
+		"MIME-Version: 1.0",
+		'Content-Type: multipart/mixed; boundary="part"',
+		"",
+		"--part",
+		"Content-Type: text/plain; charset=utf-8",
+		"",
+		"The invoice is attached.",
+		"--part",
+		'Content-Type: application/pdf; name="invoice.pdf"',
+		'Content-Disposition: attachment; filename="invoice.pdf"',
+		"Content-Transfer-Encoding: base64",
+		"",
+		Buffer.from("%PDF-1.4\n%%EOF\n").toString("base64"),
+		"--part--",
+		"",
+	]);
+
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("link", { name: /My invoice/ }).click();
+	await expect(page.getByRole("heading", { level: 1, name: "My invoice" })).toBeVisible();
+
+	// A forward starts to nobody, from the address the message came to, with the message quoted
+	// below who wrote it and its file already attached.
+	await page.getByRole("button", { name: "Forward" }).click();
+	const forward = page.getByRole("region", { name: "Forward" });
+	await expect(forward.getByLabel("To")).toHaveValue("");
+	await expect(forward.getByLabel("To")).toBeFocused();
+	await expect(forward.getByText(to, { exact: true })).toBeVisible();
+	await expect(forward.getByLabel("Subject")).toHaveValue("Fwd: My invoice");
+	const text = forward.getByLabel("Message");
+	await expect(text).toHaveValue(/---------- Forwarded message ----------\nFrom: A Customer/);
+	await expect(text).toHaveValue(/\nSubject: My invoice\nTo: /);
+	await expect(text).toHaveValue(/\n> The invoice is attached\.$/);
+	await expect(forward.getByRole("list", { name: "Files" }).getByRole("listitem")).toHaveText([
+		/invoice\.pdf/,
+	]);
+	await forward.getByLabel("To").fill("accounts@example.net");
+	await forward.getByRole("button", { name: "Send" }).click();
+
+	// Its copy opens in a thread of its own, whose heading leaves "Fwd:" out as it does "Re:", with
+	// the file as it came.
+	await expect(page.getByText("1 message", { exact: true })).toBeVisible();
+	await expect(page.getByRole("heading", { level: 1, name: "My invoice" })).toBeVisible();
+	const copy = page
+		.getByRole("list", { name: "Messages in this thread" })
+		.getByRole("article", { name: /Support/ });
+	await expect(copy.getByText("Sent", { exact: true })).toBeVisible();
+	await expect(copy.getByText("accounts@example.net", { exact: true })).toBeVisible();
+	const attachments = copy.getByRole("region", { name: "Attachments" });
+	await expect(attachments.getByRole("listitem")).toHaveText([/invoice\.pdf/]);
+	const saved = page.waitForEvent("download");
+	await attachments.getByRole("link", { name: "invoice.pdf" }).click();
+	expect(readFileSync(await (await saved).path(), "utf8")).toBe("%PDF-1.4\n%%EOF\n");
+});
+
 test("a long thread pages from its newest messages", async ({ page, request, baseURL }) => {
 	const { slug, mailboxId, to, deliver } = await supportMailbox(page, request, baseURL);
 	const rootId = `<${Date.now()}.root@example.org>`;

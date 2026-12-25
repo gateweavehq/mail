@@ -1,4 +1,5 @@
 import {
+	Forward,
 	Image,
 	ImageOff,
 	Link2,
@@ -32,6 +33,7 @@ export function MessageView({
 	mailbox,
 	message,
 	onDeleted,
+	onForward,
 	level = 2,
 }: {
 	workspace: string;
@@ -39,6 +41,8 @@ export function MessageView({
 	message: OpenedMessage;
 	/** After someone moved it to the Trash. */
 	onDeleted: () => Promise<void> | void;
+	/** Where the page can write from the mailbox: begins a forward of the message. */
+	onForward?: () => void;
 	/** The level of its own headings, one below the page's heading for it. */
 	level?: 2 | 3;
 }) {
@@ -106,6 +110,12 @@ export function MessageView({
 			)}
 
 			<div className="flex flex-wrap items-start gap-2">
+				{onForward && (
+					<Button size="sm" variant="outline" onClick={onForward}>
+						<Forward aria-hidden />
+						Forward
+					</Button>
+				)}
 				<Button asChild size="sm" variant="outline">
 					{/* A plain link: the download is a file, not a page of the app. */}
 					<a href={originalUrl(workspace, mailbox, message.id)} download>
