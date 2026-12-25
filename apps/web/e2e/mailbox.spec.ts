@@ -240,6 +240,59 @@ test("mail that arrives at an address shows in its mailbox, and opens as text", 
 	await expect(threads.getByRole("link", { name: /My order hasn't come/ })).toBeVisible();
 });
 
+test("a reply to all keeps everyone on the message, apart from Reply on a phone too", async ({
+	page,
+	request,
+	baseURL,
+}) => {
+	const { slug, mailboxId, to, deliver } = await supportMailbox(page, request, baseURL);
+	await deliver("customer@example.org", [
+		"From: A Customer <customer@example.org>",
+		`To: ${to}, Bo <bo@example.net>`,
+		`Cc: carol@example.com, ${to}`,
+		"Subject: When do we meet?",
+		`Message-ID: <${Date.now()}.meet@example.org>`,
+		"",
+		"Friday?",
+		"",
+	]);
+
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto(`/${slug}/mailboxes/${mailboxId}`);
+	await waitForHydration(page);
+	await page.getByRole("link", { name: /When do we meet\?/ }).click();
+	const region = page.getByRole("region", { name: "Reply" });
+	const one = region.getByRole("button", { name: "Reply", exact: true });
+	const all = region.getByRole("button", { name: "Reply to all" });
+	// Side by side with room between them, or one under the other: never touching, never cut off.
+	const [left, right] = [await one.boundingBox(), await all.boundingBox()];
+	if (!left || !right) throw new Error("expected both buttons");
+	const gap = Math.max(right.x - (left.x + left.width), right.y - (left.y + left.height));
+	expect(gap).toBeGreaterThanOrEqual(8);
+	expect(right.x + right.width).toBeLessThanOrEqual(320);
+
+	// Reply is to the writer alone.
+	await one.click();
+	await expect(region.getByLabel("To", { exact: true })).toHaveValue("customer@example.org");
+	await expect(region.getByLabel("Cc")).toHaveValue("");
+	await expect(region.getByText(/Reply to all:/)).toHaveCount(0);
+	await region.getByRole("button", { name: "Cancel" }).click();
+	await expect(one).toBeFocused();
+
+	await all.click();
+	await expect(region.getByText("Reply to all: 3 people")).toBeVisible();
+	await expect(region.getByLabel("To", { exact: true })).toHaveValue(
+		"customer@example.org, bo@example.net",
+	);
+	await expect(region.getByLabel("Cc")).toHaveValue("carol@example.com");
+	const text = region.getByLabel("Message");
+	await text.press("Control+Home");
+	await text.pressSequentially("Friday is fine.");
+	await region.getByRole("button", { name: "Send" }).click();
+	await expect(region.getByRole("status")).toHaveText("Your reply is sent.");
+	await expect(all).toBeFocused();
+});
+
 test("a reply and a new message go from the mailbox, and their copies show in its threads", async ({
 	page,
 	request,
@@ -263,7 +316,7 @@ test("a reply and a new message go from the mailbox, and their copies show in it
 
 	// A reply starts from the message it answers: to its sender, from the address it came to,
 	// quoting it.
-	await page.getByRole("button", { name: "Reply" }).click();
+	await page.getByRole("button", { name: "Reply", exact: true }).click();
 	const reply = page.getByRole("region", { name: "Reply" });
 	await expect(reply.getByText(to, { exact: true })).toBeVisible();
 	await expect(reply.getByLabel("To")).toHaveValue("customer@example.org");

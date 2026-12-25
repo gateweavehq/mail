@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, ChevronRight, Reply, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Reply, ReplyAll, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { Composer } from "#/components/mail/composer";
@@ -22,7 +22,14 @@ import {
 	type ListedMessage,
 	type OpenedMessage,
 } from "#/lib/mailbox";
-import { canSendAgain, forwardedSubject, forwardedText, quoted, type Sent } from "#/lib/outbox";
+import {
+	canSendAgain,
+	forwardedSubject,
+	forwardedText,
+	MAX_RECIPIENTS,
+	quoted,
+	type Sent,
+} from "#/lib/outbox";
 
 const Search = z.object({
 	// Where a page of older messages starts: the oldest message of the page after it.
@@ -181,7 +188,8 @@ function ThreadPage() {
 
 /**
  * A reply to the thread's newest message, from the mailbox: it goes to whoever that message asks
- * replies to go to, quoting it. Once sent, its copy is the thread's newest message.
+ * replies to go to, or to everyone on it, quoting it. Once sent, its copy is the thread's newest
+ * message.
  */
 function ReplyToLatest({ latest, senders }: { latest: OpenedMessage; senders: string[] }) {
 	const { slug } = useWorkspace();
@@ -191,16 +199,27 @@ function ReplyToLatest({ latest, senders }: { latest: OpenedMessage; senders: st
 	// The message being answered, kept as it was when Reply was pressed: a newer one that comes in
 	// meanwhile doesn't change what the reply answers.
 	const [answering, setAnswering] = useState<OpenedMessage | null>(null);
+	const [toAll, setToAll] = useState(false);
 	const writing = answering !== null;
 	const [said, setSaid] = useState("");
 	const button = useRef<HTMLButtonElement>(null);
+	const allButton = useRef<HTMLButtonElement>(null);
 	const wasWriting = useRef(false);
 
-	// Sent or not, the focus goes back to Reply rather than to nowhere.
+	// Sent or not, the focus goes back to the button it came from rather than to nowhere.
 	useEffect(() => {
-		if (!writing && wasWriting.current) button.current?.focus();
+		if (!writing && wasWriting.current) {
+			((toAll && allButton.current) || button.current)?.focus();
+		}
 		wasWriting.current = writing;
-	}, [writing]);
+	}, [writing, toAll]);
+
+	const begin = (all: boolean) => {
+		setSaid("");
+		setToAll(all);
+		setAnswering(latest);
+	};
+	const all = toAll ? (answering?.replyAll ?? null) : null;
 
 	const sent = async (copy: Sent) => {
 		setAnswering(null);
@@ -226,15 +245,26 @@ function ReplyToLatest({ latest, senders }: { latest: OpenedMessage; senders: st
 	return (
 		<section aria-label="Reply" className="space-y-3">
 			{answering && (
-				<div className="rounded-lg border p-4">
+				<div className="space-y-3 rounded-lg border p-4">
+					{all && (
+						<p className="text-sm font-medium">
+							Reply to all: {all.to.length + all.cc.length} people
+							{all.left > 0 && (
+								<span className="block font-normal text-muted-foreground">
+									{all.left === 1 ? "1 more was" : `${all.left} more were`} on the message and left
+									out: one message can go to at most {MAX_RECIPIENTS} people.
+								</span>
+							)}
+						</p>
+					)}
 					<Composer
 						workspace={slug}
 						mailbox={mailbox}
 						senders={senders}
 						replyTo={answering.id}
 						draft={{
-							to: answering.reply.to,
-							cc: answering.reply.cc,
+							to: (all ?? answering.reply).to,
+							cc: (all ?? answering.reply).cc,
 							subject: answering.reply.subject,
 							text: quoted(
 								answering.text,
@@ -249,17 +279,18 @@ function ReplyToLatest({ latest, senders }: { latest: OpenedMessage; senders: st
 			)}
 			<div className="flex flex-wrap items-center gap-3">
 				{!writing && (
-					<Button
-						ref={button}
-						size="sm"
-						onClick={() => {
-							setSaid("");
-							setAnswering(latest);
-						}}
-					>
-						<Reply aria-hidden />
-						Reply
-					</Button>
+					<>
+						<Button ref={button} size="sm" onClick={() => begin(false)}>
+							<Reply aria-hidden />
+							Reply
+						</Button>
+						{latest.replyAll && (
+							<Button ref={allButton} size="sm" variant="outline" onClick={() => begin(true)}>
+								<ReplyAll aria-hidden />
+								Reply to all
+							</Button>
+						)}
+					</>
 				)}
 				{/* Always there, so that what it comes to say is read out. */}
 				<p role="status" className="text-sm text-muted-foreground">

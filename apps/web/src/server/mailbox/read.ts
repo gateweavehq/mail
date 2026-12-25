@@ -38,7 +38,7 @@ import { allowsImages } from "./image-senders";
 import { mailboxStub } from "./index";
 import { decoded, people, receivedFrom, sender } from "./people";
 import { rawMail, SealError } from "./sealed";
-import { envelopeAddresses, replySender, senderAddresses } from "./senders";
+import { envelopeAddresses, ownAddresses, replySender, senderAddresses } from "./senders";
 import { textOfHtml } from "./text";
 import { threadSubject } from "./thread";
 
@@ -491,26 +491,28 @@ export async function readMessage(
 	const recipients = new Set(replyTo.map(normalTarget));
 	const senders = from ?? (await senderAddresses(box.member.membership.workspaceId, box.id));
 	const own = new Set(senders.map(normalTarget));
-	const suggestedCc = sent
-		? copied.filter((address) => {
-				const target = normalTarget(address);
-				if (target === null) return isAddress(address);
-				if (recipients.has(target) || (!box.member.keyed && !isAddress(address))) return false;
-				recipients.add(target);
-				return true;
-			})
-		: // Everyone the message was copied to stays copied, for a person as for an agent, but not
-			// the mailbox itself: that would only bring the reply back in.
-			[...new Set(copied.map(normalTarget))].filter(
-				(address): address is string =>
-					address !== null && isAddress(address) && !recipients.has(address) && !own.has(address),
-			);
-	// Not an address the workspace's mail won't go to: the outbox would refuse the whole reply for it.
-	const suppressed = new Set(
-		(await suppressedAmong(db, workspaceId, suggestedCc, Date.now())).map((entry) => entry.address),
-	);
-	const writable = suggestedCc.filter((address) => !suppressed.has(address.trim().toLowerCase()));
-	const replyCc = sent ? writable : writable.slice(0, Math.max(0, MAX_RECIPIENTS - replyTo.length));
+	// A person says with Reply to all that the others stay on it; an agent has the one reply.
+	const suggestedCc = !box.member.keyed
+		? []
+		: sent
+			? copied.filter((address) => {
+					const target = normalTarget(address);
+					if (target === null) return isAddress(address);
+					if (recipients.has(target)) return false;
+					recipients.add(target);
+					return true;
+				})
+			: // Everyone the message was copied to stays copied, but not the mailbox itself: that would
+				// only bring the reply back in.
+				[...new Set(copied.map(normalTarget))].filter(
+					(address): address is string =>
+						address !== null && isAddress(address) && !recipients.has(address) && !own.has(address),
+				);
+	const room = sent ? suggestedCc.length : Math.max(0, MAX_RECIPIENTS - replyTo.length);
+	const replyCc = (await writableAmong(workspaceId, suggestedCc)).slice(0, room);
+	const replyAll = box.member.keyed
+		? null
+		: await everyone(box, replyTo, sent ? [] : to.map((person) => person.address), copied);
 	const remoteImages = email.html ? mayLoadImages(email.html) : false;
 	// By the domain the message was proved to come from, and for a person: a key reads no HTML.
 	const imagesAllowed =
@@ -554,7 +556,55 @@ export async function readMessage(
 			subject: replySubject(decoded(row.subject)),
 			from: replySender(envelopeAddresses(row), senders),
 		},
+		replyAll,
 	};
+}
+
+/** Those of the addresses the outbox would not refuse the whole reply for. */
+async function writableAmong(workspaceId: string, addresses: string[]): Promise<string[]> {
+	const suppressed = new Set(
+		(await suppressedAmong(db, workspaceId, addresses, Date.now())).map((entry) => entry.address),
+	);
+	return addresses.filter((address) => !suppressed.has(address.trim().toLowerCase()));
+}
+
+/**
+ * Who a reply to all goes to: `answered`, whom the reply goes to anyway, then the others the
+ * message was `addressed` to and those it was `copied` to, each where the message had them. The
+ * first that one message may go to, and how many more there were.
+ */
+async function everyone(
+	box: OpenMailbox,
+	answered: string[],
+	addressed: string[],
+	copied: string[],
+): Promise<OpenedMessage["replyAll"]> {
+	const seen = new Set(answered.map(normalTarget));
+	const fresh = (address: string) => {
+		const target = normalTarget(address);
+		if (target === null || seen.has(target)) return [];
+		seen.add(target);
+		return [target];
+	};
+	const others = addressed.flatMap(fresh);
+	const inCc = new Set(copied.flatMap(fresh));
+	if (others.length + inCc.size === 0) return null;
+
+	const { workspaceId } = box.member.membership;
+	const own = new Set((await ownAddresses(workspaceId, box.id)).map(normalTarget));
+	const people = [...answered, ...others, ...inCc].filter(
+		(address) => !own.has(normalTarget(address)),
+	);
+	// Those the reply goes to anyway are asked about too: one of them would have it refused as well.
+	const writable = await writableAmong(workspaceId, people);
+	const anyway = new Set(answered);
+	if (writable.every((address) => anyway.has(address))) return null;
+	const kept = writable.slice(0, MAX_RECIPIENTS);
+	const left = writable.length - kept.length;
+	const to = kept.filter((address) => !inCc.has(address));
+	const cc = kept.filter((address) => inCc.has(address));
+	// A message needs someone in To, as when the mailbox itself wrote what it answers.
+	return to.length > 0 ? { to, cc, left } : { to: cc, cc: [], left };
 }
 
 const notFound = () =>
