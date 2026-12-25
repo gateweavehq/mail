@@ -429,6 +429,46 @@ describe("a reply", () => {
 		expect(reply.cc).toEqual(many.slice(0, 19));
 	});
 
+	it("leaves out a copied address the workspace's mail won't go to, so the reply still goes", async () => {
+		const box = await mailboxWithAddress();
+		const answered = `bounce.${box.slug}@example.org`;
+		const gone = `gone.${box.slug}@example.net`;
+		const kept = `kept.${box.slug}@example.net`;
+		await mail.db
+			.prepare(
+				"INSERT INTO mail_suppression (id, organization_id, address, reason, provider, first_at, last_at) VALUES (?, ?, ?, 'bounced', 'cloudflare', ?, ?)",
+			)
+			.bind(crypto.randomUUID(), box.workspaceId, gone, Date.now(), Date.now())
+			.run();
+		const copied = await arrive(box, [
+			"Subject: Minutes",
+			"Message-ID: <minutes@example.org>",
+			`Reply-To: ${answered}`,
+			`Cc: ${gone.toUpperCase()}, ${kept}`,
+		]);
+		const reply = (await thread(box, copied.threadId)).latest.reply;
+		expect(reply.cc).toEqual([kept]);
+
+		const sent = await send(box, { ...reply, text: "Thanks.", replyTo: copied.id });
+		expect(sent).toMatchObject({ ok: true, state: "sent" });
+		expect(await sentTo(kept)).toMatchObject([{ to: [answered], cc: [kept] }]);
+	});
+
+	it("names each Reply-To address once, as first written", async () => {
+		const box = await mailboxWithAddress();
+		const answered = `Twice.${box.slug}@Example.org`;
+		const copied = await arrive(box, [
+			"Subject: Twice",
+			"Message-ID: <twice@example.org>",
+			`Reply-To: ${answered}, ${answered.toLowerCase()}`,
+		]);
+		const reply = (await thread(box, copied.threadId)).latest.reply;
+		expect(reply.to).toEqual([answered]);
+
+		const sent = await send(box, { ...reply, text: "Once is enough.", replyTo: copied.id });
+		expect(sent).toMatchObject({ ok: true, state: "sent" });
+	});
+
 	it("still threads a reply to a message whose sealed mail doesn't open, by the id in its row", async () => {
 		const box = await mailboxWithAddress();
 		const first = await arrive(box, [
