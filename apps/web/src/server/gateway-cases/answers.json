@@ -539,6 +539,38 @@
 		{
 			"ok": false,
 			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
 		}
 	],
 	"webhookPatch": [
@@ -1077,6 +1109,38 @@
 		{
 			"ok": false,
 			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
 		}
 	],
 	"webhookUrl": [
@@ -1373,6 +1437,22 @@
 		{
 			"ok": false,
 			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
 		},
 		{
 			"ok": false,
@@ -2591,6 +2671,54 @@
 		{
 			"ok": false,
 			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
 		}
 	],
 	"templateName": [
@@ -3051,6 +3179,22 @@
 		{
 			"ok": true,
 			"out": "{\"name\":\"Name\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "A template can have 20 variables at most."
+		},
+		{
+			"ok": false,
+			"message": "A template can have 20 variables at most."
+		},
+		{
+			"ok": false,
+			"message": "A template can have 20 variables at most."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
 		}
 	],
 	"audienceActions": [
