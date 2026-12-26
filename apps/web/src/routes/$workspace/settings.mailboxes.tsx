@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { LiveButton } from "#/components/live-button";
+import { ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Input } from "#/components/ui/input";
@@ -11,7 +12,6 @@ import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/con
 import { accessSummary, MailboxAccessDialog } from "#/components/workspace/mailbox-access";
 import { Notice } from "#/components/workspace/notice";
 import { getAgentsAtAGlance } from "#/lib/agents";
-import { formatShortDate } from "#/lib/dates";
 import {
 	changeDirectory,
 	type DirectoryAddress,
@@ -301,7 +301,7 @@ function MailboxCard({
 function AddressEnd({ time }: { time: number }) {
 	return (
 		<span className="shrink-0 whitespace-nowrap">
-			{time > Date.now() ? `Ends ${formatShortDate(time)}` : "Ended"}
+			{time > Date.now() ? <ShortDate before="Ends " at={time} /> : "Ended"}
 		</span>
 	);
 }

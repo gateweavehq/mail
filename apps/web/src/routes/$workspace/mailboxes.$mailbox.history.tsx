@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Paperclip } from "lucide-react";
+import { ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Notice } from "#/components/workspace/notice";
-import { formatShortDate } from "#/lib/dates";
 import { getHistory, historySearch } from "#/lib/history";
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/history")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/history")({
 function DateLabel({ value }: { value: string | null }) {
 	const at = value === null ? Number.NaN : Date.parse(value);
 	if (!value || !Number.isFinite(at)) return null;
-	return <time dateTime={value}>{formatShortDate(at)}</time>;
+	return <ShortDate at={at} />;
 }
 
 function HistoryPage() {

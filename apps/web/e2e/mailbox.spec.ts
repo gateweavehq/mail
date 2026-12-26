@@ -2071,3 +2071,57 @@ test("new mail is bold, counted beside its mailbox, and read once opened", async
 	await expect(page).toHaveURL(`/${slug}/mailboxes/${mailboxId}`);
 	await expect(threads.getByRole("link", { name: /^A Guest.*Is lunch included\?/ })).toBeVisible();
 });
+
+test.describe("in a browser far from the server, in another language", () => {
+	test.use({
+		locale: "de-DE",
+		// Where it is another day than in UTC, which is what the server writes.
+		timezoneId: new Date().getUTCHours() < 12 ? "Etc/GMT+12" : "Pacific/Kiritimati",
+	});
+
+	// Each page is loaded from the server; the fixture fails the test when React renders one again.
+	test("pages keep the server's page and show the reader's times", async ({
+		page,
+		request,
+		baseURL,
+	}) => {
+		const { slug, mailboxId, deliver, to } = await supportMailbox(page, request, baseURL);
+		await deliver("visitor@example.com", [
+			"From: Visitor <visitor@example.com>",
+			`To: ${to}`,
+			"Subject: Opening hours",
+			`Message-ID: <${unique("hours")}@example.com>`,
+			"",
+			"When do you open?",
+		]);
+		await page.goto(`/${slug}/settings/members`);
+		await waitForHydration(page);
+		await page.getByLabel("Email address").fill(newPerson("guest").email);
+		await page.getByRole("button", { name: "Create invite link" }).click();
+		const invitation = await page.getByLabel("Invite link").first().inputValue();
+
+		// As when minutes pass between the server's page and the browser's first render of it.
+		await page.clock.setSystemTime(Date.now() + 5 * 60_000);
+		const times = page.getByRole("main").locator("time[title]");
+		const reads = async (path: string, least: number) => {
+			await page.goto(path);
+			await waitForHydration(page);
+			await expect(times.first(), path).not.toHaveAttribute("title", /UTC/);
+			const titles = await times.evaluateAll((all) =>
+				all.map((time) => time.getAttribute("title")),
+			);
+			expect(titles.length, path).toBeGreaterThanOrEqual(least);
+			expect(titles.join("\n"), path).not.toContain("UTC");
+		};
+		// The invitation's end and the day its admin joined.
+		await reads(`/${slug}/settings/members`, 2);
+		await reads(`/${slug}/mailboxes/${mailboxId}`, 1);
+		await page.getByRole("link", { name: /Opening hours/ }).click();
+		await expect(page).toHaveURL(/\/threads\//);
+		await reads(page.url(), 1);
+
+		await page.goto(invitation);
+		await waitForHydration(page);
+		await expect(page.getByText(/The invitation expires in /)).toBeVisible();
+	});
+});

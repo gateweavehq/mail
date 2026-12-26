@@ -4,6 +4,7 @@ import { useState } from "react";
 import * as v from "valibot";
 import { Composer } from "#/components/mail/composer";
 import { formatSize, senderName } from "#/components/mail/message-view";
+import { ShortDate, useReadersClock } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -15,7 +16,6 @@ import {
 import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatShortDate } from "#/lib/dates";
 import {
 	type AwaitingMessage,
 	getMailboxStorage,
@@ -55,13 +55,10 @@ function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingM
 						{message.by && (
 							<span className="shrink-0 text-xs text-muted-foreground">{message.by}</span>
 						)}
-						<time
+						<ShortDate
 							className="ml-auto shrink-0 text-xs text-muted-foreground"
-							dateTime={new Date(message.arrivedAt).toISOString()}
-							title={formatDateTime(message.arrivedAt)}
-						>
-							{formatShortDate(message.arrivedAt)}
-						</time>
+							at={message.arrivedAt}
+						/>
 					</li>
 				))}
 			</ul>
@@ -269,13 +266,10 @@ function ThreadRow({ thread }: { thread: ListedThread }) {
 	const others = thread.senders.length - named.length;
 	// One line from `sm` up. On a phone, two: who and when, then what and the proved domain.
 	const latest = (className: string) => (
-		<time
+		<ShortDate
 			className={`shrink-0 text-xs text-muted-foreground ${className}`}
-			dateTime={new Date(thread.latestAt).toISOString()}
-			title={formatDateTime(thread.latestAt)}
-		>
-			{formatShortDate(thread.latestAt)}
-		</time>
+			at={thread.latestAt}
+		/>
 	);
 	return (
 		<li>
@@ -404,6 +398,7 @@ function Storage({
 	storage: { used: number; limit: number; refusedAt: number | null };
 }) {
 	const { used, limit, refusedAt } = storage;
+	const clock = useReadersClock();
 	const usage = `${formatSize(used)} of ${formatSize(limit)} used`;
 	if (refusedAt !== null || used >= limit) {
 		return (
@@ -414,7 +409,7 @@ function Storage({
 				<p className="font-medium text-destructive">This mailbox is full</p>
 				<p className="text-muted-foreground">
 					{refusedAt !== null
-						? `Mail sent to it has been turned away since ${formatDateTime(refusedAt)}. `
+						? `Mail sent to it has been turned away since ${clock(refusedAt)}. `
 						: "New mail will be turned away. "}
 					Senders are told to try again later, and give up after a few days. Delete messages to make
 					room. ({usage})

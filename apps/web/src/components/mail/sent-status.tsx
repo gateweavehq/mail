@@ -1,9 +1,9 @@
 import { Check, CircleAlert, CircleCheck, Clock, Send } from "lucide-react";
 import { useState } from "react";
+import { DateTime, useReadersClock } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole } from "#/components/workspace/context";
-import { formatDateTime } from "#/lib/dates";
 import {
 	DELIVERY_RANK,
 	type Delivery,
@@ -94,6 +94,7 @@ export function SentNotice({
 	const [asking, setAsking] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const admin = isAdminRole(useMyRole());
+	const clock = useReadersClock();
 	if (!status || status.state === "sent") return null;
 	const held = status.state === "held";
 	const discardable =
@@ -120,7 +121,7 @@ export function SentNotice({
 		>
 			<p className="flex items-start gap-2">
 				<Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-				<span className="min-w-0">{said(status)}</span>
+				<span className="min-w-0">{said(status, clock)}</span>
 			</p>
 			{error && (
 				<p role="alert" className="text-destructive">
@@ -214,12 +215,9 @@ export function DeliveryList({ deliveries }: { deliveries: Delivery[] }) {
 								<p className="flex flex-wrap items-baseline gap-x-2">
 									<span className="min-w-0 break-all font-medium">{one.recipient}</span>
 									<span>{deliveryLabel(one.state)}</span>
-									<time
-										className="text-xs text-muted-foreground"
-										dateTime={new Date(one.at).toISOString()}
-									>
-										{formatDateTime(one.at)}
-									</time>
+									<span className="text-xs text-muted-foreground">
+										<DateTime at={one.at} />
+									</span>
 								</p>
 								<p className="text-muted-foreground">{deliveryMeaning(one.state)}</p>
 								{one.detail && (
@@ -239,14 +237,14 @@ export function DeliveryList({ deliveries }: { deliveries: Delivery[] }) {
 /** Resend's answers that say it sent nothing and is busy. Others it waits after may have gone. */
 const RESEND_BUSY = new Set(["resend:rate_limit_exceeded", "resend:resource_locked", "resend:429"]);
 
-function said(status: SendStatus): string {
+function said(status: SendStatus, clock: (at: number) => string): string {
 	switch (status.state) {
 		case "held":
 			return "An agent wrote this, and its settings don't let it go on its own, so it waits for someone who reads this mailbox to approve it. Check who it goes to and what it says first.";
 		case "sending":
 			return "Sending…";
 		case "waiting": {
-			const when = status.nextAt ? ` at ${formatDateTime(status.nextAt)}` : " soon";
+			const when = status.nextAt ? ` at ${clock(status.nextAt)}` : " soon";
 			// Without a code, its first try never began, as when a deploy came in between.
 			if (!status.code) return `It isn't sent yet. Mail tries${when}.`;
 			if (status.code === DIRECT_FULL_CODE) {

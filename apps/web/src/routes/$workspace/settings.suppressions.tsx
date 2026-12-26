@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CircleAlert } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { DateTime, useReadersClock } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
-import { formatDateTime } from "#/lib/dates";
 import {
 	type RemovedAnswer,
 	removalWords,
@@ -195,6 +195,7 @@ function SuppressionRow({
 	onRemoved: (words: string) => void;
 }) {
 	const { slug } = useWorkspace();
+	const clock = useReadersClock();
 	const [asking, setAsking] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -246,11 +247,9 @@ function SuppressionRow({
 				</Button>
 			</div>
 			<p className="text-xs text-muted-foreground">
-				Since {formatDateTime(entry.firstAt)}, said by {provider}
-				{entry.lastAt > entry.firstAt ? `, again ${formatDateTime(entry.lastAt)}` : ""}.{" "}
-				{entry.expiresAt === null
-					? "Until it is removed."
-					: `Until ${formatDateTime(entry.expiresAt)}.`}
+				Since <DateTime at={entry.firstAt} />, said by {provider}
+				{entry.lastAt > entry.firstAt ? `, again ${clock(entry.lastAt)}` : ""}.{" "}
+				{entry.expiresAt === null ? "Until it is removed." : `Until ${clock(entry.expiresAt)}.`}
 			</p>
 			{entry.detail && (
 				<p className="break-all font-mono text-xs text-muted-foreground">{entry.detail}</p>

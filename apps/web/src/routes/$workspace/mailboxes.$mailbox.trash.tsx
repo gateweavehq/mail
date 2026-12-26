@@ -2,11 +2,11 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { formatSize, senderName } from "#/components/mail/message-view";
+import { ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatShortDate } from "#/lib/dates";
 import { changeTrash, getTrash } from "#/lib/mailbox";
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/trash")({
@@ -89,9 +89,11 @@ function Trash() {
 								</p>
 								<p className="truncate text-sm">{message.subject || "(no subject)"}</p>
 								<p className="text-xs text-muted-foreground">
-									{message.purgedAt === null
-										? "Came with an import: kept until an owner deletes it"
-										: `Deleted for good on ${formatShortDate(message.purgedAt)}`}
+									{message.purgedAt === null ? (
+										"Came with an import: kept until an owner deletes it"
+									) : (
+										<ShortDate before="Deleted for good on " at={message.purgedAt} />
+									)}
 								</p>
 							</div>
 							<div className="flex shrink-0 gap-2">

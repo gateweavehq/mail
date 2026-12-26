@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { SentFor } from "#/components/mail/sent-context";
+import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
-import { formatDateTime } from "#/lib/dates";
 import { fileName } from "#/lib/file-names";
 import { changeImageSenders, rememberImageChoice, useImageChoice } from "#/lib/images";
 import {
@@ -67,9 +67,7 @@ export function MessageView({
 					)}
 					<dt className="text-muted-foreground">{message.sent ? "Written" : "Arrived"}</dt>
 					<dd>
-						<time dateTime={new Date(message.arrivedAt).toISOString()}>
-							{formatDateTime(message.arrivedAt)}
-						</time>
+						<DateTime at={message.arrivedAt} />
 					</dd>
 				</dl>
 				<Sender message={message} />

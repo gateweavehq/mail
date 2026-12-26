@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { RelativeTime } from "#/components/time";
 import { useWorkspace } from "#/components/workspace/context";
 import { agentLogVerb } from "#/lib/agent-log";
 import { type AgentGlance, GLANCE_HOURS, getAgentsAtAGlance } from "#/lib/agents";
-import { formatDateTime, formatRelative } from "#/lib/dates";
+import { formatRelative } from "#/lib/dates";
 
 /** How often the home looks at the agents again while it is in sight, as an agent's page does. */
 const REFRESH_MS = 15_000;
@@ -103,15 +104,15 @@ function lastSummary({ last, keyUsedAt }: AgentGlance) {
 	if (last) {
 		const verb = agentLogVerb({ action: last.action, detail: null });
 		lines.push(
-			<p key="last" title={formatDateTime(last.at)}>
-				{`Last ${verb}, ${formatRelative(last.at)}`}
+			<p key="last">
+				<RelativeTime before={`Last ${verb}, `} at={last.at} />
 			</p>,
 		);
 	}
 	if (keyUsedAt !== null && keyUsedAt > (last?.at ?? 0) + UNLOGGED_USE_MS) {
 		lines.push(
-			<p key="key" title={formatDateTime(keyUsedAt)}>
-				{`Used its key ${formatRelative(keyUsedAt)}`}
+			<p key="key">
+				<RelativeTime before="Used its key " at={keyUsedAt} />
 			</p>,
 		);
 	}

@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Copy, Ellipsis, Plus, Send } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -24,7 +25,6 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import { cn } from "#/lib/utils";
 import {
 	MAX_WEBHOOK_MAILBOXES,
@@ -373,11 +373,9 @@ function Deliveries({ deliveries }: { deliveries: WebhookDelivery[] }) {
 					<li key={delivery.id} className="flex flex-wrap items-center gap-x-3">
 						<DeliveryStatus delivery={delivery} />
 						<span className="font-mono">{delivery.event}</span>
-						<span className="text-muted-foreground" title={formatDateTime(delivery.createdAt)}>
-							{formatRelative(delivery.createdAt)}
-						</span>
+						<RelativeTime className="text-muted-foreground" at={delivery.createdAt} />
 						<span className="min-w-0 flex-1 truncate text-muted-foreground">
-							{describeDelivery(delivery)}
+							<DeliveryAttempts delivery={delivery} />
 						</span>
 						{delivery.status === "failed" && (
 							<Button
@@ -416,15 +414,18 @@ function DeliveryStatus({ delivery }: { delivery: WebhookDelivery }) {
 	);
 }
 
-function describeDelivery(delivery: WebhookDelivery): string {
+function DeliveryAttempts({ delivery }: { delivery: WebhookDelivery }) {
 	const attempts = delivery.attempts === 1 ? "1 attempt" : `${delivery.attempts} attempts`;
 	if (delivery.status === "delivered") return `${delivery.responseStatus} · ${attempts}`;
 	if (delivery.attempts === 0) return delivery.error ?? "";
-	const next =
-		delivery.status === "pending" && delivery.nextAttemptAt
-			? ` · next ${formatRelative(delivery.nextAttemptAt)}`
-			: "";
-	return `${delivery.error ?? "Failed"} · ${attempts}${next}`;
+	return (
+		<>
+			{`${delivery.error ?? "Failed"} · ${attempts}`}
+			{delivery.status === "pending" && delivery.nextAttemptAt && (
+				<RelativeTime before=" · next " at={delivery.nextAttemptAt} />
+			)}
+		</>
+	);
 }
 
 /** Adds a webhook, or edits one when given it. */

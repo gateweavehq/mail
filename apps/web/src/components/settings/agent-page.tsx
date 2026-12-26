@@ -7,13 +7,13 @@ import { sentLabel } from "#/components/mail/sent-status";
 import { AgentLog } from "#/components/settings/agent-log";
 import { PauseButton, PausedNote, PolicyDialog } from "#/components/settings/agents-settings";
 import { DraftReplyKey } from "#/components/settings/draft-reply-key";
+import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { addressPolicySummary } from "#/lib/agent-addresses";
 import type { AgentLogPage } from "#/lib/agent-log";
 import { DEFAULT_SEND_PER_DAY, policySummary } from "#/lib/agent-policy";
 import { AGENT_PAGE_LISTED, type AgentActivity, type AgentMessage } from "#/lib/agents";
-import { formatDateTime, formatRelative, formatShortDate } from "#/lib/dates";
 
 /** How many addresses a line names before saying how many more. */
 const NAMED_RECIPIENTS = 2;
@@ -46,12 +46,16 @@ export function AgentPage({ activity, log }: { activity: AgentActivity; log: Age
 					<div className="min-w-0 flex-1 basis-48">
 						<h2 className="truncate text-base font-medium">{agent.name}</h2>
 						<p className="text-xs text-muted-foreground">
-							Created {formatShortDate(agent.createdAt)}.{" "}
-							{agent.keys.length === 0
-								? "No keys."
-								: lastUsed === 0
-									? "Its keys were never used."
-									: `Its keys were last used ${formatRelative(lastUsed)}.`}
+							Created <ShortDate at={agent.createdAt} />.{" "}
+							{agent.keys.length === 0 ? (
+								"No keys."
+							) : lastUsed === 0 ? (
+								"Its keys were never used."
+							) : (
+								<>
+									Its keys were last used <RelativeTime at={lastUsed} />.
+								</>
+							)}
 						</p>
 					</div>
 					<PauseButton agent={agent} />
@@ -169,9 +173,7 @@ export function AgentPage({ activity, log }: { activity: AgentActivity; log: Age
 									{address.expiresAt !== null && (
 										<>
 											{" · "}
-											<span title={formatDateTime(address.expiresAt)}>
-												ends {formatRelative(address.expiresAt)}
-											</span>
+											<RelativeTime before="ends " at={address.expiresAt} />
 										</>
 									)}
 								</span>
@@ -284,13 +286,10 @@ function Messages({ messages, kind }: { messages: AgentMessage[]; kind: "wrote" 
 									<span className="min-w-0 flex-1 truncate text-sm">
 										{message.subject || <span className="text-muted-foreground">(no subject)</span>}
 									</span>
-									<time
+									<ShortDate
 										className="shrink-0 text-xs text-muted-foreground"
-										dateTime={new Date(message.arrivedAt).toISOString()}
-										title={formatDateTime(message.arrivedAt)}
-									>
-										{formatShortDate(message.arrivedAt)}
-									</time>
+										at={message.arrivedAt}
+									/>
 								</span>
 								<span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
 									{who && <span className="min-w-0 truncate">{who}</span>}

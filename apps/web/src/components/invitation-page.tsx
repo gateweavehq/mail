@@ -2,10 +2,10 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { LegalLinks } from "#/components/legal-links";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
-import { formatRelative } from "#/lib/dates";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
 import type { InvitationPreview } from "#/server/workspaces";
 
@@ -94,7 +94,7 @@ function ValidInvitation({
 	const intro = (
 		<p className="text-sm text-muted-foreground">
 			{invitation.inviterName} invited <span className="text-foreground">{invitation.email}</span>{" "}
-			to join as {role}. The invitation expires {formatRelative(invitation.expiresAt)}.
+			to join as {role}. The invitation expires <RelativeTime at={invitation.expiresAt} />.
 		</p>
 	);
 
