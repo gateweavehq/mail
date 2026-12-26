@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { AgentAddressPolicyInput } from "./agent-address-policy-input";
 import {
@@ -56,9 +57,9 @@ describe("randomLocalPart", () => {
 describe("AgentAddressPolicyInput", () => {
 	it("holds the limits to their ranges", () => {
 		const valid = { maxLive: 0, maxDays: 1, domains: [] };
-		expect(AgentAddressPolicyInput.safeParse(valid).success).toBe(true);
+		expect(v.safeParse(AgentAddressPolicyInput, valid).success).toBe(true);
 		expect(
-			AgentAddressPolicyInput.safeParse({ ...valid, maxLive: 500, maxDays: 365 }).success,
+			v.safeParse(AgentAddressPolicyInput, { ...valid, maxLive: 500, maxDays: 365 }).success,
 		).toBe(true);
 		for (const wrong of [
 			{ maxLive: -1 },
@@ -69,12 +70,12 @@ describe("AgentAddressPolicyInput", () => {
 			{ domains: ["not a domain"] },
 			{ domains: Array.from({ length: 21 }, (_, i) => `d${i}.example.com`) },
 		]) {
-			expect(AgentAddressPolicyInput.safeParse({ ...valid, ...wrong }).success).toBe(false);
+			expect(v.safeParse(AgentAddressPolicyInput, { ...valid, ...wrong }).success).toBe(false);
 		}
 	});
 
 	it("reads domains as they are stored", () => {
-		const read = AgentAddressPolicyInput.parse({
+		const read = v.parse(AgentAddressPolicyInput, {
 			maxLive: 1,
 			maxDays: 1,
 			domains: [" Agents.Example.COM. "],

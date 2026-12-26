@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as v from "valibot";
 import {
 	APPROVALS,
 	MAX_AGENT_SEND_PER_DAY,
@@ -6,40 +6,48 @@ import {
 	normalizedHost,
 	normalTarget,
 } from "./agent-policy";
+import { expectedType, integer, items, oneOf, record, yesNo } from "./zod-words";
 
 // The server reads an agent's sending policy with these. They live apart from agent-policy.ts,
-// which the pages import, so that zod stays out of the browser.
+// which the pages import, so that the server's checks stay out of the browser. They answer as the
+// zod schemas before them did, words included (agent-auth-parity.test.ts).
 
 /** One allowed entry, as typed: an address, or `@` and a domain. Lower case once read. */
-export const AllowedEntry = z
-	.string()
-	.trim()
-	.transform((entry, ctx) => {
+export const AllowedEntry = v.pipe(
+	v.string(expectedType("string")),
+	v.trim(),
+	v.rawTransform(({ dataset, addIssue, NEVER }) => {
+		const entry = dataset.value;
 		const host = entry.startsWith("@") ? normalizedHost(entry.slice(1), "mail") : null;
 		const target = host ? `@${host}` : normalTarget(entry);
 		if (target !== null) return target;
-		ctx.addIssue({ code: "custom", message: "Enter an address or @domain." });
-		return z.NEVER;
-	});
+		addIssue({ message: "Enter an address or @domain." });
+		return NEVER;
+	}),
+);
 
-export const WebhookHost = z
-	.string()
-	.trim()
-	.transform((entry, ctx) => {
-		const host = normalizedHost(entry, "webhook");
+export const WebhookHost = v.pipe(
+	v.string(expectedType("string")),
+	v.trim(),
+	v.rawTransform(({ dataset, addIssue, NEVER }) => {
+		const host = normalizedHost(dataset.value, "webhook");
 		if (host !== null) return host;
-		ctx.addIssue({ code: "custom", message: "Enter a webhook host, such as hooks.example.com." });
-		return z.NEVER;
-	});
+		addIssue({ message: "Enter a webhook host, such as hooks.example.com." });
+		return NEVER;
+	}),
+);
 
-export const AgentPolicyInput = z.object({
-	sendPerDay: z.number().int().min(0).max(MAX_AGENT_SEND_PER_DAY),
-	allowed: z.array(AllowedEntry).max(MAX_ALLOWED_ENTRIES),
+/** The policy's parts, which the endpoint reads after the agent's id. */
+export const agentPolicyEntries = {
+	sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
+	allowed: items(AllowedEntry, MAX_ALLOWED_ENTRIES),
 	/**
 	 * Without it, what the list alone used to say: with entries, the rest waits; empty, everything
 	 * does. So a page loaded before the choice existed still saves what it shows.
 	 */
-	approval: z.enum(APPROVALS).optional(),
-	webhookHosts: z.array(WebhookHost).max(MAX_ALLOWED_ENTRIES).optional(),
-	anyRecipient: z.boolean().optional(),
-});
+	approval: v.optional(oneOf(APPROVALS)),
+	webhookHosts: v.optional(items(WebhookHost, MAX_ALLOWED_ENTRIES)),
+	anyRecipient: v.optional(yesNo()),
+};
+
+export const AgentPolicyInput = record(agentPolicyEntries);

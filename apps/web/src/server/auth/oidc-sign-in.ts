@@ -3,7 +3,8 @@ import { createAuthEndpoint, NO_STORE_HEADERS } from "better-auth/api";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { and, eq } from "drizzle-orm";
 import { decodeJwt, errors, jwtVerify } from "jose";
-import { z } from "zod";
+import * as v from "valibot";
+import { anyObject, nothing, record, text } from "../../lib/zod-words";
 import type { Database } from "../db";
 import { schema } from "../db";
 
@@ -120,7 +121,7 @@ function backchannelLogout(db: Database) {
 							clockTolerance: LOGOUT_TOKEN_CLOCK_TOLERANCE,
 						});
 						if (!isLogoutType(protectedHeader.typ)) return answer(400);
-						claims = logoutClaims.parse(payload);
+						claims = v.parse(logoutClaims, payload);
 					} catch (error) {
 						// The reason only, never the token.
 						if (keysOutOfReach(error)) {
@@ -176,21 +177,22 @@ const LOGOUT_TOKEN_CLOCK_TOLERANCE = "30 seconds";
 const LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
 
 /** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
-export const LogoutPosted = z.object({
-	logout_token: z.string().max(MAX_LOGOUT_TOKEN_LENGTH).optional(),
+export const LogoutPosted = record({
+	logout_token: v.optional(text({ max: MAX_LOGOUT_TOKEN_LENGTH })),
 });
 
-export const logoutClaims = z
-	.object({
-		sub: z.string().min(1).optional(),
-		sid: z.string().min(1).optional(),
-		events: z.object({ [LOGOUT_EVENT]: z.looseObject({}) }),
+export const logoutClaims = v.pipe(
+	record({
+		sub: v.optional(text({ min: 1 })),
+		sid: v.optional(text({ min: 1 })),
+		events: record({ [LOGOUT_EVENT]: anyObject() }),
 		// Which, with `events`, keeps an ID token from passing as a logout token.
-		nonce: z.never().optional(),
-	})
-	.refine((claims) => claims.sub || claims.sid);
+		nonce: v.optional(nothing()),
+	}),
+	v.check((claims) => Boolean(claims.sub || claims.sid), "Invalid input"),
+);
 
-type LogoutClaims = z.infer<typeof logoutClaims>;
+type LogoutClaims = v.InferOutput<typeof logoutClaims>;
 
 /** The specification only recommends the type, so a token may leave it out but not contradict it. */
 function isLogoutType(typ: string | undefined) {
@@ -212,7 +214,7 @@ function keysOutOfReach(error: unknown) {
 			error instanceof errors.JWKSInvalid
 		);
 	}
-	return !(error instanceof z.ZodError);
+	return !(error instanceof v.ValiError);
 }
 
 function errorName(error: unknown) {

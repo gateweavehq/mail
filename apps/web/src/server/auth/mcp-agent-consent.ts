@@ -9,13 +9,14 @@ import {
 } from "better-auth/api";
 import { makeSignature } from "better-auth/crypto";
 import { and, count, eq, sql } from "drizzle-orm";
-import * as z from "zod";
+import * as v from "valibot";
 import {
 	MAX_AGENT_NAME,
 	MAX_AGENT_SEND_PER_DAY,
 	MAX_CHOSEN_MAILBOXES,
 } from "../../lib/agent-policy";
 import { isAdminRole } from "../../lib/roles";
+import { exactly, integer, items, record, text, yesNo } from "../../lib/zod-words";
 import { noteAgent } from "../agent-log";
 import type { Database } from "../db";
 import { schema } from "../db";
@@ -32,34 +33,37 @@ const SIGNED_NAMES_PARAM = "ba_param";
 const SIGNATURE_PARAM = "sig";
 const SETUP_IDENTIFIER_PREFIX = "mcp-agent-setup:";
 
-const id = z.string().min(1).max(64);
-const chosenMailbox = z.object({ id, send: z.boolean() });
+// Each answers as the zod schema before it did, since better-call sends the words of every issue
+// to the page (agent-auth-parity.test.ts).
+const id = text({ min: 1, max: 64 });
+const chosenMailbox = record({ id, send: yesNo() });
+const oauthQuery = text({ min: 1, max: 16_384 });
 
 /** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
-export const pendingSetupSchema = z.object({
-	version: z.literal(1),
+export const pendingSetupSchema = record({
+	version: exactly(1),
 	id,
 	agentUserId: id,
 	memberId: id,
 	organizationId: id,
 	createdBy: id,
-	name: z.string().min(1).max(MAX_AGENT_NAME),
-	mailboxes: z.array(chosenMailbox).max(MAX_CHOSEN_MAILBOXES),
-	sendPerDay: z.number().int().min(0).max(MAX_AGENT_SEND_PER_DAY),
-	approvalRequired: z.boolean(),
-	expiresAt: z.number().int().positive(),
+	name: text({ min: 1, max: MAX_AGENT_NAME }),
+	mailboxes: items(chosenMailbox, MAX_CHOSEN_MAILBOXES),
+	sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
+	approvalRequired: yesNo(),
+	expiresAt: integer({ positive: true }),
 });
 
-export type PendingAgentSetup = z.infer<typeof pendingSetupSchema>;
+export type PendingAgentSetup = v.InferOutput<typeof pendingSetupSchema>;
 
-export const SetupAsked = z.object({ oauth_query: z.string().min(1).max(16_384) });
-export const SetupChosen = z.object({
+export const SetupAsked = record({ oauth_query: oauthQuery });
+export const SetupChosen = record({
 	organizationId: id,
-	name: z.string().trim().min(1).max(MAX_AGENT_NAME),
-	mailboxes: z.array(chosenMailbox).max(MAX_CHOSEN_MAILBOXES),
-	sendPerDay: z.number().int().min(0).max(MAX_AGENT_SEND_PER_DAY),
-	approvalRequired: z.boolean(),
-	oauth_query: z.string().min(1).max(16_384),
+	name: text({ trim: true, min: 1, max: MAX_AGENT_NAME }),
+	mailboxes: items(chosenMailbox, MAX_CHOSEN_MAILBOXES),
+	sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
+	approvalRequired: yesNo(),
+	oauth_query: oauthQuery,
 });
 
 function canonicalize(params: URLSearchParams): URLSearchParams {
@@ -158,9 +162,9 @@ export async function readPendingSetup(
 		.get();
 	if (!row || row.expiresAt.getTime() <= Date.now()) return null;
 	try {
-		const parsed = pendingSetupSchema.safeParse(JSON.parse(row.value));
+		const parsed = v.safeParse(pendingSetupSchema, JSON.parse(row.value));
 		if (!parsed.success) return null;
-		const setup = parsed.data;
+		const setup = parsed.output;
 		return setup.id === setupId && setup.createdBy === createdBy ? setup : null;
 	} catch {
 		return null;

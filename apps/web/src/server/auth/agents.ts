@@ -9,8 +9,8 @@ import {
 } from "better-auth/api";
 import { and, asc, count, eq, inArray, isNotNull, like, notExists, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import * as z from "zod";
-import { AgentAddressPolicyInput } from "../../lib/agent-address-policy-input";
+import * as v from "valibot";
+import { agentAddressPolicyEntries } from "../../lib/agent-address-policy-input";
 import {
 	type AgentAddressPolicy,
 	addressPolicySummary,
@@ -26,8 +26,9 @@ import {
 	policySummary,
 	readPolicy,
 } from "../../lib/agent-policy";
-import { AgentPolicyInput } from "../../lib/agent-policy-input";
+import { agentPolicyEntries } from "../../lib/agent-policy-input";
 import { isAdminRole } from "../../lib/roles";
+import { integer, items, oneOf, record, text, zodEmail } from "../../lib/zod-words";
 import type { KeyGrantInfo } from "../agent-api/key-grant";
 import { type AgentLogNote, dropAgentLog, noteAgent } from "../agent-log";
 import type { Database } from "../db";
@@ -357,43 +358,44 @@ export async function settingsPolicy(db: Database, workspaceId: string, memberId
 	return row ? readPolicy(row) : DEFAULT_AGENT_POLICY;
 }
 
-const agentName = z.string().trim().min(1).max(MAX_AGENT_NAME);
-const id = z.string().min(1).max(64);
-const keyExpiry = z
-	.number()
-	.int()
-	.positive()
-	.refine(
+// Each answers as the zod schema before it did, since better-call sends the words of every issue
+// to the page (agent-auth-parity.test.ts).
+const agentName = text({ trim: true, min: 1, max: MAX_AGENT_NAME });
+const id = text({ min: 1, max: 64 });
+const keyExpiry = integer(
+	{ positive: true },
+	[
 		(value) => Number.isFinite(value) && value <= MAX_AGENT_KEY_EXPIRY,
 		"The expiry must be a representable date",
-	)
-	.refine((value) => value > Date.now(), "The expiry must be in the future");
-const keyScope = z.enum(["full", "codes", "draft-replies"]);
-const keyRecipients = z.array(z.email().trim().toLowerCase()).max(50);
+	],
+	[(value) => value > Date.now(), "The expiry must be in the future"],
+);
+const keyScope = oneOf(["full", "codes", "draft-replies"]);
+const keyRecipients = items(v.pipe(zodEmail(), v.trim(), v.toLowerCase()), 50);
 
 /** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
-export const AgentsAsked = z.object({ organizationId: id });
-export const NewAgent = z.object({
+export const AgentsAsked = record({ organizationId: id });
+export const NewAgent = record({
 	organizationId: id,
 	name: agentName,
-	expiresAt: keyExpiry.optional(),
-	scope: keyScope.optional(),
-	recipients: keyRecipients.optional(),
-	mailboxId: id.optional(),
+	expiresAt: v.optional(keyExpiry),
+	scope: v.optional(keyScope),
+	recipients: v.optional(keyRecipients),
+	mailboxId: v.optional(id),
 });
-export const AgentRenamed = z.object({ agentId: id, name: agentName });
-export const OneAgent = z.object({ agentId: id });
-export const PolicyGiven = z.object({ agentId: id }).extend(AgentPolicyInput.shape);
-export const AddressPolicyGiven = z.object({ agentId: id }).extend(AgentAddressPolicyInput.shape);
-export const NewKey = z.object({
+export const AgentRenamed = record({ agentId: id, name: agentName });
+export const OneAgent = record({ agentId: id });
+export const PolicyGiven = record({ agentId: id, ...agentPolicyEntries });
+export const AddressPolicyGiven = record({ agentId: id, ...agentAddressPolicyEntries });
+export const NewKey = record({
 	agentId: id,
-	expiresAt: keyExpiry.optional(),
-	scope: keyScope.optional(),
-	recipients: keyRecipients.optional(),
-	mailboxId: id.optional(),
+	expiresAt: v.optional(keyExpiry),
+	scope: v.optional(keyScope),
+	recipients: v.optional(keyRecipients),
+	mailboxId: v.optional(id),
 });
-export const OneKey = z.object({ keyId: id });
-export const OneGrant = z.object({ agentId: id, consentId: z.string().min(1).max(256) });
+export const OneKey = record({ keyId: id });
+export const OneGrant = record({ agentId: id, consentId: text({ min: 1, max: 256 }) });
 
 function keyGrant(body: {
 	expiresAt?: number | undefined;

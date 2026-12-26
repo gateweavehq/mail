@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_AGENT_POLICY,
@@ -17,12 +18,12 @@ import { MAX_AGENT_WEBHOOKS, MAX_WEBHOOKS } from "./webhooks";
 it("has room to seed every webhook and takes only exact hosts", () => {
 	expect(MAX_WEBHOOKS).toBeLessThanOrEqual(MAX_ALLOWED_ENTRIES);
 	expect(MAX_AGENT_WEBHOOKS).toBeLessThanOrEqual(MAX_ALLOWED_ENTRIES);
-	expect(WebhookHost.parse("B\u00dcCHER.example.")).toBe("xn--bcher-kva.example");
+	expect(v.parse(WebhookHost, "B\u00dcCHER.example.")).toBe("xn--bcher-kva.example");
 	for (const entry of ["@example.org", "*.example.org", "example.org/path", "example.org:443"]) {
-		expect(WebhookHost.safeParse(entry).success).toBe(false);
+		expect(v.safeParse(WebhookHost, entry).success).toBe(false);
 	}
 	expect(
-		AgentPolicyInput.safeParse({
+		v.safeParse(AgentPolicyInput, {
 			sendPerDay: 1,
 			allowed: [],
 			webhookHosts: Array(101).fill("example.org"),
@@ -69,14 +70,14 @@ describe("goesWithoutApproval", () => {
 
 describe("AllowedEntry", () => {
 	it("reads addresses and domains in lower case", () => {
-		expect(AllowedEntry.parse(" Ops@Example.org ")).toBe("ops@example.org");
-		expect(AllowedEntry.parse("@Acme.Test")).toBe("@acme.test");
-		expect(AllowedEntry.parse("@local")).toBe("@local");
-		expect(AllowedEntry.parse("@[::1]")).toBe("@[::1]");
+		expect(v.parse(AllowedEntry, " Ops@Example.org ")).toBe("ops@example.org");
+		expect(v.parse(AllowedEntry, "@Acme.Test")).toBe("@acme.test");
+		expect(v.parse(AllowedEntry, "@local")).toBe("@local");
+		expect(v.parse(AllowedEntry, "@[::1]")).toBe("@[::1]");
 	});
 
 	it("normalises international domains and refuses URL syntax in a mail domain", () => {
-		expect(AllowedEntry.parse("Ops@B\u00dcCHER.example.")).toBe("ops@xn--bcher-kva.example");
+		expect(v.parse(AllowedEntry, "Ops@B\u00dcCHER.example.")).toBe("ops@xn--bcher-kva.example");
 		expect(isAllowedRecipient("Ops@B\u00dcCHER.example.", ["@xn--bcher-kva.example"])).toBe(true);
 		for (const domain of [
 			"example.org/path",
@@ -84,23 +85,23 @@ describe("AllowedEntry", () => {
 			"example.org%2f",
 			"evil@example.org",
 		]) {
-			expect(AllowedEntry.safeParse(`ops@${domain}`).success).toBe(false);
+			expect(v.safeParse(AllowedEntry, `ops@${domain}`).success).toBe(false);
 		}
 	});
 
 	it("refuses what is neither", () => {
 		for (const entry of ["acme.test", "@", "a@acme.test,b@acme.test", "@*.acme.test", "a@b"]) {
-			expect(AllowedEntry.safeParse(entry).success).toBe(false);
+			expect(v.safeParse(AllowedEntry, entry).success).toBe(false);
 		}
 	});
 });
 
 describe("AgentPolicyInput", () => {
 	it("keeps the day's count whole and within bounds", () => {
-		expect(AgentPolicyInput.safeParse({ sendPerDay: -1, allowed: [] }).success).toBe(false);
-		expect(AgentPolicyInput.safeParse({ sendPerDay: 1.5, allowed: [] }).success).toBe(false);
-		expect(AgentPolicyInput.safeParse({ sendPerDay: 1001, allowed: [] }).success).toBe(false);
-		expect(AgentPolicyInput.safeParse({ sendPerDay: 0, allowed: [] }).success).toBe(true);
+		expect(v.safeParse(AgentPolicyInput, { sendPerDay: -1, allowed: [] }).success).toBe(false);
+		expect(v.safeParse(AgentPolicyInput, { sendPerDay: 1.5, allowed: [] }).success).toBe(false);
+		expect(v.safeParse(AgentPolicyInput, { sendPerDay: 1001, allowed: [] }).success).toBe(false);
+		expect(v.safeParse(AgentPolicyInput, { sendPerDay: 0, allowed: [] }).success).toBe(true);
 	});
 });
 
@@ -180,9 +181,9 @@ describe("a policy that says which mail waits", () => {
 
 	it("takes the choice, and does without it as a page from before would", () => {
 		const input = { sendPerDay: 1, allowed: [] };
-		expect(AgentPolicyInput.parse(input).approval).toBeUndefined();
-		expect(AgentPolicyInput.parse({ ...input, approval: "never" }).approval).toBe("never");
-		expect(AgentPolicyInput.safeParse({ ...input, approval: "sometimes" }).success).toBe(false);
+		expect(v.parse(AgentPolicyInput, input).approval).toBeUndefined();
+		expect(v.parse(AgentPolicyInput, { ...input, approval: "never" }).approval).toBe("never");
+		expect(v.safeParse(AgentPolicyInput, { ...input, approval: "sometimes" }).success).toBe(false);
 	});
 
 	it("says each in a sentence", () => {

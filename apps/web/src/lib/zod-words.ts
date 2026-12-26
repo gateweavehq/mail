@@ -49,11 +49,56 @@ export function zodErrorMessage(issues: object[]): string {
 
 const length = (text: string) => [...text].length;
 
-/** A string, in zod's words, of `min` to `max` characters (code points) when given. */
-export function text(limits: { min?: number; max?: number } = {}) {
-	const { min, max } = limits;
+/**
+ * What zod's `.min()` and `.max()` add when the value is not of the type asked for: they still run on
+ * anything with a `length` (checks.js `_whenHasLength`), and name it by what it is.
+ */
+function lengthWords(input: unknown, min?: number, max?: number): string[] {
+	if (input === null || input === undefined) return [];
+	const units = (input as { length?: unknown }).length;
+	if (units === undefined) return [];
+	const origin = Array.isArray(input) ? "array" : typeof input === "string" ? "string" : "unknown";
+	const size = (typeof input === "string" ? length(input) : units) as number;
+	const words: string[] = [];
+	const unit = origin === "string" ? "characters" : "items";
+	if (min !== undefined && !(size >= min)) {
+		words.push(
+			origin === "unknown" ? `Too small: expected unknown to be >=${min}` : tooSmall(min, unit),
+		);
+	}
+	if (max !== undefined && !(size <= max)) {
+		words.push(
+			origin === "unknown" ? `Too big: expected unknown to be <=${max}` : tooBig(max, unit),
+		);
+	}
+	return words;
+}
+
+/**
+ * Refuses what is not `wanted`, in zod's words, with the length words zod adds. The schema after it
+ * then stops the pipe, so nothing else is checked, as zod checks nothing else.
+ */
+function typeAndLength<T>(wanted: "string" | "array", min?: number, max?: number) {
+	return v.rawCheck<T>(({ dataset, addIssue }) => {
+		const input: unknown = dataset.value;
+		if (wanted === "string" ? typeof input === "string" : Array.isArray(input)) return;
+		addIssue({ message: expectedType(wanted)({ input }) });
+		for (const message of lengthWords(input, min, max)) addIssue({ message });
+	});
+}
+
+/**
+ * A string, in zod's words, of `min` to `max` characters (code points) when given. With `trim`, as
+ * zod's `.trim()` before `.min()`, the ends are trimmed before it is counted.
+ */
+export function text(limits: { min?: number; max?: number; trim?: boolean } = {}) {
+	const { min, max, trim } = limits;
 	return v.pipe(
-		v.string(expectedType("string")),
+		// Typed as a string, which better-auth gives the page as the endpoint's input.
+		v.custom<string>(() => true),
+		typeAndLength<string>("string", min, max),
+		v.string(),
+		v.transform((value) => (trim ? value.trim() : value)),
 		v.check((value) => min === undefined || length(value) >= min, tooSmall(min ?? 0, "characters")),
 		v.check((value) => max === undefined || length(value) <= max, tooBig(max ?? 0, "characters")),
 	);
@@ -95,6 +140,74 @@ export function list<T extends v.GenericSchema>(
 		v.check((value) => max === undefined || value.length <= max, tooBig(max ?? 0, "items")),
 	);
 }
+
+/** A check zod runs after `.int()`, which a fraction stops but a number past 2^53 does not. */
+type IntegerCheck = readonly [(value: number) => boolean, string];
+
+/**
+ * zod's `z.number().int()`, then `positive`, `min` and `max` when given, then `more`, in that order.
+ * NaN and Infinity are refused as no number at all. A fraction is refused with nothing checked after
+ * it; a whole number past 2^53 is refused, and everything after is still checked, as in zod.
+ */
+export function integer(
+	limits: { positive?: true; min?: number; max?: number } = {},
+	...more: IntegerCheck[]
+) {
+	const { positive, min, max } = limits;
+	const checks: IntegerCheck[] = [
+		[
+			(value) => value <= Number.MAX_SAFE_INTEGER,
+			`Too big: expected int to be <=${Number.MAX_SAFE_INTEGER}`,
+		],
+		[
+			(value) => value >= Number.MIN_SAFE_INTEGER,
+			`Too small: expected int to be >=${Number.MIN_SAFE_INTEGER}`,
+		],
+	];
+	if (positive) checks.push([(value) => value > 0, "Too small: expected number to be >0"]);
+	if (min !== undefined)
+		checks.push([(value) => value >= min, `Too small: expected number to be >=${min}`]);
+	if (max !== undefined)
+		checks.push([(value) => value <= max, `Too big: expected number to be <=${max}`]);
+	checks.push(...more);
+	return v.pipe(
+		v.custom<number>(
+			(input) => typeof input === "number" && Number.isFinite(input),
+			expectedType("number"),
+		),
+		v.check<number, string>(
+			(value) => Number.isInteger(value),
+			"Invalid input: expected int, received number",
+		),
+		...checks.map(([passes, message]) =>
+			v.check<number, string>((value) => !Number.isInteger(value) || passes(value), message),
+		),
+	);
+}
+
+/**
+ * zod's `z.array(item).max(max)`. zod counts the items before it reads any of them, so a list that is
+ * too long is refused for that alone, with no word about its items.
+ */
+export function items<T extends v.GenericSchema>(item: T, max: number) {
+	return v.pipe(
+		v.custom<v.InferInput<T>[]>(() => true),
+		typeAndLength<v.InferInput<T>[]>("array", undefined, max),
+		v.check((value) => !Array.isArray(value) || value.length <= max, tooBig(max, "items")),
+		v.array(item),
+	);
+}
+
+/** zod's `z.literal(value)`. */
+export const exactly = <const T extends string | number | boolean>(value: T) =>
+	v.literal(value, `Invalid input: expected ${JSON.stringify(value)}`);
+
+/** zod's `z.never()`: whatever is given is refused. */
+export const nothing = () => v.never(expectedType("never"));
+
+/** zod's `z.email()`, in its words; the address is checked before any `.trim()` after it. */
+export const zodEmail = () =>
+	v.pipe(v.string(expectedType("string")), v.regex(ZOD_EMAIL, "Invalid email address"));
 
 const isObject = (input: unknown): input is Record<string, unknown> =>
 	typeof input === "object" && input !== null && !Array.isArray(input);
@@ -178,6 +291,10 @@ export function zodObject<T extends v.ObjectEntries>(
 		v.object(entries, message),
 	);
 }
+
+/** zod's `looseObject({})`: any object that isn't an array, every key kept. */
+export const anyObject = () =>
+	v.pipe(v.custom<Record<string, unknown>>(isObject, expectedType("object")), v.looseObject({}));
 
 /** zod's `strictObject`, which also refuses an array, and any key it does not know. */
 export function zodStrictObject<T extends v.ObjectEntries>(entries: T) {
