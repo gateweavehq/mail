@@ -13,8 +13,7 @@ export interface WorkspaceTemplates {
 
 /** A change, as the page sends it to `/api/templates/<workspace>`. */
 export type TemplateAction =
-	| { action: "save"; id: string | null; input: TemplateInput }
-	| { action: "remove"; id: string };
+	{ action: "save"; id: string | null; input: TemplateInput } | { action: "remove"; id: string };
 
 export type TemplateAnswer<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 

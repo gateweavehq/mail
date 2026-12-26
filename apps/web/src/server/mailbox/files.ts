@@ -73,8 +73,7 @@ export function bytesOfBase64(content: string): Uint8Array {
 }
 
 export type FilesChecked =
-	| { ok: true; files: OutgoingFile[]; bytes: number }
-	| { ok: false; error: string };
+	{ ok: true; files: OutgoingFile[]; bytes: number } | { ok: false; error: string };
 
 /**
  * The files of a message, or why they can't go: too many or too large together, a name or kind

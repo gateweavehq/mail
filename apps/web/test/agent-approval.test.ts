@@ -920,7 +920,12 @@ describe("where an agent may send on its own", () => {
 		};
 		const proved = await receive(space.desk, from, ["Reply-To: help@EXAMPLE.COM."], "pass");
 		await reply(proved);
-		expect(await sentTo(replyTo)).toHaveLength(1);
+		// The address as the message wrote it: postal-mime 4.3 drops the trailing dot and keeps the
+		// case, which a domain doesn't have, where 4.2 left the dot and Mail lower-cased it.
+		const toReplyTo = (await mail.emails()).filter((email) =>
+			[email.to].flat().some((to) => to.toLowerCase().replace(/\.$/, "") === replyTo),
+		);
+		expect(toReplyTo).toHaveLength(1);
 		expect(await sentTo(from)).toHaveLength(0);
 		const unproved = await receive(
 			space.desk,
@@ -1761,13 +1766,14 @@ describe("mail in the Trash", () => {
 		}
 		const sql = await mail.mailboxStorage(space.desk.id);
 		const longAgo = Date.now() - 31 * 24 * 60 * 60 * 1000;
+		// The mark and the age in one write: an alarm of the received mail may run between two.
 		await sql.exec(
-			"UPDATE message SET trashed_at = ? WHERE id IN (?, ?)",
+			"UPDATE message SET trashed_at = ?, trashed_from_import = (id = ?) WHERE id IN (?, ?)",
 			longAgo,
+			ids.imported ?? "",
 			ids.old ?? "",
 			ids.imported ?? "",
 		);
-		await sql.exec("UPDATE message SET trashed_from_import = 1 WHERE id = ?", ids.imported ?? "");
 
 		await mail.triggerMailboxAlarm(space.desk.id);
 		const left = async () => {

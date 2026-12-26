@@ -162,10 +162,7 @@ const NO_PICTURES: Pictures = new Map();
 
 type Run = { char: "*" | "_"; size: number; at: number; open: boolean; close: boolean };
 type Piece =
-	| { text: string }
-	| { picture: string }
-	| { link: string; words: string }
-	| { run: Run };
+	{ text: string } | { picture: string } | { link: string; words: string } | { run: Run };
 
 const isSpace = (character: string | undefined) => character === undefined || /\s/.test(character);
 /** What `_` may follow to start emphasis, and come before to end it: a space, or these. */

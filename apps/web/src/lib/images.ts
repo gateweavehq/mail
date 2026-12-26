@@ -23,8 +23,7 @@ export interface ImageSendersPage {
  * reads from the message rather than taking a domain from the page, or stop allowing a domain.
  */
 export type ImageAction =
-	| { action: "allow"; mailbox: string; message: string }
-	| { action: "stop"; domain: string };
+	{ action: "allow"; mailbox: string; message: string } | { action: "stop"; domain: string };
 
 export type ImageAnswer = { ok: true; domain: string } | { ok: false; error: string };
 

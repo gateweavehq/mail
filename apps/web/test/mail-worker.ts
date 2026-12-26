@@ -506,21 +506,26 @@ export async function startMail(
 		const request = new Request(input, init);
 		const url = new URL(request.url);
 		if (isolate > 0) url.host = `${name}.test`;
+		// A test's request arrives as a page's fetch would, as before Miniflare 5.20261210: since
+		// then it forwards Sec-Fetch-Mode as sent, where undici used to add "cors" on the way. A
+		// test that plays a navigation sets its own.
+		const headers = new Headers(request.headers);
+		if (!headers.has("sec-fetch-mode")) headers.set("sec-fetch-mode", "cors");
 		const response = await mf.dispatchFetch(url, {
 			method: request.method,
-			headers: [...request.headers],
+			headers: [...headers],
 			body: request.body ? await request.arrayBuffer() : undefined,
 			redirect: "manual",
 		});
-		const headers = new Headers();
+		const answered = new Headers();
 		for (const [name, value] of response.headers) {
-			if (name !== "set-cookie") headers.append(name, value);
+			if (name !== "set-cookie") answered.append(name, value);
 		}
-		for (const cookie of response.headers.getSetCookie()) headers.append("set-cookie", cookie);
+		for (const cookie of response.headers.getSetCookie()) answered.append("set-cookie", cookie);
 		const empty = response.status === 204 || response.status === 304;
 		return new Response(empty ? null : await response.arrayBuffer(), {
 			status: response.status,
-			headers,
+			headers: answered,
 		});
 	}
 
