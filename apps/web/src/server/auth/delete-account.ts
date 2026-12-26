@@ -2,11 +2,12 @@ import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, freshSessionMiddleware } from "better-auth/api";
 import { deleteSessionCookie } from "better-auth/cookies";
 import { eq, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import type { Database } from "../db";
 import { schema } from "../db";
 import type { Mailer } from "../email/mailer";
 import { accountDeletedEmail } from "../email/templates";
+import { expectedType, tooBig, unrecognizedKeys } from "../zod-words";
 
 export const DELETE_ACCOUNT = "/account/delete";
 
@@ -38,6 +39,45 @@ function onlyOwnerOf(names: string[]) {
 	});
 }
 
+const password = v.pipe(
+	v.string(expectedType("string")),
+	v.maxCodePoints(1024, tooBig(1024, "characters")),
+);
+
+const isObject = (input: unknown): input is Record<string, unknown> =>
+	typeof input === "object" && input !== null && !Array.isArray(input);
+
+/**
+ * The body `/delete-account` takes: at most a password. better-call shows its refusals to the client
+ * as they are, so they keep zod's words and order (AGT-391): the password's issue first, then every
+ * unknown key in one issue. Valibot's strictObject words and splits them otherwise, and it would
+ * refuse a body in Valibot's words. Exported for account-parity.test.ts.
+ */
+export const deleteAccountBody = v.pipe(
+	v.custom<Record<string, unknown>>(isObject, expectedType("object")),
+	v.rawTransform(({ dataset, addIssue, NEVER }) => {
+		const body = dataset.value;
+		const read: { password?: string } = {};
+		if ("password" in body) {
+			const given = body.password;
+			if (given === undefined) read.password = undefined;
+			else {
+				const parsed = v.safeParse(password, given);
+				if (parsed.success) read.password = parsed.output;
+				else {
+					const path = [
+						{ type: "object", origin: "value", input: body, key: "password", value: given },
+					] as const;
+					for (const issue of parsed.issues) addIssue({ message: issue.message, path: [...path] });
+				}
+			}
+		}
+		const unknown = Object.keys(body).filter((key) => key !== "password");
+		if (unknown.length > 0) addIssue({ message: unrecognizedKeys(unknown) });
+		return dataset.issues ? NEVER : read;
+	}),
+);
+
 interface DeleteAccountConfig {
 	db: Database;
 	/** Without it, nobody is told by email. */
@@ -57,7 +97,7 @@ export function deleteAccount({ db, mailer }: DeleteAccountConfig) {
 				{
 					method: "POST",
 					use: [freshSessionMiddleware],
-					body: z.strictObject({ password: z.string().max(1024).optional() }),
+					body: deleteAccountBody,
 				},
 				async (ctx) => {
 					const { session, internalAdapter, password } = ctx.context;
