@@ -8,6 +8,20 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.12.2] - 2026-12-26
+
+Pages answer your first click, and times are your own from the start.
+
+### Fixed
+
+- **A click right after opening a page counts.** Pages with a time on them were built twice, and what you did in between could be lost. They are now built once, and times still show in your own time zone. ([#188](https://github.com/gateweavehq/mail/pull/188))
+- **An imported date without a time zone is read as UTC**, for everybody the same. ([#188](https://github.com/gateweavehq/mail/pull/188))
+- **On a phone, a closed menu is out of the way** of the Tab key and of screen readers. ([#186](https://github.com/gateweavehq/mail/pull/186))
+
+### Upgrade
+
+Run `bun run deploy` as for 0.12.1. There is no D1 migration, no mailbox schema change, and no new variable, secret or binding. Going back to 0.12.1 loses nothing.
+
 ## [0.12.1] - 2026-12-26
 
 Pages load less JavaScript.
