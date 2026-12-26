@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as v from "valibot";
 
 /** One message to one person. Both bodies are sent: some mail clients show only text. */
 export interface Email {
@@ -12,7 +12,16 @@ export interface Mailer {
 	send(email: Email): Promise<void>;
 }
 
-const address = z.email();
+/**
+ * An address as zod 4.6.7's email() read it, kept when Mail moved to Valibot (AGT-391): Valibot's own
+ * email() takes other addresses, and a sender it refused would turn email off.
+ */
+const address = v.pipe(
+	v.string(),
+	v.regex(
+		/^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/,
+	),
+);
 
 /**
  * Reads a sender written as `Name <address>` or as a bare address. Undefined when it is neither,
@@ -21,7 +30,7 @@ const address = z.email();
 export function parseSender(value: string): string | EmailAddress | undefined {
 	const named = /^\s*(.*?)\s*<([^<>]+)>\s*$/.exec(value);
 	const email = (named ? named[2] : value)?.trim() ?? "";
-	if (!address.safeParse(email).success) return undefined;
+	if (!v.safeParse(address, email).success) return undefined;
 	const name = named?.[1]?.replace(/^"|"$/g, "").trim();
 	return name ? { name, email } : email;
 }

@@ -1,19 +1,13 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { asc, eq, gt, inArray } from "drizzle-orm";
-import { z } from "zod";
 import { audienceStub } from "./audience";
-import type { BackupRow } from "./backup-read";
+import { type BackupRow, cursorAfter, PART } from "./backup-read";
 import { createDb, schema } from "./db";
 import { mailboxStub } from "./mailbox/store";
 import { webhooksStub } from "./webhooks";
 
 /** How many workspaces a page of `objects` covers: each is its webhooks, audience and mailboxes. */
 const PAGE = 20;
-
-/** A workspace's or a mailbox's id, as a backup's file name can hold it. */
-const PART = /^[A-Za-z0-9_-]{1,64}$/;
-
-const cursorOf = z.string().regex(PART);
 
 /**
  * Which object a backup's name is: `mailbox.<mailbox id>`, `webhooks.<workspace id>` or
@@ -42,7 +36,7 @@ export class Backup extends WorkerEntrypoint<Cloudflare.Env> {
 	 * `audience.<workspace>`, then `mailbox.<id>` for each of its mailboxes. Pass back `cursor` for the next page.
 	 */
 	async objects(cursor?: string): Promise<{ names: string[]; cursor?: string }> {
-		const after = cursor === undefined ? undefined : cursorOf.parse(cursor);
+		const after = cursor === undefined ? undefined : cursorAfter(cursor);
 		const db = createDb(this.env.DB);
 		const rows = await db
 			.select({ id: schema.organization.id })

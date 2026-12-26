@@ -1,0 +1,819 @@
+{
+	"name": {
+		"plain": {
+			"ok": true,
+			"output": "Ada Lovelace"
+		},
+		"one letter": {
+			"ok": true,
+			"output": "A"
+		},
+		"trimmed": {
+			"ok": true,
+			"output": "Ada"
+		},
+		"tabs and newlines around": {
+			"ok": true,
+			"output": "Ada"
+		},
+		"empty": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"spaces only": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"100 letters": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"101 letters": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"100 letters inside spaces": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"101 letters inside spaces": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"100 emoji": {
+			"ok": true,
+			"output": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+		},
+		"101 emoji": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"99 letters and an emoji": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀"
+		},
+		"100 lone halves": {
+			"ok": true,
+			"output": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+		},
+		"101 lone halves": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"no-break spaces around": {
+			"ok": true,
+			"output": "Ada"
+		},
+		"ideographic space only": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"zero-width space only": {
+			"ok": true,
+			"output": "​"
+		},
+		"combining marks": {
+			"ok": true,
+			"output": "éééééééééééééééééééééééééééééééééééééééééééééééééé"
+		},
+		"combining marks past": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"absent": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"null": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"number": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"boolean": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"array": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"date": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"class instance": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"null prototype": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		}
+	},
+	"rename": {
+		"name": {
+			"ok": true,
+			"output": {
+				"name": "Ada"
+			}
+		},
+		"trimmed name": {
+			"ok": true,
+			"output": {
+				"name": "Ada"
+			}
+		},
+		"100 emoji": {
+			"ok": true,
+			"output": {
+				"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"101 emoji": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"empty name": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"no name": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"name not text": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"name and image": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"image only": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"name undefined": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"extra key undefined": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"array of names": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"date": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"class instance": {
+			"ok": true,
+			"output": {
+				"name": "made by a class"
+			}
+		},
+		"null prototype": {
+			"ok": true,
+			"output": {
+				"name": "Ada"
+			}
+		},
+		"text": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"null": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		},
+		"absent": {
+			"ok": false,
+			"message": "Enter a name of at most 100 characters."
+		}
+	},
+	"passwordChanged": {
+		"Better Auth's answer": {
+			"ok": true,
+			"output": ["ada@example.com"]
+		},
+		"email only": {
+			"ok": true,
+			"output": ["ada@example.com"]
+		},
+		"email empty": {
+			"ok": true,
+			"output": [""]
+		},
+		"email not text": {
+			"ok": false,
+			"output": []
+		},
+		"no email": {
+			"ok": false,
+			"output": []
+		},
+		"no user": {
+			"ok": false,
+			"output": []
+		},
+		"user null": {
+			"ok": false,
+			"output": []
+		},
+		"user array": {
+			"ok": false,
+			"output": []
+		},
+		"user class instance": {
+			"ok": true,
+			"output": ["ada@example.com"]
+		},
+		"user null prototype": {
+			"ok": true,
+			"output": ["ada@example.com"]
+		},
+		"answer class instance": {
+			"ok": true,
+			"output": ["ada@example.com"]
+		},
+		"answer null prototype": {
+			"ok": true,
+			"output": ["ada@example.com"]
+		},
+		"an error": {
+			"ok": false,
+			"output": []
+		},
+		"array": {
+			"ok": false,
+			"output": []
+		},
+		"text": {
+			"ok": false,
+			"output": []
+		},
+		"null": {
+			"ok": false,
+			"output": []
+		},
+		"absent": {
+			"ok": false,
+			"output": []
+		}
+	},
+	"sender": {
+		"bare": {
+			"ok": true,
+			"output": "mail@example.com"
+		},
+		"named": {
+			"ok": true,
+			"output": {
+				"name": "Mail",
+				"email": "mail@example.com"
+			}
+		},
+		"quoted name": {
+			"ok": true,
+			"output": {
+				"name": "Gateweave Mail",
+				"email": "mail@example.com"
+			}
+		},
+		"spaces around": {
+			"ok": true,
+			"output": "mail@example.com"
+		},
+		"named, spaces inside": {
+			"ok": true,
+			"output": {
+				"name": "Mail",
+				"email": "mail@example.com"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"no at": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"two at": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"no dot in domain": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"one-letter top level": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"dot first": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"dot last before at": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"two dots": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"plus": {
+			"ok": true,
+			"output": "mail+news@example.com"
+		},
+		"apostrophe": {
+			"ok": true,
+			"output": "o'brien@example.com"
+		},
+		"hyphen domain": {
+			"ok": true,
+			"output": "mail@my-site.example.com"
+		},
+		"domain starts with hyphen": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"subdomains": {
+			"ok": true,
+			"output": "mail@a.b.c.example.co.uk"
+		},
+		"underscore domain": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"IP domain": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"unicode local": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"unicode domain": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"digits top level": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"uppercase": {
+			"ok": true,
+			"output": "MAIL@EXAMPLE.COM"
+		},
+		"percent": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"space inside": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"named, bad address": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"named, empty address": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"only angle brackets": {
+			"ok": true,
+			"output": "mail@example.com"
+		},
+		"name only": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		},
+		"long local": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+		},
+		"very long local": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"
+		},
+		"long top level": {
+			"ok": true,
+			"output": "mail@example.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"trailing dot": {
+			"ok": false,
+			"output": {
+				"$undefined": true
+			}
+		}
+	},
+	"deleteAccountBody": {
+		"password": {
+			"ok": true,
+			"output": {
+				"password": "correct horse"
+			}
+		},
+		"no password": {
+			"ok": true,
+			"output": {}
+		},
+		"password empty": {
+			"ok": true,
+			"output": {
+				"password": ""
+			}
+		},
+		"password undefined": {
+			"ok": true,
+			"output": {
+				"password": {
+					"$undefined": true
+				}
+			}
+		},
+		"1024 letters": {
+			"ok": true,
+			"output": {
+				"password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"1025 letters": {
+			"ok": false,
+			"message": "[body.password] Too big: expected string to have <=1024 characters"
+		},
+		"1024 emoji": {
+			"ok": true,
+			"output": {
+				"password": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"1025 emoji": {
+			"ok": false,
+			"message": "[body.password] Too big: expected string to have <=1024 characters"
+		},
+		"1024 lone halves": {
+			"ok": true,
+			"output": {
+				"password": "\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d\ud83d"
+			}
+		},
+		"password a number": {
+			"ok": false,
+			"message": "[body.password] Invalid input: expected string, received number"
+		},
+		"password null": {
+			"ok": false,
+			"message": "[body.password] Invalid input: expected string, received null"
+		},
+		"an unknown key": {
+			"ok": false,
+			"message": "[body] Unrecognized key: \"callbackURL\""
+		},
+		"two unknown keys": {
+			"ok": false,
+			"message": "[body] Unrecognized keys: \"b\", \"a\""
+		},
+		"unknown key and bad password": {
+			"ok": false,
+			"message": "[body.password] Invalid input: expected string, received number; [body] Unrecognized key: \"extra\""
+		},
+		"too long and unknown": {
+			"ok": false,
+			"message": "[body.password] Too big: expected string to have <=1024 characters; [body] Unrecognized key: \"extra\""
+		},
+		"array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"date": {
+			"ok": true,
+			"output": {}
+		},
+		"class instance": {
+			"ok": false,
+			"message": "[body] Unrecognized key: \"name\""
+		},
+		"null prototype": {
+			"ok": true,
+			"output": {
+				"password": "x"
+			}
+		},
+		"map": {
+			"ok": true,
+			"output": {}
+		},
+		"number": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received number"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"absent": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		}
+	},
+	"backupCursor": {
+		"id": {
+			"ok": true,
+			"output": "org_AbC-123"
+		},
+		"one letter": {
+			"ok": true,
+			"output": "a"
+		},
+		"64 letters": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"65 letters": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"empty": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"dot": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"slash": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"space": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"newline after": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"emoji": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"unicode letter": {
+			"ok": false,
+			"message": "[\n  {\n    \"origin\": \"string\",\n    \"code\": \"invalid_format\",\n    \"format\": \"regex\",\n    \"pattern\": \"/^[A-Za-z0-9_-]{1,64}$/\",\n    \"path\": [],\n    \"message\": \"Invalid string: must match pattern /^[A-Za-z0-9_-]{1,64}$/\"\n  }\n]"
+		},
+		"number": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received number\"\n  }\n]"
+		},
+		"null": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received null\"\n  }\n]"
+		},
+		"array": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received array\"\n  }\n]"
+		},
+		"object": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+		},
+		"date": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received Date\"\n  }\n]"
+		},
+		"class instance": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received Thing\"\n  }\n]"
+		},
+		"null prototype": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received object\"\n  }\n]"
+		},
+		"not a number": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received NaN\"\n  }\n]"
+		},
+		"infinity": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received Infinity\"\n  }\n]"
+		},
+		"absent": {
+			"ok": false,
+			"message": "[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"
+		}
+	},
+	"backupStatements": {
+		"one select": {
+			"ok": true,
+			"output": 1
+		},
+		"select lower case": {
+			"ok": true,
+			"output": 1
+		},
+		"select after spaces": {
+			"ok": true,
+			"output": 1
+		},
+		"pragma table_list": {
+			"ok": true,
+			"output": 1
+		},
+		"pragma table_info": {
+			"ok": true,
+			"output": 1
+		},
+		"pragma table_xinfo": {
+			"ok": true,
+			"output": 1
+		},
+		"several": {
+			"ok": true,
+			"output": 3
+		},
+		"1000 selects": {
+			"ok": true,
+			"output": 1000
+		},
+		"1001 selects": {
+			"ok": false,
+			"message": "The object refused the backup's read. Too big: expected array to have <=1000 items"
+		},
+		"1001 with a bad one": {
+			"ok": false,
+			"message": "The object refused the backup's read. Too big: expected array to have <=1000 items"
+		},
+		"empty list": {
+			"ok": false,
+			"message": "The object refused the backup's read. Too small: expected array to have >=1 items"
+		},
+		"a delete": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"an insert after a select": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"two statements in one": {
+			"ok": false,
+			"message": "The object refused the backup's read. One statement at a time."
+		},
+		"semicolon at the end": {
+			"ok": false,
+			"message": "The object refused the backup's read. One statement at a time."
+		},
+		"selectx": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"pragma other": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"pragma table_listing": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"with": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"100000 characters": {
+			"ok": true,
+			"output": 1
+		},
+		"100001 characters": {
+			"ok": true,
+			"output": 1
+		},
+		"too long and not a read": {
+			"ok": false,
+			"message": "The object refused the backup's read. Too big: expected string to have <=100000 characters"
+		},
+		"too long with a semicolon": {
+			"ok": false,
+			"message": "The object refused the backup's read. Too big: expected string to have <=100000 characters"
+		},
+		"delete with a semicolon": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"100000 emoji": {
+			"ok": true,
+			"output": 1
+		},
+		"empty statement": {
+			"ok": false,
+			"message": "The object refused the backup's read. A backup only reads: SELECT, or PRAGMA table_list, table_info or table_xinfo."
+		},
+		"a number": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received number"
+		},
+		"null inside": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received null"
+		},
+		"good then number": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received number"
+		},
+		"number then delete": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received number"
+		},
+		"a date inside": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received Date"
+		},
+		"a class instance inside": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received Thing"
+		},
+		"not a number inside": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected string, received NaN"
+		},
+		"text": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received string"
+		},
+		"object": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received object"
+		},
+		"class instance": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received Thing"
+		},
+		"null prototype": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received object"
+		},
+		"a set": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received Set"
+		},
+		"null": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received null"
+		},
+		"absent": {
+			"ok": false,
+			"message": "The object refused the backup's read. Invalid input: expected array, received undefined"
+		}
+	}
+}
