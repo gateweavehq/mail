@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
-import { z } from "zod";
+import * as v from "valibot";
 import { isAdminRole } from "../../lib/roles";
 import type { RemovedAnswer } from "../../lib/suppressions";
+import { record, text } from "../../lib/zod-words";
 import { currentMember } from "../access";
 import { db } from "../auth";
 import { appOrigin } from "../origin";
@@ -10,9 +11,9 @@ import { RESEND_API } from "../providers/resend";
 import { listSuppressions, readCursor, removeSuppression } from "./index";
 import { listsToClear, unlistAtProviders } from "./providers";
 
-const Action = z.object({ action: z.literal("remove"), id: z.string().min(1).max(64) });
+export const Action = record({ action: v.literal("remove"), id: text({ min: 1, max: 64 }) });
 
-export type SuppressionAction = z.input<typeof Action>;
+export type SuppressionAction = v.InferInput<typeof Action>;
 
 /** No caching: this names people's addresses, and changes at any moment. */
 function answer(body: unknown, status = 200): Response {
@@ -58,10 +59,10 @@ export async function changeSuppressions(request: Request, slug: string): Promis
 	}
 	const caller = await admin(slug);
 	if ("refused" in caller) return caller.refused;
-	const parsed = Action.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(Action, await request.json().catch(() => null));
 	if (!parsed.success) return answer({ ok: false, error: "That isn't a change we know." }, 400);
 	const clear = await listsToClear(db, caller.workspaceId);
-	const address = await removeSuppression(db, caller.workspaceId, parsed.data.id, Date.now());
+	const address = await removeSuppression(db, caller.workspaceId, parsed.output.id, Date.now());
 	// `gone` tells the page that the entry is off the list, as it would be had this removed it.
 	if (address === null) {
 		return answer({ ok: false, error: "It isn't on the list any more.", gone: true }, 404);

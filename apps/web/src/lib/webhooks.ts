@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 import type { DeliveryState } from "./delivery";
 import type { Person } from "./mailbox";
 import type { SentContext } from "./outbox";
@@ -225,7 +225,7 @@ export const webhooksUrl = (slug: string) => `/api/webhooks/${encodeURIComponent
  * other members, who don't see them; null if the caller is not a member.
  */
 export const getWorkspaceWebhooks = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(v.pipe(v.string(), v.minLength(1)))
 	.handler(
 		async ({
 			data: slug,

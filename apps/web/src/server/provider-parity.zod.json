@@ -1,0 +1,2833 @@
+{
+	"madeWebhook": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"id": "wh_1",
+				"signing_secret": "whsec_abc"
+			}
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		},
+		"extra keys": {
+			"ok": true,
+			"output": {
+				"id": "wh_1",
+				"signing_secret": "s"
+			}
+		},
+		"id empty": {
+			"ok": false
+		},
+		"id 200": {
+			"ok": true,
+			"output": {
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"signing_secret": "s"
+			}
+		},
+		"id 201": {
+			"ok": false
+		},
+		"id 200 emoji": {
+			"ok": true,
+			"output": {
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"signing_secret": "s"
+			}
+		},
+		"id 201 emoji": {
+			"ok": false
+		},
+		"id a number": {
+			"ok": false
+		},
+		"secret empty": {
+			"ok": false
+		},
+		"secret missing": {
+			"ok": false
+		},
+		"secret null": {
+			"ok": false
+		}
+	},
+	"webhookState": {
+		"empty": {
+			"ok": true,
+			"output": {}
+		},
+		"valid": {
+			"ok": true,
+			"output": {
+				"status": "enabled",
+				"endpoint": "https://a.test/hook",
+				"events": ["email.sent"]
+			}
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		},
+		"all null": {
+			"ok": true,
+			"output": {
+				"status": null,
+				"endpoint": null,
+				"events": null
+			}
+		},
+		"all undefined": {
+			"ok": true,
+			"output": {
+				"status": {
+					"$undefined": true
+				},
+				"endpoint": {
+					"$undefined": true
+				},
+				"events": {
+					"$undefined": true
+				}
+			}
+		},
+		"status 100 emoji": {
+			"ok": true,
+			"output": {
+				"status": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"status 101 emoji": {
+			"ok": false
+		},
+		"status 101": {
+			"ok": false
+		},
+		"status a number": {
+			"ok": false
+		},
+		"endpoint 2000 emoji": {
+			"ok": true,
+			"output": {
+				"endpoint": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"endpoint 2001": {
+			"ok": false
+		},
+		"endpoint a number": {
+			"ok": false
+		},
+		"events text": {
+			"ok": true,
+			"output": {
+				"events": null
+			}
+		},
+		"events a number": {
+			"ok": true,
+			"output": {
+				"events": null
+			}
+		},
+		"events an object": {
+			"ok": true,
+			"output": {
+				"events": null
+			}
+		},
+		"an array with a status": {
+			"ok": false
+		},
+		"events empty": {
+			"ok": true,
+			"output": {
+				"events": []
+			}
+		},
+		"events hold a number": {
+			"ok": true,
+			"output": {
+				"events": null
+			}
+		},
+		"events 100": {
+			"ok": true,
+			"output": {
+				"events": [
+					"e0",
+					"e1",
+					"e2",
+					"e3",
+					"e4",
+					"e5",
+					"e6",
+					"e7",
+					"e8",
+					"e9",
+					"e10",
+					"e11",
+					"e12",
+					"e13",
+					"e14",
+					"e15",
+					"e16",
+					"e17",
+					"e18",
+					"e19",
+					"e20",
+					"e21",
+					"e22",
+					"e23",
+					"e24",
+					"e25",
+					"e26",
+					"e27",
+					"e28",
+					"e29",
+					"e30",
+					"e31",
+					"e32",
+					"e33",
+					"e34",
+					"e35",
+					"e36",
+					"e37",
+					"e38",
+					"e39",
+					"e40",
+					"e41",
+					"e42",
+					"e43",
+					"e44",
+					"e45",
+					"e46",
+					"e47",
+					"e48",
+					"e49",
+					"e50",
+					"e51",
+					"e52",
+					"e53",
+					"e54",
+					"e55",
+					"e56",
+					"e57",
+					"e58",
+					"e59",
+					"e60",
+					"e61",
+					"e62",
+					"e63",
+					"e64",
+					"e65",
+					"e66",
+					"e67",
+					"e68",
+					"e69",
+					"e70",
+					"e71",
+					"e72",
+					"e73",
+					"e74",
+					"e75",
+					"e76",
+					"e77",
+					"e78",
+					"e79",
+					"e80",
+					"e81",
+					"e82",
+					"e83",
+					"e84",
+					"e85",
+					"e86",
+					"e87",
+					"e88",
+					"e89",
+					"e90",
+					"e91",
+					"e92",
+					"e93",
+					"e94",
+					"e95",
+					"e96",
+					"e97",
+					"e98",
+					"e99"
+				]
+			}
+		},
+		"events 101": {
+			"ok": true,
+			"output": {
+				"events": null
+			}
+		},
+		"event 100 emoji": {
+			"ok": true,
+			"output": {
+				"events": [
+					"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				]
+			}
+		},
+		"event 101 emoji": {
+			"ok": true,
+			"output": {
+				"events": null
+			}
+		},
+		"bad events, bad status": {
+			"ok": false
+		}
+	},
+	"receivedEmail": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"id only": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"to": []
+			}
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		},
+		"id empty": {
+			"ok": false
+		},
+		"id 200 emoji": {
+			"ok": true,
+			"output": {
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"id 201 emoji": {
+			"ok": false
+		},
+		"id 201": {
+			"ok": false
+		},
+		"id missing": {
+			"ok": false
+		},
+		"from null": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": null,
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"from undefined": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": {
+					"$undefined": true
+				},
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"from a number": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": null,
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"from 1000 emoji": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"from 1001 emoji": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": null,
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to null": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": [],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to undefined": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": [],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to text": {
+			"ok": false
+		},
+		"to an object": {
+			"ok": false
+		},
+		"to mixed": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["a@b.test", "c@d.test"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to 1000 letters": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": [
+					"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to 1001 letters": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": [],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to 500 emoji": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": [
+					"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"to 501 emoji": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": [],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"authentication null": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": null,
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"authentication undefined": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"$undefined": true
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"authentication absent": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"to": []
+			}
+		},
+		"authentication empty": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"authentication text": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": null,
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"authentication array": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": null,
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"dmarc only": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"dmarc": "fail"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"dmarc unknown word": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"dmarc": "unknown"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"dmarc a number": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"dmarc": "unknown"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"dmarc null": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"dmarc": "unknown"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"dmarc undefined": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"dmarc": {
+						"$undefined": true
+					}
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"every verdict": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "gray",
+					"dkim": "processing_failed",
+					"dmarc": "unknown"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"authentication extra key": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://raw.resend.test/abc"
+				}
+			}
+		},
+		"raw null": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"raw undefined": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"$undefined": true
+				}
+			}
+		},
+		"raw text": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"raw empty": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"raw an array with a url": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"raw extra key": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://a.test/x"
+				}
+			}
+		},
+		"url http": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url ftp": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url capitals": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "HTTPS://Raw.Resend.Test/A"
+				}
+			}
+		},
+		"url with spaces around": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://a.test/x"
+				}
+			}
+		},
+		"url with tab and line breaks": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://example.test/xy"
+				}
+			}
+		},
+		"url one slash": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https:/a.test/x"
+				}
+			}
+		},
+		"url no slashes": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https:a.test"
+				}
+			}
+		},
+		"url no host": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url not a url": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url empty": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url a number": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url 8000": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://a.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		},
+		"url 8001": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url 8000 emoji": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://a.test/😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				}
+			}
+		},
+		"url 8001 emoji": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": null
+			}
+		},
+		"url 8000 after trimming": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://a.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		},
+		"url 8000 after tabs go": {
+			"ok": true,
+			"output": {
+				"id": "4ef9a417",
+				"from": "news@acme.test",
+				"to": ["one@example.com"],
+				"authentication": {
+					"spf": "pass",
+					"dkim": "pass",
+					"dmarc": "pass"
+				},
+				"raw": {
+					"download_url": "https://a.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	"sentEmail": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"from": "Acme <news@acme.test>"
+			}
+		},
+		"from missing": {
+			"ok": false
+		},
+		"from null": {
+			"ok": false
+		},
+		"from a number": {
+			"ok": false
+		},
+		"from 1000 emoji": {
+			"ok": true,
+			"output": {
+				"from": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"from 1001 emoji": {
+			"ok": false
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		}
+	},
+	"emailSendingEvent": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		},
+		"extra keys": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"type 100 emoji": {
+			"ok": true,
+			"output": {
+				"type": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"type 101 emoji": {
+			"ok": false
+		},
+		"source missing": {
+			"ok": false
+		},
+		"source another type": {
+			"ok": false
+		},
+		"source domain empty": {
+			"ok": false
+		},
+		"source domain 253 emoji": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"source domain 254 emoji": {
+			"ok": false
+		},
+		"source extra key": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "a"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"metadata absent": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"metadata null": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"$undefined": true
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"metadata text": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"$undefined": true
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"metadata empty": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"metadata an array": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"$undefined": true
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"timestamp undefined": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": {
+						"$undefined": true
+					}
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"timestamp null": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"$undefined": true
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"timestamp a number": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"$undefined": true
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"timestamp 64 emoji": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"timestamp 65 emoji": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"$undefined": true
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"metadata extra key": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "t"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"payload missing": {
+			"ok": false
+		},
+		"messageId empty": {
+			"ok": false
+		},
+		"messageId 998 emoji": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"messageId 999 emoji": {
+			"ok": false
+		},
+		"sender 2 emoji": {
+			"ok": false
+		},
+		"sender 3 emoji": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "😀😀😀",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"sender 320 emoji": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"recipient": "one@example.com"
+				}
+			}
+		},
+		"sender 321 emoji": {
+			"ok": false
+		},
+		"recipient 2": {
+			"ok": false
+		},
+		"recipient 321": {
+			"ok": false
+		},
+		"recipient a number": {
+			"ok": false
+		},
+		"delivery absent": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"bounce absent": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"failure absent": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"rejection absent": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"delivery null": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"bounce null": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"failure null": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"rejection null": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"delivery text": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"bounce text": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"failure text": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"rejection text": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"delivery array": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"bounce array": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"failure array": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"rejection array": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"delivery date": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"bounce date": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"failure date": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"rejection date": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"delivery class instance": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"bounce class instance": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"failure class instance": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"rejection class instance": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"delivery null prototype": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"message": "no prototype"
+					}
+				}
+			}
+		},
+		"bounce null prototype": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"message": "no prototype"
+					}
+				}
+			}
+		},
+		"failure null prototype": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"message": "no prototype"
+					}
+				}
+			}
+		},
+		"rejection null prototype": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"message": "no prototype"
+					}
+				}
+			}
+		},
+		"delivery plain": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {
+						"message": "Mailbox full"
+					}
+				}
+			}
+		},
+		"bounce plain": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {
+						"message": "Mailbox full"
+					}
+				}
+			}
+		},
+		"failure plain": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {
+						"message": "Mailbox full"
+					}
+				}
+			}
+		},
+		"rejection plain": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {
+						"message": "Mailbox full"
+					}
+				}
+			}
+		},
+		"delivery empty": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"delivery": {}
+				}
+			}
+		},
+		"bounce empty": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"bounce": {}
+				}
+			}
+		},
+		"failure empty": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"failure": {}
+				}
+			}
+		},
+		"rejection empty": {
+			"ok": true,
+			"output": {
+				"type": "email.sending.delivered",
+				"source": {
+					"type": "email.sending",
+					"domain": "acme.test"
+				},
+				"metadata": {
+					"eventTimestamp": "2026-12-26T18:00:00Z"
+				},
+				"payload": {
+					"messageId": "<abc@acme.test>",
+					"sender": "news@acme.test",
+					"recipient": "one@example.com",
+					"rejection": {}
+				}
+			}
+		}
+	},
+	"inboundEvent": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"type": "email.received"
+			}
+		},
+		"type 100 emoji": {
+			"ok": true,
+			"output": {
+				"type": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"type 101 emoji": {
+			"ok": false
+		},
+		"type missing": {
+			"ok": false
+		},
+		"type a number": {
+			"ok": false
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		}
+	},
+	"inboundReceived": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"data": {
+					"email_id": "abc-123_X"
+				}
+			}
+		},
+		"email_id empty": {
+			"ok": false
+		},
+		"email_id 100": {
+			"ok": true,
+			"output": {
+				"data": {
+					"email_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		},
+		"email_id 101": {
+			"ok": false
+		},
+		"email_id with a dot": {
+			"ok": false
+		},
+		"email_id with a line break": {
+			"ok": false
+		},
+		"email_id a number": {
+			"ok": false
+		},
+		"data missing": {
+			"ok": false
+		},
+		"data null": {
+			"ok": false
+		},
+		"data an array": {
+			"ok": false
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		}
+	},
+	"suppressionRemoved": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"not an object: null": {
+			"ok": false
+		},
+		"not an object: undefined": {
+			"ok": false
+		},
+		"not an object: text": {
+			"ok": false
+		},
+		"not an object: number": {
+			"ok": false
+		},
+		"not an object: array": {
+			"ok": false
+		},
+		"created_at absent": {
+			"ok": true,
+			"output": {
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"created_at null": {
+			"ok": true,
+			"output": {
+				"created_at": {
+					"$undefined": true
+				},
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"created_at 64 emoji": {
+			"ok": true,
+			"output": {
+				"created_at": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"created_at 65 emoji": {
+			"ok": true,
+			"output": {
+				"created_at": {
+					"$undefined": true
+				},
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"data missing": {
+			"ok": false
+		},
+		"email missing": {
+			"ok": false
+		},
+		"email a number": {
+			"ok": false
+		},
+		"email 1000 emoji": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"email 1001 emoji": {
+			"ok": false
+		},
+		"origin absent": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": {
+						"$undefined": true
+					},
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"origin null": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": {
+						"$undefined": true
+					},
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"origin a number": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": {
+						"$undefined": true
+					},
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"origin 64 emoji": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"origin 65 emoji": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": {
+						"$undefined": true
+					},
+					"source_id": "abc-1"
+				}
+			}
+		},
+		"source_id absent": {
+			"ok": true,
+			"output": {
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce"
+				}
+			}
+		},
+		"source_id undefined": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": {
+						"$undefined": true
+					}
+				}
+			}
+		},
+		"source_id null": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": null
+				}
+			}
+		},
+		"source_id empty": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": null
+				}
+			}
+		},
+		"source_id with a dot": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": null
+				}
+			}
+		},
+		"source_id 101": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": null
+				}
+			}
+		},
+		"source_id a number": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": null
+				}
+			}
+		},
+		"data extra key": {
+			"ok": true,
+			"output": {
+				"created_at": "2026-12-26T18:00:00Z",
+				"data": {
+					"email": "one@example.com",
+					"origin": "bounce",
+					"source_id": "abc-1"
+				}
+			}
+		}
+	},
+	"providerAsked": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"provider": "resend"
+			}
+		},
+		"not an object: null": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received null"
+		},
+		"not an object: undefined": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received undefined"
+		},
+		"not an object: text": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received string"
+		},
+		"not an object: number": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received number"
+		},
+		"not an object: array": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined; [query.provider] Invalid input: expected \"resend\""
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received array"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"provider": "resend"
+			}
+		},
+		"organizationId missing": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId empty": {
+			"ok": false,
+			"message": "[query.organizationId] Too small: expected string to have >=1 characters"
+		},
+		"organizationId 64 emoji": {
+			"ok": true,
+			"output": {
+				"organizationId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"provider": "resend"
+			}
+		},
+		"organizationId 65 emoji": {
+			"ok": false,
+			"message": "[query.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId 65": {
+			"ok": false,
+			"message": "[query.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId a number": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received number"
+		},
+		"organizationId NaN": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received NaN"
+		},
+		"organizationId Infinity": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received Infinity"
+		},
+		"organizationId null": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received null"
+		},
+		"organizationId true": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received boolean"
+		},
+		"organizationId an array": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received array"
+		},
+		"organizationId an object": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received object"
+		},
+		"organizationId a date": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received Date"
+		},
+		"provider missing": {
+			"ok": false,
+			"message": "[query.provider] Invalid input: expected \"resend\""
+		},
+		"provider another": {
+			"ok": false,
+			"message": "[query.provider] Invalid input: expected \"resend\""
+		},
+		"provider in capitals": {
+			"ok": false,
+			"message": "[query.provider] Invalid input: expected \"resend\""
+		},
+		"provider a number": {
+			"ok": false,
+			"message": "[query.provider] Invalid input: expected \"resend\""
+		},
+		"both wrong": {
+			"ok": false,
+			"message": "[query.organizationId] Too small: expected string to have >=1 characters; [query.provider] Invalid input: expected \"resend\""
+		},
+		"both missing": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined; [query.provider] Invalid input: expected \"resend\""
+		}
+	},
+	"keyGiven": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"provider": "resend",
+				"key": "re_abcdefgh"
+			}
+		},
+		"key with spaces around": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"provider": "resend",
+				"key": "re_abcdefgh"
+			}
+		},
+		"key 200 after re_": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"provider": "resend",
+				"key": "re_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"key 201 after re_": {
+			"ok": false,
+			"message": "[body.key] That doesn't look like a Resend key, which starts with re_."
+		},
+		"key 7 after re_": {
+			"ok": false,
+			"message": "[body.key] That doesn't look like a Resend key, which starts with re_."
+		},
+		"key without re_": {
+			"ok": false,
+			"message": "[body.key] That doesn't look like a Resend key, which starts with re_."
+		},
+		"key with an emoji": {
+			"ok": false,
+			"message": "[body.key] That doesn't look like a Resend key, which starts with re_."
+		},
+		"key empty": {
+			"ok": false,
+			"message": "[body.key] That doesn't look like a Resend key, which starts with re_."
+		},
+		"key missing": {
+			"ok": false,
+			"message": "[body.key] Invalid input: expected string, received undefined"
+		},
+		"key a number": {
+			"ok": false,
+			"message": "[body.key] Invalid input: expected string, received number"
+		},
+		"key null": {
+			"ok": false,
+			"message": "[body.key] Invalid input: expected string, received null"
+		},
+		"all three wrong": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number; [body.provider] Invalid input: expected \"resend\"; [body.key] That doesn't look like a Resend key, which starts with re_."
+		},
+		"all three missing": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.provider] Invalid input: expected \"resend\"; [body.key] Invalid input: expected string, received undefined"
+		},
+		"not an object: null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"not an object: undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"not an object: text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"not an object: number": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received number"
+		},
+		"not an object: array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		}
+	}
+}

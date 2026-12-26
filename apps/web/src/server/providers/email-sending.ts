@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { zodObject } from "../zod-parity";
 
 /**
  * Email Service's own suppression list, through Cloudflare's API with a token the deployment may
@@ -36,13 +37,13 @@ export function emailSendingApi(env: {
 }
 
 /** Exported for the parity test (payload-parity.test.ts), not for other modules. */
-export const Entry = v.object({
+export const Entry = zodObject({
 	id: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100)),
 	email: v.pipe(v.string(), v.maxCodePoints(1_000)),
 	reason: v.pipe(v.string(), v.maxCodePoints(100)),
 	read_only: v.boolean(),
 	scope: v.optional(
-		v.object({
+		zodObject({
 			type: v.pipe(v.string(), v.maxCodePoints(100)),
 			value: v.optional(v.pipe(v.string(), v.maxCodePoints(1_024))),
 		}),
@@ -50,13 +51,13 @@ export const Entry = v.object({
 });
 
 /** Enough of an entry to tell whether it is for the address. */
-export const Addressed = v.object({ email: v.pipe(v.string(), v.maxCodePoints(1_000)) });
+export const Addressed = zodObject({ email: v.pipe(v.string(), v.maxCodePoints(1_000)) });
 
-export const Listed = v.object({
+export const Listed = zodObject({
 	success: v.literal(true),
 	result: v.pipe(v.array(v.unknown()), v.maxLength(1_000)),
 	result_info: v.optional(
-		v.object({
+		zodObject({
 			next_cursor: v.nullish(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(2_048))),
 		}),
 	),

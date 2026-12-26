@@ -1,35 +1,66 @@
-import { z } from "zod";
+import * as v from "valibot";
 import { MAX_WEBHOOK_MAILBOXES, WEBHOOK_EVENTS } from "./webhooks";
+import { list, oneOf, record, text, yesNo } from "./zod-words";
 
 // The server reads a webhook with these. They live apart from webhooks.ts, which the pages import,
-// so that zod stays out of the browser.
+// so that the schemas stay out of the browser. They refuse in the words zod used (zod-words.ts).
 
-const webhookUrl = z
-	.url({ protocol: /^https?$/, error: "Enter an http or https URL." })
-	.max(2048, "The URL is too long.");
+const URL_ERROR = "Enter an http or https URL.";
 
-const webhookEvents = z
-	.array(z.enum(WEBHOOK_EVENTS))
-	.min(1, "Choose at least one event.")
-	.max(WEBHOOK_EVENTS.length * 2)
-	.transform((events) => WEBHOOK_EVENTS.filter((event) => events.includes(event)));
+/**
+ * zod's http URL check: trimmed, `http://` or `https://` in any case, then a URL the parser
+ * takes. What is kept is the trimmed text with tabs and line breaks taken out, not the parsed URL.
+ */
+function isHttpUrl(value: string): boolean {
+	const trimmed = value.trim();
+	if (!/^https?:\/\//i.test(trimmed)) return false;
+	const url = URL.parse(trimmed);
+	return url !== null && /^https?$/.test(url.protocol.slice(0, -1));
+}
 
-const webhookMailboxes = z
-	.array(z.string().min(1).max(64))
-	.min(1, "Choose a mailbox, or every mailbox.")
-	.max(
-		MAX_WEBHOOK_MAILBOXES,
-		`Choose at most ${MAX_WEBHOOK_MAILBOXES} mailboxes, or every mailbox.`,
-	)
-	.transform((ids) => [...new Set(ids)].sort())
-	.nullable();
+const webhookUrl = v.pipe(
+	v.string(URL_ERROR),
+	v.check(isHttpUrl, URL_ERROR),
+	v.transform((value) => value.trim().replace(/[\t\n\r]/g, "")),
+	v.check((value) => [...value].length <= 2048, "The URL is too long."),
+);
 
-export const webhookInput = z.object({
-	url: webhookUrl,
-	events: webhookEvents,
-	mailboxIds: webhookMailboxes,
+const webhookEvents = v.pipe(
+	list(oneOf(WEBHOOK_EVENTS)),
+	v.check((events) => events.length >= 1, "Choose at least one event."),
+	v.check(
+		(events) => events.length <= WEBHOOK_EVENTS.length * 2,
+		`Too big: expected array to have <=${WEBHOOK_EVENTS.length * 2} items`,
+	),
+	v.transform((events) => WEBHOOK_EVENTS.filter((event) => events.includes(event))),
+);
+
+const webhookMailboxes = v.nullable(
+	v.pipe(
+		list(text({ min: 1, max: 64 })),
+		v.check((ids) => ids.length >= 1, "Choose a mailbox, or every mailbox."),
+		v.check(
+			(ids) => ids.length <= MAX_WEBHOOK_MAILBOXES,
+			`Choose at most ${MAX_WEBHOOK_MAILBOXES} mailboxes, or every mailbox.`,
+		),
+		v.transform((ids) => [...new Set(ids)].sort()),
+	),
+);
+
+const webhookFields = { url: webhookUrl, events: webhookEvents, mailboxIds: webhookMailboxes };
+
+export const webhookInput = record(webhookFields);
+export type WebhookInput = v.InferInput<typeof webhookInput>;
+export type WebhookFields = v.InferOutput<typeof webhookInput>;
+
+export const webhookPatch = record({
+	url: v.optional(webhookUrl),
+	events: v.optional(webhookEvents),
+	mailboxIds: v.optional(webhookMailboxes),
+	active: v.optional(yesNo()),
 });
-export type WebhookInput = z.input<typeof webhookInput>;
+export type WebhookPatch = v.InferInput<typeof webhookPatch>;
+export type WebhookPatchFields = v.InferOutput<typeof webhookPatch>;
 
-export const webhookPatch = webhookInput.partial().extend({ active: z.boolean().optional() });
-export type WebhookPatch = z.input<typeof webhookPatch>;
+/** The parts the agent API describes in its own (zod) inputs, for the cases' test. */
+export const webhookParts = { url: webhookUrl, events: webhookEvents };

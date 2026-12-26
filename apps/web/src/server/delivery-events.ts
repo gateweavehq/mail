@@ -1,11 +1,13 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { DELIVERY_STATES, type DeliveryState, MAX_DELIVERY_DETAIL } from "../lib/delivery";
 import type { SendsWith } from "../lib/providers";
+import { optionalOrDropped } from "../lib/search-schema";
 import { SUPPRESSION_DAYS, type SuppressionReason } from "../lib/suppressions";
 import { type Database, schema } from "./db";
 import type { DeliveryEvent } from "./mailbox/deliveries";
 import { type NewSuppression, suppress } from "./suppressions";
+import { Part, zodObject } from "./zod-parity";
 
 /**
  * Email Service's delivery events, which reach Mail through a Queue: each domain that sends has an
@@ -32,20 +34,20 @@ export const MAX_FAILURE_DELAY_SECONDS = 12 * 60 * 60;
 /** How many local parts one D1 query asks for, as D1 binds at most 100 values. */
 const LOOKUP_CHUNK = 50;
 
-/** Text fields of an event's parts, any of which may be missing. */
-const Part = z.record(z.string(), z.unknown()).optional().catch(undefined);
-
-const EmailSendingEvent = z.object({
-	type: z.string().max(100),
-	source: z.object({ type: z.literal("email.sending"), domain: z.string().min(1).max(253) }),
-	metadata: z
-		.object({ eventTimestamp: z.string().max(64).optional() })
-		.optional()
-		.catch(undefined),
-	payload: z.object({
-		messageId: z.string().min(1).max(998),
-		sender: z.string().min(3).max(320),
-		recipient: z.string().min(3).max(320),
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const EmailSendingEvent = zodObject({
+	type: v.pipe(v.string(), v.maxCodePoints(100)),
+	source: zodObject({
+		type: v.literal("email.sending"),
+		domain: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(253)),
+	}),
+	metadata: optionalOrDropped(
+		zodObject({ eventTimestamp: v.optional(v.pipe(v.string(), v.maxCodePoints(64))) }),
+	),
+	payload: zodObject({
+		messageId: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(998)),
+		sender: v.pipe(v.string(), v.minCodePoints(3), v.maxCodePoints(320)),
+		recipient: v.pipe(v.string(), v.minCodePoints(3), v.maxCodePoints(320)),
 		delivery: Part,
 		bounce: Part,
 		failure: Part,
@@ -53,7 +55,7 @@ const EmailSendingEvent = z.object({
 	}),
 });
 
-type Payload = z.infer<typeof EmailSendingEvent>["payload"];
+type Payload = v.InferOutput<typeof EmailSendingEvent>["payload"];
 
 /** What an event says about writing to its recipient again. */
 export interface SuppressionSaid {
@@ -159,9 +161,9 @@ function suppressionOf(state: DeliveryState, payload: Payload): SuppressionSaid 
  * doesn't know, or a shape it can't read. `receivedAt` stands in for an event without a time.
  */
 export function readEvent(body: unknown, receivedAt: number): ReadEvent | null {
-	const parsed = EmailSendingEvent.safeParse(body);
+	const parsed = v.safeParse(EmailSendingEvent, body);
 	if (!parsed.success) return null;
-	const { type, source, metadata, payload } = parsed.data;
+	const { type, source, metadata, payload } = parsed.output;
 	if (!type.startsWith(TYPE_PREFIX)) return null;
 	const state = type.slice(TYPE_PREFIX.length);
 	if (!isState(state)) return null;
