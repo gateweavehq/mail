@@ -29,7 +29,8 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 /**
  * A dialog's box, centred in the window. It is never taller than the window, less a margin, and
  * scrolls within itself past that: centred and taller, its title and its buttons would be out of
- * reach on a short window, with nothing to scroll.
+ * reach on a short window, with nothing to scroll. Menus and popovers inside it open in their own
+ * portal, so the scrolling box does not clip them.
  */
 export const DIALOG_CONTENT_CLASS =
 	"fixed left-[50%] top-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-lg";
