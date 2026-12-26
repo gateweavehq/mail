@@ -884,7 +884,8 @@ export async function trashPage(slug: string, mailboxId: string) {
 	};
 }
 
-const trashAction = z.discriminatedUnion("action", [
+/** Exported for the parity test (page-parity.test.ts), not for other modules. */
+export const trashAction = z.discriminatedUnion("action", [
 	z.strictObject({ action: z.literal("restore"), id: z.string().min(1).max(100) }),
 	z.strictObject({ action: z.literal("delete-forever"), id: z.string().min(1).max(100) }),
 	z.strictObject({ action: z.literal("empty") }),

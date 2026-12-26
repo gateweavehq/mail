@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { z } from "zod";
 import type { AgentInfo } from "#/server/auth/agents";
-import { AGENT_LOG_KINDS, type AgentLogAction, type AgentLogKind } from "./agent-log";
+import type { AgentLogAction } from "./agent-log";
 import type { ListedMessage } from "./mailbox";
+import { agentInput, agentLogInput, slugInput } from "./page-inputs";
 import { isAdminRole } from "./roles";
 
 export type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/server/auth/agents";
@@ -13,7 +13,7 @@ export type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/server/auth
  * Null if the caller is not a member.
  */
 export const getWorkspaceAgents = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(slugInput())
 	.handler(async ({ data: slug }) => {
 		const { getAuth, db } = await import("#/server/auth");
 		const { findMembership } = await import("#/server/workspaces");
@@ -66,7 +66,7 @@ export interface AgentGlance {
  * and for a request with an agent's key.
  */
 export const getAgentsAtAGlance = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(slugInput())
 	.handler(async ({ data: slug }) => {
 		const { agentsAtAGlance } = await import("#/server/agents-glance");
 		return agentsAtAGlance(slug);
@@ -104,14 +104,7 @@ export interface AgentActivity {
 
 /** A page of one agent's log, for owners and admins. Null as for `getAgentActivity`. */
 export const getAgentLog = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			slug: z.string().min(1),
-			agentId: z.string().min(1),
-			kind: z.enum(Object.keys(AGENT_LOG_KINDS) as [AgentLogKind, ...AgentLogKind[]]).nullable(),
-			before: z.object({ at: z.number().int().min(0), id: z.string().min(1).max(100) }).nullable(),
-		}),
-	)
+	.validator(agentLogInput())
 	.handler(async ({ data }) => {
 		const { agentLog } = await import("#/server/mailbox/agent-activity");
 		return agentLog(data.slug, data.agentId, data.kind, data.before);
@@ -119,7 +112,7 @@ export const getAgentLog = createServerFn({ method: "GET" })
 
 /** One agent's page, for owners and admins. Null for anyone else, or an agent not of the workspace. */
 export const getAgentActivity = createServerFn({ method: "GET" })
-	.validator(z.object({ slug: z.string().min(1), agentId: z.string().min(1) }))
+	.validator(agentInput())
 	.handler(async ({ data }) => {
 		const { agentActivity } = await import("#/server/mailbox/agent-activity");
 		return agentActivity(data.slug, data.agentId);

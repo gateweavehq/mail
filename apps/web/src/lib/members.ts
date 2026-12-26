@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { z } from "zod";
 import { invitationLink } from "./invitation-link";
+import { invitationInput, slugInput } from "./page-inputs";
 import { isAdminRole, type MemberRole, type PersonRole } from "./roles";
 
 /**
@@ -9,7 +9,7 @@ import { isAdminRole, type MemberRole, type PersonRole } from "./roles";
  * so the page can say who invited whom before asking the recipient to sign in.
  */
 export const previewInvitation = createServerFn({ method: "POST" })
-	.validator(z.string().min(1).max(128))
+	.validator(invitationInput())
 	.handler(async ({ data: invitationId }) => {
 		const { getAuth, db, emailEnabled, signUpClosed } = await import("#/server/auth");
 		const auth = getAuth();
@@ -53,7 +53,7 @@ export interface PendingInvitation {
  * invitations come along only for those who can invite. Null if the caller is not a member.
  */
 export const getWorkspaceMembers = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(slugInput())
 	.handler(async ({ data: slug }) => {
 		const { getAuth, db, emailEnabled } = await import("#/server/auth");
 		const auth = getAuth();

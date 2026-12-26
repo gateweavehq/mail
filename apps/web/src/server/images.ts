@@ -16,7 +16,8 @@ import {
 import { openMailbox } from "./mailbox/read";
 import { appOrigin } from "./origin";
 
-const Action = z.discriminatedUnion("action", [
+/** Exported for the parity test (page-parity.test.ts), not for other modules. */
+export const Action = z.discriminatedUnion("action", [
 	z.object({
 		action: z.literal("allow"),
 		mailbox: z.string().min(1).max(64),

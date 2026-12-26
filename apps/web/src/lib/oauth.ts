@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { z } from "zod";
+import { consentInput } from "./page-inputs";
 
 export interface ConsentRequest {
 	/** The app asking for access, as it named itself when it registered. */
@@ -11,11 +11,7 @@ export interface ConsentRequest {
 
 /** What the consent page shows. Null when the client does not exist or was disabled. */
 export const getConsentRequest = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			clientId: z.string().min(1).max(256),
-		}),
-	)
+	.validator(consentInput())
 	.handler(async ({ data: { clientId } }): Promise<ConsentRequest | null> => {
 		const { getAuth } = await import("#/server/auth");
 		const auth = getAuth();

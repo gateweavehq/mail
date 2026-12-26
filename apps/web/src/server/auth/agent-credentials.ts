@@ -13,7 +13,8 @@ import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, type AgentByKey, findAgentByKey } from 
 export const OAUTH_AGENT_CREDENTIAL_PREFIX = "gwm_oauth_";
 export const OAUTH_AGENT_CREDENTIAL_TTL_MS = 5 * 60 * 1000;
 
-const payloadSchema = z.object({
+/** Exported for the parity test (page-parity.test.ts), not for other modules. */
+export const payloadSchema = z.object({
 	v: z.literal(1),
 	/** The agent membership. */
 	m: z.string().min(1).max(64),

@@ -9,7 +9,8 @@ import { textOfHtml } from "./text";
 
 type HistoricalMessage = HistoryBundle["messages"][number];
 const PAGE = 50;
-const identifier = z.string().min(1).max(512);
+/** Exported for the parity test (page-parity.test.ts), not for other modules. */
+export const identifier = z.string().min(1).max(512);
 
 function missing(): Response {
 	return new Response("Not found", {
