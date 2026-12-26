@@ -16,7 +16,7 @@ import {
 	MAX_CHOSEN_MAILBOXES,
 } from "../../lib/agent-policy";
 import { isAdminRole } from "../../lib/roles";
-import { exactly, integer, items, record, text, yesNo } from "../../lib/zod-words";
+import { exactly, integer, list, record, text, yesNo } from "../../lib/zod-words";
 import { noteAgent } from "../agent-log";
 import type { Database } from "../db";
 import { schema } from "../db";
@@ -48,7 +48,7 @@ export const pendingSetupSchema = record({
 	organizationId: id,
 	createdBy: id,
 	name: text({ min: 1, max: MAX_AGENT_NAME }),
-	mailboxes: items(chosenMailbox, MAX_CHOSEN_MAILBOXES),
+	mailboxes: list(chosenMailbox, { max: MAX_CHOSEN_MAILBOXES }),
 	sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
 	approvalRequired: yesNo(),
 	expiresAt: integer({ positive: true }),
@@ -60,7 +60,7 @@ export const SetupAsked = record({ oauth_query: oauthQuery });
 export const SetupChosen = record({
 	organizationId: id,
 	name: text({ trim: true, min: 1, max: MAX_AGENT_NAME }),
-	mailboxes: items(chosenMailbox, MAX_CHOSEN_MAILBOXES),
+	mailboxes: list(chosenMailbox, { max: MAX_CHOSEN_MAILBOXES }),
 	sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
 	approvalRequired: yesNo(),
 	oauth_query: oauthQuery,

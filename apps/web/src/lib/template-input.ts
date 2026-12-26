@@ -49,13 +49,10 @@ export const templateInput = v.pipe(
 			v.check((body) => body.trim().length > 0, "Write a body."),
 			v.transform((body) => body.replace(/\r\n?/g, "\n")),
 		),
-		variables: v.pipe(
-			list(text({ max: 64 })),
-			v.check(
-				(variables) => variables.length <= MAX_VARIABLES,
-				`A template can have ${MAX_VARIABLES} variables at most.`,
-			),
-		),
+		variables: list(text({ max: 64 }), {
+			max: MAX_VARIABLES,
+			tooMany: `A template can have ${MAX_VARIABLES} variables at most.`,
+		}),
 	}),
 	v.rawCheck(({ dataset, addIssue }) => {
 		if (!dataset.typed) return;
