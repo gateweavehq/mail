@@ -179,6 +179,29 @@ export function zodObject<T extends v.ObjectEntries>(
 	);
 }
 
+/** zod's `strictObject`, which also refuses an array, and any key it does not know. */
+export function zodStrictObject<T extends v.ObjectEntries>(entries: T) {
+	return v.pipe(
+		v.custom<v.InferInput<v.StrictObjectSchema<T, undefined>>>((input) => !Array.isArray(input)),
+		v.strictObject(entries),
+	);
+}
+
+/**
+ * An address as zod's `email()` reads it (core/regexes.js `email`). Valibot's own `email()` takes
+ * other addresses.
+ */
+export const ZOD_EMAIL =
+	/^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
+
+/**
+ * An id as zod's `uuid()` reads it (core/regexes.js `uuid`): versions 1 to 8 of RFC 9562, and the
+ * nil and max ids. Valibot 1.6's own `uuid()` ignores case, so it also takes the max id in
+ * capitals, which zod refused.
+ */
+export const ZOD_UUID =
+	/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+
 /**
  * zod's `.nullish().catch(null)`: null or undefined stay, anything else the schema refuses is null,
  * and an absent key stays absent. A fallback around the nullish would fill in an absent key.

@@ -1,7 +1,8 @@
 import { and, asc, count, eq, gt, isNotNull, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { parseDomainName } from "../../lib/addresses";
 import { agentLocalPart, MAX_AGENT_ADDRESS_DAYS, randomLocalPart } from "../../lib/agent-addresses";
+import { oneOfShapes, zodObject } from "../../lib/zod-words";
 import { bearsKey, type InternalKeyAccess } from "../access";
 import { noteAgent } from "../agent-log";
 import { db } from "../auth";
@@ -305,20 +306,25 @@ export async function endAgentAddress(
 	return `${ended.localPart}@${domain?.name ?? ""}`;
 }
 
-const Id = z.string().min(1).max(64);
+const Id = v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64));
 
 /** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
-export const Action = z.discriminatedUnion("action", [
-	z.object({
-		action: z.literal("make"),
-		domain: z.string().max(300),
-		localPart: z.string().max(300).nullable().default(null),
-		days: z.number().int().min(1).max(MAX_AGENT_ADDRESS_DAYS).nullable().default(null),
+export const Action = oneOfShapes("action", {
+	make: zodObject({
+		action: v.literal("make"),
+		domain: v.pipe(v.string(), v.maxCodePoints(300)),
+		localPart: v.optional(v.nullable(v.pipe(v.string(), v.maxCodePoints(300))), null),
+		days: v.optional(
+			v.nullable(
+				v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(MAX_AGENT_ADDRESS_DAYS)),
+			),
+			null,
+		),
 	}),
-	z.object({ action: z.literal("end"), id: Id }),
-]);
+	end: zodObject({ action: v.literal("end"), id: Id }),
+});
 
-export type AgentAddressAction = z.input<typeof Action>;
+export type AgentAddressAction = v.InferInput<typeof Action>;
 
 function answer(body: unknown, status = 200): Response {
 	return Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
@@ -360,9 +366,9 @@ export async function agentAddressesAnswer(
 		return answer({ ok: true, policy, live: counts.get(memberId) ?? 0, addresses });
 	}
 
-	const parsed = Action.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(Action, await request.json().catch(() => null));
 	if (!parsed.success) return answer({ ok: false, error: "That isn't a change we know." }, 400);
-	const action = parsed.data;
+	const action = parsed.output;
 	const note = { workspaceId, agentMemberId: memberId, by: "agent" as const, mailboxId: box.id };
 	if (action.action === "end") {
 		const ended = await endAgentAddress(db, memberId, box.id, action.id, now);

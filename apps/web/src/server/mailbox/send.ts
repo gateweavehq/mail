@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { isAllowedRecipient, normalTarget, waitsForApproval } from "../../lib/agent-policy";
 import {
 	canSendAgain,
@@ -20,6 +20,7 @@ import {
 } from "../../lib/outbox";
 import { isAdminRole, isPersonRole } from "../../lib/roles";
 import { type Suppression, suppressedRefusal } from "../../lib/suppressions";
+import { oneOfShapes, ZOD_UUID, zodObject } from "../../lib/zod-words";
 import { bearsKey, type InternalKeyAccess } from "../access";
 import { type AgentLogNote, noteAgent } from "../agent-log";
 import { db } from "../auth";
@@ -63,90 +64,104 @@ import { envelopeAddresses, replySender, senderAddresses } from "./senders";
 import { textOfHtml } from "./text";
 import { messageIds, ownId } from "./thread";
 
-const Id = z.string().min(1).max(100);
+/** Text of at most `max` code points, as zod counted it. */
+const text = (max: number) => v.pipe(v.string(), v.maxCodePoints(max));
+const Id = v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100));
 
 /** An address someone types. `isAddress` takes no spaces or line breaks, so none reach a header. */
-const Address = z.string().trim().refine(isAddress);
+const Address = v.pipe(v.string(), v.trim(), v.check(isAddress));
 
-const actions = (address: z.ZodType<string, string>) =>
-	z.discriminatedUnion("action", [
-		z.object({
-			action: z.literal("send"),
-			to: z.array(address).min(1).max(MAX_RECIPIENTS),
-			cc: z.array(address).max(MAX_RECIPIENTS).default([]),
+const actions = (address: v.GenericSchema<string, string>) =>
+	oneOfShapes("action", {
+		send: zodObject({
+			action: v.literal("send"),
+			to: v.pipe(v.array(address), v.minLength(1), v.maxLength(MAX_RECIPIENTS)),
+			cc: v.optional(v.pipe(v.array(address), v.maxLength(MAX_RECIPIENTS)), () => []),
 			// A line break in a header would start another, so none gets in.
-			subject: z
-				.string()
-				.trim()
-				.min(1)
-				.max(MAX_SUBJECT)
-				.refine((subject) => !/[\r\n]/.test(subject)),
+			subject: v.pipe(
+				v.string(),
+				v.trim(),
+				v.minCodePoints(1),
+				v.maxCodePoints(MAX_SUBJECT),
+				v.check((subject) => !/[\r\n]/.test(subject)),
+			),
 			/** Without text, the HTML's makes it; one of the two says something. */
-			text: z.string().max(MAX_TEXT).default(""),
-			html: z.string().max(MAX_HTML).nullable().default(null),
+			text: v.optional(text(MAX_TEXT), ""),
+			html: v.optional(v.nullable(text(MAX_HTML)), null),
 			/** Checked by `checkFiles` once the rest is known to be well formed. */
-			attachments: z
-				.array(
-					z.object({
-						filename: z.string().max(MAX_FILE_NAME * 2),
-						contentType: z.string().max(200).nullable().optional(),
-						content: z.string().max(MAX_SEND_BODY),
-						contentId: z.string().max(200).nullable().optional(),
-					}),
-				)
-				.max(MAX_ATTACHMENTS)
-				.default([]),
+			attachments: v.optional(
+				v.pipe(
+					v.array(
+						zodObject({
+							filename: text(MAX_FILE_NAME * 2),
+							contentType: v.optional(v.nullable(text(200))),
+							content: text(MAX_SEND_BODY),
+							contentId: v.optional(v.nullable(text(200))),
+						}),
+					),
+					v.maxLength(MAX_ATTACHMENTS),
+				),
+				() => [],
+			),
 			/** The message it answers, in this mailbox. */
-			replyTo: Id.nullable().default(null),
+			replyTo: v.optional(v.nullable(Id), null),
 			/**
 			 * One of the mailbox's addresses, which is all it is compared with. Without one, the one a
 			 * reply's message came to, or the first.
 			 */
-			from: z.string().trim().toLowerCase().max(254).nullable().default(null),
+			from: v.optional(
+				v.nullable(v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxCodePoints(254))),
+				null,
+			),
 			/**
 			 * The draft's own id, made when it was opened. A send with one the mailbox has seen is the
 			 * same message again, as when its answer was lost, and isn't sent twice.
 			 */
-			draft: z.uuid(),
+			draft: v.pipe(v.string(), v.regex(ZOD_UUID)),
 			/**
 			 * The template an agent's message was made from, as `send_template` says, for the agent's log
 			 * to name beside whom it went to. Only the log reads it, and the log shows it as the agent's.
 			 */
-			template: z
-				.object({ name: z.string().max(100), version: z.number().int().min(1).max(1_000_000) })
-				.nullable()
-				.default(null),
+			template: v.optional(
+				v.nullable(
+					zodObject({
+						name: text(100),
+						version: v.pipe(v.number(), v.safeInteger(), v.minValue(1), v.maxValue(1_000_000)),
+					}),
+				),
+				null,
+			),
 			/** What it was written for, as its writer says. Checked by `sentContext`. */
-			context: z
-				.object({
-					url: z.string().max(MAX_CONTEXT_URL * 2),
-					label: z
-						.string()
-						.max(MAX_CONTEXT_LABEL * 4)
-						.nullable()
-						.optional(),
-				})
-				.nullable()
-				.default(null),
+			context: v.optional(
+				v.nullable(
+					zodObject({
+						url: text(MAX_CONTEXT_URL * 2),
+						label: v.optional(v.nullable(text(MAX_CONTEXT_LABEL * 4))),
+					}),
+				),
+				null,
+			),
 		}),
-		z.object({ action: z.literal("send-again"), message: Id }),
-		z.object({ action: z.literal("discard"), message: Id }),
+		"send-again": zodObject({ action: v.literal("send-again"), message: Id }),
+		discard: zodObject({ action: v.literal("discard"), message: Id }),
 		/** Sends a message an agent wrote that waits for a person. */
-		z.object({ action: z.literal("approve"), message: Id }),
-	]);
+		approve: zodObject({ action: v.literal("approve"), message: Id }),
+	});
 
 /** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
 export const Action = actions(Address);
 /** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
 export const AgentAction = actions(
-	z
-		.string()
-		.trim()
-		.transform((address) => (isAddress(address) ? address : (normalTarget(address) ?? "")))
-		.pipe(Address),
+	v.pipe(
+		v.string(),
+		v.trim(),
+		v.transform((address) => (isAddress(address) ? address : (normalTarget(address) ?? ""))),
+		v.trim(),
+		v.check(isAddress),
+	),
 );
 
-export type OutboxAction = z.input<typeof Action>;
+export type OutboxAction = v.InferInput<typeof Action>;
 
 function answer(body: unknown, status = 200): Response {
 	return Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
@@ -240,9 +255,9 @@ export async function outboxAnswer(
 			body = null;
 		}
 	}
-	const parsed = (keyed ? AgentAction : Action).safeParse(body);
+	const parsed = v.safeParse(keyed ? AgentAction : Action, body);
 	if (!parsed.success) return refuse("That isn't something we can send.", 400);
-	const action = parsed.data;
+	const action = parsed.output;
 	const { workspaceId, memberId, role } = box.member.membership;
 	// A key is an agent's. Agents never sign in, so a session is a person's, whatever its role: one
 	// given the agent's role by hand, or one this version doesn't know, reads only with a grant.

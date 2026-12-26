@@ -18,7 +18,7 @@ import type {
 import { MAX_QUERY_SENT, UNREAD_SHOWN } from "../../lib/mailbox";
 import { isAddress, keptContext, MAX_RECIPIENTS, type SendStatus } from "../../lib/outbox";
 import { canReadMailbox, isAdminRole, isPersonRole } from "../../lib/roles";
-import { oneOfShapes } from "../../lib/zod-words";
+import { oneOfShapes, zodStrictObject } from "../../lib/zod-words";
 import {
 	bearsKey,
 	type Caller,
@@ -887,16 +887,10 @@ export async function trashPage(slug: string, mailboxId: string) {
 
 /** Exported for the parity test (page-parity.test.ts), not for other modules. */
 const trashId = () => v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100));
-/** zod's `strictObject`, which, like its `object`, refuses an array. */
-const strict = <T extends v.ObjectEntries>(entries: T) =>
-	v.pipe(
-		v.custom<v.InferInput<v.StrictObjectSchema<T, undefined>>>((input) => !Array.isArray(input)),
-		v.strictObject(entries),
-	);
 export const trashAction = oneOfShapes("action", {
-	restore: strict({ action: v.literal("restore"), id: trashId() }),
-	"delete-forever": strict({ action: v.literal("delete-forever"), id: trashId() }),
-	empty: strict({ action: v.literal("empty") }),
+	restore: zodStrictObject({ action: v.literal("restore"), id: trashId() }),
+	"delete-forever": zodStrictObject({ action: v.literal("delete-forever"), id: trashId() }),
+	empty: zodStrictObject({ action: v.literal("empty") }),
 });
 
 /**
