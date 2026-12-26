@@ -53,7 +53,10 @@ const answers = Object.fromEntries(
 describe("provider payloads give zod's answers", () => {
 	for (const [name, cases] of Object.entries(PAYLOAD_CASES)) {
 		it(`${name}: ${cases.length} inputs`, () => {
-			expect(answers[name]).toStrictEqual((recorded as Record<string, unknown>)[name]);
+			const want = (recorded as Record<string, unknown>)[name];
+			expect(answers[name]).toStrictEqual(want);
+			// toStrictEqual ignores the order of keys; the text does not.
+			expect(JSON.stringify(answers[name])).toBe(JSON.stringify(want));
 		});
 	}
 

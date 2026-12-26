@@ -110,7 +110,10 @@ if (process.env.RECORD_PROVIDER_PARITY === "1") {
 describe("provider schemas give zod's answers", () => {
 	for (const [name, cases] of Object.entries(PROVIDER_CASES)) {
 		it(`${name}: ${cases.length} inputs`, () => {
-			expect(answers[name]).toStrictEqual((recorded as Record<string, unknown>)[name]);
+			const want = (recorded as Record<string, unknown>)[name];
+			expect(answers[name]).toStrictEqual(want);
+			// toStrictEqual ignores the order of keys; the text does not.
+			expect(JSON.stringify(answers[name])).toBe(JSON.stringify(want));
 		});
 	}
 

@@ -93,7 +93,10 @@ describe("the moved page and action checks answer as zod 4.6.7 did", () => {
 		}
 		const recorded = JSON.parse(readFileSync(FILE, "utf8")) as typeof answers;
 		expect(Object.keys(answers)).toEqual(Object.keys(recorded));
-		for (const name of Object.keys(recorded))
+		for (const name of Object.keys(recorded)) {
 			expect({ [name]: answers[name] }).toEqual({ [name]: recorded[name] });
+			// toEqual ignores the order of keys; the text does not.
+			expect(JSON.stringify(answers[name])).toBe(JSON.stringify(recorded[name]));
+		}
 	});
 });
