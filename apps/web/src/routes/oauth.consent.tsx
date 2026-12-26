@@ -21,8 +21,8 @@ import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY } from "#/lib/agent-policy";
 import { authClient } from "#/lib/auth-client";
 import { getConsentRequest, redirectHost } from "#/lib/oauth";
 import { signedOAuthQuery } from "#/lib/oauth-query";
-import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
+import { optionalOrDropped } from "#/lib/zod-words";
 
 // Better Auth sends people here with the signed authorization request in the query. Loose, so
 // every signed OAuth parameter stays available; unsigned analytics parameters are filtered later.

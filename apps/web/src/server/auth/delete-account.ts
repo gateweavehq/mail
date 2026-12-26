@@ -3,11 +3,11 @@ import { APIError, createAuthEndpoint, freshSessionMiddleware } from "better-aut
 import { deleteSessionCookie } from "better-auth/cookies";
 import { eq, sql } from "drizzle-orm";
 import * as v from "valibot";
+import { expectedType, tooBig, unrecognizedKeys } from "../../lib/zod-words";
 import type { Database } from "../db";
 import { schema } from "../db";
 import type { Mailer } from "../email/mailer";
 import { accountDeletedEmail } from "../email/templates";
-import { expectedType, tooBig, unrecognizedKeys } from "../zod-words";
 
 export const DELETE_ACCOUNT = "/account/delete";
 

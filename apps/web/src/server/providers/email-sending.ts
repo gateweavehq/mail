@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { zodObject } from "../zod-parity";
+import { zodObject } from "../../lib/zod-words";
 
 /**
  * Email Service's own suppression list, through Cloudflare's API with a token the deployment may

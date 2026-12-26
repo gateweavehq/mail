@@ -5,7 +5,7 @@
  * they run can change the object. Only reads get in, one statement each, as a second guard.
  */
 import * as v from "valibot";
-import { expectedType, notMatching, tooBig, tooSmall, zodErrorMessage } from "./zod-words";
+import { expectedType, notMatching, tooBig, tooSmall, zodErrorMessage } from "../lib/zod-words";
 
 const READ = /^\s*(?:SELECT\b|PRAGMA\s+table_(?:list|info|xinfo)\b)/i;
 

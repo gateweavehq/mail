@@ -2,8 +2,8 @@ import { env } from "cloudflare:workers";
 import { type AnyColumn, and, eq, exists, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { RESEND_CODE, type ReceivesWith, type SendsWith } from "../lib/providers";
-import { optionalOrDropped } from "../lib/search-schema";
 import type { SuppressionReason } from "../lib/suppressions";
+import { optionalOrDropped, zodObject } from "../lib/zod-words";
 import type { Database } from "./db";
 import { schema } from "./db";
 import { directoryIn } from "./delivery-events";
@@ -29,7 +29,6 @@ import { bareAddress, isDeliveryEvent, readResendEvent, recordResendEvent } from
 import { isSealer, sealerFor } from "./secrets";
 import { readUpTo, streamOf, textOf } from "./streams";
 import { removeProviderListed } from "./suppressions";
-import { zodObject } from "./zod-parity";
 
 /**
  * The workspace's webhook in the Resend account of its key, made once and shared by its domains:

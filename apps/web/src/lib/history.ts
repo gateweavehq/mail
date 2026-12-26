@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
-import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
+import { optionalOrDropped, wholeNumber } from "#/lib/zod-words";
 
 export const historySearch = v.object({
 	folder: optionalOrDropped(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(512))),

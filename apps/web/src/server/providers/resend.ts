@@ -1,8 +1,8 @@
 import * as v from "valibot";
 import type { DeliveryState } from "../../lib/delivery";
 import { RESEND_CODE, type ResendAccess } from "../../lib/providers";
+import { orNull, zodObject } from "../../lib/zod-words";
 import { readUpTo, textOf } from "../streams";
-import { orNull, zodObject } from "../zod-parity";
 
 /**
  * Sending through Resend's API with a workspace's own key, for a domain that isn't on this

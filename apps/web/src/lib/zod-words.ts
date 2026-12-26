@@ -1,33 +1,51 @@
 import * as v from "valibot";
 
 /**
- * Valibot schemas that refuse in zod 4's words. A gateway answers a refused change with its first
- * refusal's text, which a person or an agent reads, so moving off zod must not change it.
- * server/gateway-cases holds each schema to what zod answered.
+ * Valibot pieces that answer as zod 4.6.7 did, for everything moved from it (AGT-391): the one
+ * place for them. Gateways send a refusal's text to a person or an agent, and page addresses drop
+ * what zod dropped, so moving off zod changes no answer. Each schema built from these is held to
+ * zod's recorded answers by a parity test next to it (server/gateway-cases, payload-parity,
+ * provider-parity, lib/search-schema.test.ts).
  */
 
-/** What zod calls the type of a value in "received ...". */
-export function zodTypeOf(input: unknown): string {
-	if (typeof input === "number") return Number.isFinite(input) ? "number" : String(input);
+/** What a value is, as zod names it after "received" (core/util.js parsedType, locales/en.js). */
+export function receivedType(input: unknown): string {
+	if (typeof input === "number") {
+		if (Number.isNaN(input)) return "NaN";
+		return Number.isFinite(input) ? "number" : String(input);
+	}
 	if (typeof input !== "object") return typeof input;
 	if (input === null) return "null";
 	if (Array.isArray(input)) return "array";
-	const proto = Object.getPrototypeOf(input) as unknown;
-	if (
-		proto !== Object.prototype &&
-		"constructor" in input &&
-		typeof input.constructor === "function"
-	) {
-		return input.constructor.name;
-	}
-	return "object";
+	const made = Object.getPrototypeOf(input) !== Object.prototype && "constructor" in input;
+	return made && input.constructor ? (input.constructor as { name: string }).name : "object";
 }
 
 /** zod's refusal of a value of the wrong type. */
-export const expected =
+export const expectedType =
 	(type: string) =>
-	(issue: { input: unknown }): string =>
-		`Invalid input: expected ${type}, received ${zodTypeOf(issue.input)}`;
+	({ input }: { input: unknown }) =>
+		`Invalid input: expected ${type}, received ${receivedType(input)}`;
+
+/** zod's refusal of text or a list that is too long; text counts code points. */
+export const tooBig = (limit: number, unit: "characters" | "items") =>
+	`Too big: expected ${unit === "characters" ? "string" : "array"} to have <=${limit} ${unit}`;
+
+/** zod's refusal of text or a list that is too short. */
+export const tooSmall = (limit: number, unit: "characters" | "items") =>
+	`Too small: expected ${unit === "characters" ? "string" : "array"} to have >=${limit} ${unit}`;
+
+/** zod's refusal of keys a strict object does not know, each quoted as zod quotes it. */
+export const unrecognizedKeys = (keys: string[]) =>
+	`Unrecognized key${keys.length > 1 ? "s" : ""}: ${keys.map((key) => `"${key}"`).join(", ")}`;
+
+/** zod's refusal of text that does not match a pattern. */
+export const notMatching = (pattern: RegExp) => `Invalid string: must match pattern ${pattern}`;
+
+/** The text zod's `parse` threw with: its issues as indented JSON. */
+export function zodErrorMessage(issues: object[]): string {
+	return JSON.stringify(issues, null, 2);
+}
 
 const length = (text: string) => [...text].length;
 
@@ -35,15 +53,9 @@ const length = (text: string) => [...text].length;
 export function text(limits: { min?: number; max?: number } = {}) {
 	const { min, max } = limits;
 	return v.pipe(
-		v.string(expected("string")),
-		v.check(
-			(value) => min === undefined || length(value) >= min,
-			`Too small: expected string to have >=${min} characters`,
-		),
-		v.check(
-			(value) => max === undefined || length(value) <= max,
-			`Too big: expected string to have <=${max} characters`,
-		),
+		v.string(expectedType("string")),
+		v.check((value) => min === undefined || length(value) >= min, tooSmall(min ?? 0, "characters")),
+		v.check((value) => max === undefined || length(value) <= max, tooBig(max ?? 0, "characters")),
 	);
 }
 
@@ -56,14 +68,14 @@ export function oneOf<const T extends readonly string[]>(values: T) {
 }
 
 /** A boolean, in zod's words. */
-export const yesNo = () => v.boolean(expected("boolean"));
+export const yesNo = () => v.boolean(expectedType("boolean"));
 
 /** A safe integer, as zod's `.int()`, from `min` to `max`. */
 export function whole(min: number, max: number) {
 	return v.pipe(
 		v.custom<number>(
 			(input) => typeof input === "number" && Number.isFinite(input),
-			expected("number"),
+			expectedType("number"),
 		),
 		v.check((value) => Number.isSafeInteger(value), "Invalid input: expected int, received number"),
 		v.check((value) => value >= min, `Too small: expected number to be >=${min}`),
@@ -78,15 +90,9 @@ export function list<T extends v.GenericSchema>(
 ) {
 	const { min, max } = limits;
 	return v.pipe(
-		v.array(item, expected("array")),
-		v.check(
-			(value) => min === undefined || value.length >= min,
-			`Too small: expected array to have >=${min} items`,
-		),
-		v.check(
-			(value) => max === undefined || value.length <= max,
-			`Too big: expected array to have <=${max} items`,
-		),
+		v.array(item, expectedType("array")),
+		v.check((value) => min === undefined || value.length >= min, tooSmall(min ?? 0, "items")),
+		v.check((value) => max === undefined || value.length <= max, tooBig(max ?? 0, "items")),
 	);
 }
 
@@ -105,7 +111,7 @@ const mayBeLeftOut = (schema: v.GenericSchema) =>
  */
 export function record<const T extends v.ObjectEntries>(entries: T) {
 	return v.pipe(
-		v.custom<v.InferInput<v.ObjectSchema<T, undefined>>>(isObject, expected("object")),
+		v.custom<v.InferInput<v.ObjectSchema<T, undefined>>>(isObject, expectedType("object")),
 		v.transform((input) => {
 			const read: Record<string, unknown> = {};
 			for (const [key, schema] of Object.entries(entries)) {
@@ -129,7 +135,7 @@ export function oneOfShapes<
 	const byName = new Map(Object.entries(options));
 	const names = [...byName.keys()].map((name) => `'${name}'`).join(" | ");
 	return v.pipe(
-		v.custom<v.InferInput<T[keyof T]>>(isObject, expected("object")),
+		v.custom<v.InferInput<T[keyof T]>>(isObject, expectedType("object")),
 		v.rawTransform(({ dataset, addIssue, NEVER }) => {
 			const input = dataset.value as Record<string, unknown>;
 			const name = input[key];
@@ -147,3 +153,54 @@ export function oneOfShapes<
 		}),
 	);
 }
+
+/**
+ * Pieces of a page's address. A part that is not what it should be is dropped, never refused, as
+ * zod's `.optional().catch(undefined)` did, so a hand-edited link still opens the page.
+ */
+export const optionalOrDropped = <T extends v.GenericSchema>(schema: T) =>
+	v.fallback(v.optional(schema), undefined);
+
+/** zod's `.int()`: a whole number that a double holds exactly, which rules out Infinity and NaN. */
+export const wholeNumber = () => v.pipe(v.number(), v.safeInteger());
+
+/**
+ * zod's `object`, which refuses an array. Valibot's takes an array as an object of its keys.
+ * `message` words both refusals, as zod words them with one message.
+ */
+export function zodObject<T extends v.ObjectEntries>(
+	entries: T,
+	message?: (issue: v.BaseIssue<unknown>) => string,
+) {
+	return v.pipe(
+		// Typed as the object's input, which better-auth gives the page as the endpoint's body.
+		v.custom<v.InferInput<v.ObjectSchema<T, undefined>>>((input) => !Array.isArray(input), message),
+		v.object(entries, message),
+	);
+}
+
+/**
+ * zod's `.nullish().catch(null)`: null or undefined stay, anything else the schema refuses is null,
+ * and an absent key stays absent. A fallback around the nullish would fill in an absent key.
+ */
+export function orNull<T extends v.GenericSchema>(schema: T) {
+	return v.nullish(v.fallback(schema, null));
+}
+
+/**
+ * zod's `isPlainObject`, which its `record` asks: an object made by `{}` or `Object.create(null)`.
+ * Valibot's `record` takes any object, so an array, a date or a class instance would get through.
+ */
+export function isPlainRecord(value: unknown): boolean {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+	const made = (value as { constructor?: unknown }).constructor;
+	if (made === undefined || typeof made !== "function") return true;
+	const prototype: unknown = made.prototype;
+	if (typeof prototype !== "object" || prototype === null) return false;
+	return Object.hasOwn(prototype, "isPrototypeOf");
+}
+
+/** Text fields of an event's part, which may be missing; anything but a plain object is dropped. */
+export const Part = optionalOrDropped(
+	v.pipe(v.custom<Record<string, unknown>>(isPlainRecord), v.record(v.string(), v.unknown())),
+);

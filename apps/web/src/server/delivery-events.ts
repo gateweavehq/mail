@@ -2,12 +2,11 @@ import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import * as v from "valibot";
 import { DELIVERY_STATES, type DeliveryState, MAX_DELIVERY_DETAIL } from "../lib/delivery";
 import type { SendsWith } from "../lib/providers";
-import { optionalOrDropped } from "../lib/search-schema";
 import { SUPPRESSION_DAYS, type SuppressionReason } from "../lib/suppressions";
+import { optionalOrDropped, Part, zodObject } from "../lib/zod-words";
 import { type Database, schema } from "./db";
 import type { DeliveryEvent } from "./mailbox/deliveries";
 import { type NewSuppression, suppress } from "./suppressions";
-import { Part, zodObject } from "./zod-parity";
 
 /**
  * Email Service's delivery events, which reach Mail through a Queue: each domain that sends has an

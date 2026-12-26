@@ -6,8 +6,8 @@ import { LiveButton } from "#/components/live-button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
-import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions } from "#/lib/session";
+import { optionalOrDropped } from "#/lib/zod-words";
 
 export const Route = createFileRoute("/forgot-password")({
 	head: () => ({ meta: [{ title: "Reset your password · Gateweave Mail" }] }),

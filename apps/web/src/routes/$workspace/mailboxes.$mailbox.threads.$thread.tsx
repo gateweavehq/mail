@@ -31,7 +31,7 @@ import {
 	quoted,
 	type Sent,
 } from "#/lib/outbox";
-import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
+import { optionalOrDropped, wholeNumber } from "#/lib/zod-words";
 
 const Search = v.object({
 	// Where a page of older messages starts: the oldest message of the page after it.

@@ -3,8 +3,8 @@ import * as v from "valibot";
 import { InvitationResult } from "#/components/invitation-page";
 import { previewInvitation } from "#/lib/members";
 import { clearPendingInvitation } from "#/lib/pending-invitation";
-import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
+import { optionalOrDropped } from "#/lib/zod-words";
 
 export const Route = createFileRoute("/invite/$invitationId")({
 	// A verification link that failed sends the browser back here with an error code.
