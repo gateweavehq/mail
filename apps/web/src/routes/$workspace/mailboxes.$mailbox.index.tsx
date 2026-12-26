@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Clock, PenLine, Search as SearchIcon, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { z } from "zod";
+import * as v from "valibot";
 import { Composer } from "#/components/mail/composer";
 import { formatSize, senderName } from "#/components/mail/message-view";
 import { Button } from "#/components/ui/button";
@@ -23,6 +23,7 @@ import {
 	type ListedThread,
 	MAX_QUERY_SENT,
 } from "#/lib/mailbox";
+import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
 
 /** What agents wrote here that waits for someone to approve it, the oldest first. */
 function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingMessage[] } }) {
@@ -76,12 +77,12 @@ function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingM
 /** How many senders a thread's line names before saying how many more. */
 const NAMED_SENDERS = 3;
 
-const Search = z.object({
+const Search = v.object({
 	// What someone looks for, when they search.
-	q: z.string().max(MAX_QUERY_SENT).optional().catch(undefined),
+	q: optionalOrDropped(v.pipe(v.string(), v.maxLength(MAX_QUERY_SENT))),
 	// Where an older page starts: the last thread of the page before it.
-	beforeAt: z.number().int().nonnegative().optional().catch(undefined),
-	beforeId: z.string().max(100).optional().catch(undefined),
+	beforeAt: optionalOrDropped(v.pipe(wholeNumber(), v.minValue(0))),
+	beforeId: optionalOrDropped(v.pipe(v.string(), v.maxLength(100))),
 });
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/")({

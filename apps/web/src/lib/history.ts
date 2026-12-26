@@ -1,18 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
+import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
 
-export const historySearch = z.object({
-	folder: z.string().min(1).max(512).optional().catch(undefined),
-	query: z.string().max(200).optional().catch(undefined),
-	page: z.number().int().min(1).max(11).optional().catch(undefined),
-	message: z.string().min(1).max(512).optional().catch(undefined),
+export const historySearch = v.object({
+	folder: optionalOrDropped(v.pipe(v.string(), v.minLength(1), v.maxLength(512))),
+	query: optionalOrDropped(v.pipe(v.string(), v.maxLength(200))),
+	page: optionalOrDropped(v.pipe(wholeNumber(), v.minValue(1), v.maxValue(11))),
+	message: optionalOrDropped(v.pipe(v.string(), v.minLength(1), v.maxLength(512))),
 });
 
 export const getHistory = createServerFn({ method: "GET" })
 	.validator(
-		z.object({
-			workspace: z.string().min(1).max(128),
-			mailbox: z.string().min(1).max(128),
+		v.object({
+			workspace: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+			mailbox: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
 			filter: historySearch,
 		}),
 	)

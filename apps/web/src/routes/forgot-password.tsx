@@ -1,16 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
-import { z } from "zod";
+import * as v from "valibot";
 import { AuthPage } from "#/components/auth-page";
 import { LiveButton } from "#/components/live-button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { getAuthOptions } from "#/lib/session";
 
 export const Route = createFileRoute("/forgot-password")({
 	head: () => ({ meta: [{ title: "Reset your password · Gateweave Mail" }] }),
-	validateSearch: z.object({ email: z.string().optional().catch(undefined) }),
+	validateSearch: v.object({ email: optionalOrDropped(v.string()) }),
 	loader: () => getAuthOptions(),
 	component: ForgotPasswordPage,
 });

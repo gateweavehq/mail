@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { and, eq, inArray } from "drizzle-orm";
 import type { z } from "zod";
 import { canReadMailbox } from "../../lib/roles";
+import type { webhookInput, webhookPatch } from "../../lib/webhook-input";
 import {
 	MAX_AGENT_WEBHOOKS,
 	MAX_WEBHOOKS,
@@ -12,8 +13,6 @@ import {
 	type WebhookDelivery,
 	type WebhookEventType,
 	type WebhookPayload,
-	type webhookInput,
-	type webhookPatch,
 } from "../../lib/webhooks";
 import { SENT_UNTRUSTED, UNTRUSTED } from "../agent-api/untrusted";
 import { isAgentMembership, pausedAmong } from "../auth/agents";

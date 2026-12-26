@@ -1,19 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
-import { z } from "zod";
+import * as v from "valibot";
 import { AuthPage } from "#/components/auth-page";
 import { LiveButton } from "#/components/live-button";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
 
 // Old emailed links went through Better Auth with the token in the query; new ones carry it after
 // the #, which a browser sends to nobody. The error is from a link Better Auth already checked.
-const resetSearch = z.object({
-	token: z.string().optional().catch(undefined),
-	error: z.string().optional().catch(undefined),
+const resetSearch = v.object({
+	token: optionalOrDropped(v.string()),
+	error: optionalOrDropped(v.string()),
 });
 
 export const Route = createFileRoute("/reset-password")({
