@@ -371,6 +371,30 @@ const keyExpiry = z
 const keyScope = z.enum(["full", "codes", "draft-replies"]);
 const keyRecipients = z.array(z.email().trim().toLowerCase()).max(50);
 
+/** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
+export const AgentsAsked = z.object({ organizationId: id });
+export const NewAgent = z.object({
+	organizationId: id,
+	name: agentName,
+	expiresAt: keyExpiry.optional(),
+	scope: keyScope.optional(),
+	recipients: keyRecipients.optional(),
+	mailboxId: id.optional(),
+});
+export const AgentRenamed = z.object({ agentId: id, name: agentName });
+export const OneAgent = z.object({ agentId: id });
+export const PolicyGiven = z.object({ agentId: id }).extend(AgentPolicyInput.shape);
+export const AddressPolicyGiven = z.object({ agentId: id }).extend(AgentAddressPolicyInput.shape);
+export const NewKey = z.object({
+	agentId: id,
+	expiresAt: keyExpiry.optional(),
+	scope: keyScope.optional(),
+	recipients: keyRecipients.optional(),
+	mailboxId: id.optional(),
+});
+export const OneKey = z.object({ keyId: id });
+export const OneGrant = z.object({ agentId: id, consentId: z.string().min(1).max(256) });
+
 function keyGrant(body: {
 	expiresAt?: number | undefined;
 	scope?: KeyGrantInfo["scope"] | undefined;
@@ -554,7 +578,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/list",
 				{
 					method: "GET",
-					query: z.object({ organizationId: id }),
+					query: AgentsAsked,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -701,14 +725,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/create",
 				{
 					method: "POST",
-					body: z.object({
-						organizationId: id,
-						name: agentName,
-						expiresAt: keyExpiry.optional(),
-						scope: keyScope.optional(),
-						recipients: keyRecipients.optional(),
-						mailboxId: id.optional(),
-					}),
+					body: NewAgent,
 					// A key reads mail until it is revoked, even after the session that made it is gone,
 					// so making one takes a recent sign-in: a stolen cookie can't leave a key behind.
 					use: [freshSessionMiddleware],
@@ -789,7 +806,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/update",
 				{
 					method: "POST",
-					body: z.object({ agentId: id, name: agentName }),
+					body: AgentRenamed,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -810,7 +827,7 @@ export function agentMembers({ db }: { db: Database }) {
 
 			getAgentPolicy: createAuthEndpoint(
 				"/agents/policy",
-				{ method: "GET", query: z.object({ agentId: id }), use: [sessionMiddleware] },
+				{ method: "GET", query: OneAgent, use: [sessionMiddleware] },
 				async (ctx) => {
 					const agent = await agentForAdmin(ctx.query.agentId, ctx.context.session.user.id);
 					return ctx.json(await settingsPolicy(db, agent.organizationId, agent.memberId));
@@ -821,7 +838,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/set-policy",
 				{
 					method: "POST",
-					body: z.object({ agentId: id }).extend(AgentPolicyInput.shape),
+					body: PolicyGiven,
 					// Letting an agent mail more people without approval is as much a grant as a key, so a
 					// stolen cookie can't do it either.
 					use: [freshSessionMiddleware],
@@ -880,7 +897,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/set-address-policy",
 				{
 					method: "POST",
-					body: z.object({ agentId: id }).extend(AgentAddressPolicyInput.shape),
+					body: AddressPolicyGiven,
 					// Letting an agent take mail at addresses of its own is as much a grant as a key.
 					use: [freshSessionMiddleware],
 				},
@@ -935,7 +952,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/pause",
 				{
 					method: "POST",
-					body: z.object({ agentId: id }),
+					body: OneAgent,
 					// Stopping an agent takes nothing from anyone, so it needs no recent sign-in: it
 					// should be quick.
 					use: [sessionMiddleware],
@@ -963,7 +980,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/resume",
 				{
 					method: "POST",
-					body: z.object({ agentId: id }),
+					body: OneAgent,
 					// It gives the agent's keys back, as much a grant as a new key.
 					use: [freshSessionMiddleware],
 				},
@@ -984,13 +1001,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/create-key",
 				{
 					method: "POST",
-					body: z.object({
-						agentId: id,
-						expiresAt: keyExpiry.optional(),
-						scope: keyScope.optional(),
-						recipients: keyRecipients.optional(),
-						mailboxId: id.optional(),
-					}),
+					body: NewKey,
 					use: [freshSessionMiddleware],
 				},
 				async (ctx) => {
@@ -1019,7 +1030,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/revoke-key",
 				{
 					method: "POST",
-					body: z.object({ keyId: id }),
+					body: OneKey,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -1061,7 +1072,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/revoke-oauth-grant",
 				{
 					method: "POST",
-					body: z.object({ agentId: id, consentId: z.string().min(1).max(256) }),
+					body: OneGrant,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -1105,7 +1116,7 @@ export function agentMembers({ db }: { db: Database }) {
 				"/agents/delete",
 				{
 					method: "POST",
-					body: z.object({ agentId: id }),
+					body: OneAgent,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {

@@ -86,7 +86,7 @@ function backchannelLogout(db: Database) {
 				"/backchannel-logout/:id",
 				{
 					method: "POST",
-					body: z.object({ logout_token: z.string().max(MAX_LOGOUT_TOKEN_LENGTH).optional() }),
+					body: LogoutPosted,
 					metadata: { allowedMediaTypes: ["application/x-www-form-urlencoded"] },
 				},
 				async (ctx) => {
@@ -175,7 +175,12 @@ const LOGOUT_TOKEN_CLOCK_TOLERANCE = "30 seconds";
 
 const LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
 
-const logoutClaims = z
+/** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
+export const LogoutPosted = z.object({
+	logout_token: z.string().max(MAX_LOGOUT_TOKEN_LENGTH).optional(),
+});
+
+export const logoutClaims = z
 	.object({
 		sub: z.string().min(1).optional(),
 		sid: z.string().min(1).optional(),

@@ -1,0 +1,6775 @@
+{
+	"agentsAsked": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[query] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId missing": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId undefined": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId null": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received null"
+		},
+		"organizationId a number": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received number"
+		},
+		"organizationId NaN": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received NaN"
+		},
+		"organizationId Infinity": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received Infinity"
+		},
+		"organizationId empty text": {
+			"ok": false,
+			"message": "[query.organizationId] Too small: expected string to have >=1 characters"
+		},
+		"organizationId text": {
+			"ok": true,
+			"output": {
+				"organizationId": "x"
+			}
+		},
+		"organizationId true": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received boolean"
+		},
+		"organizationId an array": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received array; [query.organizationId] Too small: expected array to have >=1 items"
+		},
+		"organizationId an object": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received object"
+		},
+		"organizationId a date": {
+			"ok": false,
+			"message": "[query.organizationId] Invalid input: expected string, received Date"
+		},
+		"organizationId 64 emoji": {
+			"ok": true,
+			"output": {
+				"organizationId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"organizationId 65 emoji": {
+			"ok": false,
+			"message": "[query.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId 65 letters": {
+			"ok": false,
+			"message": "[query.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId spaces": {
+			"ok": true,
+			"output": {
+				"organizationId": "  "
+			}
+		}
+	},
+	"newAgent": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined"
+		},
+		"organizationId missing": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId undefined": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId null": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received null"
+		},
+		"organizationId a number": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number"
+		},
+		"organizationId NaN": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received NaN"
+		},
+		"organizationId Infinity": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received Infinity"
+		},
+		"organizationId empty text": {
+			"ok": false,
+			"message": "[body.organizationId] Too small: expected string to have >=1 characters"
+		},
+		"organizationId text": {
+			"ok": true,
+			"output": {
+				"organizationId": "x",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"organizationId true": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received boolean"
+		},
+		"organizationId an array": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received array; [body.organizationId] Too small: expected array to have >=1 items"
+		},
+		"organizationId an object": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received object"
+		},
+		"organizationId a date": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received Date"
+		},
+		"organizationId 64 emoji": {
+			"ok": true,
+			"output": {
+				"organizationId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"organizationId 65 emoji": {
+			"ok": false,
+			"message": "[body.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId 65 letters": {
+			"ok": false,
+			"message": "[body.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId spaces": {
+			"ok": true,
+			"output": {
+				"organizationId": "  ",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"name missing": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received undefined"
+		},
+		"name undefined": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received undefined"
+		},
+		"name null": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received null"
+		},
+		"name a number": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received number"
+		},
+		"name NaN": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received NaN"
+		},
+		"name Infinity": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received Infinity"
+		},
+		"name empty text": {
+			"ok": false,
+			"message": "[body.name] Too small: expected string to have >=1 characters"
+		},
+		"name text": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "x",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"name true": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received boolean"
+		},
+		"name an array": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received array; [body.name] Too small: expected array to have >=1 items"
+		},
+		"name an object": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received object"
+		},
+		"name a date": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received Date"
+		},
+		"name spaces only": {
+			"ok": false,
+			"message": "[body.name] Too small: expected string to have >=1 characters"
+		},
+		"name spaces around": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"name 80 emoji": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"name 81 emoji": {
+			"ok": false,
+			"message": "[body.name] Too big: expected string to have <=80 characters"
+		},
+		"name 80 letters with spaces around": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"name 81 letters": {
+			"ok": false,
+			"message": "[body.name] Too big: expected string to have <=80 characters"
+		},
+		"name a line break": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops\nbot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt missing": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt undefined": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": {
+					"$undefined": true
+				},
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt null": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received null"
+		},
+		"expiresAt a number": {
+			"ok": false,
+			"message": "[body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt NaN": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received NaN"
+		},
+		"expiresAt Infinity": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received Infinity"
+		},
+		"expiresAt empty text": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received string"
+		},
+		"expiresAt text": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received string"
+		},
+		"expiresAt true": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received boolean"
+		},
+		"expiresAt an array": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received array"
+		},
+		"expiresAt an object": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received object"
+		},
+		"expiresAt a date": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received Date"
+		},
+		"expiresAt zero": {
+			"ok": false,
+			"message": "[body.expiresAt] Too small: expected number to be >0; [body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt negative": {
+			"ok": false,
+			"message": "[body.expiresAt] Too small: expected number to be >0; [body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt a fraction": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected int, received number"
+		},
+		"expiresAt in the past": {
+			"ok": false,
+			"message": "[body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt far ahead": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt the latest date": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 8640000000000000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt past the latest date": {
+			"ok": false,
+			"message": "[body.expiresAt] The expiry must be a representable date"
+		},
+		"expiresAt 2^53": {
+			"ok": false,
+			"message": "[body.expiresAt] Too big: expected int to be <=9007199254740991; [body.expiresAt] The expiry must be a representable date"
+		},
+		"expiresAt -Infinity": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received -Infinity"
+		},
+		"expiresAt text of a number": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received string"
+		},
+		"scope missing": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope undefined": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": {
+					"$undefined": true
+				},
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope null": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope a number": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope NaN": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope Infinity": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope empty text": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope text": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope true": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope an array": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope an object": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope a date": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope full": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "full",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope codes": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope draft-replies": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "draft-replies",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope capitals": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope another": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"recipients missing": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients undefined": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": {
+					"$undefined": true
+				},
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients null": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received null"
+		},
+		"recipients a number": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received number"
+		},
+		"recipients NaN": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received NaN"
+		},
+		"recipients Infinity": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received Infinity"
+		},
+		"recipients empty text": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received string"
+		},
+		"recipients text": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received string"
+		},
+		"recipients true": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received boolean"
+		},
+		"recipients an array": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": [],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients an object": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received object"
+		},
+		"recipients a date": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received Date"
+		},
+		"recipients empty list": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": [],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients one": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients spaces around": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients trailing space": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients capitals": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients not an address": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients a number inside": {
+			"ok": false,
+			"message": "[body.recipients.1] Invalid input: expected string, received number"
+		},
+		"recipients 50": {
+			"ok": true,
+			"output": {
+				"$length": 1010,
+				"$sha256": "4bb8571f5c9c718c0c64383ead1ddd57eaf0b10c446d03e081bafbc5faa3e1d2"
+			}
+		},
+		"recipients 51": {
+			"ok": false,
+			"message": "[body.recipients] Too big: expected array to have <=50 items"
+		},
+		"recipients 51 bad": {
+			"ok": false,
+			"message": "[body.recipients] Too big: expected array to have <=50 items"
+		},
+		"recipients an emoji address": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients one address as text": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received string"
+		},
+		"mailboxId missing": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"]
+			}
+		},
+		"mailboxId undefined": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": {
+					"$undefined": true
+				}
+			}
+		},
+		"mailboxId null": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received null"
+		},
+		"mailboxId a number": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received number"
+		},
+		"mailboxId NaN": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received NaN"
+		},
+		"mailboxId Infinity": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received Infinity"
+		},
+		"mailboxId empty text": {
+			"ok": false,
+			"message": "[body.mailboxId] Too small: expected string to have >=1 characters"
+		},
+		"mailboxId text": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "x"
+			}
+		},
+		"mailboxId true": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received boolean"
+		},
+		"mailboxId an array": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received array; [body.mailboxId] Too small: expected array to have >=1 items"
+		},
+		"mailboxId an object": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received object"
+		},
+		"mailboxId a date": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received Date"
+		},
+		"mailboxId 64 emoji": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"mailboxId 65 emoji": {
+			"ok": false,
+			"message": "[body.mailboxId] Too big: expected string to have <=64 characters"
+		},
+		"mailboxId 65 letters": {
+			"ok": false,
+			"message": "[body.mailboxId] Too big: expected string to have <=64 characters"
+		},
+		"mailboxId spaces": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "  "
+			}
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number; [body.mailboxId] Invalid input: expected string, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number; [body.name] Invalid input: expected string, received number; [body.expiresAt] The expiry must be in the future; [body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\"; [body.recipients] Invalid input: expected array, received number; [body.mailboxId] Invalid input: expected string, received number"
+		}
+	},
+	"agentRenamed": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "Ops bot"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "Ops bot"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined"
+		},
+		"agentId missing": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId undefined": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId null": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received null"
+		},
+		"agentId a number": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number"
+		},
+		"agentId NaN": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received NaN"
+		},
+		"agentId Infinity": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Infinity"
+		},
+		"agentId empty text": {
+			"ok": false,
+			"message": "[body.agentId] Too small: expected string to have >=1 characters"
+		},
+		"agentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "x",
+				"name": "Ops bot"
+			}
+		},
+		"agentId true": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received boolean"
+		},
+		"agentId an array": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received array; [body.agentId] Too small: expected array to have >=1 items"
+		},
+		"agentId an object": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received object"
+		},
+		"agentId a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Date"
+		},
+		"agentId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"name": "Ops bot"
+			}
+		},
+		"agentId 65 emoji": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId 65 letters": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "  ",
+				"name": "Ops bot"
+			}
+		},
+		"name missing": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received undefined"
+		},
+		"name undefined": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received undefined"
+		},
+		"name null": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received null"
+		},
+		"name a number": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received number"
+		},
+		"name NaN": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received NaN"
+		},
+		"name Infinity": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received Infinity"
+		},
+		"name empty text": {
+			"ok": false,
+			"message": "[body.name] Too small: expected string to have >=1 characters"
+		},
+		"name text": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "x"
+			}
+		},
+		"name true": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received boolean"
+		},
+		"name an array": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received array; [body.name] Too small: expected array to have >=1 items"
+		},
+		"name an object": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received object"
+		},
+		"name a date": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received Date"
+		},
+		"name spaces only": {
+			"ok": false,
+			"message": "[body.name] Too small: expected string to have >=1 characters"
+		},
+		"name spaces around": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "Ops bot"
+			}
+		},
+		"name 80 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"name 81 emoji": {
+			"ok": false,
+			"message": "[body.name] Too big: expected string to have <=80 characters"
+		},
+		"name 80 letters with spaces around": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"name 81 letters": {
+			"ok": false,
+			"message": "[body.name] Too big: expected string to have <=80 characters"
+		},
+		"name a line break": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"name": "Ops\nbot"
+			}
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.name] Invalid input: expected string, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.name] Invalid input: expected string, received number"
+		}
+	},
+	"oneAgent": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId missing": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId undefined": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId null": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received null"
+		},
+		"agentId a number": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number"
+		},
+		"agentId NaN": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received NaN"
+		},
+		"agentId Infinity": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Infinity"
+		},
+		"agentId empty text": {
+			"ok": false,
+			"message": "[body.agentId] Too small: expected string to have >=1 characters"
+		},
+		"agentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "x"
+			}
+		},
+		"agentId true": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received boolean"
+		},
+		"agentId an array": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received array; [body.agentId] Too small: expected array to have >=1 items"
+		},
+		"agentId an object": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received object"
+		},
+		"agentId a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Date"
+		},
+		"agentId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"agentId 65 emoji": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId 65 letters": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "  "
+			}
+		}
+	},
+	"agentPolicy": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.sendPerDay] Invalid input: expected number, received undefined; [body.allowed] Invalid input: expected array, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.sendPerDay] Invalid input: expected number, received undefined; [body.allowed] Invalid input: expected array, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.sendPerDay] Invalid input: expected number, received undefined; [body.allowed] Invalid input: expected array, received undefined"
+		},
+		"agentId missing": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId undefined": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId null": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received null"
+		},
+		"agentId a number": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number"
+		},
+		"agentId NaN": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received NaN"
+		},
+		"agentId Infinity": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Infinity"
+		},
+		"agentId empty text": {
+			"ok": false,
+			"message": "[body.agentId] Too small: expected string to have >=1 characters"
+		},
+		"agentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "x",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"agentId true": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received boolean"
+		},
+		"agentId an array": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received array; [body.agentId] Too small: expected array to have >=1 items"
+		},
+		"agentId an object": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received object"
+		},
+		"agentId a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Date"
+		},
+		"agentId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"agentId 65 emoji": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId 65 letters": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "  ",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay missing": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay undefined": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay null": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received null"
+		},
+		"sendPerDay a number": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 5,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay NaN": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received NaN"
+		},
+		"sendPerDay Infinity": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received Infinity"
+		},
+		"sendPerDay empty text": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay text": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay true": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received boolean"
+		},
+		"sendPerDay an array": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received array"
+		},
+		"sendPerDay an object": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received object"
+		},
+		"sendPerDay a date": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received Date"
+		},
+		"sendPerDay min": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 0,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay below min": {
+			"ok": false,
+			"message": "[body.sendPerDay] Too small: expected number to be >=0"
+		},
+		"sendPerDay max": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 1000,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay past max": {
+			"ok": false,
+			"message": "[body.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay a fraction": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected int, received number"
+		},
+		"sendPerDay 2^53": {
+			"ok": false,
+			"message": "[body.sendPerDay] Too big: expected int to be <=9007199254740991; [body.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay -0": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": {
+					"$negativeZero": true
+				},
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay text of a number": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received string"
+		},
+		"allowed missing": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received undefined"
+		},
+		"allowed undefined": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received undefined"
+		},
+		"allowed null": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received null"
+		},
+		"allowed a number": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received number"
+		},
+		"allowed NaN": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received NaN"
+		},
+		"allowed Infinity": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received Infinity"
+		},
+		"allowed empty text": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received string"
+		},
+		"allowed text": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received string"
+		},
+		"allowed true": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received boolean"
+		},
+		"allowed an array": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": [],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"allowed an object": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received object"
+		},
+		"allowed a date": {
+			"ok": false,
+			"message": "[body.allowed] Invalid input: expected array, received Date"
+		},
+		"allowed empty list": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": [],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"allowed entries": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org", "@acme.test", "@local"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"allowed a bad entry": {
+			"ok": false,
+			"message": "[body.allowed.0] Enter an address or @domain."
+		},
+		"allowed a number inside": {
+			"ok": false,
+			"message": "[body.allowed.1] Invalid input: expected string, received number"
+		},
+		"allowed 100": {
+			"ok": true,
+			"output": {
+				"$length": 1917,
+				"$sha256": "63d1f027d49f1429a51cd5f8c4104c34e24cb25d520b304147e56349068cb6a3"
+			}
+		},
+		"allowed 101": {
+			"ok": false,
+			"message": "[body.allowed] Too big: expected array to have <=100 items"
+		},
+		"allowed 101 bad": {
+			"ok": false,
+			"message": "[body.allowed] Too big: expected array to have <=100 items"
+		},
+		"allowed two bad": {
+			"ok": false,
+			"message": "[body.allowed.0] Enter an address or @domain.; [body.allowed.1] Enter an address or @domain."
+		},
+		"approval missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": {
+					"$undefined": true
+				},
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval null": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval a number": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval NaN": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval Infinity": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval empty text": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval text": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval true": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval an array": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval an object": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval a date": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval never": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "never",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval unlisted": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval always": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "always",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval another": {
+			"ok": false,
+			"message": "[body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"webhookHosts missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": {
+					"$undefined": true
+				},
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts null": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received null"
+		},
+		"webhookHosts a number": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received number"
+		},
+		"webhookHosts NaN": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received NaN"
+		},
+		"webhookHosts Infinity": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received Infinity"
+		},
+		"webhookHosts empty text": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received string"
+		},
+		"webhookHosts text": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received string"
+		},
+		"webhookHosts true": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received boolean"
+		},
+		"webhookHosts an array": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": [],
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts an object": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received object"
+		},
+		"webhookHosts a date": {
+			"ok": false,
+			"message": "[body.webhookHosts] Invalid input: expected array, received Date"
+		},
+		"webhookHosts empty list": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": [],
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts a host": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts a bad host": {
+			"ok": false,
+			"message": "[body.webhookHosts.0] Enter a webhook host, such as hooks.example.com."
+		},
+		"webhookHosts an address": {
+			"ok": false,
+			"message": "[body.webhookHosts.0] Enter a webhook host, such as hooks.example.com."
+		},
+		"webhookHosts 101": {
+			"ok": false,
+			"message": "[body.webhookHosts] Too big: expected array to have <=100 items"
+		},
+		"anyRecipient missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"]
+			}
+		},
+		"anyRecipient undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": {
+					"$undefined": true
+				}
+			}
+		},
+		"anyRecipient null": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received null"
+		},
+		"anyRecipient a number": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received number"
+		},
+		"anyRecipient NaN": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received NaN"
+		},
+		"anyRecipient Infinity": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received Infinity"
+		},
+		"anyRecipient empty text": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received string"
+		},
+		"anyRecipient text": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received string"
+		},
+		"anyRecipient true": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": true
+			}
+		},
+		"anyRecipient an array": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received array"
+		},
+		"anyRecipient an object": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received object"
+		},
+		"anyRecipient a date": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received Date"
+		},
+		"anyRecipient false": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"anyRecipient text of true": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received string"
+		},
+		"anyRecipient one": {
+			"ok": false,
+			"message": "[body.anyRecipient] Invalid input: expected boolean, received number"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.anyRecipient] Invalid input: expected boolean, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.allowed] Invalid input: expected array, received number; [body.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\"; [body.webhookHosts] Invalid input: expected array, received number; [body.anyRecipient] Invalid input: expected boolean, received number"
+		}
+	},
+	"agentAddressPolicy": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.maxLive] Invalid input: expected number, received undefined; [body.maxDays] Invalid input: expected number, received undefined; [body.domains] Invalid input: expected array, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.maxLive] Invalid input: expected number, received undefined; [body.maxDays] Invalid input: expected number, received undefined; [body.domains] Invalid input: expected array, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.maxLive] Invalid input: expected number, received undefined; [body.maxDays] Invalid input: expected number, received undefined; [body.domains] Invalid input: expected array, received undefined"
+		},
+		"agentId missing": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId undefined": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId null": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received null"
+		},
+		"agentId a number": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number"
+		},
+		"agentId NaN": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received NaN"
+		},
+		"agentId Infinity": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Infinity"
+		},
+		"agentId empty text": {
+			"ok": false,
+			"message": "[body.agentId] Too small: expected string to have >=1 characters"
+		},
+		"agentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "x",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"agentId true": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received boolean"
+		},
+		"agentId an array": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received array; [body.agentId] Too small: expected array to have >=1 items"
+		},
+		"agentId an object": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received object"
+		},
+		"agentId a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Date"
+		},
+		"agentId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"agentId 65 emoji": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId 65 letters": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "  ",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive missing": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received undefined"
+		},
+		"maxLive undefined": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received undefined"
+		},
+		"maxLive null": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received null"
+		},
+		"maxLive a number": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 5,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive NaN": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received NaN"
+		},
+		"maxLive Infinity": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received Infinity"
+		},
+		"maxLive empty text": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received string"
+		},
+		"maxLive text": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received string"
+		},
+		"maxLive true": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received boolean"
+		},
+		"maxLive an array": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received array"
+		},
+		"maxLive an object": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received object"
+		},
+		"maxLive a date": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received Date"
+		},
+		"maxLive min": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 0,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive below min": {
+			"ok": false,
+			"message": "[body.maxLive] Too small: expected number to be >=0"
+		},
+		"maxLive max": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 500,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive past max": {
+			"ok": false,
+			"message": "[body.maxLive] Too big: expected number to be <=500"
+		},
+		"maxLive a fraction": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected int, received number"
+		},
+		"maxLive 2^53": {
+			"ok": false,
+			"message": "[body.maxLive] Too big: expected int to be <=9007199254740991; [body.maxLive] Too big: expected number to be <=500"
+		},
+		"maxLive -0": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": {
+					"$negativeZero": true
+				},
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive text of a number": {
+			"ok": false,
+			"message": "[body.maxLive] Invalid input: expected number, received string"
+		},
+		"maxDays missing": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received undefined"
+		},
+		"maxDays undefined": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received undefined"
+		},
+		"maxDays null": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received null"
+		},
+		"maxDays a number": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 5,
+				"domains": ["example.org"]
+			}
+		},
+		"maxDays NaN": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received NaN"
+		},
+		"maxDays Infinity": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received Infinity"
+		},
+		"maxDays empty text": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received string"
+		},
+		"maxDays text": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received string"
+		},
+		"maxDays true": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received boolean"
+		},
+		"maxDays an array": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received array"
+		},
+		"maxDays an object": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received object"
+		},
+		"maxDays a date": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received Date"
+		},
+		"maxDays min": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 1,
+				"domains": ["example.org"]
+			}
+		},
+		"maxDays below min": {
+			"ok": false,
+			"message": "[body.maxDays] Too small: expected number to be >=1"
+		},
+		"maxDays max": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 365,
+				"domains": ["example.org"]
+			}
+		},
+		"maxDays past max": {
+			"ok": false,
+			"message": "[body.maxDays] Too big: expected number to be <=365"
+		},
+		"maxDays a fraction": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected int, received number"
+		},
+		"maxDays 2^53": {
+			"ok": false,
+			"message": "[body.maxDays] Too big: expected int to be <=9007199254740991; [body.maxDays] Too big: expected number to be <=365"
+		},
+		"maxDays -0": {
+			"ok": false,
+			"message": "[body.maxDays] Too small: expected number to be >=1"
+		},
+		"maxDays text of a number": {
+			"ok": false,
+			"message": "[body.maxDays] Invalid input: expected number, received string"
+		},
+		"domains missing": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received undefined"
+		},
+		"domains undefined": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received undefined"
+		},
+		"domains null": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received null"
+		},
+		"domains a number": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received number"
+		},
+		"domains NaN": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received NaN"
+		},
+		"domains Infinity": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received Infinity"
+		},
+		"domains empty text": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received string"
+		},
+		"domains text": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received string"
+		},
+		"domains true": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received boolean"
+		},
+		"domains an array": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": []
+			}
+		},
+		"domains an object": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received object"
+		},
+		"domains a date": {
+			"ok": false,
+			"message": "[body.domains] Invalid input: expected array, received Date"
+		},
+		"domains empty list": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": []
+			}
+		},
+		"domains domains": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org", "acme.test"]
+			}
+		},
+		"domains not a domain": {
+			"ok": false,
+			"message": "[body.domains.0] That isn't a domain name."
+		},
+		"domains 300 letters": {
+			"ok": false,
+			"message": "[body.domains.0] That isn't a domain name."
+		},
+		"domains 301 letters": {
+			"ok": false,
+			"message": "[body.domains.0] Too big: expected string to have <=300 characters"
+		},
+		"domains 301 emoji": {
+			"ok": false,
+			"message": "[body.domains.0] Too big: expected string to have <=300 characters"
+		},
+		"domains 21": {
+			"ok": false,
+			"message": "[body.domains] Too big: expected array to have <=20 items"
+		},
+		"domains a number inside": {
+			"ok": false,
+			"message": "[body.domains.1] Invalid input: expected string, received number"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.domains] Invalid input: expected array, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.domains] Invalid input: expected array, received number"
+		}
+	},
+	"newKey": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId missing": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId undefined": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId null": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received null"
+		},
+		"agentId a number": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number"
+		},
+		"agentId NaN": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received NaN"
+		},
+		"agentId Infinity": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Infinity"
+		},
+		"agentId empty text": {
+			"ok": false,
+			"message": "[body.agentId] Too small: expected string to have >=1 characters"
+		},
+		"agentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "x",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"agentId true": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received boolean"
+		},
+		"agentId an array": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received array; [body.agentId] Too small: expected array to have >=1 items"
+		},
+		"agentId an object": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received object"
+		},
+		"agentId a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Date"
+		},
+		"agentId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"agentId 65 emoji": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId 65 letters": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "  ",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": {
+					"$undefined": true
+				},
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt null": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received null"
+		},
+		"expiresAt a number": {
+			"ok": false,
+			"message": "[body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt NaN": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received NaN"
+		},
+		"expiresAt Infinity": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received Infinity"
+		},
+		"expiresAt empty text": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received string"
+		},
+		"expiresAt text": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received string"
+		},
+		"expiresAt true": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received boolean"
+		},
+		"expiresAt an array": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received array"
+		},
+		"expiresAt an object": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received object"
+		},
+		"expiresAt a date": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received Date"
+		},
+		"expiresAt zero": {
+			"ok": false,
+			"message": "[body.expiresAt] Too small: expected number to be >0; [body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt negative": {
+			"ok": false,
+			"message": "[body.expiresAt] Too small: expected number to be >0; [body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt a fraction": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected int, received number"
+		},
+		"expiresAt in the past": {
+			"ok": false,
+			"message": "[body.expiresAt] The expiry must be in the future"
+		},
+		"expiresAt far ahead": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt the latest date": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 8640000000000000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"expiresAt past the latest date": {
+			"ok": false,
+			"message": "[body.expiresAt] The expiry must be a representable date"
+		},
+		"expiresAt 2^53": {
+			"ok": false,
+			"message": "[body.expiresAt] Too big: expected int to be <=9007199254740991; [body.expiresAt] The expiry must be a representable date"
+		},
+		"expiresAt -Infinity": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received -Infinity"
+		},
+		"expiresAt text of a number": {
+			"ok": false,
+			"message": "[body.expiresAt] Invalid input: expected number, received string"
+		},
+		"scope missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": {
+					"$undefined": true
+				},
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope null": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope a number": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope NaN": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope Infinity": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope empty text": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope text": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope true": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope an array": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope an object": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope a date": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope full": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "full",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope codes": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope draft-replies": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "draft-replies",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"scope capitals": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"scope another": {
+			"ok": false,
+			"message": "[body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\""
+		},
+		"recipients missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": {
+					"$undefined": true
+				},
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients null": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received null"
+		},
+		"recipients a number": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received number"
+		},
+		"recipients NaN": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received NaN"
+		},
+		"recipients Infinity": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received Infinity"
+		},
+		"recipients empty text": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received string"
+		},
+		"recipients text": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received string"
+		},
+		"recipients true": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received boolean"
+		},
+		"recipients an array": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": [],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients an object": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received object"
+		},
+		"recipients a date": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received Date"
+		},
+		"recipients empty list": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": [],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients one": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients spaces around": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients trailing space": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients capitals": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "mbx_1"
+			}
+		},
+		"recipients not an address": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients a number inside": {
+			"ok": false,
+			"message": "[body.recipients.1] Invalid input: expected string, received number"
+		},
+		"recipients 50": {
+			"ok": true,
+			"output": {
+				"$length": 986,
+				"$sha256": "a776cdfed684501b5ef86936434f5c67895ef5c3d731e3ab8316fd3852657abb"
+			}
+		},
+		"recipients 51": {
+			"ok": false,
+			"message": "[body.recipients] Too big: expected array to have <=50 items"
+		},
+		"recipients 51 bad": {
+			"ok": false,
+			"message": "[body.recipients] Too big: expected array to have <=50 items"
+		},
+		"recipients an emoji address": {
+			"ok": false,
+			"message": "[body.recipients.0] Invalid email address"
+		},
+		"recipients one address as text": {
+			"ok": false,
+			"message": "[body.recipients] Invalid input: expected array, received string"
+		},
+		"mailboxId missing": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"]
+			}
+		},
+		"mailboxId undefined": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": {
+					"$undefined": true
+				}
+			}
+		},
+		"mailboxId null": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received null"
+		},
+		"mailboxId a number": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received number"
+		},
+		"mailboxId NaN": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received NaN"
+		},
+		"mailboxId Infinity": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received Infinity"
+		},
+		"mailboxId empty text": {
+			"ok": false,
+			"message": "[body.mailboxId] Too small: expected string to have >=1 characters"
+		},
+		"mailboxId text": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "x"
+			}
+		},
+		"mailboxId true": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received boolean"
+		},
+		"mailboxId an array": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received array; [body.mailboxId] Too small: expected array to have >=1 items"
+		},
+		"mailboxId an object": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received object"
+		},
+		"mailboxId a date": {
+			"ok": false,
+			"message": "[body.mailboxId] Invalid input: expected string, received Date"
+		},
+		"mailboxId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"mailboxId 65 emoji": {
+			"ok": false,
+			"message": "[body.mailboxId] Too big: expected string to have <=64 characters"
+		},
+		"mailboxId 65 letters": {
+			"ok": false,
+			"message": "[body.mailboxId] Too big: expected string to have <=64 characters"
+		},
+		"mailboxId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"expiresAt": 4102444800000,
+				"scope": "codes",
+				"recipients": ["ops@example.org"],
+				"mailboxId": "  "
+			}
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.mailboxId] Invalid input: expected string, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.expiresAt] The expiry must be in the future; [body.scope] Invalid option: expected one of \"full\"|\"codes\"|\"draft-replies\"; [body.recipients] Invalid input: expected array, received number; [body.mailboxId] Invalid input: expected string, received number"
+		}
+	},
+	"oneKey": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"keyId": "key_1"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"keyId": "key_1"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received undefined"
+		},
+		"keyId missing": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received undefined"
+		},
+		"keyId undefined": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received undefined"
+		},
+		"keyId null": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received null"
+		},
+		"keyId a number": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received number"
+		},
+		"keyId NaN": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received NaN"
+		},
+		"keyId Infinity": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received Infinity"
+		},
+		"keyId empty text": {
+			"ok": false,
+			"message": "[body.keyId] Too small: expected string to have >=1 characters"
+		},
+		"keyId text": {
+			"ok": true,
+			"output": {
+				"keyId": "x"
+			}
+		},
+		"keyId true": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received boolean"
+		},
+		"keyId an array": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received array; [body.keyId] Too small: expected array to have >=1 items"
+		},
+		"keyId an object": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received object"
+		},
+		"keyId a date": {
+			"ok": false,
+			"message": "[body.keyId] Invalid input: expected string, received Date"
+		},
+		"keyId 64 emoji": {
+			"ok": true,
+			"output": {
+				"keyId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"keyId 65 emoji": {
+			"ok": false,
+			"message": "[body.keyId] Too big: expected string to have <=64 characters"
+		},
+		"keyId 65 letters": {
+			"ok": false,
+			"message": "[body.keyId] Too big: expected string to have <=64 characters"
+		},
+		"keyId spaces": {
+			"ok": true,
+			"output": {
+				"keyId": "  "
+			}
+		}
+	},
+	"oneGrant": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"consentId": "con_1"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.consentId] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.consentId] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"consentId": "con_1"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined; [body.consentId] Invalid input: expected string, received undefined"
+		},
+		"agentId missing": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId undefined": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received undefined"
+		},
+		"agentId null": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received null"
+		},
+		"agentId a number": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number"
+		},
+		"agentId NaN": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received NaN"
+		},
+		"agentId Infinity": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Infinity"
+		},
+		"agentId empty text": {
+			"ok": false,
+			"message": "[body.agentId] Too small: expected string to have >=1 characters"
+		},
+		"agentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "x",
+				"consentId": "con_1"
+			}
+		},
+		"agentId true": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received boolean"
+		},
+		"agentId an array": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received array; [body.agentId] Too small: expected array to have >=1 items"
+		},
+		"agentId an object": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received object"
+		},
+		"agentId a date": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received Date"
+		},
+		"agentId 64 emoji": {
+			"ok": true,
+			"output": {
+				"agentId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"consentId": "con_1"
+			}
+		},
+		"agentId 65 emoji": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId 65 letters": {
+			"ok": false,
+			"message": "[body.agentId] Too big: expected string to have <=64 characters"
+		},
+		"agentId spaces": {
+			"ok": true,
+			"output": {
+				"agentId": "  ",
+				"consentId": "con_1"
+			}
+		},
+		"consentId missing": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received undefined"
+		},
+		"consentId undefined": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received undefined"
+		},
+		"consentId null": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received null"
+		},
+		"consentId a number": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received number"
+		},
+		"consentId NaN": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received NaN"
+		},
+		"consentId Infinity": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received Infinity"
+		},
+		"consentId empty text": {
+			"ok": false,
+			"message": "[body.consentId] Too small: expected string to have >=1 characters"
+		},
+		"consentId text": {
+			"ok": true,
+			"output": {
+				"agentId": "agt_1",
+				"consentId": "x"
+			}
+		},
+		"consentId true": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received boolean"
+		},
+		"consentId an array": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received array; [body.consentId] Too small: expected array to have >=1 items"
+		},
+		"consentId an object": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received object"
+		},
+		"consentId a date": {
+			"ok": false,
+			"message": "[body.consentId] Invalid input: expected string, received Date"
+		},
+		"consentId 256 emoji": {
+			"ok": true,
+			"output": {
+				"$length": 546,
+				"$sha256": "faaa8848f175651280dd2d5d2f61277a5dd90234972450171e187c37a0f8fdee"
+			}
+		},
+		"consentId 257 emoji": {
+			"ok": false,
+			"message": "[body.consentId] Too big: expected string to have <=256 characters"
+		},
+		"consentId 257 letters": {
+			"ok": false,
+			"message": "[body.consentId] Too big: expected string to have <=256 characters"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.consentId] Invalid input: expected string, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.agentId] Invalid input: expected string, received number; [body.consentId] Invalid input: expected string, received number"
+		}
+	},
+	"setupAsked": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"oauth_query": "client_id=abc&scope=mail"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"oauth_query": "client_id=abc&scope=mail"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"oauth_query missing": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"oauth_query undefined": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"oauth_query null": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received null"
+		},
+		"oauth_query a number": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received number"
+		},
+		"oauth_query NaN": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received NaN"
+		},
+		"oauth_query Infinity": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received Infinity"
+		},
+		"oauth_query empty text": {
+			"ok": false,
+			"message": "[body.oauth_query] Too small: expected string to have >=1 characters"
+		},
+		"oauth_query text": {
+			"ok": true,
+			"output": {
+				"oauth_query": "x"
+			}
+		},
+		"oauth_query true": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received boolean"
+		},
+		"oauth_query an array": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received array; [body.oauth_query] Too small: expected array to have >=1 items"
+		},
+		"oauth_query an object": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received object"
+		},
+		"oauth_query a date": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received Date"
+		},
+		"oauth_query empty": {
+			"ok": false,
+			"message": "[body.oauth_query] Too small: expected string to have >=1 characters"
+		},
+		"oauth_query 16384 letters": {
+			"ok": true,
+			"output": {
+				"$length": 16402,
+				"$sha256": "0f47bab79eb47ba3dcd7d2494e7c84799b5f8c85f5d6a6e0c805a2520bf86775"
+			}
+		},
+		"oauth_query 16385 letters": {
+			"ok": false,
+			"message": "[body.oauth_query] Too big: expected string to have <=16384 characters"
+		},
+		"oauth_query 16384 emoji": {
+			"ok": true,
+			"output": {
+				"$length": 32786,
+				"$sha256": "da3319eeac60e8893162c817585b805fc6d43688c5acb863c5c037e930e73cb6"
+			}
+		},
+		"oauth_query 16385 emoji": {
+			"ok": false,
+			"message": "[body.oauth_query] Too big: expected string to have <=16384 characters"
+		}
+	},
+	"setupChosen": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined; [body.mailboxes] Invalid input: expected array, received undefined; [body.sendPerDay] Invalid input: expected number, received undefined; [body.approvalRequired] Invalid input: expected boolean, received undefined; [body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined; [body.mailboxes] Invalid input: expected array, received undefined; [body.sendPerDay] Invalid input: expected number, received undefined; [body.approvalRequired] Invalid input: expected boolean, received undefined; [body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined; [body.name] Invalid input: expected string, received undefined; [body.mailboxes] Invalid input: expected array, received undefined; [body.sendPerDay] Invalid input: expected number, received undefined; [body.approvalRequired] Invalid input: expected boolean, received undefined; [body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"organizationId missing": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId undefined": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId null": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received null"
+		},
+		"organizationId a number": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number"
+		},
+		"organizationId NaN": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received NaN"
+		},
+		"organizationId Infinity": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received Infinity"
+		},
+		"organizationId empty text": {
+			"ok": false,
+			"message": "[body.organizationId] Too small: expected string to have >=1 characters"
+		},
+		"organizationId text": {
+			"ok": true,
+			"output": {
+				"organizationId": "x",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"organizationId true": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received boolean"
+		},
+		"organizationId an array": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received array; [body.organizationId] Too small: expected array to have >=1 items"
+		},
+		"organizationId an object": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received object"
+		},
+		"organizationId a date": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received Date"
+		},
+		"organizationId 64 emoji": {
+			"ok": true,
+			"output": {
+				"organizationId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"organizationId 65 emoji": {
+			"ok": false,
+			"message": "[body.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId 65 letters": {
+			"ok": false,
+			"message": "[body.organizationId] Too big: expected string to have <=64 characters"
+		},
+		"organizationId spaces": {
+			"ok": true,
+			"output": {
+				"organizationId": "  ",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"name missing": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received undefined"
+		},
+		"name undefined": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received undefined"
+		},
+		"name null": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received null"
+		},
+		"name a number": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received number"
+		},
+		"name NaN": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received NaN"
+		},
+		"name Infinity": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received Infinity"
+		},
+		"name empty text": {
+			"ok": false,
+			"message": "[body.name] Too small: expected string to have >=1 characters"
+		},
+		"name text": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "x",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"name true": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received boolean"
+		},
+		"name an array": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received array; [body.name] Too small: expected array to have >=1 items"
+		},
+		"name an object": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received object"
+		},
+		"name a date": {
+			"ok": false,
+			"message": "[body.name] Invalid input: expected string, received Date"
+		},
+		"name spaces only": {
+			"ok": false,
+			"message": "[body.name] Too small: expected string to have >=1 characters"
+		},
+		"name spaces around": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"name 80 emoji": {
+			"ok": true,
+			"output": {
+				"$length": 307,
+				"$sha256": "5e5ab1b8bf57d6c7cb37e592583ef5e5266e4ecac6f6582ac2c0be494bd9f785"
+			}
+		},
+		"name 81 emoji": {
+			"ok": false,
+			"message": "[body.name] Too big: expected string to have <=80 characters"
+		},
+		"name 80 letters with spaces around": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"name 81 letters": {
+			"ok": false,
+			"message": "[body.name] Too big: expected string to have <=80 characters"
+		},
+		"name a line break": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops\nbot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"mailboxes missing": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received undefined"
+		},
+		"mailboxes undefined": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received undefined"
+		},
+		"mailboxes null": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received null"
+		},
+		"mailboxes a number": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received number"
+		},
+		"mailboxes NaN": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received NaN"
+		},
+		"mailboxes Infinity": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received Infinity"
+		},
+		"mailboxes empty text": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received string"
+		},
+		"mailboxes text": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received string"
+		},
+		"mailboxes true": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received boolean"
+		},
+		"mailboxes an array": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"mailboxes an object": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received object"
+		},
+		"mailboxes a date": {
+			"ok": false,
+			"message": "[body.mailboxes] Invalid input: expected array, received Date"
+		},
+		"mailboxes empty list": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"mailboxes two": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					},
+					{
+						"id": "mbx_2",
+						"send": false
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"mailboxes send missing": {
+			"ok": false,
+			"message": "[body.mailboxes.0.send] Invalid input: expected boolean, received undefined"
+		},
+		"mailboxes id empty": {
+			"ok": false,
+			"message": "[body.mailboxes.0.id] Too small: expected string to have >=1 characters"
+		},
+		"mailboxes id 65 emoji": {
+			"ok": false,
+			"message": "[body.mailboxes.0.id] Too big: expected string to have <=64 characters"
+		},
+		"mailboxes send text": {
+			"ok": false,
+			"message": "[body.mailboxes.0.send] Invalid input: expected boolean, received string"
+		},
+		"mailboxes an array inside": {
+			"ok": false,
+			"message": "[body.mailboxes.0] Invalid input: expected object, received array"
+		},
+		"mailboxes text inside": {
+			"ok": false,
+			"message": "[body.mailboxes.0] Invalid input: expected object, received string"
+		},
+		"mailboxes extra key inside": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"mailboxes 500": {
+			"ok": true,
+			"output": {
+				"$length": 13017,
+				"$sha256": "17831e2e216005eba7d439adebb4d2fce68735107badbc84f50ef97cfcc5b753"
+			}
+		},
+		"mailboxes 501": {
+			"ok": false,
+			"message": "[body.mailboxes] Too big: expected array to have <=500 items"
+		},
+		"sendPerDay missing": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay undefined": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay null": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received null"
+		},
+		"sendPerDay a number": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 5,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"sendPerDay NaN": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received NaN"
+		},
+		"sendPerDay Infinity": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received Infinity"
+		},
+		"sendPerDay empty text": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay text": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay true": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received boolean"
+		},
+		"sendPerDay an array": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received array"
+		},
+		"sendPerDay an object": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received object"
+		},
+		"sendPerDay a date": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received Date"
+		},
+		"sendPerDay min": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 0,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"sendPerDay below min": {
+			"ok": false,
+			"message": "[body.sendPerDay] Too small: expected number to be >=0"
+		},
+		"sendPerDay max": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 1000,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"sendPerDay past max": {
+			"ok": false,
+			"message": "[body.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay a fraction": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected int, received number"
+		},
+		"sendPerDay 2^53": {
+			"ok": false,
+			"message": "[body.sendPerDay] Too big: expected int to be <=9007199254740991; [body.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay -0": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": {
+					"$negativeZero": true
+				},
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"sendPerDay text of a number": {
+			"ok": false,
+			"message": "[body.sendPerDay] Invalid input: expected number, received string"
+		},
+		"approvalRequired missing": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received undefined"
+		},
+		"approvalRequired undefined": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received undefined"
+		},
+		"approvalRequired null": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received null"
+		},
+		"approvalRequired a number": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received number"
+		},
+		"approvalRequired NaN": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received NaN"
+		},
+		"approvalRequired Infinity": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received Infinity"
+		},
+		"approvalRequired empty text": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received string"
+		},
+		"approvalRequired text": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received string"
+		},
+		"approvalRequired true": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"approvalRequired an array": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received array"
+		},
+		"approvalRequired an object": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received object"
+		},
+		"approvalRequired a date": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received Date"
+		},
+		"approvalRequired false": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": false,
+				"oauth_query": "client_id=abc"
+			}
+		},
+		"approvalRequired text of true": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received string"
+		},
+		"approvalRequired one": {
+			"ok": false,
+			"message": "[body.approvalRequired] Invalid input: expected boolean, received number"
+		},
+		"oauth_query missing": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"oauth_query undefined": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received undefined"
+		},
+		"oauth_query null": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received null"
+		},
+		"oauth_query a number": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received number"
+		},
+		"oauth_query NaN": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received NaN"
+		},
+		"oauth_query Infinity": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received Infinity"
+		},
+		"oauth_query empty text": {
+			"ok": false,
+			"message": "[body.oauth_query] Too small: expected string to have >=1 characters"
+		},
+		"oauth_query text": {
+			"ok": true,
+			"output": {
+				"organizationId": "org_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"oauth_query": "x"
+			}
+		},
+		"oauth_query true": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received boolean"
+		},
+		"oauth_query an array": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received array; [body.oauth_query] Too small: expected array to have >=1 items"
+		},
+		"oauth_query an object": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received object"
+		},
+		"oauth_query a date": {
+			"ok": false,
+			"message": "[body.oauth_query] Invalid input: expected string, received Date"
+		},
+		"oauth_query empty": {
+			"ok": false,
+			"message": "[body.oauth_query] Too small: expected string to have >=1 characters"
+		},
+		"oauth_query 16384 letters": {
+			"ok": true,
+			"output": {
+				"$length": 16525,
+				"$sha256": "bb815078dc26a8673fdb8118c618014cfdd1921919452cdd9e4e2580e15825eb"
+			}
+		},
+		"oauth_query 16385 letters": {
+			"ok": false,
+			"message": "[body.oauth_query] Too big: expected string to have <=16384 characters"
+		},
+		"oauth_query 16384 emoji": {
+			"ok": true,
+			"output": {
+				"$length": 32909,
+				"$sha256": "b2943f4e45a6f70b4040025fb84a7e955a6de6ce7e3cb3e0153b5729596bad12"
+			}
+		},
+		"oauth_query 16385 emoji": {
+			"ok": false,
+			"message": "[body.oauth_query] Too big: expected string to have <=16384 characters"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number; [body.oauth_query] Invalid input: expected string, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[body.organizationId] Invalid input: expected string, received number; [body.name] Invalid input: expected string, received number; [body.mailboxes] Invalid input: expected array, received number; [body.approvalRequired] Invalid input: expected boolean, received number; [body.oauth_query] Invalid input: expected string, received number"
+		}
+	},
+	"pendingSetup": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1; [input.id] Invalid input: expected string, received undefined; [input.agentUserId] Invalid input: expected string, received undefined; [input.memberId] Invalid input: expected string, received undefined; [input.organizationId] Invalid input: expected string, received undefined; [input.createdBy] Invalid input: expected string, received undefined; [input.name] Invalid input: expected string, received undefined; [input.mailboxes] Invalid input: expected array, received undefined; [input.sendPerDay] Invalid input: expected number, received undefined; [input.approvalRequired] Invalid input: expected boolean, received undefined; [input.expiresAt] Invalid input: expected number, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1; [input.id] Invalid input: expected string, received undefined; [input.agentUserId] Invalid input: expected string, received undefined; [input.memberId] Invalid input: expected string, received undefined; [input.organizationId] Invalid input: expected string, received undefined; [input.createdBy] Invalid input: expected string, received undefined; [input.name] Invalid input: expected string, received undefined; [input.mailboxes] Invalid input: expected array, received undefined; [input.sendPerDay] Invalid input: expected number, received undefined; [input.approvalRequired] Invalid input: expected boolean, received undefined; [input.expiresAt] Invalid input: expected number, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1; [input.id] Invalid input: expected string, received undefined; [input.agentUserId] Invalid input: expected string, received undefined; [input.memberId] Invalid input: expected string, received undefined; [input.organizationId] Invalid input: expected string, received undefined; [input.createdBy] Invalid input: expected string, received undefined; [input.name] Invalid input: expected string, received undefined; [input.mailboxes] Invalid input: expected array, received undefined; [input.sendPerDay] Invalid input: expected number, received undefined; [input.approvalRequired] Invalid input: expected boolean, received undefined; [input.expiresAt] Invalid input: expected number, received undefined"
+		},
+		"version missing": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version undefined": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version null": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version a number": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version NaN": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version Infinity": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version empty text": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version text": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version true": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version an array": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version an object": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version a date": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version 2": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"version text of 1": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1"
+		},
+		"id missing": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received undefined"
+		},
+		"id undefined": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received undefined"
+		},
+		"id null": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received null"
+		},
+		"id a number": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received number"
+		},
+		"id NaN": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received NaN"
+		},
+		"id Infinity": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received Infinity"
+		},
+		"id empty text": {
+			"ok": false,
+			"message": "[input.id] Too small: expected string to have >=1 characters"
+		},
+		"id text": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "x",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"id true": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received boolean"
+		},
+		"id an array": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received array; [input.id] Too small: expected array to have >=1 items"
+		},
+		"id an object": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received object"
+		},
+		"id a date": {
+			"ok": false,
+			"message": "[input.id] Invalid input: expected string, received Date"
+		},
+		"id 64 emoji": {
+			"ok": true,
+			"output": {
+				"$length": 363,
+				"$sha256": "d0d639806d6c0eb0e06065078990ddd79af1d58ac87ae48bc6b79c8aca644e09"
+			}
+		},
+		"id 65 emoji": {
+			"ok": false,
+			"message": "[input.id] Too big: expected string to have <=64 characters"
+		},
+		"id 65 letters": {
+			"ok": false,
+			"message": "[input.id] Too big: expected string to have <=64 characters"
+		},
+		"id spaces": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "  ",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"agentUserId missing": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received undefined"
+		},
+		"agentUserId undefined": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received undefined"
+		},
+		"agentUserId null": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received null"
+		},
+		"agentUserId a number": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received number"
+		},
+		"agentUserId NaN": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received NaN"
+		},
+		"agentUserId Infinity": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received Infinity"
+		},
+		"agentUserId empty text": {
+			"ok": false,
+			"message": "[input.agentUserId] Too small: expected string to have >=1 characters"
+		},
+		"agentUserId text": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "x",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"agentUserId true": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received boolean"
+		},
+		"agentUserId an array": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received array; [input.agentUserId] Too small: expected array to have >=1 items"
+		},
+		"agentUserId an object": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received object"
+		},
+		"agentUserId a date": {
+			"ok": false,
+			"message": "[input.agentUserId] Invalid input: expected string, received Date"
+		},
+		"memberId missing": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received undefined"
+		},
+		"memberId undefined": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received undefined"
+		},
+		"memberId null": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received null"
+		},
+		"memberId a number": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received number"
+		},
+		"memberId NaN": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received NaN"
+		},
+		"memberId Infinity": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received Infinity"
+		},
+		"memberId empty text": {
+			"ok": false,
+			"message": "[input.memberId] Too small: expected string to have >=1 characters"
+		},
+		"memberId text": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "x",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"memberId true": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received boolean"
+		},
+		"memberId an array": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received array; [input.memberId] Too small: expected array to have >=1 items"
+		},
+		"memberId an object": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received object"
+		},
+		"memberId a date": {
+			"ok": false,
+			"message": "[input.memberId] Invalid input: expected string, received Date"
+		},
+		"organizationId missing": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId undefined": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received undefined"
+		},
+		"organizationId null": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received null"
+		},
+		"organizationId a number": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received number"
+		},
+		"organizationId NaN": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received NaN"
+		},
+		"organizationId Infinity": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received Infinity"
+		},
+		"organizationId empty text": {
+			"ok": false,
+			"message": "[input.organizationId] Too small: expected string to have >=1 characters"
+		},
+		"organizationId text": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "x",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"organizationId true": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received boolean"
+		},
+		"organizationId an array": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received array; [input.organizationId] Too small: expected array to have >=1 items"
+		},
+		"organizationId an object": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received object"
+		},
+		"organizationId a date": {
+			"ok": false,
+			"message": "[input.organizationId] Invalid input: expected string, received Date"
+		},
+		"createdBy missing": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received undefined"
+		},
+		"createdBy undefined": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received undefined"
+		},
+		"createdBy null": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received null"
+		},
+		"createdBy a number": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received number"
+		},
+		"createdBy NaN": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received NaN"
+		},
+		"createdBy Infinity": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received Infinity"
+		},
+		"createdBy empty text": {
+			"ok": false,
+			"message": "[input.createdBy] Too small: expected string to have >=1 characters"
+		},
+		"createdBy text": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "x",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"createdBy true": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received boolean"
+		},
+		"createdBy an array": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received array; [input.createdBy] Too small: expected array to have >=1 items"
+		},
+		"createdBy an object": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received object"
+		},
+		"createdBy a date": {
+			"ok": false,
+			"message": "[input.createdBy] Invalid input: expected string, received Date"
+		},
+		"name missing": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received undefined"
+		},
+		"name undefined": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received undefined"
+		},
+		"name null": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received null"
+		},
+		"name a number": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received number"
+		},
+		"name NaN": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received NaN"
+		},
+		"name Infinity": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received Infinity"
+		},
+		"name empty text": {
+			"ok": false,
+			"message": "[input.name] Too small: expected string to have >=1 characters"
+		},
+		"name text": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "x",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"name true": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received boolean"
+		},
+		"name an array": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received array; [input.name] Too small: expected array to have >=1 items"
+		},
+		"name an object": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received object"
+		},
+		"name a date": {
+			"ok": false,
+			"message": "[input.name] Invalid input: expected string, received Date"
+		},
+		"name spaces around": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": " Ops ",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"name 81 emoji": {
+			"ok": false,
+			"message": "[input.name] Too big: expected string to have <=80 characters"
+		},
+		"mailboxes missing": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received undefined"
+		},
+		"mailboxes undefined": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received undefined"
+		},
+		"mailboxes null": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received null"
+		},
+		"mailboxes a number": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received number"
+		},
+		"mailboxes NaN": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received NaN"
+		},
+		"mailboxes Infinity": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received Infinity"
+		},
+		"mailboxes empty text": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received string"
+		},
+		"mailboxes text": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received string"
+		},
+		"mailboxes true": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received boolean"
+		},
+		"mailboxes an array": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"mailboxes an object": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received object"
+		},
+		"mailboxes a date": {
+			"ok": false,
+			"message": "[input.mailboxes] Invalid input: expected array, received Date"
+		},
+		"mailboxes empty list": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"mailboxes two": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					},
+					{
+						"id": "mbx_2",
+						"send": false
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"mailboxes send missing": {
+			"ok": false,
+			"message": "[input.mailboxes.0.send] Invalid input: expected boolean, received undefined"
+		},
+		"mailboxes id empty": {
+			"ok": false,
+			"message": "[input.mailboxes.0.id] Too small: expected string to have >=1 characters"
+		},
+		"mailboxes id 65 emoji": {
+			"ok": false,
+			"message": "[input.mailboxes.0.id] Too big: expected string to have <=64 characters"
+		},
+		"mailboxes send text": {
+			"ok": false,
+			"message": "[input.mailboxes.0.send] Invalid input: expected boolean, received string"
+		},
+		"mailboxes an array inside": {
+			"ok": false,
+			"message": "[input.mailboxes.0] Invalid input: expected object, received array"
+		},
+		"mailboxes text inside": {
+			"ok": false,
+			"message": "[input.mailboxes.0] Invalid input: expected object, received string"
+		},
+		"mailboxes extra key inside": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"mailboxes 500": {
+			"ok": true,
+			"output": {
+				"$length": 13103,
+				"$sha256": "2422388e9db68a4c6bd390bc58451165d0efa9375732a84d22b2e40b6159a508"
+			}
+		},
+		"mailboxes 501": {
+			"ok": false,
+			"message": "[input.mailboxes] Too big: expected array to have <=500 items"
+		},
+		"sendPerDay missing": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay undefined": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay null": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received null"
+		},
+		"sendPerDay a number": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 5,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"sendPerDay NaN": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received NaN"
+		},
+		"sendPerDay Infinity": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received Infinity"
+		},
+		"sendPerDay empty text": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay text": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay true": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received boolean"
+		},
+		"sendPerDay an array": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received array"
+		},
+		"sendPerDay an object": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received object"
+		},
+		"sendPerDay a date": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received Date"
+		},
+		"sendPerDay min": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 0,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"sendPerDay below min": {
+			"ok": false,
+			"message": "[input.sendPerDay] Too small: expected number to be >=0"
+		},
+		"sendPerDay max": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 1000,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"sendPerDay past max": {
+			"ok": false,
+			"message": "[input.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay a fraction": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected int, received number"
+		},
+		"sendPerDay 2^53": {
+			"ok": false,
+			"message": "[input.sendPerDay] Too big: expected int to be <=9007199254740991; [input.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay -0": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": {
+					"$negativeZero": true
+				},
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"sendPerDay text of a number": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received string"
+		},
+		"approvalRequired missing": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received undefined"
+		},
+		"approvalRequired undefined": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received undefined"
+		},
+		"approvalRequired null": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received null"
+		},
+		"approvalRequired a number": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received number"
+		},
+		"approvalRequired NaN": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received NaN"
+		},
+		"approvalRequired Infinity": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received Infinity"
+		},
+		"approvalRequired empty text": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received string"
+		},
+		"approvalRequired text": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received string"
+		},
+		"approvalRequired true": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 4102444800000
+			}
+		},
+		"approvalRequired an array": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received array"
+		},
+		"approvalRequired an object": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received object"
+		},
+		"approvalRequired a date": {
+			"ok": false,
+			"message": "[input.approvalRequired] Invalid input: expected boolean, received Date"
+		},
+		"expiresAt missing": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received undefined"
+		},
+		"expiresAt undefined": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received undefined"
+		},
+		"expiresAt null": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received null"
+		},
+		"expiresAt a number": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"id": "set_1",
+				"agentUserId": "usr_agent",
+				"memberId": "mem_1",
+				"organizationId": "org_1",
+				"createdBy": "usr_1",
+				"name": "Ops bot",
+				"mailboxes": [
+					{
+						"id": "mbx_1",
+						"send": true
+					}
+				],
+				"sendPerDay": 50,
+				"approvalRequired": true,
+				"expiresAt": 5
+			}
+		},
+		"expiresAt NaN": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received NaN"
+		},
+		"expiresAt Infinity": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received Infinity"
+		},
+		"expiresAt empty text": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received string"
+		},
+		"expiresAt text": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received string"
+		},
+		"expiresAt true": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received boolean"
+		},
+		"expiresAt an array": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received array"
+		},
+		"expiresAt an object": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received object"
+		},
+		"expiresAt a date": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected number, received Date"
+		},
+		"expiresAt zero": {
+			"ok": false,
+			"message": "[input.expiresAt] Too small: expected number to be >0"
+		},
+		"expiresAt negative": {
+			"ok": false,
+			"message": "[input.expiresAt] Too small: expected number to be >0"
+		},
+		"expiresAt a fraction": {
+			"ok": false,
+			"message": "[input.expiresAt] Invalid input: expected int, received number"
+		},
+		"expiresAt 2^53": {
+			"ok": false,
+			"message": "[input.expiresAt] Too big: expected int to be <=9007199254740991"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1; [input.expiresAt] Invalid input: expected number, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[input.version] Invalid input: expected 1; [input.id] Invalid input: expected string, received number; [input.agentUserId] Invalid input: expected string, received number; [input.memberId] Invalid input: expected string, received number; [input.organizationId] Invalid input: expected string, received number; [input.createdBy] Invalid input: expected string, received number; [input.name] Invalid input: expected string, received number; [input.mailboxes] Invalid input: expected array, received number; [input.approvalRequired] Invalid input: expected boolean, received number"
+		}
+	},
+	"logoutPosted": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"logout_token": "eyJ.header.sig"
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[body] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": true,
+			"output": {}
+		},
+		"a class instance": {
+			"ok": true,
+			"output": {}
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"logout_token": "eyJ.header.sig"
+			}
+		},
+		"empty": {
+			"ok": true,
+			"output": {}
+		},
+		"logout_token missing": {
+			"ok": true,
+			"output": {}
+		},
+		"logout_token undefined": {
+			"ok": true,
+			"output": {
+				"logout_token": {
+					"$undefined": true
+				}
+			}
+		},
+		"logout_token null": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received null"
+		},
+		"logout_token a number": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received number"
+		},
+		"logout_token NaN": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received NaN"
+		},
+		"logout_token Infinity": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received Infinity"
+		},
+		"logout_token empty text": {
+			"ok": true,
+			"output": {
+				"logout_token": ""
+			}
+		},
+		"logout_token text": {
+			"ok": true,
+			"output": {
+				"logout_token": "x"
+			}
+		},
+		"logout_token true": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received boolean"
+		},
+		"logout_token an array": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received array"
+		},
+		"logout_token an object": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received object"
+		},
+		"logout_token a date": {
+			"ok": false,
+			"message": "[body.logout_token] Invalid input: expected string, received Date"
+		},
+		"logout_token 8192 letters": {
+			"ok": true,
+			"output": {
+				"$length": 8211,
+				"$sha256": "64f933be89a7484f6af6a29cf9fcb6bb8691bb828365aeab5f4c8596f5380167"
+			}
+		},
+		"logout_token 8193 letters": {
+			"ok": false,
+			"message": "[body.logout_token] Too big: expected string to have <=8192 characters"
+		},
+		"logout_token 8192 emoji": {
+			"ok": true,
+			"output": {
+				"$length": 16403,
+				"$sha256": "f0370c40724fe01e7f9594841066f8cebefc23c30301802cbdc730a28014070c"
+			}
+		},
+		"logout_token 8193 emoji": {
+			"ok": false,
+			"message": "[body.logout_token] Too big: expected string to have <=8192 characters"
+		}
+	},
+	"logoutClaims": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received undefined"
+		},
+		"iss missing": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss undefined": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss null": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss a number": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss NaN": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss Infinity": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss empty text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss true": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss an array": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss an object": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iss a date": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sub missing": {
+			"ok": true,
+			"output": {
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sub undefined": {
+			"ok": true,
+			"output": {
+				"sub": {
+					"$undefined": true
+				},
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sub null": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received null"
+		},
+		"sub a number": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received number"
+		},
+		"sub NaN": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received NaN"
+		},
+		"sub Infinity": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received Infinity"
+		},
+		"sub empty text": {
+			"ok": false,
+			"message": "[input.sub] Too small: expected string to have >=1 characters"
+		},
+		"sub text": {
+			"ok": true,
+			"output": {
+				"sub": "x",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sub true": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received boolean"
+		},
+		"sub an array": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received array; [input.sub] Too small: expected array to have >=1 items"
+		},
+		"sub an object": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received object"
+		},
+		"sub a date": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received Date"
+		},
+		"sub empty": {
+			"ok": false,
+			"message": "[input.sub] Too small: expected string to have >=1 characters"
+		},
+		"sid missing": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sid undefined": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": {
+					"$undefined": true
+				},
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sid null": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received null"
+		},
+		"sid a number": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received number"
+		},
+		"sid NaN": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received NaN"
+		},
+		"sid Infinity": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received Infinity"
+		},
+		"sid empty text": {
+			"ok": false,
+			"message": "[input.sid] Too small: expected string to have >=1 characters"
+		},
+		"sid text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "x",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sid true": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received boolean"
+		},
+		"sid an array": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received array; [input.sid] Too small: expected array to have >=1 items"
+		},
+		"sid an object": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received object"
+		},
+		"sid a date": {
+			"ok": false,
+			"message": "[input.sid] Invalid input: expected string, received Date"
+		},
+		"sid empty": {
+			"ok": false,
+			"message": "[input.sid] Too small: expected string to have >=1 characters"
+		},
+		"iat missing": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat undefined": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat null": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat a number": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat NaN": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat Infinity": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat empty text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat true": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat an array": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat an object": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"iat a date": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp missing": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp undefined": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp null": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp a number": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp NaN": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp Infinity": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp empty text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp text": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp true": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp an array": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp an object": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"exp a date": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"events missing": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received undefined"
+		},
+		"events undefined": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received undefined"
+		},
+		"events null": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received null"
+		},
+		"events a number": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received number"
+		},
+		"events NaN": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received NaN"
+		},
+		"events Infinity": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received Infinity"
+		},
+		"events empty text": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received string"
+		},
+		"events text": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received string"
+		},
+		"events true": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received boolean"
+		},
+		"events an array": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received array"
+		},
+		"events an object": {
+			"ok": false,
+			"message": "[input.events.http://schemas.openid.net/event/backchannel-logout] Invalid input: expected object, received undefined"
+		},
+		"events a date": {
+			"ok": false,
+			"message": "[input.events.http://schemas.openid.net/event/backchannel-logout] Invalid input: expected object, received undefined"
+		},
+		"events the event with members": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {
+						"reason": "signed out"
+					}
+				}
+			}
+		},
+		"events another event": {
+			"ok": false,
+			"message": "[input.events.http://schemas.openid.net/event/backchannel-logout] Invalid input: expected object, received undefined"
+		},
+		"events the event null": {
+			"ok": false,
+			"message": "[input.events.http://schemas.openid.net/event/backchannel-logout] Invalid input: expected object, received null"
+		},
+		"events the event an array": {
+			"ok": false,
+			"message": "[input.events.http://schemas.openid.net/event/backchannel-logout] Invalid input: expected object, received array"
+		},
+		"events the event text": {
+			"ok": false,
+			"message": "[input.events.http://schemas.openid.net/event/backchannel-logout] Invalid input: expected object, received string"
+		},
+		"events the event and another": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[input.events] Invalid input: expected object, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[input.sub] Invalid input: expected string, received number; [input.sid] Invalid input: expected string, received number; [input.events] Invalid input: expected object, received number"
+		},
+		"no sub and no sid": {
+			"ok": false,
+			"message": "[input] Invalid input"
+		},
+		"sub only": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sid only": {
+			"ok": true,
+			"output": {
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				}
+			}
+		},
+		"sub and sid empty": {
+			"ok": false,
+			"message": "[input.sub] Too small: expected string to have >=1 characters; [input.sid] Too small: expected string to have >=1 characters; [input] Invalid input"
+		},
+		"a nonce": {
+			"ok": false,
+			"message": "[input.nonce] Invalid input: expected never, received string"
+		},
+		"a nonce undefined": {
+			"ok": true,
+			"output": {
+				"sub": "usr_1",
+				"sid": "sid_1",
+				"events": {
+					"http://schemas.openid.net/event/backchannel-logout": {}
+				},
+				"nonce": {
+					"$undefined": true
+				}
+			}
+		},
+		"a nonce null": {
+			"ok": false,
+			"message": "[input.nonce] Invalid input: expected never, received null"
+		}
+	},
+	"agentPolicyInput": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined; [input.allowed] Invalid input: expected array, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined; [input.allowed] Invalid input: expected array, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined; [input.allowed] Invalid input: expected array, received undefined"
+		},
+		"sendPerDay missing": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay undefined": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received undefined"
+		},
+		"sendPerDay null": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received null"
+		},
+		"sendPerDay a number": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 5,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay NaN": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received NaN"
+		},
+		"sendPerDay Infinity": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received Infinity"
+		},
+		"sendPerDay empty text": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay text": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received string"
+		},
+		"sendPerDay true": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received boolean"
+		},
+		"sendPerDay an array": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received array"
+		},
+		"sendPerDay an object": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received object"
+		},
+		"sendPerDay a date": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received Date"
+		},
+		"sendPerDay min": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 0,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay below min": {
+			"ok": false,
+			"message": "[input.sendPerDay] Too small: expected number to be >=0"
+		},
+		"sendPerDay max": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 1000,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay past max": {
+			"ok": false,
+			"message": "[input.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay a fraction": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected int, received number"
+		},
+		"sendPerDay 2^53": {
+			"ok": false,
+			"message": "[input.sendPerDay] Too big: expected int to be <=9007199254740991; [input.sendPerDay] Too big: expected number to be <=1000"
+		},
+		"sendPerDay -0": {
+			"ok": true,
+			"output": {
+				"sendPerDay": {
+					"$negativeZero": true
+				},
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"sendPerDay text of a number": {
+			"ok": false,
+			"message": "[input.sendPerDay] Invalid input: expected number, received string"
+		},
+		"allowed missing": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received undefined"
+		},
+		"allowed undefined": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received undefined"
+		},
+		"allowed null": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received null"
+		},
+		"allowed a number": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received number"
+		},
+		"allowed NaN": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received NaN"
+		},
+		"allowed Infinity": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received Infinity"
+		},
+		"allowed empty text": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received string"
+		},
+		"allowed text": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received string"
+		},
+		"allowed true": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received boolean"
+		},
+		"allowed an array": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": [],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"allowed an object": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received object"
+		},
+		"allowed a date": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received Date"
+		},
+		"allowed empty list": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": [],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"allowed entries": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org", "@acme.test", "@local"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"allowed a bad entry": {
+			"ok": false,
+			"message": "[input.allowed.0] Enter an address or @domain."
+		},
+		"allowed a number inside": {
+			"ok": false,
+			"message": "[input.allowed.1] Invalid input: expected string, received number"
+		},
+		"allowed 100": {
+			"ok": true,
+			"output": {
+				"$length": 1899,
+				"$sha256": "58d00001cb416b0bd32ef8d4c2a9c04aff106ce8bf4f5852ce3958b53e074ad2"
+			}
+		},
+		"allowed 101": {
+			"ok": false,
+			"message": "[input.allowed] Too big: expected array to have <=100 items"
+		},
+		"allowed 101 bad": {
+			"ok": false,
+			"message": "[input.allowed] Too big: expected array to have <=100 items"
+		},
+		"allowed two bad": {
+			"ok": false,
+			"message": "[input.allowed.0] Enter an address or @domain.; [input.allowed.1] Enter an address or @domain."
+		},
+		"approval missing": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval undefined": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": {
+					"$undefined": true
+				},
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval null": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval a number": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval NaN": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval Infinity": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval empty text": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval text": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval true": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval an array": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval an object": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval a date": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"approval never": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "never",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval unlisted": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval always": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "always",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"approval another": {
+			"ok": false,
+			"message": "[input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\""
+		},
+		"webhookHosts missing": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts undefined": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": {
+					"$undefined": true
+				},
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts null": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received null"
+		},
+		"webhookHosts a number": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received number"
+		},
+		"webhookHosts NaN": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received NaN"
+		},
+		"webhookHosts Infinity": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received Infinity"
+		},
+		"webhookHosts empty text": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received string"
+		},
+		"webhookHosts text": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received string"
+		},
+		"webhookHosts true": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received boolean"
+		},
+		"webhookHosts an array": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": [],
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts an object": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received object"
+		},
+		"webhookHosts a date": {
+			"ok": false,
+			"message": "[input.webhookHosts] Invalid input: expected array, received Date"
+		},
+		"webhookHosts empty list": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": [],
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts a host": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"webhookHosts a bad host": {
+			"ok": false,
+			"message": "[input.webhookHosts.0] Enter a webhook host, such as hooks.example.com."
+		},
+		"webhookHosts an address": {
+			"ok": false,
+			"message": "[input.webhookHosts.0] Enter a webhook host, such as hooks.example.com."
+		},
+		"webhookHosts 101": {
+			"ok": false,
+			"message": "[input.webhookHosts] Too big: expected array to have <=100 items"
+		},
+		"anyRecipient missing": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"]
+			}
+		},
+		"anyRecipient undefined": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": {
+					"$undefined": true
+				}
+			}
+		},
+		"anyRecipient null": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received null"
+		},
+		"anyRecipient a number": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received number"
+		},
+		"anyRecipient NaN": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received NaN"
+		},
+		"anyRecipient Infinity": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received Infinity"
+		},
+		"anyRecipient empty text": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received string"
+		},
+		"anyRecipient text": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received string"
+		},
+		"anyRecipient true": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": true
+			}
+		},
+		"anyRecipient an array": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received array"
+		},
+		"anyRecipient an object": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received object"
+		},
+		"anyRecipient a date": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received Date"
+		},
+		"anyRecipient false": {
+			"ok": true,
+			"output": {
+				"sendPerDay": 50,
+				"allowed": ["ops@example.org"],
+				"approval": "unlisted",
+				"webhookHosts": ["hooks.example.com"],
+				"anyRecipient": false
+			}
+		},
+		"anyRecipient text of true": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received string"
+		},
+		"anyRecipient one": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received number"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[input.anyRecipient] Invalid input: expected boolean, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[input.allowed] Invalid input: expected array, received number; [input.approval] Invalid option: expected one of \"never\"|\"unlisted\"|\"always\"; [input.webhookHosts] Invalid input: expected array, received number; [input.anyRecipient] Invalid input: expected boolean, received number"
+		}
+	},
+	"agentAddressPolicyInput": {
+		"valid": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"null": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received null"
+		},
+		"undefined": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received undefined"
+		},
+		"text": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received string"
+		},
+		"an array": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"an array with the keys": {
+			"ok": false,
+			"message": "[input] Invalid input: expected object, received array"
+		},
+		"a date": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received undefined; [input.maxDays] Invalid input: expected number, received undefined; [input.domains] Invalid input: expected array, received undefined"
+		},
+		"a class instance": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received undefined; [input.maxDays] Invalid input: expected number, received undefined; [input.domains] Invalid input: expected array, received undefined"
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"empty": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received undefined; [input.maxDays] Invalid input: expected number, received undefined; [input.domains] Invalid input: expected array, received undefined"
+		},
+		"maxLive missing": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received undefined"
+		},
+		"maxLive undefined": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received undefined"
+		},
+		"maxLive null": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received null"
+		},
+		"maxLive a number": {
+			"ok": true,
+			"output": {
+				"maxLive": 5,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive NaN": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received NaN"
+		},
+		"maxLive Infinity": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received Infinity"
+		},
+		"maxLive empty text": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received string"
+		},
+		"maxLive text": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received string"
+		},
+		"maxLive true": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received boolean"
+		},
+		"maxLive an array": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received array"
+		},
+		"maxLive an object": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received object"
+		},
+		"maxLive a date": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received Date"
+		},
+		"maxLive min": {
+			"ok": true,
+			"output": {
+				"maxLive": 0,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive below min": {
+			"ok": false,
+			"message": "[input.maxLive] Too small: expected number to be >=0"
+		},
+		"maxLive max": {
+			"ok": true,
+			"output": {
+				"maxLive": 500,
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive past max": {
+			"ok": false,
+			"message": "[input.maxLive] Too big: expected number to be <=500"
+		},
+		"maxLive a fraction": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected int, received number"
+		},
+		"maxLive 2^53": {
+			"ok": false,
+			"message": "[input.maxLive] Too big: expected int to be <=9007199254740991; [input.maxLive] Too big: expected number to be <=500"
+		},
+		"maxLive -0": {
+			"ok": true,
+			"output": {
+				"maxLive": {
+					"$negativeZero": true
+				},
+				"maxDays": 30,
+				"domains": ["example.org"]
+			}
+		},
+		"maxLive text of a number": {
+			"ok": false,
+			"message": "[input.maxLive] Invalid input: expected number, received string"
+		},
+		"maxDays missing": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received undefined"
+		},
+		"maxDays undefined": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received undefined"
+		},
+		"maxDays null": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received null"
+		},
+		"maxDays a number": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 5,
+				"domains": ["example.org"]
+			}
+		},
+		"maxDays NaN": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received NaN"
+		},
+		"maxDays Infinity": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received Infinity"
+		},
+		"maxDays empty text": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received string"
+		},
+		"maxDays text": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received string"
+		},
+		"maxDays true": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received boolean"
+		},
+		"maxDays an array": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received array"
+		},
+		"maxDays an object": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received object"
+		},
+		"maxDays a date": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received Date"
+		},
+		"maxDays min": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 1,
+				"domains": ["example.org"]
+			}
+		},
+		"maxDays below min": {
+			"ok": false,
+			"message": "[input.maxDays] Too small: expected number to be >=1"
+		},
+		"maxDays max": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 365,
+				"domains": ["example.org"]
+			}
+		},
+		"maxDays past max": {
+			"ok": false,
+			"message": "[input.maxDays] Too big: expected number to be <=365"
+		},
+		"maxDays a fraction": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected int, received number"
+		},
+		"maxDays 2^53": {
+			"ok": false,
+			"message": "[input.maxDays] Too big: expected int to be <=9007199254740991; [input.maxDays] Too big: expected number to be <=365"
+		},
+		"maxDays -0": {
+			"ok": false,
+			"message": "[input.maxDays] Too small: expected number to be >=1"
+		},
+		"maxDays text of a number": {
+			"ok": false,
+			"message": "[input.maxDays] Invalid input: expected number, received string"
+		},
+		"domains missing": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received undefined"
+		},
+		"domains undefined": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received undefined"
+		},
+		"domains null": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received null"
+		},
+		"domains a number": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received number"
+		},
+		"domains NaN": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received NaN"
+		},
+		"domains Infinity": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received Infinity"
+		},
+		"domains empty text": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received string"
+		},
+		"domains text": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received string"
+		},
+		"domains true": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received boolean"
+		},
+		"domains an array": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": []
+			}
+		},
+		"domains an object": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received object"
+		},
+		"domains a date": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received Date"
+		},
+		"domains empty list": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": []
+			}
+		},
+		"domains domains": {
+			"ok": true,
+			"output": {
+				"maxLive": 10,
+				"maxDays": 30,
+				"domains": ["example.org", "acme.test"]
+			}
+		},
+		"domains not a domain": {
+			"ok": false,
+			"message": "[input.domains.0] That isn't a domain name."
+		},
+		"domains 300 letters": {
+			"ok": false,
+			"message": "[input.domains.0] That isn't a domain name."
+		},
+		"domains 301 letters": {
+			"ok": false,
+			"message": "[input.domains.0] Too big: expected string to have <=300 characters"
+		},
+		"domains 301 emoji": {
+			"ok": false,
+			"message": "[input.domains.0] Too big: expected string to have <=300 characters"
+		},
+		"domains 21": {
+			"ok": false,
+			"message": "[input.domains] Too big: expected array to have <=20 items"
+		},
+		"domains a number inside": {
+			"ok": false,
+			"message": "[input.domains.1] Invalid input: expected string, received number"
+		},
+		"first and last wrong": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received null"
+		},
+		"all wrong": {
+			"ok": false,
+			"message": "[input.domains] Invalid input: expected array, received number"
+		}
+	}
+}

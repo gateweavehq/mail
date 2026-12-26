@@ -35,7 +35,8 @@ const SETUP_IDENTIFIER_PREFIX = "mcp-agent-setup:";
 const id = z.string().min(1).max(64);
 const chosenMailbox = z.object({ id, send: z.boolean() });
 
-const pendingSetupSchema = z.object({
+/** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
+export const pendingSetupSchema = z.object({
 	version: z.literal(1),
 	id,
 	agentUserId: id,
@@ -50,6 +51,16 @@ const pendingSetupSchema = z.object({
 });
 
 export type PendingAgentSetup = z.infer<typeof pendingSetupSchema>;
+
+export const SetupAsked = z.object({ oauth_query: z.string().min(1).max(16_384) });
+export const SetupChosen = z.object({
+	organizationId: id,
+	name: z.string().trim().min(1).max(MAX_AGENT_NAME),
+	mailboxes: z.array(chosenMailbox).max(MAX_CHOSEN_MAILBOXES),
+	sendPerDay: z.number().int().min(0).max(MAX_AGENT_SEND_PER_DAY),
+	approvalRequired: z.boolean(),
+	oauth_query: z.string().min(1).max(16_384),
+});
 
 function canonicalize(params: URLSearchParams): URLSearchParams {
 	const canonical = new URLSearchParams();
@@ -341,7 +352,7 @@ export function mcpAgentConsent({
 				"/oauth2/agent-setup-options",
 				{
 					method: "POST",
-					body: z.object({ oauth_query: z.string().min(1).max(16_384) }),
+					body: SetupAsked,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -401,14 +412,7 @@ export function mcpAgentConsent({
 				"/oauth2/choose-agent-setup",
 				{
 					method: "POST",
-					body: z.object({
-						organizationId: id,
-						name: z.string().trim().min(1).max(MAX_AGENT_NAME),
-						mailboxes: z.array(chosenMailbox).max(MAX_CHOSEN_MAILBOXES),
-						sendPerDay: z.number().int().min(0).max(MAX_AGENT_SEND_PER_DAY),
-						approvalRequired: z.boolean(),
-						oauth_query: z.string().min(1).max(16_384),
-					}),
+					body: SetupChosen,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -462,7 +466,7 @@ export function mcpAgentConsent({
 				"/oauth2/agent-setup",
 				{
 					method: "POST",
-					body: z.object({ oauth_query: z.string().min(1).max(16_384) }),
+					body: SetupAsked,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
