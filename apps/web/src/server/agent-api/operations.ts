@@ -22,12 +22,12 @@ import {
 } from "../../lib/outbox";
 import { MAX_TEMPLATE_NAME, MAX_VALUE, MAX_VARIABLES, renderTemplate } from "../../lib/templates";
 import { findVerificationCode } from "../../lib/verification-code";
+import { webhookInput } from "../../lib/webhook-input";
 import {
 	MAX_AGENT_WEBHOOKS,
 	MAX_WEBHOOK_MAILBOXES,
 	type Webhook,
 	type WebhookDelivery,
-	webhookInput,
 } from "../../lib/webhooks";
 import {
 	type AgentMailbox,

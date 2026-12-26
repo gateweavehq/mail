@@ -2,7 +2,7 @@ import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { ArrowRight, Check, ChevronRight, Mail, Pencil, ShieldCheck } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as v from "valibot";
 import { LegalLinks } from "#/components/legal-links";
 import {
 	type Access,
@@ -19,13 +19,15 @@ import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY } from "#/lib/agent-policy";
 import { authClient } from "#/lib/auth-client";
 import { getConsentRequest, redirectHost } from "#/lib/oauth";
 import { signedOAuthQuery } from "#/lib/oauth-query";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
 
 // Better Auth sends people here with the signed authorization request in the query. Loose, so
 // every signed OAuth parameter stays available; unsigned analytics parameters are filtered later.
-const consentSearch = z.looseObject({
-	client_id: z.string().catch(""),
-	redirect_uri: z.string().optional().catch(undefined),
+const consentSearch = v.looseObject({
+	// Missing or not a string, it is empty.
+	client_id: v.optional(v.fallback(v.string(), ""), ""),
+	redirect_uri: optionalOrDropped(v.string()),
 });
 
 interface WorkspaceOptions {

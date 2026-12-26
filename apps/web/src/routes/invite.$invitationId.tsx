@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import * as v from "valibot";
 import { InvitationResult } from "#/components/invitation-page";
 import { previewInvitation } from "#/lib/members";
 import { clearPendingInvitation } from "#/lib/pending-invitation";
+import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
 
 export const Route = createFileRoute("/invite/$invitationId")({
 	// A verification link that failed sends the browser back here with an error code.
-	validateSearch: z.object({ error: z.string().optional().catch(undefined) }),
+	validateSearch: v.object({ error: optionalOrDropped(v.string()) }),
 	loader: async ({ params }) => {
 		const [preview, legal] = await Promise.all([
 			previewInvitation({ data: params.invitationId }),

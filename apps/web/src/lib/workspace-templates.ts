@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isAdminRole, isPersonRole } from "./roles";
-import type { Template, TemplateInput } from "./templates";
+import type { TemplateInput } from "./template-input";
+import type { Template } from "./templates";
 
 /** What the templates page shows: the live templates, and the names of those who saved them. */
 export interface WorkspaceTemplates {

@@ -10,16 +10,15 @@ import {
 import { and, asc, count, eq, inArray, isNotNull, like, notExists, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import * as z from "zod";
+import { AgentAddressPolicyInput } from "../../lib/agent-address-policy-input";
 import {
 	type AgentAddressPolicy,
-	AgentAddressPolicyInput,
 	addressPolicySummary,
 	DEFAULT_AGENT_ADDRESS_POLICY,
 	readDomains,
 } from "../../lib/agent-addresses";
 import {
 	type AgentPolicy,
-	AgentPolicyInput,
 	approvalOfList,
 	DEFAULT_AGENT_POLICY,
 	MAX_AGENT_NAME,
@@ -27,6 +26,7 @@ import {
 	policySummary,
 	readPolicy,
 } from "../../lib/agent-policy";
+import { AgentPolicyInput } from "../../lib/agent-policy-input";
 import { isAdminRole } from "../../lib/roles";
 import type { KeyGrantInfo } from "../agent-api/key-grant";
 import { type AgentLogNote, dropAgentLog, noteAgent } from "../agent-log";
