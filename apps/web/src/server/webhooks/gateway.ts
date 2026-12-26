@@ -1,12 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { isAdminRole } from "../../lib/roles";
-import {
-	type WebhookAnswer,
-	type WorkspaceWebhooks,
-	webhookInput,
-	webhookPatch,
-} from "../../lib/webhooks";
+import { webhookInput, webhookPatch } from "../../lib/webhook-input";
+import type { WebhookAnswer, WorkspaceWebhooks } from "../../lib/webhooks";
 import { currentMember } from "../access";
 import { noteAgent } from "../agent-log";
 import { db } from "../auth";

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	AgentPolicyInput,
-	AllowedEntry,
 	DEFAULT_AGENT_POLICY,
 	goesWithoutApproval,
 	isAllowedRecipient,
@@ -10,9 +8,9 @@ import {
 	policySummary,
 	readAllowed,
 	readPolicy,
-	WebhookHost,
 	waitsForApproval,
 } from "./agent-policy";
+import { AgentPolicyInput, AllowedEntry, WebhookHost } from "./agent-policy-input";
 
 import { MAX_AGENT_WEBHOOKS, MAX_WEBHOOKS } from "./webhooks";
 

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown, ChevronRight, Reply, ReplyAll, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { z } from "zod";
+import * as v from "valibot";
 import { Composer } from "#/components/mail/composer";
 import { MessageView, person, senderName } from "#/components/mail/message-view";
 import {
@@ -30,11 +30,12 @@ import {
 	quoted,
 	type Sent,
 } from "#/lib/outbox";
+import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
 
-const Search = z.object({
+const Search = v.object({
 	// Where a page of older messages starts: the oldest message of the page after it.
-	beforeAt: z.number().int().nonnegative().optional().catch(undefined),
-	beforeId: z.string().max(100).optional().catch(undefined),
+	beforeAt: optionalOrDropped(v.pipe(wholeNumber(), v.minValue(0))),
+	beforeId: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(100))),
 });
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/threads/$thread")({

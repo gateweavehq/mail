@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { formatted, textHtml } from "./formatting";
 import { MAX_HTML, MAX_SUBJECT, MAX_TEXT } from "./outbox";
 import { isVariableName, type Piece, readVariables } from "./template-reader";
@@ -38,17 +37,9 @@ const MARKER = /[\ue000-\uf8ff]/u;
 const MARKERS = /[\ue000-\ue013]/gu;
 
 /** What a value or a subject may not hold: line breaks, other controls, and marks that turn text around. */
-const UNSAFE = /[\p{Cc}\p{Zl}\p{Zp}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
+export const UNSAFE = /[\p{Cc}\p{Zl}\p{Zp}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
 
 const markerOf = (index: number) => String.fromCharCode(FIRST_MARKER + index);
-
-/** A template's name: what people and agents call it, kept in the case it was written in. */
-export const templateName = z
-	.string()
-	.trim()
-	.min(1, "Give the template a name.")
-	.max(MAX_TEMPLATE_NAME, `A name takes ${MAX_TEMPLATE_NAME} characters at most.`)
-	.refine((name) => !UNSAFE.test(name), "A name can't hold a line break or another control.");
 
 /**
  * Names are the same when they are the same letters, whatever their case: folded by NFKC, then to
@@ -325,27 +316,3 @@ export function usedVariables(subject: string, body: string): string[] | string 
 /** The values a template is tried with when it is saved: each variable's own name. */
 export const sampleValues = (variables: string[]): Record<string, string> =>
 	Object.fromEntries(variables.map((name) => [name, name]));
-
-/**
- * A template as it may be saved, or why not: its subject and body read, its variables declared and
- * used, and the whole of it renderable, which it is tried with short values to see.
- */
-export const templateInput = z
-	.object({
-		name: templateName,
-		subject: z.string().trim().min(1, "Write a subject.").max(MAX_SUBJECT),
-		body: z
-			.string()
-			.max(MAX_TEXT, `The body takes ${MAX_TEXT} characters at most.`)
-			.refine((body) => body.trim().length > 0, "Write a body.")
-			.transform((body) => body.replace(/\r\n?/g, "\n")),
-		variables: z
-			.array(z.string().max(64))
-			.max(MAX_VARIABLES, `A template can have ${MAX_VARIABLES} variables at most.`),
-	})
-	.superRefine((input, context) => {
-		const tried = renderTemplate(input, sampleValues(input.variables));
-		if (!tried.ok) context.addIssue({ code: "custom", message: tried.error });
-	});
-
-export type TemplateInput = z.input<typeof templateInput>;

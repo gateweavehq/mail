@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { AgentAddressPolicyInput } from "./agent-address-policy-input";
 import {
-	AgentAddressPolicyInput,
 	addressPolicySummary,
 	agentLocalPart,
 	RANDOM_LOCAL_PART_LENGTH,
