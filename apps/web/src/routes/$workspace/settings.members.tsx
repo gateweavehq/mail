@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { MembersSettings } from "#/components/settings/members-settings";
 import { Notice } from "#/components/workspace/notice";
 import { getWorkspaceMembers } from "#/lib/members";
-import { optionalOrDropped } from "#/lib/search-schema";
+import { optionalOrDropped } from "#/lib/zod-words";
 
 export const Route = createFileRoute("/$workspace/settings/members")({
 	head: () => ({ meta: [{ title: "Members · Gateweave Mail" }] }),

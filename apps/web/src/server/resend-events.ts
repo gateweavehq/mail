@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { DeliveryState } from "../lib/delivery";
-import { optionalOrDropped } from "../lib/search-schema";
 import { SUPPRESSION_DAYS } from "../lib/suppressions";
+import { optionalOrDropped, Part, zodObject } from "../lib/zod-words";
 import {
 	codeOfReply,
 	type DeliveryRecorder,
@@ -16,7 +16,6 @@ import {
 import type { DeliveryEvent } from "./mailbox/deliveries";
 import { DELIVERY_EVENTS, type DeliveryEventType } from "./providers/resend";
 import type { NewSuppression } from "./suppressions";
-import { Part, zodObject } from "./zod-parity";
 
 /**
  * What became of mail sent through Resend, which the workspace's webhook tells once its signature

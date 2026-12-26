@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { and, eq, ne, sql } from "drizzle-orm";
 import PostalMime from "postal-mime";
-import { z } from "zod";
+import * as v from "valibot";
 import { normalTarget } from "../../lib/agent-policy";
 import type { Delivery } from "../../lib/delivery";
 import type {
@@ -18,6 +18,7 @@ import type {
 import { MAX_QUERY_SENT, UNREAD_SHOWN } from "../../lib/mailbox";
 import { isAddress, keptContext, MAX_RECIPIENTS, type SendStatus } from "../../lib/outbox";
 import { canReadMailbox, isAdminRole, isPersonRole } from "../../lib/roles";
+import { oneOfShapes, zodStrictObject } from "../../lib/zod-words";
 import {
 	bearsKey,
 	type Caller,
@@ -884,11 +885,13 @@ export async function trashPage(slug: string, mailboxId: string) {
 	};
 }
 
-const trashAction = z.discriminatedUnion("action", [
-	z.strictObject({ action: z.literal("restore"), id: z.string().min(1).max(100) }),
-	z.strictObject({ action: z.literal("delete-forever"), id: z.string().min(1).max(100) }),
-	z.strictObject({ action: z.literal("empty") }),
-]);
+/** Exported for the parity test (page-parity.test.ts), not for other modules. */
+const trashId = () => v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100));
+export const trashAction = oneOfShapes("action", {
+	restore: zodStrictObject({ action: v.literal("restore"), id: trashId() }),
+	"delete-forever": zodStrictObject({ action: v.literal("delete-forever"), id: trashId() }),
+	empty: zodStrictObject({ action: v.literal("empty") }),
+});
 
 /**
  * Restores a message from the Trash, or deletes from it for good, for
@@ -905,10 +908,10 @@ export async function changeTrashAnswer(
 	}
 	const box = await openPeopleMailbox(slug, mailboxId);
 	if (!box) return notFoundJson();
-	const parsed = trashAction.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(trashAction, await request.json().catch(() => null));
 	if (!parsed.success)
 		return answer({ ok: false, error: "That isn't something the Trash does." }, 400);
-	const action = parsed.data;
+	const action = parsed.output;
 	const { memberId, role } = box.member.membership;
 	if (action.action === "restore") {
 		return (await box.stub.restore(action.id)) ? answer({ ok: true }) : notFoundJson();

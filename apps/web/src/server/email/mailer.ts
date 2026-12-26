@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { ZOD_EMAIL } from "../../lib/zod-words";
 
 /** One message to one person. Both bodies are sent: some mail clients show only text. */
 export interface Email {
@@ -16,12 +17,7 @@ export interface Mailer {
  * An address as zod 4.6.7's email() read it, kept when Mail moved to Valibot (AGT-391): Valibot's own
  * email() takes other addresses, and a sender it refused would turn email off.
  */
-const address = v.pipe(
-	v.string(),
-	v.regex(
-		/^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/,
-	),
-);
+const address = v.pipe(v.string(), v.regex(ZOD_EMAIL));
 
 /**
  * Reads a sender written as `Name <address>` or as a bare address. Undefined when it is neither,

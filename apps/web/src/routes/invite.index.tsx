@@ -16,9 +16,9 @@ import {
 	readPendingInvitationForFlow,
 	rememberPendingInvitation,
 } from "#/lib/pending-invitation";
-import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
 import { useDocumentTitle } from "#/lib/title";
+import { optionalOrDropped } from "#/lib/zod-words";
 
 const DEFAULT_TITLE = "Invitation";
 

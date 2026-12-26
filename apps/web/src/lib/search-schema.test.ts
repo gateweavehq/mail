@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { historySearch } from "./history";
-import { optionalOrDropped, wholeNumber } from "./search-schema";
+import { optionalOrDropped, wholeNumber } from "./zod-words";
 
 /**
  * The pages' addresses moved from zod to Valibot. A part that is not right is dropped either way;

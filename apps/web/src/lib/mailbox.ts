@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import type { Delivery } from "./delivery";
 import type { SendStatus, SentContext } from "./outbox";
+import {
+	mailboxInput,
+	mailboxPageInput,
+	messageInput,
+	slugInput,
+	threadInput,
+	threadsInput,
+	trashInput,
+} from "./page-inputs";
 
 /** Someone named in a message's headers. The name is decoded; either part may be empty. */
 export interface Person {
@@ -185,22 +193,11 @@ export interface OpenedMessage {
 	replyAll: { to: string[]; cc: string[]; left: number } | null;
 }
 
-/** The most of a query that is sent. Search itself looks at less. */
-export const MAX_QUERY_SENT = 1000;
-
-// Functions, so that the pages, where the validators are taken out, keep none of zod.
-const Id = () => z.string().min(1).max(100);
-const Slug = () => z.string().min(1).max(100);
+export { MAX_QUERY_SENT } from "./page-inputs";
 
 /** A page of a mailbox's messages, newest first, or null when the caller can't see it. */
 export const getMailbox = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			workspace: Slug(),
-			mailbox: Id(),
-			before: z.object({ arrivedAt: z.number().int().nonnegative(), id: Id() }).nullable(),
-		}),
-	)
+	.validator(mailboxPageInput())
 	.handler(async ({ data }): Promise<MailboxPage | null> => {
 		const { listMessages } = await import("#/server/mailbox/read");
 		return listMessages(data.workspace, data.mailbox, data.before);
@@ -208,7 +205,7 @@ export const getMailbox = createServerFn({ method: "GET" })
 
 /** How much a mailbox holds of its limit, and whether it is turning mail away; null as for a page. */
 export const getMailboxStorage = createServerFn({ method: "GET" })
-	.validator(z.object({ workspace: Slug(), mailbox: Id() }))
+	.validator(mailboxInput())
 	.handler(async ({ data }) => {
 		const { mailboxStorage } = await import("#/server/mailbox/read");
 		return mailboxStorage(data.workspace, data.mailbox);
@@ -220,7 +217,7 @@ export const getMailboxStorage = createServerFn({ method: "GET" })
  */
 /** What a mailbox's Trash holds, for a person who may read the mailbox. */
 export const getTrash = createServerFn({ method: "GET" })
-	.validator(z.object({ workspace: z.string().min(1), mailbox: z.string().min(1) }))
+	.validator(trashInput())
 	.handler(async ({ data }) => {
 		const { trashPage } = await import("#/server/mailbox/read");
 		return trashPage(data.workspace, data.mailbox);
@@ -255,7 +252,7 @@ export const UNREAD_SHOWN = 99;
 
 /** The mailboxes a person may read, with how many threads hold mail new to them. */
 export const getInboxes = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(slugInput())
 	.handler(async ({ data: slug }) => {
 		const { readableMailboxes } = await import("#/server/mailbox/read");
 		return readableMailboxes(slug);
@@ -264,14 +261,7 @@ export const getInboxes = createServerFn({ method: "GET" })
 export type Inbox = NonNullable<Awaited<ReturnType<typeof getInboxes>>>[number];
 
 export const getThreads = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			workspace: Slug(),
-			mailbox: Id(),
-			before: z.object({ latestAt: z.number().int().nonnegative(), id: Id() }).nullable(),
-			query: z.string().max(MAX_QUERY_SENT).nullable(),
-		}),
-	)
+	.validator(threadsInput())
 	.handler(async ({ data }): Promise<ThreadsPage | null> => {
 		const { listThreads } = await import("#/server/mailbox/read");
 		return listThreads(data.workspace, data.mailbox, data.before, data.query || null);
@@ -279,14 +269,7 @@ export const getThreads = createServerFn({ method: "GET" })
 
 /** A page of a thread, or null when there is no such thread the caller can see. */
 export const getThread = createServerFn({ method: "GET" })
-	.validator(
-		z.object({
-			workspace: Slug(),
-			mailbox: Id(),
-			thread: Id(),
-			before: z.object({ arrivedAt: z.number().int().nonnegative(), id: Id() }).nullable(),
-		}),
-	)
+	.validator(threadInput())
 	.handler(async ({ data }): Promise<ThreadPage | null> => {
 		const { openThread } = await import("#/server/mailbox/read");
 		return openThread(data.workspace, data.mailbox, data.thread, data.before);
@@ -294,7 +277,7 @@ export const getThread = createServerFn({ method: "GET" })
 
 /** One message, parsed, or null when there is no such message the caller can see. */
 export const getMessage = createServerFn({ method: "GET" })
-	.validator(z.object({ workspace: Slug(), mailbox: Id(), message: Id() }))
+	.validator(messageInput())
 	.handler(async ({ data }): Promise<OpenedMessage | null> => {
 		const { openMessage } = await import("#/server/mailbox/read");
 		return openMessage(data.workspace, data.mailbox, data.message);

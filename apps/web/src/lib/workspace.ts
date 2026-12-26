@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { slugInput } from "./page-inputs";
 
 /** The signed-in user's membership in the workspace with this slug, or null. */
 export const getWorkspace = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(slugInput())
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const { legalLinks } = await import("#/server/legal");

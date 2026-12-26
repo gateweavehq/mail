@@ -3,8 +3,9 @@
  * signed in. Only people have it: an agent's key reads no HTML, and a request with one is turned
  * away before anything is looked up.
  */
-import { z } from "zod";
+import * as v from "valibot";
 import type { ImageAnswer, ImageSendersPage } from "../lib/images";
+import { oneOfShapes, zodObject } from "../lib/zod-words";
 import { bearsKey, currentMember } from "./access";
 import { db } from "./auth";
 import {
@@ -16,15 +17,19 @@ import {
 import { openMailbox } from "./mailbox/read";
 import { appOrigin } from "./origin";
 
-const Action = z.discriminatedUnion("action", [
-	z.object({
-		action: z.literal("allow"),
-		mailbox: z.string().min(1).max(64),
-		message: z.string().min(1).max(64),
+/** Exported for the parity test (page-parity.test.ts), not for other modules. */
+export const Action = oneOfShapes("action", {
+	allow: zodObject({
+		action: v.literal("allow"),
+		mailbox: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64)),
+		message: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64)),
 	}),
 	// As long as a domain may be; one that isn't on the list is simply not there.
-	z.object({ action: z.literal("stop"), domain: z.string().min(1).max(253) }),
-]);
+	stop: zodObject({
+		action: v.literal("stop"),
+		domain: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(253)),
+	}),
+});
 
 /** No caching: it is one person's, and changes at any moment. */
 function answer(body: ImageAnswer | ImageSendersPage | { ok: false; error: string }, status = 200) {
@@ -53,9 +58,9 @@ export async function changeImageSenders(request: Request, slug: string): Promis
 		return answer({ ok: false, error: "Not allowed from there" }, 403);
 	}
 	if (bearsKey(request.headers)) return notFound();
-	const parsed = Action.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(Action, await request.json().catch(() => null));
 	if (!parsed.success) return answer({ ok: false, error: "That isn't a change we know." }, 400);
-	const action = parsed.data;
+	const action = parsed.output;
 
 	if (action.action === "stop") {
 		const member = await currentMember(slug);

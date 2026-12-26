@@ -7,8 +7,8 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
-import { optionalOrDropped } from "#/lib/search-schema";
 import { getLegalLinks } from "#/lib/session";
+import { optionalOrDropped } from "#/lib/zod-words";
 
 // Old emailed links went through Better Auth with the token in the query; new ones carry it after
 // the #, which a browser sends to nobody. The error is from a link Better Auth already checked.

@@ -9,6 +9,7 @@ import { and, eq } from "drizzle-orm";
 import * as v from "valibot";
 import { KEYED_PROVIDERS } from "../../lib/providers";
 import { isAdminRole } from "../../lib/roles";
+import { expectedType, zodObject } from "../../lib/zod-words";
 import type { Database } from "../db";
 import { schema } from "../db";
 import {
@@ -21,7 +22,6 @@ import { checkResendKey, RESEND_API } from "../providers/resend";
 import { isSealer, sealerFor } from "../secrets";
 import type { SecretsKeySettings } from "../secrets-key";
 import { toRole } from "../workspaces";
-import { zodObject } from "../zod-parity";
 
 /**
  * A workspace's keys for mail providers, which owners and admins keep: for now one Resend key, for
@@ -47,22 +47,6 @@ export interface ProviderSettings {
 // The endpoints' refusals reach the page as better-call words them, "[body.key] <message>", so
 // each message is zod 4.6.7's English one, word for word.
 
-/** What zod names a value that came in place of another (util.parsedType, its English locale). */
-function zodTypeOf(input: unknown): string {
-	// NaN and the infinities by name, as String() gives them.
-	if (typeof input === "number") return Number.isFinite(input) ? "number" : String(input);
-	if (input === null) return "null";
-	if (Array.isArray(input)) return "array";
-	if (typeof input === "object" && Object.getPrototypeOf(input) !== Object.prototype) {
-		const made = (input as { constructor?: unknown }).constructor;
-		if (typeof made === "function" && made.name) return made.name;
-	}
-	return typeof input;
-}
-
-const expected = (type: string) => (issue: v.BaseIssue<unknown>) =>
-	`Invalid input: expected ${type}, received ${zodTypeOf(issue.input)}`;
-
 const oneOf = (values: readonly string[]) =>
 	values.length === 1
 		? `Invalid input: expected "${values[0]}"`
@@ -76,20 +60,20 @@ function endpointInput<T extends v.ObjectEntries>(entries: T) {
 	return zodObject(entries, (issue) => {
 		const key = issue.path?.at(-1)?.key;
 		const schema = typeof key === "string" ? entries[key] : undefined;
-		if (!schema) return expected("object")(issue);
-		return v.safeParse(schema, undefined).issues?.[0]?.message ?? expected("object")(issue);
+		if (!schema) return expectedType("object")(issue);
+		return v.safeParse(schema, undefined).issues?.[0]?.message ?? expectedType("object")(issue);
 	});
 }
 
 const id = v.pipe(
-	v.string(expected("string")),
+	v.string(expectedType("string")),
 	v.minCodePoints(1, "Too small: expected string to have >=1 characters"),
 	v.maxCodePoints(64, "Too big: expected string to have <=64 characters"),
 );
 const provider = v.picklist(KEYED_PROVIDERS, oneOf(KEYED_PROVIDERS));
 /** A Resend key as Resend gives one out. */
 const resendKey = v.pipe(
-	v.string(expected("string")),
+	v.string(expectedType("string")),
 	v.trim(),
 	v.regex(
 		/^re_[A-Za-z0-9_-]{8,200}$/,

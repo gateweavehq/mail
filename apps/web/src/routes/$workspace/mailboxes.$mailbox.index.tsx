@@ -23,7 +23,7 @@ import {
 	type ListedThread,
 	MAX_QUERY_SENT,
 } from "#/lib/mailbox";
-import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
+import { optionalOrDropped, wholeNumber } from "#/lib/zod-words";
 
 /** What agents wrote here that waits for someone to approve it, the oldest first. */
 function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingMessage[] } }) {

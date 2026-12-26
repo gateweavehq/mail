@@ -1,4 +1,5 @@
-import { z } from "zod";
+import * as v from "valibot";
+import { ZOD_EMAIL, zodStrictObject } from "../../lib/zod-words";
 import type { RawMail, RawRef } from "./sealed";
 
 export const MAX_HISTORY_BYTES = 8 * 1024 * 1024;
@@ -8,21 +9,24 @@ const KEY_PART = /^[A-Za-z0-9_-]+$/;
 const HASH = /^[0-9a-f]{64}$/;
 const VERSION_NAME =
 	/^v1-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/;
-const part = z.string().min(1).max(128).regex(KEY_PART);
-const opaque = z.string().max(MAX_HISTORY_BYTES);
-const nullable = opaque.nullable();
-const attachment = z.strictObject({
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const part = v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(128), v.regex(KEY_PART));
+const opaque = v.pipe(v.string(), v.maxCodePoints(MAX_HISTORY_BYTES));
+const nullable = v.nullable(opaque);
+/** A whole number, as zod's `.int().nonnegative()`, of at most `max`. */
+const count = (max: number) => v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(max));
+const attachment = zodStrictObject({
 	id: opaque,
 	filename: opaque,
 	mimetype: opaque,
-	size: z.number().int().nonnegative().max(MAX_HISTORY_BYTES),
-	sourceSize: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+	size: count(MAX_HISTORY_BYTES),
+	sourceSize: v.optional(count(Number.MAX_SAFE_INTEGER)),
 	content_id: nullable,
 	disposition: nullable,
-	sha256: z.string().regex(HASH),
-	bytesBase64: z.string().max(Math.ceil(MAX_HISTORY_BYTES / 3) * 4),
+	sha256: v.pipe(v.string(), v.regex(HASH)),
+	bytesBase64: v.pipe(v.string(), v.maxCodePoints(Math.ceil(MAX_HISTORY_BYTES / 3) * 4)),
 });
-const message = z.strictObject({
+const message = zodStrictObject({
 	id: opaque,
 	folder_id: opaque,
 	subject: nullable,
@@ -31,28 +35,29 @@ const message = z.strictObject({
 	cc: nullable,
 	bcc: nullable,
 	date: nullable,
-	read: z.boolean(),
-	starred: z.boolean(),
+	read: v.boolean(),
+	starred: v.boolean(),
 	body: nullable,
 	in_reply_to: nullable,
 	email_references: nullable,
 	thread_id: nullable,
 	message_id: nullable,
 	raw_headers: nullable,
-	attachments: z.array(attachment).max(MAX_ATTACHMENTS),
+	attachments: v.pipe(v.array(attachment), v.maxLength(MAX_ATTACHMENTS)),
 });
-const bundleSchema = z.strictObject({
-	version: z.literal(1),
-	target: z.strictObject({ workspaceId: part, mailboxId: part }),
-	source: z.strictObject({
-		system: z.literal("cloudflare-agentic-inbox"),
-		address: z.email().max(320),
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const bundleSchema = zodStrictObject({
+	version: v.literal(1),
+	target: zodStrictObject({ workspaceId: part, mailboxId: part }),
+	source: zodStrictObject({
+		system: v.literal("cloudflare-agentic-inbox"),
+		address: v.pipe(v.string(), v.regex(ZOD_EMAIL), v.maxCodePoints(320)),
 	}),
-	folders: z.array(z.strictObject({ id: opaque, name: opaque })).max(MAX_RECORDS),
-	messages: z.array(message).max(MAX_RECORDS),
+	folders: v.pipe(v.array(zodStrictObject({ id: opaque, name: opaque })), v.maxLength(MAX_RECORDS)),
+	messages: v.pipe(v.array(message), v.maxLength(MAX_RECORDS)),
 });
 
-export type HistoryBundle = z.infer<typeof bundleSchema>;
+export type HistoryBundle = v.InferOutput<typeof bundleSchema>;
 export interface HistoryRef extends RawRef {
 	seal: string;
 	sha256: string;
@@ -65,8 +70,7 @@ function invalid(): never {
 }
 
 function prefix(place: Place): string {
-	if (!part.safeParse(place.workspaceId).success || !part.safeParse(place.mailboxId).success)
-		invalid();
+	if (!v.is(part, place.workspaceId) || !v.is(part, place.mailboxId)) invalid();
 	return `${place.workspaceId}/${place.mailboxId}/history/`;
 }
 
@@ -156,9 +160,9 @@ function decode(
 		invalid();
 	}
 	checkRecordCounts(input);
-	const parsed = bundleSchema.safeParse(input);
+	const parsed = v.safeParse(bundleSchema, input);
 	if (!parsed.success) invalid();
-	const bundle = parsed.data;
+	const bundle = parsed.output;
 	if (
 		bundle.target.workspaceId !== place.workspaceId ||
 		bundle.target.mailboxId !== place.mailboxId

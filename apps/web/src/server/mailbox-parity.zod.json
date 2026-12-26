@@ -1,0 +1,8607 @@
+{
+	"send": {
+		"base": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"absent": {
+			"ok": false
+		},
+		"null": {
+			"ok": false
+		},
+		"number": {
+			"ok": false
+		},
+		"boolean": {
+			"ok": false
+		},
+		"array": {
+			"ok": false
+		},
+		"date": {
+			"ok": false
+		},
+		"class instance": {
+			"ok": false
+		},
+		"empty object": {
+			"ok": false
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"as class instance": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"as array with keys": {
+			"ok": false
+		},
+		"action left out": {
+			"ok": false
+		},
+		"action undefined": {
+			"ok": false
+		},
+		"action send-again": {
+			"ok": false
+		},
+		"action unknown": {
+			"ok": false
+		},
+		"action upper": {
+			"ok": false
+		},
+		"to left out": {
+			"ok": false
+		},
+		"to undefined": {
+			"ok": false
+		},
+		"to absent": {
+			"ok": false
+		},
+		"to null": {
+			"ok": false
+		},
+		"to number": {
+			"ok": false
+		},
+		"to boolean": {
+			"ok": false
+		},
+		"to date": {
+			"ok": false
+		},
+		"to class instance": {
+			"ok": false
+		},
+		"to empty": {
+			"ok": false
+		},
+		"to one good": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to at max": {
+			"ok": true,
+			"output": {
+				"$json": 554,
+				"sha256": "3542abb1e74caeed725ca9950f46b10ee9ca32c861f86733339a59cdd926856b"
+			}
+		},
+		"to one over": {
+			"ok": false
+		},
+		"to with plain": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com", "ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to with upper": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com", "Ada@Example.COM"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to with spaces around": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com", "ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to with named": {
+			"ok": false
+		},
+		"to with no domain": {
+			"ok": false
+		},
+		"to with no at": {
+			"ok": false
+		},
+		"to with inner space": {
+			"ok": false
+		},
+		"to with line break": {
+			"ok": false
+		},
+		"to with agent target": {
+			"ok": false
+		},
+		"to with empty": {
+			"ok": false
+		},
+		"to with number": {
+			"ok": false
+		},
+		"to with null": {
+			"ok": false
+		},
+		"to with unicode": {
+			"ok": false
+		},
+		"to with long": {
+			"ok": false
+		},
+		"subject left out": {
+			"ok": false
+		},
+		"subject undefined": {
+			"ok": false
+		},
+		"subject absent": {
+			"ok": false
+		},
+		"subject null": {
+			"ok": false
+		},
+		"subject number": {
+			"ok": false
+		},
+		"subject boolean": {
+			"ok": false
+		},
+		"subject array": {
+			"ok": false
+		},
+		"subject date": {
+			"ok": false
+		},
+		"subject class instance": {
+			"ok": false
+		},
+		"subject empty": {
+			"ok": false
+		},
+		"subject space": {
+			"ok": false
+		},
+		"subject one": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "a",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject spaces around": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "a",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject line break": {
+			"ok": false
+		},
+		"subject carriage return": {
+			"ok": false
+		},
+		"subject tab": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "a\tb",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject upper": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "AbC",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "\ud83d",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject at max": {
+			"ok": true,
+			"output": {
+				"$json": 1205,
+				"sha256": "01f1256a5d0ccd48cf01208eadbbcfe62f5d183ce8f670ebd8188ef09af53118"
+			}
+		},
+		"subject one over": {
+			"ok": false
+		},
+		"subject max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 2203,
+				"sha256": "9303bd88e98a9074bbff0f75cfd0a58078adf74ae4aaa253745237f20a690072"
+			}
+		},
+		"subject over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 1207,
+				"sha256": "5722b34f97dab683cf63bcf12492f8fde14df3e92d39a14c2d2e7608f09b67f1"
+			}
+		},
+		"subject max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 1205,
+				"sha256": "01f1256a5d0ccd48cf01208eadbbcfe62f5d183ce8f670ebd8188ef09af53118"
+			}
+		},
+		"draft left out": {
+			"ok": false
+		},
+		"draft undefined": {
+			"ok": false
+		},
+		"draft upper": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3F2C1A9E-8B7D-4C6E-9A5B-1D2E3F4A5B6C",
+				"template": null,
+				"context": null
+			}
+		},
+		"draft nil": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "00000000-0000-0000-0000-000000000000",
+				"template": null,
+				"context": null
+			}
+		},
+		"draft max": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+				"template": null,
+				"context": null
+			}
+		},
+		"draft max in capitals": {
+			"ok": false
+		},
+		"draft zeros ending in a capital": {
+			"ok": false
+		},
+		"draft version 0": {
+			"ok": false
+		},
+		"draft version 9": {
+			"ok": false
+		},
+		"draft variant c": {
+			"ok": false
+		},
+		"draft braces": {
+			"ok": false
+		},
+		"draft no dashes": {
+			"ok": false
+		},
+		"draft spaces around": {
+			"ok": false
+		},
+		"draft number": {
+			"ok": false
+		},
+		"base (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"absent (2)": {
+			"ok": false
+		},
+		"null (2)": {
+			"ok": false
+		},
+		"number (2)": {
+			"ok": false
+		},
+		"boolean (2)": {
+			"ok": false
+		},
+		"array (2)": {
+			"ok": false
+		},
+		"date (2)": {
+			"ok": false
+		},
+		"class instance (2)": {
+			"ok": false
+		},
+		"empty object (2)": {
+			"ok": false
+		},
+		"extra key (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"keys reversed (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"as class instance (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"as null prototype (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"as array with keys (2)": {
+			"ok": false
+		},
+		"cc left out": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc undefined": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc absent": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc null": {
+			"ok": false
+		},
+		"cc number": {
+			"ok": false
+		},
+		"cc boolean": {
+			"ok": false
+		},
+		"cc date": {
+			"ok": false
+		},
+		"cc class instance": {
+			"ok": false
+		},
+		"cc empty": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc one good": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "e5eed84d9939b552027b9ad41ca4fe2ba095f04236ec4f26e95258ed24198a0f"
+			}
+		},
+		"cc at max": {
+			"ok": true,
+			"output": {
+				"$json": 745,
+				"sha256": "b4061fefa1d2e9fafffab85bc5a34ffcdf4b635c84a9c261569df99f16258bf9"
+			}
+		},
+		"cc one over": {
+			"ok": false
+		},
+		"cc with plain": {
+			"ok": true,
+			"output": {
+				"$json": 421,
+				"sha256": "9b1eafea8faaa11986760537c7d9b99bbd2a14941b030119cabedfd004f32dfe"
+			}
+		},
+		"cc with upper": {
+			"ok": true,
+			"output": {
+				"$json": 421,
+				"sha256": "8834b7b7e888613934a162e26a1cff468f286b4d37c9e43cc21743da418cb365"
+			}
+		},
+		"cc with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 421,
+				"sha256": "9b1eafea8faaa11986760537c7d9b99bbd2a14941b030119cabedfd004f32dfe"
+			}
+		},
+		"cc with named": {
+			"ok": false
+		},
+		"cc with no domain": {
+			"ok": false
+		},
+		"cc with no at": {
+			"ok": false
+		},
+		"cc with inner space": {
+			"ok": false
+		},
+		"cc with line break": {
+			"ok": false
+		},
+		"cc with agent target": {
+			"ok": false
+		},
+		"cc with empty": {
+			"ok": false
+		},
+		"cc with number": {
+			"ok": false
+		},
+		"cc with null": {
+			"ok": false
+		},
+		"cc with unicode": {
+			"ok": false
+		},
+		"cc with long": {
+			"ok": false
+		},
+		"text left out": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text undefined": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text null": {
+			"ok": false
+		},
+		"text absent": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text null (2)": {
+			"ok": false
+		},
+		"text number": {
+			"ok": false
+		},
+		"text boolean": {
+			"ok": false
+		},
+		"text array": {
+			"ok": false
+		},
+		"text date": {
+			"ok": false
+		},
+		"text class instance": {
+			"ok": false
+		},
+		"text empty": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text space": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "140dac84dbd30275e4c69d3f117d7ec29e6481193cafb872abca659e979992e2"
+			}
+		},
+		"text one": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "22498b472dcf5950cd1148f34703e7edd485e082eb51dccaf80e4700d04faba8"
+			}
+		},
+		"text spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 408,
+				"sha256": "8f119c1f7510272e9b13340e9828ef4a28e8e4e59bb83d53771f3ff6ac058591"
+			}
+		},
+		"text line break": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "4fad75592a58233558bdfbddd23362230dfb97628e3aa3ba4555282f9f65923a"
+			}
+		},
+		"text carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "b91cfa84fed6b19cac01a1fd864cd01ebe9c455eb2d3bc04d7f49ddd885457f7"
+			}
+		},
+		"text tab": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "55a80f06e92ad88e26c2a616362ef7aa5fee409a145c76030f1d2c8dfb17e91a"
+			}
+		},
+		"text upper": {
+			"ok": true,
+			"output": {
+				"$json": 406,
+				"sha256": "9106e40c3755f38a2e5660f0a29623dfcb42c3f2b742960e5afbeff9b6c66f42"
+			}
+		},
+		"text lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 409,
+				"sha256": "1a2e9227f24737e55ef44c6dd34c4c8bfba81d22fe1127a2cd1a7d734efecac0"
+			}
+		},
+		"text at max": {
+			"ok": true,
+			"output": {
+				"$json": 413,
+				"sha256": "bca42630448ba5edea96d501cf9bf4de53fd24b4b17df77217c7e14bd85c2448"
+			}
+		},
+		"text one over": {
+			"ok": true,
+			"output": {
+				"$json": 414,
+				"sha256": "e1550c22c2c7cc51d8ff0ef39e1efcf181a665683cfa7bfcb353d51098ab2a63"
+			}
+		},
+		"text max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 423,
+				"sha256": "ecfe33d6c73e907c2d57040847e37c1ef54c7f4524401aaaa1770f6f0c21086d"
+			}
+		},
+		"text over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 415,
+				"sha256": "e05fe7f102a1125b3903d2095c6c00d076dd609a744ac2d8bd38f77c7c2ab7c8"
+			}
+		},
+		"text max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 417,
+				"sha256": "ad6c4166465a3615fbb5e35d4a7ac962283c74f4cd278e3514068af4bce12411"
+			}
+		},
+		"html left out": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html undefined": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html null": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html absent": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html number": {
+			"ok": false
+		},
+		"html boolean": {
+			"ok": false
+		},
+		"html array": {
+			"ok": false
+		},
+		"html date": {
+			"ok": false
+		},
+		"html class instance": {
+			"ok": false
+		},
+		"html empty": {
+			"ok": true,
+			"output": {
+				"$json": 396,
+				"sha256": "3a6834897ff2eeb85daf1754938a858cf4e5c7b35b85ef9c1b8e3f1f4821e648"
+			}
+		},
+		"html space": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "913d1130ec7756bf96460add022f8e35aa44c3c9d8333115191fdfe1edd89be6"
+			}
+		},
+		"html one": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "6d139ee17a250fcd342b87670650eb32e7fa97941fa61023920aba9bb23bab8e"
+			}
+		},
+		"html spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 401,
+				"sha256": "7176e030bca6f68a322cd110c488a577bbdcc2d5003f453a6b88174d877897f8"
+			}
+		},
+		"html line break": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "6c510889cff9de162729dcbb3671e899dceecbc960185af8c27dd652cc354680"
+			}
+		},
+		"html carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "8e3ad24e72a02704e78ac3a54233bcbd2b4bbc5470048c4258bbe491c4de2730"
+			}
+		},
+		"html tab": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "5f6c85960ba03ca0dce53c48192e402b22e5f5b9aa759830f50e72296c4ef060"
+			}
+		},
+		"html upper": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "88426c8e8d2cf6c3004106bbbc4335f1df713ea74f8571be7dbbee3903772815"
+			}
+		},
+		"html lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "96b97263d88664b307068da8bec12d70435d874d2b4cd531217190ca8d3ac0f9"
+			}
+		},
+		"html at max": {
+			"ok": true,
+			"output": {
+				"$json": 406,
+				"sha256": "ce369a6f62928a98a475a71be3b1ff7f92969531f340d73055fdd9e7ca6dfef7"
+			}
+		},
+		"html one over": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "80c9c195da0e31c883382f80d59494d066cc96730a7184dc837cd22698c6c90e"
+			}
+		},
+		"html max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 416,
+				"sha256": "9568c2842389843aead4b28fe487a2858bcc49113aa9b6b5576baa5801eef243"
+			}
+		},
+		"html over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 408,
+				"sha256": "4b790198a6a967056b322b859e206359abb834b9bd5f74c7af756b2e5c6fca64"
+			}
+		},
+		"html max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 410,
+				"sha256": "7a0d0f4c9de33d026d99d9172c209ca8a045320a1d9fdf5c8035cb414feb447c"
+			}
+		},
+		"attachments left out": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments undefined": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments absent": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments null": {
+			"ok": false
+		},
+		"attachments number": {
+			"ok": false
+		},
+		"attachments boolean": {
+			"ok": false
+		},
+		"attachments date": {
+			"ok": false
+		},
+		"attachments class instance": {
+			"ok": false
+		},
+		"attachments empty": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments one good": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments at max": {
+			"ok": true,
+			"output": {
+				"$json": 1083,
+				"sha256": "06e5faeff647bc3e064d19ec74c56036c0eb21fc0c46c23d143d318bca549176"
+			}
+		},
+		"attachments one over": {
+			"ok": false
+		},
+		"attachments with file": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "2be4af62e211b58c97fd32f5f332215a15a3d3de883e2186e63a37225fde695b"
+			}
+		},
+		"attachments one base": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one absent": {
+			"ok": false
+		},
+		"attachments one null": {
+			"ok": false
+		},
+		"attachments one number": {
+			"ok": false
+		},
+		"attachments one boolean": {
+			"ok": false
+		},
+		"attachments one array": {
+			"ok": false
+		},
+		"attachments one date": {
+			"ok": false
+		},
+		"attachments one class instance": {
+			"ok": false
+		},
+		"attachments one empty object": {
+			"ok": false
+		},
+		"attachments one extra key": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one as class instance": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one as array with keys": {
+			"ok": false
+		},
+		"attachments one filename left out": {
+			"ok": false
+		},
+		"attachments one filename undefined": {
+			"ok": false
+		},
+		"attachments one filename absent": {
+			"ok": false
+		},
+		"attachments one filename null": {
+			"ok": false
+		},
+		"attachments one filename number": {
+			"ok": false
+		},
+		"attachments one filename boolean": {
+			"ok": false
+		},
+		"attachments one filename array": {
+			"ok": false
+		},
+		"attachments one filename date": {
+			"ok": false
+		},
+		"attachments one filename class instance": {
+			"ok": false
+		},
+		"attachments one filename empty": {
+			"ok": true,
+			"output": {
+				"$json": 356,
+				"sha256": "fd690625657604d9415e1fd5221262f710bda807449a4b3347c3187626b56133"
+			}
+		},
+		"attachments one filename space": {
+			"ok": true,
+			"output": {
+				"$json": 357,
+				"sha256": "f24f670f97493b5b8bb803490658a390398cc31c60636c92f1d14a27e3503dab"
+			}
+		},
+		"attachments one filename one": {
+			"ok": true,
+			"output": {
+				"$json": 357,
+				"sha256": "df3ddf29a5e0c842c0de98971bb62d39fdf17ec0cc938ec8ed7d82d83584dd13"
+			}
+		},
+		"attachments one filename spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "e1b7301b6c8d8df2c185ad63f3c561cae5ea6563b15812e753f85851db30fc61"
+			}
+		},
+		"attachments one filename line break": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "0c319ccdc6e93f673aa970e703f63096e5a18d826280d87887b9c87f0c2ce497"
+			}
+		},
+		"attachments one filename carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "9f2daebdb93f2c9e9e14bad78faae5ec975f40a31b0324130de47b4aed26e141"
+			}
+		},
+		"attachments one filename tab": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "b7f588389b35b7652a421bbd70fd435efa22511454165dbb950d61288194f860"
+			}
+		},
+		"attachments one filename upper": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "ada6ee6f88d5d9ab9660a8f993738b84d8bef99467073503b8fb96336f84719a"
+			}
+		},
+		"attachments one filename lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 362,
+				"sha256": "44bff5c65e315a17a358129c5027d8e888c006e45dcbaa883c1af8bbb37a2722"
+			}
+		},
+		"attachments one filename at max": {
+			"ok": true,
+			"output": {
+				"$json": 756,
+				"sha256": "2c243592489ad60bb26c205552faa467d1b26e33c60c221fbf4a162dcb901e6c"
+			}
+		},
+		"attachments one filename one over": {
+			"ok": false
+		},
+		"attachments one filename max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 1156,
+				"sha256": "baf14768d3202fa664bc892ec27851f59c47f9faa413ec1216760a1c8af7775f"
+			}
+		},
+		"attachments one filename over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 758,
+				"sha256": "97ff33a72874b9493593c08aebb2ec29ba78c8bd89abd2a41da93058ba0e969f"
+			}
+		},
+		"attachments one filename max with spaces around": {
+			"ok": false
+		},
+		"attachments one contentType left out": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one contentType undefined": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "757dd0312e4c8d6109767a8416605cce27139e3eccce18a08f7b5be0f97f487a"
+			}
+		},
+		"attachments one contentType null": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "d8839daddb352797eccc5637382a9e2aec4070dda8aa9269eea803f851d1fa8b"
+			}
+		},
+		"attachments one contentType absent": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "757dd0312e4c8d6109767a8416605cce27139e3eccce18a08f7b5be0f97f487a"
+			}
+		},
+		"attachments one contentType null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "d8839daddb352797eccc5637382a9e2aec4070dda8aa9269eea803f851d1fa8b"
+			}
+		},
+		"attachments one contentType number": {
+			"ok": false
+		},
+		"attachments one contentType boolean": {
+			"ok": false
+		},
+		"attachments one contentType array": {
+			"ok": false
+		},
+		"attachments one contentType date": {
+			"ok": false
+		},
+		"attachments one contentType class instance": {
+			"ok": false
+		},
+		"attachments one contentType empty": {
+			"ok": true,
+			"output": {
+				"$json": 378,
+				"sha256": "e83157aaf173e391f550723e39f9b1ada5ca8c36202ca6e38d15e68b1b3f02e2"
+			}
+		},
+		"attachments one contentType space": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "b2b3ce7f7b2a5348e3f10b04190f0713b00ff9928362f4a3882ce4d98022ef2a"
+			}
+		},
+		"attachments one contentType one": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "6258244263514f0adae32c43e9fd6ab68c27b5a9d06dd4d4d18deabdc15ef357"
+			}
+		},
+		"attachments one contentType spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 383,
+				"sha256": "c4ab61883b1b96b57b668ca0b86005f0759b3c396519ea383f4e8c50cc91b401"
+			}
+		},
+		"attachments one contentType line break": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "11becb1ce2b7eada3c292791fa133c602895d8051446cbb0b3b93eaf4d94c9c6"
+			}
+		},
+		"attachments one contentType carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "c6a35139d72dae3dc3b89f898d8cde4344c09c6105449d772c430cf5465b4f62"
+			}
+		},
+		"attachments one contentType tab": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "8f86a7183c8abb6d1d0eebdd825e4ce0f27af38d49593a85712f14382ef3749d"
+			}
+		},
+		"attachments one contentType upper": {
+			"ok": true,
+			"output": {
+				"$json": 381,
+				"sha256": "2e5ce063875937c3fc1453ca2ed345d13f825dad0e5abb1b27d91c1f32f0fe75"
+			}
+		},
+		"attachments one contentType lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "7e0e7b9171ad4a9e0b2c19aef6462cd191fc4f05ea574b4bf88255ac6c27d4a7"
+			}
+		},
+		"attachments one contentType at max": {
+			"ok": true,
+			"output": {
+				"$json": 578,
+				"sha256": "cc95407236982d593baaafa2ee204a58428fbe7aad43b9a8ab24be4ea1abb2ef"
+			}
+		},
+		"attachments one contentType one over": {
+			"ok": false
+		},
+		"attachments one contentType max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 778,
+				"sha256": "7894daf2960107d3a8e82524d66b831eb767fb32e111cb3e230d33e54ff09efd"
+			}
+		},
+		"attachments one contentType over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 580,
+				"sha256": "f62be5a28d32d949b628390f41f03e7f0eee1501946bc74710a30e49e4ea1a3f"
+			}
+		},
+		"attachments one contentType max with spaces around": {
+			"ok": false
+		},
+		"attachments one content left out": {
+			"ok": false
+		},
+		"attachments one content undefined": {
+			"ok": false
+		},
+		"attachments one content absent": {
+			"ok": false
+		},
+		"attachments one content null": {
+			"ok": false
+		},
+		"attachments one content number": {
+			"ok": false
+		},
+		"attachments one content boolean": {
+			"ok": false
+		},
+		"attachments one content array": {
+			"ok": false
+		},
+		"attachments one content date": {
+			"ok": false
+		},
+		"attachments one content class instance": {
+			"ok": false
+		},
+		"attachments one content empty": {
+			"ok": true,
+			"output": {
+				"$json": 357,
+				"sha256": "0bbc3c4a439325963818fb33f9e5297a09b05a12e8d0dfd8af889015d269a689"
+			}
+		},
+		"attachments one content space": {
+			"ok": true,
+			"output": {
+				"$json": 358,
+				"sha256": "a989d212b5f5403e10fdeed385b8c550e2436005e29dc29fb7ed3b06736ec4cb"
+			}
+		},
+		"attachments one content one": {
+			"ok": true,
+			"output": {
+				"$json": 358,
+				"sha256": "4d82a47323b73b217b82be1f5c528cc57ab13b1cc1c49895216bb281693b0138"
+			}
+		},
+		"attachments one content spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 362,
+				"sha256": "c1e89aa1c4e7077b38d049112e6041997561e13c94f764f816b93308f347f19b"
+			}
+		},
+		"attachments one content line break": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "3972770244a14c9d00572bd97949af5bc192c5a8fc823b1bd531b225efbb20c4"
+			}
+		},
+		"attachments one content carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "21e75a8d1aef2c89bf8128000b545edf9d077b4f71cf68d3fc20db58dc0c6c28"
+			}
+		},
+		"attachments one content tab": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "40f43d697fd9ddaee9d095a921ddc1bcaca55f70c1174580620d00c5a23fe215"
+			}
+		},
+		"attachments one content upper": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "2bb5001c3ba8eeae0eb39b54a42d673318b922cfeddb7e3ef1ba809197bf8692"
+			}
+		},
+		"attachments one content lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 363,
+				"sha256": "a5a6a4a0877242ec9335e612fdcbc2d6a5a8818f6dc82fb738387de9c13e6656"
+			}
+		},
+		"attachments one content at max": {
+			"ok": true,
+			"output": {
+				"$json": 367,
+				"sha256": "468f88efc7c7ebffeb103b6241ceaa513a446a48ef7a36c84897c0f92c78425d"
+			}
+		},
+		"attachments one content one over": {
+			"ok": true,
+			"output": {
+				"$json": 368,
+				"sha256": "ba23deb2e8933552454558d478b32ed52d03aa1e411ecf27b2365c67995b7270"
+			}
+		},
+		"attachments one content max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 377,
+				"sha256": "12ceae81c109fa1a9d8cc37192009eea46817417d4ecaac67a3ba5d78a9ae21f"
+			}
+		},
+		"attachments one content over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "cbe2c8e3d8c189a71483c12a2e1fc9f5ab29eda6a8c711d32de9d6be3fad92bd"
+			}
+		},
+		"attachments one content max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 371,
+				"sha256": "7a782c37dd6d828372a2ae122a530bf41c156acda1ff879a265457e05a6f9d61"
+			}
+		},
+		"attachments one contentId left out": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one contentId undefined": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "eded0123d0fbf850772d3af2b35258e7faf2f0fe984a3f83d32d48253d1618f3"
+			}
+		},
+		"attachments one contentId null": {
+			"ok": true,
+			"output": {
+				"$json": 378,
+				"sha256": "36ab37df80a228c88711f4c6c008e2ca48ac6b93ed4287889afc629f5b30365d"
+			}
+		},
+		"attachments one contentId absent": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "eded0123d0fbf850772d3af2b35258e7faf2f0fe984a3f83d32d48253d1618f3"
+			}
+		},
+		"attachments one contentId null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 378,
+				"sha256": "36ab37df80a228c88711f4c6c008e2ca48ac6b93ed4287889afc629f5b30365d"
+			}
+		},
+		"attachments one contentId number": {
+			"ok": false
+		},
+		"attachments one contentId boolean": {
+			"ok": false
+		},
+		"attachments one contentId array": {
+			"ok": false
+		},
+		"attachments one contentId date": {
+			"ok": false
+		},
+		"attachments one contentId class instance": {
+			"ok": false
+		},
+		"attachments one contentId empty": {
+			"ok": true,
+			"output": {
+				"$json": 376,
+				"sha256": "11c29013085114e0640f2f8a6efe8cd076927530ba24f99447b4e418a2932ebf"
+			}
+		},
+		"attachments one contentId space": {
+			"ok": true,
+			"output": {
+				"$json": 377,
+				"sha256": "6fd6ab3ae64d5ddfa3cf85328ae7506ca0d248bf1d2240171dde38088a6512c3"
+			}
+		},
+		"attachments one contentId one": {
+			"ok": true,
+			"output": {
+				"$json": 377,
+				"sha256": "1ddd90ebdf958ad603c5d577929dc8b356610f1ec1d28bd2c17a7a73bd94f1b2"
+			}
+		},
+		"attachments one contentId spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 381,
+				"sha256": "e5c3cb48ee5841da727504184b2e3840221f02b63474626de1369d1271366b6a"
+			}
+		},
+		"attachments one contentId line break": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "37fbb1ee17ef1d0cdd127ce3595c98165e2dae9d4426f5bd977f52b416477371"
+			}
+		},
+		"attachments one contentId carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "50984b02030341e6933f815a6f2a85e7e73b1a234e7cc2d7c7f7778c6f301e3a"
+			}
+		},
+		"attachments one contentId tab": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "bafecdc20dca32756d2626bf740f59eb611365e82fd05319454a51e400bc53c0"
+			}
+		},
+		"attachments one contentId upper": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "b3d82e256e457639cb21b4d9136c38a756a3ae3da9d98feddd37e40fd0209dd2"
+			}
+		},
+		"attachments one contentId lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "825b690a26cc01c9be26716ac45739e0f46aba9abc9990bbdbdb39a4a0322729"
+			}
+		},
+		"attachments one contentId at max": {
+			"ok": true,
+			"output": {
+				"$json": 576,
+				"sha256": "ad42a47a34a0dc1ecfec19c6aebf84eea63a7c5f00aa714c5986e2025efba389"
+			}
+		},
+		"attachments one contentId one over": {
+			"ok": false
+		},
+		"attachments one contentId max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 776,
+				"sha256": "b5bd034bf069726a57ddd7607d058d2afc649565bf71516548f3521e27649cfa"
+			}
+		},
+		"attachments one contentId over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 578,
+				"sha256": "285b20fc6e3040f04ca90b36701d87c74f26913ab075479d3e7a1b1b2a6f71ff"
+			}
+		},
+		"attachments one contentId max with spaces around": {
+			"ok": false
+		},
+		"replyTo left out": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo undefined": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo null": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo absent": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo number": {
+			"ok": false
+		},
+		"replyTo boolean": {
+			"ok": false
+		},
+		"replyTo array": {
+			"ok": false
+		},
+		"replyTo date": {
+			"ok": false
+		},
+		"replyTo class instance": {
+			"ok": false
+		},
+		"replyTo empty": {
+			"ok": false
+		},
+		"replyTo space": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "65a7897d19e3ed0a98f38cc93eb0f7634db92228539a8e19c8703c32e2d6b04d"
+			}
+		},
+		"replyTo one": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "dc5a187090bb641a4a8562f38401db944de8cf344d7650f1e1527894a329c641"
+			}
+		},
+		"replyTo spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 408,
+				"sha256": "bc1d684de4de4d57f3850601ed91eaba04a730915cbe836791e067f7ae05f81a"
+			}
+		},
+		"replyTo line break": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "bc7a08d3e281d4e5a2d17a85235954a2b71d2043342654a315b7b205f54a9c83"
+			}
+		},
+		"replyTo carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "c0ffbb9ffa47c2c6ff312a90aa574acfdb723f9dbfe1926a760b57d26129555b"
+			}
+		},
+		"replyTo tab": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "8c546b7d52d129490aa09041478c9cf64232603e08a1a5e5225b6d3de4f22315"
+			}
+		},
+		"replyTo upper": {
+			"ok": true,
+			"output": {
+				"$json": 406,
+				"sha256": "8dc7c90a2533f7519e62a3d46eb5baf8010e6c4224b8c61deb8d7d43e3a02bc0"
+			}
+		},
+		"replyTo lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 409,
+				"sha256": "e16d7bcb2513a07ab085b58b7b11dbf7288fdba3cdc4989870b34813f3943549"
+			}
+		},
+		"replyTo at max": {
+			"ok": true,
+			"output": {
+				"$json": 503,
+				"sha256": "7f50c151424505ba2a8ab8f40e36e77ef16b42a20e3ec3ec282fababdc03914d"
+			}
+		},
+		"replyTo one over": {
+			"ok": false
+		},
+		"replyTo max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 603,
+				"sha256": "ab167e54a9ea5399796336f48748ed19fa957d77494c49810673d12cbfaadf7e"
+			}
+		},
+		"replyTo over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 505,
+				"sha256": "49a6a6434b102f59a3125ab85c3a51d07d74c0a1fb97059648ec9030d932facc"
+			}
+		},
+		"replyTo max with spaces around": {
+			"ok": false
+		},
+		"from left out": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from undefined": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from null": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from absent": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from number": {
+			"ok": false
+		},
+		"from boolean": {
+			"ok": false
+		},
+		"from array": {
+			"ok": false
+		},
+		"from date": {
+			"ok": false
+		},
+		"from class instance": {
+			"ok": false
+		},
+		"from empty": {
+			"ok": true,
+			"output": {
+				"$json": 391,
+				"sha256": "456f15a5df23233c6e99e46c51dd8356484b55f73059266bd9f54e46b26c5211"
+			}
+		},
+		"from space": {
+			"ok": true,
+			"output": {
+				"$json": 391,
+				"sha256": "456f15a5df23233c6e99e46c51dd8356484b55f73059266bd9f54e46b26c5211"
+			}
+		},
+		"from one": {
+			"ok": true,
+			"output": {
+				"$json": 392,
+				"sha256": "75039844c282c47a266b9017c2de7e834229984bc82e6f19ef15bd588eb7fcc7"
+			}
+		},
+		"from spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 392,
+				"sha256": "75039844c282c47a266b9017c2de7e834229984bc82e6f19ef15bd588eb7fcc7"
+			}
+		},
+		"from line break": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "cfea597dc1a3e1508c8b97fca4b6c7f983515843570d2d5ee159a6524aeda620"
+			}
+		},
+		"from carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "08103ff45bab3f4888dcf7f7d70854b6f55a75183b361de9306972a80470f2c5"
+			}
+		},
+		"from tab": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "76c5156af2d1ec79337b2b90d06c6313c47f431cfe251dc386ea9ee5253ffa35"
+			}
+		},
+		"from upper": {
+			"ok": true,
+			"output": {
+				"$json": 394,
+				"sha256": "c8e3d0ec49f55e257ae2413e3945f1836fdf0f99d163cb08af74c03e5de91acd"
+			}
+		},
+		"from lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "8bff1ac36f6d99f56e969e668ba5c9cd0e6a54415a74d75b2089ee0bacacf64b"
+			}
+		},
+		"from at max": {
+			"ok": true,
+			"output": {
+				"$json": 645,
+				"sha256": "f587e8e2784641698e5c6588d9a0bd50decf6c6019ef83bc90a39949e648f903"
+			}
+		},
+		"from one over": {
+			"ok": false
+		},
+		"from max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 899,
+				"sha256": "82c099875fac58758f8904784db300ce3cd75b7fdbf4f12e640ecb43d14722ab"
+			}
+		},
+		"from over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 647,
+				"sha256": "3abde2a68b6a28078bc597c2acd33256cf456342dd39b710068a991c5576fae0"
+			}
+		},
+		"from max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 645,
+				"sha256": "f587e8e2784641698e5c6588d9a0bd50decf6c6019ef83bc90a39949e648f903"
+			}
+		},
+		"template left out": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template undefined": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template null": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template base": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template absent": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template number": {
+			"ok": false
+		},
+		"template boolean": {
+			"ok": false
+		},
+		"template array": {
+			"ok": false
+		},
+		"template date": {
+			"ok": false
+		},
+		"template class instance": {
+			"ok": false
+		},
+		"template empty object": {
+			"ok": false
+		},
+		"template extra key": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template as class instance": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template as array with keys": {
+			"ok": false
+		},
+		"template name left out": {
+			"ok": false
+		},
+		"template name undefined": {
+			"ok": false
+		},
+		"template name absent": {
+			"ok": false
+		},
+		"template name null": {
+			"ok": false
+		},
+		"template name number": {
+			"ok": false
+		},
+		"template name boolean": {
+			"ok": false
+		},
+		"template name array": {
+			"ok": false
+		},
+		"template name date": {
+			"ok": false
+		},
+		"template name class instance": {
+			"ok": false
+		},
+		"template name empty": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "af75be87d1c53bd2a1f03fa5d921ba734f6f2af5638e82a0cba503525763e59e"
+			}
+		},
+		"template name space": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "72d039d1ab98aa4fe4b68aa18e026bb467189dcb05dc924220c21a0442686d07"
+			}
+		},
+		"template name one": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "59c13cd13e817d4d23735f89b8c8c76c0ffaaee7f4b4de2d21581e86d50e4bc8"
+			}
+		},
+		"template name spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "493c67665e7b97cc07e5bf3adc66fd3770cf62d7bfd78d80c7281dd1d57e0417"
+			}
+		},
+		"template name line break": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "cad5f374097f7c02d5307efd432489c9b4d9e6aab974750831567ed4d6a093ca"
+			}
+		},
+		"template name carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "db8d14264f45a5f27597ae31064798a4ff5a3729a89cd1b30b386ddea8d9e5ad"
+			}
+		},
+		"template name tab": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "19b0db35e7bb01e72cebbda3f6f044d66c46a19eac8c0f38747dc273e367433a"
+			}
+		},
+		"template name upper": {
+			"ok": true,
+			"output": {
+				"$json": 401,
+				"sha256": "f3efeb0c3d5ec488d3e24564ced30d58e3e7247d60672e701fd6c33e4ba00731"
+			}
+		},
+		"template name lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "41f91ab61d1238511bed6f68fe4a2cdae618caa9a5286f39e658ec23f1202376"
+			}
+		},
+		"template name at max": {
+			"ok": true,
+			"output": {
+				"$json": 498,
+				"sha256": "fabcaa8576b7ce2430e8d152e9a51f0636c27a4f42cede8d044795857815787e"
+			}
+		},
+		"template name one over": {
+			"ok": false
+		},
+		"template name max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 598,
+				"sha256": "9c00ce0cb9965c563da83fafd353869d1b03127f1808fc416faf0b6d0a5cfea3"
+			}
+		},
+		"template name over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 500,
+				"sha256": "c2774e09fa4ecf6a9c1c08cc1d86ab7b56a6a4c02b96f1fa725f32ab20a70771"
+			}
+		},
+		"template name max with spaces around": {
+			"ok": false
+		},
+		"template version left out": {
+			"ok": false
+		},
+		"template version undefined": {
+			"ok": false
+		},
+		"template version zero": {
+			"ok": false
+		},
+		"template version one": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template version minus one": {
+			"ok": false
+		},
+		"template version minus zero": {
+			"ok": false
+		},
+		"template version half": {
+			"ok": false
+		},
+		"template version big safe": {
+			"ok": false
+		},
+		"template version past safe": {
+			"ok": false
+		},
+		"template version infinity": {
+			"ok": false
+		},
+		"template version NaN": {
+			"ok": false
+		},
+		"template version text number": {
+			"ok": false
+		},
+		"template version null": {
+			"ok": false
+		},
+		"template version absent": {
+			"ok": false
+		},
+		"template version million": {
+			"ok": true,
+			"output": {
+				"$json": 411,
+				"sha256": "97630c4d8e148b681401f7fbac6aa2147f15c8d735edd8a9858f970138bce68f"
+			}
+		},
+		"template version million and one": {
+			"ok": false
+		},
+		"template version 365": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "8299ac26ca56f5108128f41e8345ff7c68a7a76d3fa685530ef0d7498fc72b9f"
+			}
+		},
+		"template version 366": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "2760ffb21aba3ff92e90ad232b760a82d3e8b39ba7e465d72550f8b904908347"
+			}
+		},
+		"template version 8 MiB": {
+			"ok": false
+		},
+		"template version 8 MiB and one": {
+			"ok": false
+		},
+		"context left out": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context undefined": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context null": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context base": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context absent": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context number": {
+			"ok": false
+		},
+		"context boolean": {
+			"ok": false
+		},
+		"context array": {
+			"ok": false
+		},
+		"context date": {
+			"ok": false
+		},
+		"context class instance": {
+			"ok": false
+		},
+		"context empty object": {
+			"ok": false
+		},
+		"context extra key": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context as class instance": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context as array with keys": {
+			"ok": false
+		},
+		"context url left out": {
+			"ok": false
+		},
+		"context url undefined": {
+			"ok": false
+		},
+		"context url absent": {
+			"ok": false
+		},
+		"context url null": {
+			"ok": false
+		},
+		"context url number": {
+			"ok": false
+		},
+		"context url boolean": {
+			"ok": false
+		},
+		"context url array": {
+			"ok": false
+		},
+		"context url date": {
+			"ok": false
+		},
+		"context url class instance": {
+			"ok": false
+		},
+		"context url empty": {
+			"ok": true,
+			"output": {
+				"$json": 365,
+				"sha256": "20383bb0883f5a70aa471b6a5e54a6d4814da9faf8484800a946cfed7cc2fdbb"
+			}
+		},
+		"context url space": {
+			"ok": true,
+			"output": {
+				"$json": 366,
+				"sha256": "4c53fa0b0a6bc19806b9cd225410ac214e1f095313c3de992e78faf318a6943a"
+			}
+		},
+		"context url one": {
+			"ok": true,
+			"output": {
+				"$json": 366,
+				"sha256": "6933d618d56117d02f75d6b408cc9ed4c230bc8653f74c6d9cec6d8391e63878"
+			}
+		},
+		"context url spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 370,
+				"sha256": "8b7e8be6ba1b99c98efa0675e56e3a06ed05b7b131faedc3e79deec781407b3e"
+			}
+		},
+		"context url line break": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "ed4e78b5807f01d405c6bc7895491cf809ecef3788bb4fbf87ea13e17bebda16"
+			}
+		},
+		"context url carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "1359cd8321a8ae95a3f6b0834a60383b8f8b70fc8d2f97c72234bf8d7a159438"
+			}
+		},
+		"context url tab": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "6d778daee6b39e4f6e7ce248466449be0364f662d752d7259fe552da40430e7b"
+			}
+		},
+		"context url upper": {
+			"ok": true,
+			"output": {
+				"$json": 368,
+				"sha256": "185e09583c084cd8614e41411f0d4e542b155e8c5f2b01785f5fad35e50153e5"
+			}
+		},
+		"context url lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 371,
+				"sha256": "45664884ad383a63e7be2ad0a768ac474d08c3507228579392294645b060238c"
+			}
+		},
+		"context url at max": {
+			"ok": true,
+			"output": {
+				"$json": 4365,
+				"sha256": "fe4b34ab76e483376710c205ae8b95818ab86f6d72a1b817cc7e759473e90272"
+			}
+		},
+		"context url one over": {
+			"ok": false
+		},
+		"context url max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 8365,
+				"sha256": "22bac04bbdafe01da76c26f54c9941dec618a76b1dae5ec0a732af6077e532df"
+			}
+		},
+		"context url over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 4367,
+				"sha256": "72b2d6c52f3f830062a1e3eb6f95a032731b549cbf2529af26c49f167998a233"
+			}
+		},
+		"context url max with spaces around": {
+			"ok": false
+		},
+		"context label left out": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context label undefined": {
+			"ok": true,
+			"output": {
+				"$json": 412,
+				"sha256": "84009dc60e6acdf4652ca2adc0ebf3c23ffa064d73707da87ecc87fd6a109a6a"
+			}
+		},
+		"context label null": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "42ed38d070fb4eb519fed3e37df54aae0b724e176a9b206ac47773f63727c8d6"
+			}
+		},
+		"context label absent": {
+			"ok": true,
+			"output": {
+				"$json": 412,
+				"sha256": "84009dc60e6acdf4652ca2adc0ebf3c23ffa064d73707da87ecc87fd6a109a6a"
+			}
+		},
+		"context label null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "42ed38d070fb4eb519fed3e37df54aae0b724e176a9b206ac47773f63727c8d6"
+			}
+		},
+		"context label number": {
+			"ok": false
+		},
+		"context label boolean": {
+			"ok": false
+		},
+		"context label array": {
+			"ok": false
+		},
+		"context label date": {
+			"ok": false
+		},
+		"context label class instance": {
+			"ok": false
+		},
+		"context label empty": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "c848fd95e0d1b9019b2fd16623b6cbc75c4d74cac01a2d93f98a08e2927f1271"
+			}
+		},
+		"context label space": {
+			"ok": true,
+			"output": {
+				"$json": 396,
+				"sha256": "3246d2a28803482b04b175faf4be7be602416f73983e1d55a42fa66928145ec0"
+			}
+		},
+		"context label one": {
+			"ok": true,
+			"output": {
+				"$json": 396,
+				"sha256": "2f063c35653f91dd84c88b24501c2ac05a69c6f243b0554ffc853efd266a60a9"
+			}
+		},
+		"context label spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "5eab4adeb39f83e1cbdf1e4d2433890d6ea01f70c706102903d70bfb5720337e"
+			}
+		},
+		"context label line break": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "a17deb43dd6f1e9ab08f7874de3469d1992d14373c32c87eddde239b80640bb4"
+			}
+		},
+		"context label carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "25b9f9789d0386a9a77e036a3afb49108c9865df7b5efb91583d9500c1a9e5af"
+			}
+		},
+		"context label tab": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "5378db9175cb0a6b67ae9152faf5ec7676f9f2dde7f2044e6737e1135543ad58"
+			}
+		},
+		"context label upper": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "f08d36a35ea51a80a88583b99e2021db14a9e08ef1b0faff5d4b9c46198c9208"
+			}
+		},
+		"context label lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 401,
+				"sha256": "821923308c5f3e175ae89defff3ae9443a4761026a12d4ba510654198a317c77"
+			}
+		},
+		"context label at max": {
+			"ok": true,
+			"output": {
+				"$json": 795,
+				"sha256": "f54deb96bd4b29e3499dbb946ec19daa2bf8f451e0323eedd5c17ea430d73c50"
+			}
+		},
+		"context label one over": {
+			"ok": false
+		},
+		"context label max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 1195,
+				"sha256": "5093debde25a6671ae40e280a6ae3ec31e70e51972880a78fe23d0253e38dc53"
+			}
+		},
+		"context label over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 797,
+				"sha256": "15f434e01ce7520b5124be641a41f6d8775813e74796ed230640fde6dd152e1d"
+			}
+		},
+		"context label max with spaces around": {
+			"ok": false
+		}
+	},
+	"send (reader 2)": {
+		"base": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"absent": {
+			"ok": false
+		},
+		"null": {
+			"ok": false
+		},
+		"number": {
+			"ok": false
+		},
+		"boolean": {
+			"ok": false
+		},
+		"array": {
+			"ok": false
+		},
+		"date": {
+			"ok": false
+		},
+		"class instance": {
+			"ok": false
+		},
+		"empty object": {
+			"ok": false
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"as class instance": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"as array with keys": {
+			"ok": false
+		},
+		"action left out": {
+			"ok": false
+		},
+		"action undefined": {
+			"ok": false
+		},
+		"action send-again": {
+			"ok": false
+		},
+		"action unknown": {
+			"ok": false
+		},
+		"action upper": {
+			"ok": false
+		},
+		"to left out": {
+			"ok": false
+		},
+		"to undefined": {
+			"ok": false
+		},
+		"to absent": {
+			"ok": false
+		},
+		"to null": {
+			"ok": false
+		},
+		"to number": {
+			"ok": false
+		},
+		"to boolean": {
+			"ok": false
+		},
+		"to date": {
+			"ok": false
+		},
+		"to class instance": {
+			"ok": false
+		},
+		"to empty": {
+			"ok": false
+		},
+		"to one good": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to at max": {
+			"ok": true,
+			"output": {
+				"$json": 554,
+				"sha256": "3542abb1e74caeed725ca9950f46b10ee9ca32c861f86733339a59cdd926856b"
+			}
+		},
+		"to one over": {
+			"ok": false
+		},
+		"to with plain": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com", "ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to with upper": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com", "Ada@Example.COM"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to with spaces around": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com", "ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"to with named": {
+			"ok": false
+		},
+		"to with no domain": {
+			"ok": false
+		},
+		"to with no at": {
+			"ok": false
+		},
+		"to with inner space": {
+			"ok": false
+		},
+		"to with line break": {
+			"ok": false
+		},
+		"to with agent target": {
+			"ok": false
+		},
+		"to with empty": {
+			"ok": false
+		},
+		"to with number": {
+			"ok": false
+		},
+		"to with null": {
+			"ok": false
+		},
+		"to with unicode": {
+			"ok": false
+		},
+		"to with long": {
+			"ok": false
+		},
+		"subject left out": {
+			"ok": false
+		},
+		"subject undefined": {
+			"ok": false
+		},
+		"subject absent": {
+			"ok": false
+		},
+		"subject null": {
+			"ok": false
+		},
+		"subject number": {
+			"ok": false
+		},
+		"subject boolean": {
+			"ok": false
+		},
+		"subject array": {
+			"ok": false
+		},
+		"subject date": {
+			"ok": false
+		},
+		"subject class instance": {
+			"ok": false
+		},
+		"subject empty": {
+			"ok": false
+		},
+		"subject space": {
+			"ok": false
+		},
+		"subject one": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "a",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject spaces around": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "a",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject line break": {
+			"ok": false
+		},
+		"subject carriage return": {
+			"ok": false
+		},
+		"subject tab": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "a\tb",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject upper": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "AbC",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "\ud83d",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3f2c1a9e-8b7d-4c6e-9a5b-1d2e3f4a5b6c",
+				"template": null,
+				"context": null
+			}
+		},
+		"subject at max": {
+			"ok": true,
+			"output": {
+				"$json": 1205,
+				"sha256": "01f1256a5d0ccd48cf01208eadbbcfe62f5d183ce8f670ebd8188ef09af53118"
+			}
+		},
+		"subject one over": {
+			"ok": false
+		},
+		"subject max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 2203,
+				"sha256": "9303bd88e98a9074bbff0f75cfd0a58078adf74ae4aaa253745237f20a690072"
+			}
+		},
+		"subject over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 1207,
+				"sha256": "5722b34f97dab683cf63bcf12492f8fde14df3e92d39a14c2d2e7608f09b67f1"
+			}
+		},
+		"subject max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 1205,
+				"sha256": "01f1256a5d0ccd48cf01208eadbbcfe62f5d183ce8f670ebd8188ef09af53118"
+			}
+		},
+		"draft left out": {
+			"ok": false
+		},
+		"draft undefined": {
+			"ok": false
+		},
+		"draft upper": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "3F2C1A9E-8B7D-4C6E-9A5B-1D2E3F4A5B6C",
+				"template": null,
+				"context": null
+			}
+		},
+		"draft nil": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "00000000-0000-0000-0000-000000000000",
+				"template": null,
+				"context": null
+			}
+		},
+		"draft max": {
+			"ok": true,
+			"output": {
+				"action": "send",
+				"to": ["ada@example.com"],
+				"cc": [],
+				"subject": "Hello",
+				"text": "",
+				"html": null,
+				"attachments": [],
+				"replyTo": null,
+				"from": null,
+				"draft": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+				"template": null,
+				"context": null
+			}
+		},
+		"draft max in capitals": {
+			"ok": false
+		},
+		"draft zeros ending in a capital": {
+			"ok": false
+		},
+		"draft version 0": {
+			"ok": false
+		},
+		"draft version 9": {
+			"ok": false
+		},
+		"draft variant c": {
+			"ok": false
+		},
+		"draft braces": {
+			"ok": false
+		},
+		"draft no dashes": {
+			"ok": false
+		},
+		"draft spaces around": {
+			"ok": false
+		},
+		"draft number": {
+			"ok": false
+		},
+		"base (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"absent (2)": {
+			"ok": false
+		},
+		"null (2)": {
+			"ok": false
+		},
+		"number (2)": {
+			"ok": false
+		},
+		"boolean (2)": {
+			"ok": false
+		},
+		"array (2)": {
+			"ok": false
+		},
+		"date (2)": {
+			"ok": false
+		},
+		"class instance (2)": {
+			"ok": false
+		},
+		"empty object (2)": {
+			"ok": false
+		},
+		"extra key (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"keys reversed (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"as class instance (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"as null prototype (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "49cdf31e29d243581d4b96bdc9f1f133e8a74cbb4ab5da50c1dec1b8b2c295ba"
+			}
+		},
+		"as array with keys (2)": {
+			"ok": false
+		},
+		"cc left out": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc undefined": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc absent": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc null": {
+			"ok": false
+		},
+		"cc number": {
+			"ok": false
+		},
+		"cc boolean": {
+			"ok": false
+		},
+		"cc date": {
+			"ok": false
+		},
+		"cc class instance": {
+			"ok": false
+		},
+		"cc empty": {
+			"ok": true,
+			"output": {
+				"$json": 386,
+				"sha256": "12a0d2f2bea70a3599e7cc5ce6fc6694a2a873e5c268dfce69502bd14828b810"
+			}
+		},
+		"cc one good": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "e5eed84d9939b552027b9ad41ca4fe2ba095f04236ec4f26e95258ed24198a0f"
+			}
+		},
+		"cc at max": {
+			"ok": true,
+			"output": {
+				"$json": 745,
+				"sha256": "b4061fefa1d2e9fafffab85bc5a34ffcdf4b635c84a9c261569df99f16258bf9"
+			}
+		},
+		"cc one over": {
+			"ok": false
+		},
+		"cc with plain": {
+			"ok": true,
+			"output": {
+				"$json": 421,
+				"sha256": "9b1eafea8faaa11986760537c7d9b99bbd2a14941b030119cabedfd004f32dfe"
+			}
+		},
+		"cc with upper": {
+			"ok": true,
+			"output": {
+				"$json": 421,
+				"sha256": "8834b7b7e888613934a162e26a1cff468f286b4d37c9e43cc21743da418cb365"
+			}
+		},
+		"cc with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 421,
+				"sha256": "9b1eafea8faaa11986760537c7d9b99bbd2a14941b030119cabedfd004f32dfe"
+			}
+		},
+		"cc with named": {
+			"ok": false
+		},
+		"cc with no domain": {
+			"ok": false
+		},
+		"cc with no at": {
+			"ok": false
+		},
+		"cc with inner space": {
+			"ok": false
+		},
+		"cc with line break": {
+			"ok": false
+		},
+		"cc with agent target": {
+			"ok": false
+		},
+		"cc with empty": {
+			"ok": false
+		},
+		"cc with number": {
+			"ok": false
+		},
+		"cc with null": {
+			"ok": false
+		},
+		"cc with unicode": {
+			"ok": false
+		},
+		"cc with long": {
+			"ok": false
+		},
+		"text left out": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text undefined": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text null": {
+			"ok": false
+		},
+		"text absent": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text null (2)": {
+			"ok": false
+		},
+		"text number": {
+			"ok": false
+		},
+		"text boolean": {
+			"ok": false
+		},
+		"text array": {
+			"ok": false
+		},
+		"text date": {
+			"ok": false
+		},
+		"text class instance": {
+			"ok": false
+		},
+		"text empty": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "ad046d24f7eefa53fc19a752583ced5441174a811033258b2e6faec2ddb0dd36"
+			}
+		},
+		"text space": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "140dac84dbd30275e4c69d3f117d7ec29e6481193cafb872abca659e979992e2"
+			}
+		},
+		"text one": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "22498b472dcf5950cd1148f34703e7edd485e082eb51dccaf80e4700d04faba8"
+			}
+		},
+		"text spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 408,
+				"sha256": "8f119c1f7510272e9b13340e9828ef4a28e8e4e59bb83d53771f3ff6ac058591"
+			}
+		},
+		"text line break": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "4fad75592a58233558bdfbddd23362230dfb97628e3aa3ba4555282f9f65923a"
+			}
+		},
+		"text carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "b91cfa84fed6b19cac01a1fd864cd01ebe9c455eb2d3bc04d7f49ddd885457f7"
+			}
+		},
+		"text tab": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "55a80f06e92ad88e26c2a616362ef7aa5fee409a145c76030f1d2c8dfb17e91a"
+			}
+		},
+		"text upper": {
+			"ok": true,
+			"output": {
+				"$json": 406,
+				"sha256": "9106e40c3755f38a2e5660f0a29623dfcb42c3f2b742960e5afbeff9b6c66f42"
+			}
+		},
+		"text lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 409,
+				"sha256": "1a2e9227f24737e55ef44c6dd34c4c8bfba81d22fe1127a2cd1a7d734efecac0"
+			}
+		},
+		"text at max": {
+			"ok": true,
+			"output": {
+				"$json": 413,
+				"sha256": "bca42630448ba5edea96d501cf9bf4de53fd24b4b17df77217c7e14bd85c2448"
+			}
+		},
+		"text one over": {
+			"ok": true,
+			"output": {
+				"$json": 414,
+				"sha256": "e1550c22c2c7cc51d8ff0ef39e1efcf181a665683cfa7bfcb353d51098ab2a63"
+			}
+		},
+		"text max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 423,
+				"sha256": "ecfe33d6c73e907c2d57040847e37c1ef54c7f4524401aaaa1770f6f0c21086d"
+			}
+		},
+		"text over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 415,
+				"sha256": "e05fe7f102a1125b3903d2095c6c00d076dd609a744ac2d8bd38f77c7c2ab7c8"
+			}
+		},
+		"text max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 417,
+				"sha256": "ad6c4166465a3615fbb5e35d4a7ac962283c74f4cd278e3514068af4bce12411"
+			}
+		},
+		"html left out": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html undefined": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html null": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html absent": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "0554feb5cc3b3e617e36bf7e34bd1e25ef770f4b17642698abff58c12b2aec12"
+			}
+		},
+		"html number": {
+			"ok": false
+		},
+		"html boolean": {
+			"ok": false
+		},
+		"html array": {
+			"ok": false
+		},
+		"html date": {
+			"ok": false
+		},
+		"html class instance": {
+			"ok": false
+		},
+		"html empty": {
+			"ok": true,
+			"output": {
+				"$json": 396,
+				"sha256": "3a6834897ff2eeb85daf1754938a858cf4e5c7b35b85ef9c1b8e3f1f4821e648"
+			}
+		},
+		"html space": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "913d1130ec7756bf96460add022f8e35aa44c3c9d8333115191fdfe1edd89be6"
+			}
+		},
+		"html one": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "6d139ee17a250fcd342b87670650eb32e7fa97941fa61023920aba9bb23bab8e"
+			}
+		},
+		"html spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 401,
+				"sha256": "7176e030bca6f68a322cd110c488a577bbdcc2d5003f453a6b88174d877897f8"
+			}
+		},
+		"html line break": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "6c510889cff9de162729dcbb3671e899dceecbc960185af8c27dd652cc354680"
+			}
+		},
+		"html carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "8e3ad24e72a02704e78ac3a54233bcbd2b4bbc5470048c4258bbe491c4de2730"
+			}
+		},
+		"html tab": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "5f6c85960ba03ca0dce53c48192e402b22e5f5b9aa759830f50e72296c4ef060"
+			}
+		},
+		"html upper": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "88426c8e8d2cf6c3004106bbbc4335f1df713ea74f8571be7dbbee3903772815"
+			}
+		},
+		"html lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "96b97263d88664b307068da8bec12d70435d874d2b4cd531217190ca8d3ac0f9"
+			}
+		},
+		"html at max": {
+			"ok": true,
+			"output": {
+				"$json": 406,
+				"sha256": "ce369a6f62928a98a475a71be3b1ff7f92969531f340d73055fdd9e7ca6dfef7"
+			}
+		},
+		"html one over": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "80c9c195da0e31c883382f80d59494d066cc96730a7184dc837cd22698c6c90e"
+			}
+		},
+		"html max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 416,
+				"sha256": "9568c2842389843aead4b28fe487a2858bcc49113aa9b6b5576baa5801eef243"
+			}
+		},
+		"html over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 408,
+				"sha256": "4b790198a6a967056b322b859e206359abb834b9bd5f74c7af756b2e5c6fca64"
+			}
+		},
+		"html max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 410,
+				"sha256": "7a0d0f4c9de33d026d99d9172c209ca8a045320a1d9fdf5c8035cb414feb447c"
+			}
+		},
+		"attachments left out": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments undefined": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments absent": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments null": {
+			"ok": false
+		},
+		"attachments number": {
+			"ok": false
+		},
+		"attachments boolean": {
+			"ok": false
+		},
+		"attachments date": {
+			"ok": false
+		},
+		"attachments class instance": {
+			"ok": false
+		},
+		"attachments empty": {
+			"ok": true,
+			"output": {
+				"$json": 324,
+				"sha256": "56038be57d68266f28f2c317d30482c90dc6e634067278b269190e3a88df5af8"
+			}
+		},
+		"attachments one good": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments at max": {
+			"ok": true,
+			"output": {
+				"$json": 1083,
+				"sha256": "06e5faeff647bc3e064d19ec74c56036c0eb21fc0c46c23d143d318bca549176"
+			}
+		},
+		"attachments one over": {
+			"ok": false
+		},
+		"attachments with file": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "2be4af62e211b58c97fd32f5f332215a15a3d3de883e2186e63a37225fde695b"
+			}
+		},
+		"attachments one base": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one absent": {
+			"ok": false
+		},
+		"attachments one null": {
+			"ok": false
+		},
+		"attachments one number": {
+			"ok": false
+		},
+		"attachments one boolean": {
+			"ok": false
+		},
+		"attachments one array": {
+			"ok": false
+		},
+		"attachments one date": {
+			"ok": false
+		},
+		"attachments one class instance": {
+			"ok": false
+		},
+		"attachments one empty object": {
+			"ok": false
+		},
+		"attachments one extra key": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one as class instance": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one as array with keys": {
+			"ok": false
+		},
+		"attachments one filename left out": {
+			"ok": false
+		},
+		"attachments one filename undefined": {
+			"ok": false
+		},
+		"attachments one filename absent": {
+			"ok": false
+		},
+		"attachments one filename null": {
+			"ok": false
+		},
+		"attachments one filename number": {
+			"ok": false
+		},
+		"attachments one filename boolean": {
+			"ok": false
+		},
+		"attachments one filename array": {
+			"ok": false
+		},
+		"attachments one filename date": {
+			"ok": false
+		},
+		"attachments one filename class instance": {
+			"ok": false
+		},
+		"attachments one filename empty": {
+			"ok": true,
+			"output": {
+				"$json": 356,
+				"sha256": "fd690625657604d9415e1fd5221262f710bda807449a4b3347c3187626b56133"
+			}
+		},
+		"attachments one filename space": {
+			"ok": true,
+			"output": {
+				"$json": 357,
+				"sha256": "f24f670f97493b5b8bb803490658a390398cc31c60636c92f1d14a27e3503dab"
+			}
+		},
+		"attachments one filename one": {
+			"ok": true,
+			"output": {
+				"$json": 357,
+				"sha256": "df3ddf29a5e0c842c0de98971bb62d39fdf17ec0cc938ec8ed7d82d83584dd13"
+			}
+		},
+		"attachments one filename spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "e1b7301b6c8d8df2c185ad63f3c561cae5ea6563b15812e753f85851db30fc61"
+			}
+		},
+		"attachments one filename line break": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "0c319ccdc6e93f673aa970e703f63096e5a18d826280d87887b9c87f0c2ce497"
+			}
+		},
+		"attachments one filename carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "9f2daebdb93f2c9e9e14bad78faae5ec975f40a31b0324130de47b4aed26e141"
+			}
+		},
+		"attachments one filename tab": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "b7f588389b35b7652a421bbd70fd435efa22511454165dbb950d61288194f860"
+			}
+		},
+		"attachments one filename upper": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "ada6ee6f88d5d9ab9660a8f993738b84d8bef99467073503b8fb96336f84719a"
+			}
+		},
+		"attachments one filename lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 362,
+				"sha256": "44bff5c65e315a17a358129c5027d8e888c006e45dcbaa883c1af8bbb37a2722"
+			}
+		},
+		"attachments one filename at max": {
+			"ok": true,
+			"output": {
+				"$json": 756,
+				"sha256": "2c243592489ad60bb26c205552faa467d1b26e33c60c221fbf4a162dcb901e6c"
+			}
+		},
+		"attachments one filename one over": {
+			"ok": false
+		},
+		"attachments one filename max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 1156,
+				"sha256": "baf14768d3202fa664bc892ec27851f59c47f9faa413ec1216760a1c8af7775f"
+			}
+		},
+		"attachments one filename over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 758,
+				"sha256": "97ff33a72874b9493593c08aebb2ec29ba78c8bd89abd2a41da93058ba0e969f"
+			}
+		},
+		"attachments one filename max with spaces around": {
+			"ok": false
+		},
+		"attachments one contentType left out": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one contentType undefined": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "757dd0312e4c8d6109767a8416605cce27139e3eccce18a08f7b5be0f97f487a"
+			}
+		},
+		"attachments one contentType null": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "d8839daddb352797eccc5637382a9e2aec4070dda8aa9269eea803f851d1fa8b"
+			}
+		},
+		"attachments one contentType absent": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "757dd0312e4c8d6109767a8416605cce27139e3eccce18a08f7b5be0f97f487a"
+			}
+		},
+		"attachments one contentType null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "d8839daddb352797eccc5637382a9e2aec4070dda8aa9269eea803f851d1fa8b"
+			}
+		},
+		"attachments one contentType number": {
+			"ok": false
+		},
+		"attachments one contentType boolean": {
+			"ok": false
+		},
+		"attachments one contentType array": {
+			"ok": false
+		},
+		"attachments one contentType date": {
+			"ok": false
+		},
+		"attachments one contentType class instance": {
+			"ok": false
+		},
+		"attachments one contentType empty": {
+			"ok": true,
+			"output": {
+				"$json": 378,
+				"sha256": "e83157aaf173e391f550723e39f9b1ada5ca8c36202ca6e38d15e68b1b3f02e2"
+			}
+		},
+		"attachments one contentType space": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "b2b3ce7f7b2a5348e3f10b04190f0713b00ff9928362f4a3882ce4d98022ef2a"
+			}
+		},
+		"attachments one contentType one": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "6258244263514f0adae32c43e9fd6ab68c27b5a9d06dd4d4d18deabdc15ef357"
+			}
+		},
+		"attachments one contentType spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 383,
+				"sha256": "c4ab61883b1b96b57b668ca0b86005f0759b3c396519ea383f4e8c50cc91b401"
+			}
+		},
+		"attachments one contentType line break": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "11becb1ce2b7eada3c292791fa133c602895d8051446cbb0b3b93eaf4d94c9c6"
+			}
+		},
+		"attachments one contentType carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "c6a35139d72dae3dc3b89f898d8cde4344c09c6105449d772c430cf5465b4f62"
+			}
+		},
+		"attachments one contentType tab": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "8f86a7183c8abb6d1d0eebdd825e4ce0f27af38d49593a85712f14382ef3749d"
+			}
+		},
+		"attachments one contentType upper": {
+			"ok": true,
+			"output": {
+				"$json": 381,
+				"sha256": "2e5ce063875937c3fc1453ca2ed345d13f825dad0e5abb1b27d91c1f32f0fe75"
+			}
+		},
+		"attachments one contentType lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "7e0e7b9171ad4a9e0b2c19aef6462cd191fc4f05ea574b4bf88255ac6c27d4a7"
+			}
+		},
+		"attachments one contentType at max": {
+			"ok": true,
+			"output": {
+				"$json": 578,
+				"sha256": "cc95407236982d593baaafa2ee204a58428fbe7aad43b9a8ab24be4ea1abb2ef"
+			}
+		},
+		"attachments one contentType one over": {
+			"ok": false
+		},
+		"attachments one contentType max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 778,
+				"sha256": "7894daf2960107d3a8e82524d66b831eb767fb32e111cb3e230d33e54ff09efd"
+			}
+		},
+		"attachments one contentType over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 580,
+				"sha256": "f62be5a28d32d949b628390f41f03e7f0eee1501946bc74710a30e49e4ea1a3f"
+			}
+		},
+		"attachments one contentType max with spaces around": {
+			"ok": false
+		},
+		"attachments one content left out": {
+			"ok": false
+		},
+		"attachments one content undefined": {
+			"ok": false
+		},
+		"attachments one content absent": {
+			"ok": false
+		},
+		"attachments one content null": {
+			"ok": false
+		},
+		"attachments one content number": {
+			"ok": false
+		},
+		"attachments one content boolean": {
+			"ok": false
+		},
+		"attachments one content array": {
+			"ok": false
+		},
+		"attachments one content date": {
+			"ok": false
+		},
+		"attachments one content class instance": {
+			"ok": false
+		},
+		"attachments one content empty": {
+			"ok": true,
+			"output": {
+				"$json": 357,
+				"sha256": "0bbc3c4a439325963818fb33f9e5297a09b05a12e8d0dfd8af889015d269a689"
+			}
+		},
+		"attachments one content space": {
+			"ok": true,
+			"output": {
+				"$json": 358,
+				"sha256": "a989d212b5f5403e10fdeed385b8c550e2436005e29dc29fb7ed3b06736ec4cb"
+			}
+		},
+		"attachments one content one": {
+			"ok": true,
+			"output": {
+				"$json": 358,
+				"sha256": "4d82a47323b73b217b82be1f5c528cc57ab13b1cc1c49895216bb281693b0138"
+			}
+		},
+		"attachments one content spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 362,
+				"sha256": "c1e89aa1c4e7077b38d049112e6041997561e13c94f764f816b93308f347f19b"
+			}
+		},
+		"attachments one content line break": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "3972770244a14c9d00572bd97949af5bc192c5a8fc823b1bd531b225efbb20c4"
+			}
+		},
+		"attachments one content carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "21e75a8d1aef2c89bf8128000b545edf9d077b4f71cf68d3fc20db58dc0c6c28"
+			}
+		},
+		"attachments one content tab": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "40f43d697fd9ddaee9d095a921ddc1bcaca55f70c1174580620d00c5a23fe215"
+			}
+		},
+		"attachments one content upper": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "2bb5001c3ba8eeae0eb39b54a42d673318b922cfeddb7e3ef1ba809197bf8692"
+			}
+		},
+		"attachments one content lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 363,
+				"sha256": "a5a6a4a0877242ec9335e612fdcbc2d6a5a8818f6dc82fb738387de9c13e6656"
+			}
+		},
+		"attachments one content at max": {
+			"ok": true,
+			"output": {
+				"$json": 367,
+				"sha256": "468f88efc7c7ebffeb103b6241ceaa513a446a48ef7a36c84897c0f92c78425d"
+			}
+		},
+		"attachments one content one over": {
+			"ok": true,
+			"output": {
+				"$json": 368,
+				"sha256": "ba23deb2e8933552454558d478b32ed52d03aa1e411ecf27b2365c67995b7270"
+			}
+		},
+		"attachments one content max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 377,
+				"sha256": "12ceae81c109fa1a9d8cc37192009eea46817417d4ecaac67a3ba5d78a9ae21f"
+			}
+		},
+		"attachments one content over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "cbe2c8e3d8c189a71483c12a2e1fc9f5ab29eda6a8c711d32de9d6be3fad92bd"
+			}
+		},
+		"attachments one content max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 371,
+				"sha256": "7a782c37dd6d828372a2ae122a530bf41c156acda1ff879a265457e05a6f9d61"
+			}
+		},
+		"attachments one contentId left out": {
+			"ok": true,
+			"output": {
+				"$json": 361,
+				"sha256": "b13bd65d6e4b54846fe54b43de34641cc6210bcd437d58af6fdab1d4f9fcd592"
+			}
+		},
+		"attachments one contentId undefined": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "eded0123d0fbf850772d3af2b35258e7faf2f0fe984a3f83d32d48253d1618f3"
+			}
+		},
+		"attachments one contentId null": {
+			"ok": true,
+			"output": {
+				"$json": 378,
+				"sha256": "36ab37df80a228c88711f4c6c008e2ca48ac6b93ed4287889afc629f5b30365d"
+			}
+		},
+		"attachments one contentId absent": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "eded0123d0fbf850772d3af2b35258e7faf2f0fe984a3f83d32d48253d1618f3"
+			}
+		},
+		"attachments one contentId null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 378,
+				"sha256": "36ab37df80a228c88711f4c6c008e2ca48ac6b93ed4287889afc629f5b30365d"
+			}
+		},
+		"attachments one contentId number": {
+			"ok": false
+		},
+		"attachments one contentId boolean": {
+			"ok": false
+		},
+		"attachments one contentId array": {
+			"ok": false
+		},
+		"attachments one contentId date": {
+			"ok": false
+		},
+		"attachments one contentId class instance": {
+			"ok": false
+		},
+		"attachments one contentId empty": {
+			"ok": true,
+			"output": {
+				"$json": 376,
+				"sha256": "11c29013085114e0640f2f8a6efe8cd076927530ba24f99447b4e418a2932ebf"
+			}
+		},
+		"attachments one contentId space": {
+			"ok": true,
+			"output": {
+				"$json": 377,
+				"sha256": "6fd6ab3ae64d5ddfa3cf85328ae7506ca0d248bf1d2240171dde38088a6512c3"
+			}
+		},
+		"attachments one contentId one": {
+			"ok": true,
+			"output": {
+				"$json": 377,
+				"sha256": "1ddd90ebdf958ad603c5d577929dc8b356610f1ec1d28bd2c17a7a73bd94f1b2"
+			}
+		},
+		"attachments one contentId spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 381,
+				"sha256": "e5c3cb48ee5841da727504184b2e3840221f02b63474626de1369d1271366b6a"
+			}
+		},
+		"attachments one contentId line break": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "37fbb1ee17ef1d0cdd127ce3595c98165e2dae9d4426f5bd977f52b416477371"
+			}
+		},
+		"attachments one contentId carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "50984b02030341e6933f815a6f2a85e7e73b1a234e7cc2d7c7f7778c6f301e3a"
+			}
+		},
+		"attachments one contentId tab": {
+			"ok": true,
+			"output": {
+				"$json": 380,
+				"sha256": "bafecdc20dca32756d2626bf740f59eb611365e82fd05319454a51e400bc53c0"
+			}
+		},
+		"attachments one contentId upper": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "b3d82e256e457639cb21b4d9136c38a756a3ae3da9d98feddd37e40fd0209dd2"
+			}
+		},
+		"attachments one contentId lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 382,
+				"sha256": "825b690a26cc01c9be26716ac45739e0f46aba9abc9990bbdbdb39a4a0322729"
+			}
+		},
+		"attachments one contentId at max": {
+			"ok": true,
+			"output": {
+				"$json": 576,
+				"sha256": "ad42a47a34a0dc1ecfec19c6aebf84eea63a7c5f00aa714c5986e2025efba389"
+			}
+		},
+		"attachments one contentId one over": {
+			"ok": false
+		},
+		"attachments one contentId max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 776,
+				"sha256": "b5bd034bf069726a57ddd7607d058d2afc649565bf71516548f3521e27649cfa"
+			}
+		},
+		"attachments one contentId over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 578,
+				"sha256": "285b20fc6e3040f04ca90b36701d87c74f26913ab075479d3e7a1b1b2a6f71ff"
+			}
+		},
+		"attachments one contentId max with spaces around": {
+			"ok": false
+		},
+		"replyTo left out": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo undefined": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo null": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo absent": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "cfbf2ce8b071c29f19cd1e1861e5d20bbefe41d1ebaa7806663bd06fbd8dc28a"
+			}
+		},
+		"replyTo number": {
+			"ok": false
+		},
+		"replyTo boolean": {
+			"ok": false
+		},
+		"replyTo array": {
+			"ok": false
+		},
+		"replyTo date": {
+			"ok": false
+		},
+		"replyTo class instance": {
+			"ok": false
+		},
+		"replyTo empty": {
+			"ok": false
+		},
+		"replyTo space": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "65a7897d19e3ed0a98f38cc93eb0f7634db92228539a8e19c8703c32e2d6b04d"
+			}
+		},
+		"replyTo one": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "dc5a187090bb641a4a8562f38401db944de8cf344d7650f1e1527894a329c641"
+			}
+		},
+		"replyTo spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 408,
+				"sha256": "bc1d684de4de4d57f3850601ed91eaba04a730915cbe836791e067f7ae05f81a"
+			}
+		},
+		"replyTo line break": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "bc7a08d3e281d4e5a2d17a85235954a2b71d2043342654a315b7b205f54a9c83"
+			}
+		},
+		"replyTo carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "c0ffbb9ffa47c2c6ff312a90aa574acfdb723f9dbfe1926a760b57d26129555b"
+			}
+		},
+		"replyTo tab": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "8c546b7d52d129490aa09041478c9cf64232603e08a1a5e5225b6d3de4f22315"
+			}
+		},
+		"replyTo upper": {
+			"ok": true,
+			"output": {
+				"$json": 406,
+				"sha256": "8dc7c90a2533f7519e62a3d46eb5baf8010e6c4224b8c61deb8d7d43e3a02bc0"
+			}
+		},
+		"replyTo lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 409,
+				"sha256": "e16d7bcb2513a07ab085b58b7b11dbf7288fdba3cdc4989870b34813f3943549"
+			}
+		},
+		"replyTo at max": {
+			"ok": true,
+			"output": {
+				"$json": 503,
+				"sha256": "7f50c151424505ba2a8ab8f40e36e77ef16b42a20e3ec3ec282fababdc03914d"
+			}
+		},
+		"replyTo one over": {
+			"ok": false
+		},
+		"replyTo max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 603,
+				"sha256": "ab167e54a9ea5399796336f48748ed19fa957d77494c49810673d12cbfaadf7e"
+			}
+		},
+		"replyTo over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 505,
+				"sha256": "49a6a6434b102f59a3125ab85c3a51d07d74c0a1fb97059648ec9030d932facc"
+			}
+		},
+		"replyTo max with spaces around": {
+			"ok": false
+		},
+		"from left out": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from undefined": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from null": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from absent": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 393,
+				"sha256": "3d0311a1bfbbea51b16cfe7e2a8efa3b8fdedf482367937b45c5af28cfe1eb12"
+			}
+		},
+		"from number": {
+			"ok": false
+		},
+		"from boolean": {
+			"ok": false
+		},
+		"from array": {
+			"ok": false
+		},
+		"from date": {
+			"ok": false
+		},
+		"from class instance": {
+			"ok": false
+		},
+		"from empty": {
+			"ok": true,
+			"output": {
+				"$json": 391,
+				"sha256": "456f15a5df23233c6e99e46c51dd8356484b55f73059266bd9f54e46b26c5211"
+			}
+		},
+		"from space": {
+			"ok": true,
+			"output": {
+				"$json": 391,
+				"sha256": "456f15a5df23233c6e99e46c51dd8356484b55f73059266bd9f54e46b26c5211"
+			}
+		},
+		"from one": {
+			"ok": true,
+			"output": {
+				"$json": 392,
+				"sha256": "75039844c282c47a266b9017c2de7e834229984bc82e6f19ef15bd588eb7fcc7"
+			}
+		},
+		"from spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 392,
+				"sha256": "75039844c282c47a266b9017c2de7e834229984bc82e6f19ef15bd588eb7fcc7"
+			}
+		},
+		"from line break": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "cfea597dc1a3e1508c8b97fca4b6c7f983515843570d2d5ee159a6524aeda620"
+			}
+		},
+		"from carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "08103ff45bab3f4888dcf7f7d70854b6f55a75183b361de9306972a80470f2c5"
+			}
+		},
+		"from tab": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "76c5156af2d1ec79337b2b90d06c6313c47f431cfe251dc386ea9ee5253ffa35"
+			}
+		},
+		"from upper": {
+			"ok": true,
+			"output": {
+				"$json": 394,
+				"sha256": "c8e3d0ec49f55e257ae2413e3945f1836fdf0f99d163cb08af74c03e5de91acd"
+			}
+		},
+		"from lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "8bff1ac36f6d99f56e969e668ba5c9cd0e6a54415a74d75b2089ee0bacacf64b"
+			}
+		},
+		"from at max": {
+			"ok": true,
+			"output": {
+				"$json": 645,
+				"sha256": "f587e8e2784641698e5c6588d9a0bd50decf6c6019ef83bc90a39949e648f903"
+			}
+		},
+		"from one over": {
+			"ok": false
+		},
+		"from max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 899,
+				"sha256": "82c099875fac58758f8904784db300ce3cd75b7fdbf4f12e640ecb43d14722ab"
+			}
+		},
+		"from over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 647,
+				"sha256": "3abde2a68b6a28078bc597c2acd33256cf456342dd39b710068a991c5576fae0"
+			}
+		},
+		"from max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 645,
+				"sha256": "f587e8e2784641698e5c6588d9a0bd50decf6c6019ef83bc90a39949e648f903"
+			}
+		},
+		"template left out": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template undefined": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template null": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template base": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template absent": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 379,
+				"sha256": "42f6a30731a0100d77be5e9231f47092ed7491ec304ff383b9ef251132da620e"
+			}
+		},
+		"template number": {
+			"ok": false
+		},
+		"template boolean": {
+			"ok": false
+		},
+		"template array": {
+			"ok": false
+		},
+		"template date": {
+			"ok": false
+		},
+		"template class instance": {
+			"ok": false
+		},
+		"template empty object": {
+			"ok": false
+		},
+		"template extra key": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template as class instance": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template as array with keys": {
+			"ok": false
+		},
+		"template name left out": {
+			"ok": false
+		},
+		"template name undefined": {
+			"ok": false
+		},
+		"template name absent": {
+			"ok": false
+		},
+		"template name null": {
+			"ok": false
+		},
+		"template name number": {
+			"ok": false
+		},
+		"template name boolean": {
+			"ok": false
+		},
+		"template name array": {
+			"ok": false
+		},
+		"template name date": {
+			"ok": false
+		},
+		"template name class instance": {
+			"ok": false
+		},
+		"template name empty": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "af75be87d1c53bd2a1f03fa5d921ba734f6f2af5638e82a0cba503525763e59e"
+			}
+		},
+		"template name space": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "72d039d1ab98aa4fe4b68aa18e026bb467189dcb05dc924220c21a0442686d07"
+			}
+		},
+		"template name one": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "59c13cd13e817d4d23735f89b8c8c76c0ffaaee7f4b4de2d21581e86d50e4bc8"
+			}
+		},
+		"template name spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 403,
+				"sha256": "493c67665e7b97cc07e5bf3adc66fd3770cf62d7bfd78d80c7281dd1d57e0417"
+			}
+		},
+		"template name line break": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "cad5f374097f7c02d5307efd432489c9b4d9e6aab974750831567ed4d6a093ca"
+			}
+		},
+		"template name carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "db8d14264f45a5f27597ae31064798a4ff5a3729a89cd1b30b386ddea8d9e5ad"
+			}
+		},
+		"template name tab": {
+			"ok": true,
+			"output": {
+				"$json": 402,
+				"sha256": "19b0db35e7bb01e72cebbda3f6f044d66c46a19eac8c0f38747dc273e367433a"
+			}
+		},
+		"template name upper": {
+			"ok": true,
+			"output": {
+				"$json": 401,
+				"sha256": "f3efeb0c3d5ec488d3e24564ced30d58e3e7247d60672e701fd6c33e4ba00731"
+			}
+		},
+		"template name lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 404,
+				"sha256": "41f91ab61d1238511bed6f68fe4a2cdae618caa9a5286f39e658ec23f1202376"
+			}
+		},
+		"template name at max": {
+			"ok": true,
+			"output": {
+				"$json": 498,
+				"sha256": "fabcaa8576b7ce2430e8d152e9a51f0636c27a4f42cede8d044795857815787e"
+			}
+		},
+		"template name one over": {
+			"ok": false
+		},
+		"template name max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 598,
+				"sha256": "9c00ce0cb9965c563da83fafd353869d1b03127f1808fc416faf0b6d0a5cfea3"
+			}
+		},
+		"template name over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 500,
+				"sha256": "c2774e09fa4ecf6a9c1c08cc1d86ab7b56a6a4c02b96f1fa725f32ab20a70771"
+			}
+		},
+		"template name max with spaces around": {
+			"ok": false
+		},
+		"template version left out": {
+			"ok": false
+		},
+		"template version undefined": {
+			"ok": false
+		},
+		"template version zero": {
+			"ok": false
+		},
+		"template version one": {
+			"ok": true,
+			"output": {
+				"$json": 405,
+				"sha256": "93152e2540b49e8c2723a188d8c6b0e2be836e1b5958e9e803f6e8c4f78ebf02"
+			}
+		},
+		"template version minus one": {
+			"ok": false
+		},
+		"template version minus zero": {
+			"ok": false
+		},
+		"template version half": {
+			"ok": false
+		},
+		"template version big safe": {
+			"ok": false
+		},
+		"template version past safe": {
+			"ok": false
+		},
+		"template version infinity": {
+			"ok": false
+		},
+		"template version NaN": {
+			"ok": false
+		},
+		"template version text number": {
+			"ok": false
+		},
+		"template version null": {
+			"ok": false
+		},
+		"template version absent": {
+			"ok": false
+		},
+		"template version million": {
+			"ok": true,
+			"output": {
+				"$json": 411,
+				"sha256": "97630c4d8e148b681401f7fbac6aa2147f15c8d735edd8a9858f970138bce68f"
+			}
+		},
+		"template version million and one": {
+			"ok": false
+		},
+		"template version 365": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "8299ac26ca56f5108128f41e8345ff7c68a7a76d3fa685530ef0d7498fc72b9f"
+			}
+		},
+		"template version 366": {
+			"ok": true,
+			"output": {
+				"$json": 407,
+				"sha256": "2760ffb21aba3ff92e90ad232b760a82d3e8b39ba7e465d72550f8b904908347"
+			}
+		},
+		"template version 8 MiB": {
+			"ok": false
+		},
+		"template version 8 MiB and one": {
+			"ok": false
+		},
+		"context left out": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context undefined": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context null": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context base": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context absent": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 359,
+				"sha256": "b283f594735ae36433f3f77c1ffd0c355542acc420d7da86f29524184add82eb"
+			}
+		},
+		"context number": {
+			"ok": false
+		},
+		"context boolean": {
+			"ok": false
+		},
+		"context array": {
+			"ok": false
+		},
+		"context date": {
+			"ok": false
+		},
+		"context class instance": {
+			"ok": false
+		},
+		"context empty object": {
+			"ok": false
+		},
+		"context extra key": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context as class instance": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context as array with keys": {
+			"ok": false
+		},
+		"context url left out": {
+			"ok": false
+		},
+		"context url undefined": {
+			"ok": false
+		},
+		"context url absent": {
+			"ok": false
+		},
+		"context url null": {
+			"ok": false
+		},
+		"context url number": {
+			"ok": false
+		},
+		"context url boolean": {
+			"ok": false
+		},
+		"context url array": {
+			"ok": false
+		},
+		"context url date": {
+			"ok": false
+		},
+		"context url class instance": {
+			"ok": false
+		},
+		"context url empty": {
+			"ok": true,
+			"output": {
+				"$json": 365,
+				"sha256": "20383bb0883f5a70aa471b6a5e54a6d4814da9faf8484800a946cfed7cc2fdbb"
+			}
+		},
+		"context url space": {
+			"ok": true,
+			"output": {
+				"$json": 366,
+				"sha256": "4c53fa0b0a6bc19806b9cd225410ac214e1f095313c3de992e78faf318a6943a"
+			}
+		},
+		"context url one": {
+			"ok": true,
+			"output": {
+				"$json": 366,
+				"sha256": "6933d618d56117d02f75d6b408cc9ed4c230bc8653f74c6d9cec6d8391e63878"
+			}
+		},
+		"context url spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 370,
+				"sha256": "8b7e8be6ba1b99c98efa0675e56e3a06ed05b7b131faedc3e79deec781407b3e"
+			}
+		},
+		"context url line break": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "ed4e78b5807f01d405c6bc7895491cf809ecef3788bb4fbf87ea13e17bebda16"
+			}
+		},
+		"context url carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "1359cd8321a8ae95a3f6b0834a60383b8f8b70fc8d2f97c72234bf8d7a159438"
+			}
+		},
+		"context url tab": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "6d778daee6b39e4f6e7ce248466449be0364f662d752d7259fe552da40430e7b"
+			}
+		},
+		"context url upper": {
+			"ok": true,
+			"output": {
+				"$json": 368,
+				"sha256": "185e09583c084cd8614e41411f0d4e542b155e8c5f2b01785f5fad35e50153e5"
+			}
+		},
+		"context url lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 371,
+				"sha256": "45664884ad383a63e7be2ad0a768ac474d08c3507228579392294645b060238c"
+			}
+		},
+		"context url at max": {
+			"ok": true,
+			"output": {
+				"$json": 4365,
+				"sha256": "fe4b34ab76e483376710c205ae8b95818ab86f6d72a1b817cc7e759473e90272"
+			}
+		},
+		"context url one over": {
+			"ok": false
+		},
+		"context url max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 8365,
+				"sha256": "22bac04bbdafe01da76c26f54c9941dec618a76b1dae5ec0a732af6077e532df"
+			}
+		},
+		"context url over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 4367,
+				"sha256": "72b2d6c52f3f830062a1e3eb6f95a032731b549cbf2529af26c49f167998a233"
+			}
+		},
+		"context url max with spaces around": {
+			"ok": false
+		},
+		"context label left out": {
+			"ok": true,
+			"output": {
+				"$json": 384,
+				"sha256": "a1e702315d1e7a65e60ccd57f794a21bc7b329e03f9924fbb43d568da38191d4"
+			}
+		},
+		"context label undefined": {
+			"ok": true,
+			"output": {
+				"$json": 412,
+				"sha256": "84009dc60e6acdf4652ca2adc0ebf3c23ffa064d73707da87ecc87fd6a109a6a"
+			}
+		},
+		"context label null": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "42ed38d070fb4eb519fed3e37df54aae0b724e176a9b206ac47773f63727c8d6"
+			}
+		},
+		"context label absent": {
+			"ok": true,
+			"output": {
+				"$json": 412,
+				"sha256": "84009dc60e6acdf4652ca2adc0ebf3c23ffa064d73707da87ecc87fd6a109a6a"
+			}
+		},
+		"context label null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 397,
+				"sha256": "42ed38d070fb4eb519fed3e37df54aae0b724e176a9b206ac47773f63727c8d6"
+			}
+		},
+		"context label number": {
+			"ok": false
+		},
+		"context label boolean": {
+			"ok": false
+		},
+		"context label array": {
+			"ok": false
+		},
+		"context label date": {
+			"ok": false
+		},
+		"context label class instance": {
+			"ok": false
+		},
+		"context label empty": {
+			"ok": true,
+			"output": {
+				"$json": 395,
+				"sha256": "c848fd95e0d1b9019b2fd16623b6cbc75c4d74cac01a2d93f98a08e2927f1271"
+			}
+		},
+		"context label space": {
+			"ok": true,
+			"output": {
+				"$json": 396,
+				"sha256": "3246d2a28803482b04b175faf4be7be602416f73983e1d55a42fa66928145ec0"
+			}
+		},
+		"context label one": {
+			"ok": true,
+			"output": {
+				"$json": 396,
+				"sha256": "2f063c35653f91dd84c88b24501c2ac05a69c6f243b0554ffc853efd266a60a9"
+			}
+		},
+		"context label spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 400,
+				"sha256": "5eab4adeb39f83e1cbdf1e4d2433890d6ea01f70c706102903d70bfb5720337e"
+			}
+		},
+		"context label line break": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "a17deb43dd6f1e9ab08f7874de3469d1992d14373c32c87eddde239b80640bb4"
+			}
+		},
+		"context label carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "25b9f9789d0386a9a77e036a3afb49108c9865df7b5efb91583d9500c1a9e5af"
+			}
+		},
+		"context label tab": {
+			"ok": true,
+			"output": {
+				"$json": 399,
+				"sha256": "5378db9175cb0a6b67ae9152faf5ec7676f9f2dde7f2044e6737e1135543ad58"
+			}
+		},
+		"context label upper": {
+			"ok": true,
+			"output": {
+				"$json": 398,
+				"sha256": "f08d36a35ea51a80a88583b99e2021db14a9e08ef1b0faff5d4b9c46198c9208"
+			}
+		},
+		"context label lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 401,
+				"sha256": "821923308c5f3e175ae89defff3ae9443a4761026a12d4ba510654198a317c77"
+			}
+		},
+		"context label at max": {
+			"ok": true,
+			"output": {
+				"$json": 795,
+				"sha256": "f54deb96bd4b29e3499dbb946ec19daa2bf8f451e0323eedd5c17ea430d73c50"
+			}
+		},
+		"context label one over": {
+			"ok": false
+		},
+		"context label max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 1195,
+				"sha256": "5093debde25a6671ae40e280a6ae3ec31e70e51972880a78fe23d0253e38dc53"
+			}
+		},
+		"context label over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 797,
+				"sha256": "15f434e01ce7520b5124be641a41f6d8775813e74796ed230640fde6dd152e1d"
+			}
+		},
+		"context label max with spaces around": {
+			"ok": false
+		}
+	},
+	"messageActions": {
+		"send-again base": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again absent": {
+			"ok": false
+		},
+		"send-again null": {
+			"ok": false
+		},
+		"send-again number": {
+			"ok": false
+		},
+		"send-again boolean": {
+			"ok": false
+		},
+		"send-again array": {
+			"ok": false
+		},
+		"send-again date": {
+			"ok": false
+		},
+		"send-again class instance": {
+			"ok": false
+		},
+		"send-again empty object": {
+			"ok": false
+		},
+		"send-again extra key": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again as class instance": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again as array with keys": {
+			"ok": false
+		},
+		"send-again message left out": {
+			"ok": false
+		},
+		"send-again message undefined": {
+			"ok": false
+		},
+		"send-again message absent": {
+			"ok": false
+		},
+		"send-again message null": {
+			"ok": false
+		},
+		"send-again message number": {
+			"ok": false
+		},
+		"send-again message boolean": {
+			"ok": false
+		},
+		"send-again message array": {
+			"ok": false
+		},
+		"send-again message date": {
+			"ok": false
+		},
+		"send-again message class instance": {
+			"ok": false
+		},
+		"send-again message empty": {
+			"ok": false
+		},
+		"send-again message space": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": " "
+			}
+		},
+		"send-again message one": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a"
+			}
+		},
+		"send-again message spaces around": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "  a  "
+			}
+		},
+		"send-again message line break": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a\nb"
+			}
+		},
+		"send-again message carriage return": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a\rb"
+			}
+		},
+		"send-again message tab": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a\tb"
+			}
+		},
+		"send-again message upper": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "AbC"
+			}
+		},
+		"send-again message lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "\ud83d"
+			}
+		},
+		"send-again message at max": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"send-again message one over": {
+			"ok": false
+		},
+		"send-again message max emoji": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"send-again message over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"send-again message max with spaces around": {
+			"ok": false
+		},
+		"discard base": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard absent": {
+			"ok": false
+		},
+		"discard null": {
+			"ok": false
+		},
+		"discard number": {
+			"ok": false
+		},
+		"discard boolean": {
+			"ok": false
+		},
+		"discard array": {
+			"ok": false
+		},
+		"discard date": {
+			"ok": false
+		},
+		"discard class instance": {
+			"ok": false
+		},
+		"discard empty object": {
+			"ok": false
+		},
+		"discard extra key": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard as class instance": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard as array with keys": {
+			"ok": false
+		},
+		"discard message left out": {
+			"ok": false
+		},
+		"discard message undefined": {
+			"ok": false
+		},
+		"discard message absent": {
+			"ok": false
+		},
+		"discard message null": {
+			"ok": false
+		},
+		"discard message number": {
+			"ok": false
+		},
+		"discard message boolean": {
+			"ok": false
+		},
+		"discard message array": {
+			"ok": false
+		},
+		"discard message date": {
+			"ok": false
+		},
+		"discard message class instance": {
+			"ok": false
+		},
+		"discard message empty": {
+			"ok": false
+		},
+		"discard message space": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": " "
+			}
+		},
+		"discard message one": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a"
+			}
+		},
+		"discard message spaces around": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "  a  "
+			}
+		},
+		"discard message line break": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a\nb"
+			}
+		},
+		"discard message carriage return": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a\rb"
+			}
+		},
+		"discard message tab": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a\tb"
+			}
+		},
+		"discard message upper": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "AbC"
+			}
+		},
+		"discard message lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "\ud83d"
+			}
+		},
+		"discard message at max": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"discard message one over": {
+			"ok": false
+		},
+		"discard message max emoji": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"discard message over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"discard message max with spaces around": {
+			"ok": false
+		},
+		"approve base": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve absent": {
+			"ok": false
+		},
+		"approve null": {
+			"ok": false
+		},
+		"approve number": {
+			"ok": false
+		},
+		"approve boolean": {
+			"ok": false
+		},
+		"approve array": {
+			"ok": false
+		},
+		"approve date": {
+			"ok": false
+		},
+		"approve class instance": {
+			"ok": false
+		},
+		"approve empty object": {
+			"ok": false
+		},
+		"approve extra key": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve as class instance": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve as array with keys": {
+			"ok": false
+		},
+		"approve message left out": {
+			"ok": false
+		},
+		"approve message undefined": {
+			"ok": false
+		},
+		"approve message absent": {
+			"ok": false
+		},
+		"approve message null": {
+			"ok": false
+		},
+		"approve message number": {
+			"ok": false
+		},
+		"approve message boolean": {
+			"ok": false
+		},
+		"approve message array": {
+			"ok": false
+		},
+		"approve message date": {
+			"ok": false
+		},
+		"approve message class instance": {
+			"ok": false
+		},
+		"approve message empty": {
+			"ok": false
+		},
+		"approve message space": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": " "
+			}
+		},
+		"approve message one": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a"
+			}
+		},
+		"approve message spaces around": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "  a  "
+			}
+		},
+		"approve message line break": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a\nb"
+			}
+		},
+		"approve message carriage return": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a\rb"
+			}
+		},
+		"approve message tab": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a\tb"
+			}
+		},
+		"approve message upper": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "AbC"
+			}
+		},
+		"approve message lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "\ud83d"
+			}
+		},
+		"approve message at max": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"approve message one over": {
+			"ok": false
+		},
+		"approve message max emoji": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"approve message over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"approve message max with spaces around": {
+			"ok": false
+		}
+	},
+	"messageActions (reader 2)": {
+		"send-again base": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again absent": {
+			"ok": false
+		},
+		"send-again null": {
+			"ok": false
+		},
+		"send-again number": {
+			"ok": false
+		},
+		"send-again boolean": {
+			"ok": false
+		},
+		"send-again array": {
+			"ok": false
+		},
+		"send-again date": {
+			"ok": false
+		},
+		"send-again class instance": {
+			"ok": false
+		},
+		"send-again empty object": {
+			"ok": false
+		},
+		"send-again extra key": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again as class instance": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "m1"
+			}
+		},
+		"send-again as array with keys": {
+			"ok": false
+		},
+		"send-again message left out": {
+			"ok": false
+		},
+		"send-again message undefined": {
+			"ok": false
+		},
+		"send-again message absent": {
+			"ok": false
+		},
+		"send-again message null": {
+			"ok": false
+		},
+		"send-again message number": {
+			"ok": false
+		},
+		"send-again message boolean": {
+			"ok": false
+		},
+		"send-again message array": {
+			"ok": false
+		},
+		"send-again message date": {
+			"ok": false
+		},
+		"send-again message class instance": {
+			"ok": false
+		},
+		"send-again message empty": {
+			"ok": false
+		},
+		"send-again message space": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": " "
+			}
+		},
+		"send-again message one": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a"
+			}
+		},
+		"send-again message spaces around": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "  a  "
+			}
+		},
+		"send-again message line break": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a\nb"
+			}
+		},
+		"send-again message carriage return": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a\rb"
+			}
+		},
+		"send-again message tab": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "a\tb"
+			}
+		},
+		"send-again message upper": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "AbC"
+			}
+		},
+		"send-again message lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "\ud83d"
+			}
+		},
+		"send-again message at max": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"send-again message one over": {
+			"ok": false
+		},
+		"send-again message max emoji": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"send-again message over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "send-again",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"send-again message max with spaces around": {
+			"ok": false
+		},
+		"discard base": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard absent": {
+			"ok": false
+		},
+		"discard null": {
+			"ok": false
+		},
+		"discard number": {
+			"ok": false
+		},
+		"discard boolean": {
+			"ok": false
+		},
+		"discard array": {
+			"ok": false
+		},
+		"discard date": {
+			"ok": false
+		},
+		"discard class instance": {
+			"ok": false
+		},
+		"discard empty object": {
+			"ok": false
+		},
+		"discard extra key": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard as class instance": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "m1"
+			}
+		},
+		"discard as array with keys": {
+			"ok": false
+		},
+		"discard message left out": {
+			"ok": false
+		},
+		"discard message undefined": {
+			"ok": false
+		},
+		"discard message absent": {
+			"ok": false
+		},
+		"discard message null": {
+			"ok": false
+		},
+		"discard message number": {
+			"ok": false
+		},
+		"discard message boolean": {
+			"ok": false
+		},
+		"discard message array": {
+			"ok": false
+		},
+		"discard message date": {
+			"ok": false
+		},
+		"discard message class instance": {
+			"ok": false
+		},
+		"discard message empty": {
+			"ok": false
+		},
+		"discard message space": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": " "
+			}
+		},
+		"discard message one": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a"
+			}
+		},
+		"discard message spaces around": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "  a  "
+			}
+		},
+		"discard message line break": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a\nb"
+			}
+		},
+		"discard message carriage return": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a\rb"
+			}
+		},
+		"discard message tab": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "a\tb"
+			}
+		},
+		"discard message upper": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "AbC"
+			}
+		},
+		"discard message lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "\ud83d"
+			}
+		},
+		"discard message at max": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"discard message one over": {
+			"ok": false
+		},
+		"discard message max emoji": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"discard message over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "discard",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"discard message max with spaces around": {
+			"ok": false
+		},
+		"approve base": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve absent": {
+			"ok": false
+		},
+		"approve null": {
+			"ok": false
+		},
+		"approve number": {
+			"ok": false
+		},
+		"approve boolean": {
+			"ok": false
+		},
+		"approve array": {
+			"ok": false
+		},
+		"approve date": {
+			"ok": false
+		},
+		"approve class instance": {
+			"ok": false
+		},
+		"approve empty object": {
+			"ok": false
+		},
+		"approve extra key": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve as class instance": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "m1"
+			}
+		},
+		"approve as array with keys": {
+			"ok": false
+		},
+		"approve message left out": {
+			"ok": false
+		},
+		"approve message undefined": {
+			"ok": false
+		},
+		"approve message absent": {
+			"ok": false
+		},
+		"approve message null": {
+			"ok": false
+		},
+		"approve message number": {
+			"ok": false
+		},
+		"approve message boolean": {
+			"ok": false
+		},
+		"approve message array": {
+			"ok": false
+		},
+		"approve message date": {
+			"ok": false
+		},
+		"approve message class instance": {
+			"ok": false
+		},
+		"approve message empty": {
+			"ok": false
+		},
+		"approve message space": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": " "
+			}
+		},
+		"approve message one": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a"
+			}
+		},
+		"approve message spaces around": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "  a  "
+			}
+		},
+		"approve message line break": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a\nb"
+			}
+		},
+		"approve message carriage return": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a\rb"
+			}
+		},
+		"approve message tab": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "a\tb"
+			}
+		},
+		"approve message upper": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "AbC"
+			}
+		},
+		"approve message lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "\ud83d"
+			}
+		},
+		"approve message at max": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"approve message one over": {
+			"ok": false
+		},
+		"approve message max emoji": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"approve message over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "approve",
+				"message": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"approve message max with spaces around": {
+			"ok": false
+		}
+	},
+	"historyBundle": {
+		"base": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"absent": {
+			"ok": false
+		},
+		"null": {
+			"ok": false
+		},
+		"number": {
+			"ok": false
+		},
+		"boolean": {
+			"ok": false
+		},
+		"array": {
+			"ok": false
+		},
+		"date": {
+			"ok": false
+		},
+		"class instance": {
+			"ok": false
+		},
+		"empty object": {
+			"ok": false
+		},
+		"extra key": {
+			"ok": false
+		},
+		"keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"as class instance": {
+			"ok": false
+		},
+		"as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"as array with keys": {
+			"ok": false
+		},
+		"version left out": {
+			"ok": false
+		},
+		"version undefined": {
+			"ok": false
+		},
+		"version two": {
+			"ok": false
+		},
+		"version text": {
+			"ok": false
+		},
+		"target left out": {
+			"ok": false
+		},
+		"target undefined": {
+			"ok": false
+		},
+		"target base": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"target absent": {
+			"ok": false
+		},
+		"target null": {
+			"ok": false
+		},
+		"target number": {
+			"ok": false
+		},
+		"target boolean": {
+			"ok": false
+		},
+		"target array": {
+			"ok": false
+		},
+		"target date": {
+			"ok": false
+		},
+		"target class instance": {
+			"ok": false
+		},
+		"target empty object": {
+			"ok": false
+		},
+		"target extra key": {
+			"ok": false
+		},
+		"target keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"target as class instance": {
+			"ok": false
+		},
+		"target as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"target as array with keys": {
+			"ok": false
+		},
+		"target workspaceId left out": {
+			"ok": false
+		},
+		"target workspaceId undefined": {
+			"ok": false
+		},
+		"target workspaceId absent": {
+			"ok": false
+		},
+		"target workspaceId null": {
+			"ok": false
+		},
+		"target workspaceId number": {
+			"ok": false
+		},
+		"target workspaceId boolean": {
+			"ok": false
+		},
+		"target workspaceId array": {
+			"ok": false
+		},
+		"target workspaceId date": {
+			"ok": false
+		},
+		"target workspaceId class instance": {
+			"ok": false
+		},
+		"target workspaceId empty": {
+			"ok": false
+		},
+		"target workspaceId space": {
+			"ok": false
+		},
+		"target workspaceId one": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "4c7923ee7257304428bfa94c8e16f8d4e4a7c45c94d0e7302eafcee82a6be37c"
+			}
+		},
+		"target workspaceId spaces around": {
+			"ok": false
+		},
+		"target workspaceId line break": {
+			"ok": false
+		},
+		"target workspaceId carriage return": {
+			"ok": false
+		},
+		"target workspaceId tab": {
+			"ok": false
+		},
+		"target workspaceId upper": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "27fe5169f3d3380502f5a83991ba4d997bea1f41bc1c7d522445cf1fdfb28ff9"
+			}
+		},
+		"target workspaceId lone half emoji": {
+			"ok": false
+		},
+		"target workspaceId at max": {
+			"ok": true,
+			"output": {
+				"$json": 835,
+				"sha256": "18b9555b7360c70250b2626ef2c02394259901d1d7efd6610765cadea4a63407"
+			}
+		},
+		"target workspaceId one over": {
+			"ok": false
+		},
+		"target workspaceId max emoji": {
+			"ok": false
+		},
+		"target workspaceId over half max emoji": {
+			"ok": false
+		},
+		"target workspaceId max with spaces around": {
+			"ok": false
+		},
+		"target workspaceId dash and underscore": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "5ea568f0f77421ac01578f186c16c3e632263ade9d63cf473e5c1f54f2f39d8f"
+			}
+		},
+		"target workspaceId dot": {
+			"ok": false
+		},
+		"target workspaceId slash": {
+			"ok": false
+		},
+		"target workspaceId unicode": {
+			"ok": false
+		},
+		"target mailboxId left out": {
+			"ok": false
+		},
+		"target mailboxId undefined": {
+			"ok": false
+		},
+		"target mailboxId absent": {
+			"ok": false
+		},
+		"target mailboxId null": {
+			"ok": false
+		},
+		"target mailboxId number": {
+			"ok": false
+		},
+		"target mailboxId boolean": {
+			"ok": false
+		},
+		"target mailboxId array": {
+			"ok": false
+		},
+		"target mailboxId date": {
+			"ok": false
+		},
+		"target mailboxId class instance": {
+			"ok": false
+		},
+		"target mailboxId empty": {
+			"ok": false
+		},
+		"target mailboxId space": {
+			"ok": false
+		},
+		"target mailboxId one": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "ca637379fb1f8c2e5f14a27f8e18d67a80c05822af5624a35a72172e0ecb7205"
+			}
+		},
+		"target mailboxId spaces around": {
+			"ok": false
+		},
+		"target mailboxId line break": {
+			"ok": false
+		},
+		"target mailboxId carriage return": {
+			"ok": false
+		},
+		"target mailboxId tab": {
+			"ok": false
+		},
+		"target mailboxId upper": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "b4b3f25e17904f42b0aee4ad546a160fb9a2b049be948a2f2f6e4f26cce60f51"
+			}
+		},
+		"target mailboxId lone half emoji": {
+			"ok": false
+		},
+		"target mailboxId at max": {
+			"ok": true,
+			"output": {
+				"$json": 835,
+				"sha256": "6413dcb10615da9ae8c6472607c130f6f896cc1121d9e471bd020deb0ed13f27"
+			}
+		},
+		"target mailboxId one over": {
+			"ok": false
+		},
+		"target mailboxId max emoji": {
+			"ok": false
+		},
+		"target mailboxId over half max emoji": {
+			"ok": false
+		},
+		"target mailboxId max with spaces around": {
+			"ok": false
+		},
+		"target mailboxId dash and underscore": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "a54e48a988103873c8a750cf1e856476898112fa81fc355aaba6422a1cdd37d3"
+			}
+		},
+		"target mailboxId dot": {
+			"ok": false
+		},
+		"target mailboxId slash": {
+			"ok": false
+		},
+		"target mailboxId unicode": {
+			"ok": false
+		},
+		"source left out": {
+			"ok": false
+		},
+		"source undefined": {
+			"ok": false
+		},
+		"source base": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"source absent": {
+			"ok": false
+		},
+		"source null": {
+			"ok": false
+		},
+		"source number": {
+			"ok": false
+		},
+		"source boolean": {
+			"ok": false
+		},
+		"source array": {
+			"ok": false
+		},
+		"source date": {
+			"ok": false
+		},
+		"source class instance": {
+			"ok": false
+		},
+		"source empty object": {
+			"ok": false
+		},
+		"source extra key": {
+			"ok": false
+		},
+		"source keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"source as class instance": {
+			"ok": false
+		},
+		"source as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"source as array with keys": {
+			"ok": false
+		},
+		"source system left out": {
+			"ok": false
+		},
+		"source system undefined": {
+			"ok": false
+		},
+		"source system other": {
+			"ok": false
+		},
+		"source system upper": {
+			"ok": false
+		},
+		"source address left out": {
+			"ok": false
+		},
+		"source address undefined": {
+			"ok": false
+		},
+		"source address plain": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "ae995307e97550b3500373cdfa8f264cf8be65e6cb2b663f9e94457db2a462ae"
+			}
+		},
+		"source address upper": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "6bcde9d9bee0adc7c6afb8d9af5f4c4567c1bcfe0c926527f15c14b906f260c0"
+			}
+		},
+		"source address spaces around": {
+			"ok": false
+		},
+		"source address named": {
+			"ok": false
+		},
+		"source address no domain": {
+			"ok": false
+		},
+		"source address no at": {
+			"ok": false
+		},
+		"source address inner space": {
+			"ok": false
+		},
+		"source address line break": {
+			"ok": false
+		},
+		"source address agent target": {
+			"ok": false
+		},
+		"source address empty": {
+			"ok": false
+		},
+		"source address number": {
+			"ok": false
+		},
+		"source address null": {
+			"ok": false
+		},
+		"source address unicode": {
+			"ok": false
+		},
+		"source address long": {
+			"ok": true,
+			"output": {
+				"$json": 957,
+				"sha256": "98e92f762b8dd501fc1a3a8cf8744c809c94eb9ec78cb3356f4fd82c9093c700"
+			}
+		},
+		"source address dotted": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "7a615419b629911e70bcd3d8b9960411adc26a11eb7560edac53a8e887fc761b"
+			}
+		},
+		"source address leading dot": {
+			"ok": false
+		},
+		"source address double dot": {
+			"ok": false
+		},
+		"source address apostrophe": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "12ad0632b91729dc2eff4cb6d7e89bd31a547a00b4a8fbebcb4fa76355e29a92"
+			}
+		},
+		"source address plus": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "475fd3330e6a2294006e4c40c4f7b0d7cb7778ced957def8c28296a34e6c8a0a"
+			}
+		},
+		"source address one-letter tld": {
+			"ok": false
+		},
+		"source address ip": {
+			"ok": false
+		},
+		"source address at 320": {
+			"ok": true,
+			"output": {
+				"$json": 1015,
+				"sha256": "b66ba832f3cb77393718d7cc49680e7113ea864042dedf1da03e991bcf367a1f"
+			}
+		},
+		"source address over 320": {
+			"ok": false
+		},
+		"folders left out": {
+			"ok": false
+		},
+		"folders undefined": {
+			"ok": false
+		},
+		"folders absent": {
+			"ok": false
+		},
+		"folders null": {
+			"ok": false
+		},
+		"folders number": {
+			"ok": false
+		},
+		"folders boolean": {
+			"ok": false
+		},
+		"folders date": {
+			"ok": false
+		},
+		"folders class instance": {
+			"ok": false
+		},
+		"folders empty": {
+			"ok": true,
+			"output": {
+				"$json": 680,
+				"sha256": "bb4a4b2809834fbcfee5189586a88b1d6fb7db3fcd482a027d6207dbf4381fe0"
+			}
+		},
+		"folders one good": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"folders at max": {
+			"ok": true,
+			"output": {
+				"$json": 769,
+				"sha256": "3f11e2a3f424f8a530cd81b5efc5e8cf520acb4c365b0bd6bead364e21bb4136"
+			}
+		},
+		"folders one over": {
+			"ok": true,
+			"output": {
+				"$json": 799,
+				"sha256": "3e10734c0b9301af8f0ae0cd635ef730328f86e9ae495ae33e1c56787115fb5d"
+			}
+		},
+		"folders with folder": {
+			"ok": true,
+			"output": {
+				"$json": 739,
+				"sha256": "fc8bbac1c42a8d30765d799c2e8615fe06632e3305b836ea62a7d7f3a5f84444"
+			}
+		},
+		"folders one base": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"folders one absent": {
+			"ok": false
+		},
+		"folders one null": {
+			"ok": false
+		},
+		"folders one number": {
+			"ok": false
+		},
+		"folders one boolean": {
+			"ok": false
+		},
+		"folders one array": {
+			"ok": false
+		},
+		"folders one date": {
+			"ok": false
+		},
+		"folders one class instance": {
+			"ok": false
+		},
+		"folders one empty object": {
+			"ok": false
+		},
+		"folders one extra key": {
+			"ok": false
+		},
+		"folders one keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"folders one as class instance": {
+			"ok": false
+		},
+		"folders one as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"folders one as array with keys": {
+			"ok": false
+		},
+		"folders one id left out": {
+			"ok": false
+		},
+		"folders one id undefined": {
+			"ok": false
+		},
+		"folders one id absent": {
+			"ok": false
+		},
+		"folders one id null": {
+			"ok": false
+		},
+		"folders one id number": {
+			"ok": false
+		},
+		"folders one id boolean": {
+			"ok": false
+		},
+		"folders one id array": {
+			"ok": false
+		},
+		"folders one id date": {
+			"ok": false
+		},
+		"folders one id class instance": {
+			"ok": false
+		},
+		"folders one id empty": {
+			"ok": true,
+			"output": {
+				"$json": 704,
+				"sha256": "9bacde7db572e14ca68899e5564c249dd9c45050e716f9469daf0179804378b0"
+			}
+		},
+		"folders one id space": {
+			"ok": true,
+			"output": {
+				"$json": 705,
+				"sha256": "a4dd7526d6810d7b977d307f6629c3d9bcc4323b9c4d1c5d4d083fbfde11871f"
+			}
+		},
+		"folders one id one": {
+			"ok": true,
+			"output": {
+				"$json": 705,
+				"sha256": "8eeaf3fcec3eb92e25588eb6bc04bc9cd12f24445b046bef9746a58d02f2fad0"
+			}
+		},
+		"folders one id spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "088d83c9417a292350356fcd8cc9abf7c6156d2d0d4dbbd0c127683c1443849b"
+			}
+		},
+		"folders one id line break": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "bf5f0f2bdcd5e86c87fbea3c3e4bebd663594e47c894b9d821675de52d2f7394"
+			}
+		},
+		"folders one id carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "cb572908328b4ea58200f84ca4bc803c530df44049eb8c29f70c08682a0a15ac"
+			}
+		},
+		"folders one id tab": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "33b8522ec76f8ee7c361c097d4dd1e16060e04a83d913f89810b8aa05e3ceeae"
+			}
+		},
+		"folders one id upper": {
+			"ok": true,
+			"output": {
+				"$json": 707,
+				"sha256": "1e29b71fca868f4a9b5e2a2fc189d7432247d5855306fa815ea24edb96878ad8"
+			}
+		},
+		"folders one id lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "0d514291417967553532b6bcd3b41268874c5a2e7742d27f7d4285bee1c963f0"
+			}
+		},
+		"folders one id at max": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "1977ed4cc54d3bb190639ad6a31901277e54359b2b0f4139763b45d97a6f1ad0"
+			}
+		},
+		"folders one id one over": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "032948a4d2065de5a648034b12f6c896fc00b7b049963ab784eb3b0c45e15d30"
+			}
+		},
+		"folders one id max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 714,
+				"sha256": "a72a902dfaaf5fe9369887a2cda6953c615741ce6551445b2700e0f9a3faf3c6"
+			}
+		},
+		"folders one id over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "c1e4120335e23a4926a8daa38fd84682e51cf6b2d1afa699c6df7a64de877a99"
+			}
+		},
+		"folders one id max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "7d8783f159b7f11facb37a9b738c8dbc6c607380cfc1a3dcf46ba1546912df86"
+			}
+		},
+		"folders one name left out": {
+			"ok": false
+		},
+		"folders one name undefined": {
+			"ok": false
+		},
+		"folders one name absent": {
+			"ok": false
+		},
+		"folders one name null": {
+			"ok": false
+		},
+		"folders one name number": {
+			"ok": false
+		},
+		"folders one name boolean": {
+			"ok": false
+		},
+		"folders one name array": {
+			"ok": false
+		},
+		"folders one name date": {
+			"ok": false
+		},
+		"folders one name class instance": {
+			"ok": false
+		},
+		"folders one name empty": {
+			"ok": true,
+			"output": {
+				"$json": 704,
+				"sha256": "7812d014e10848329059255e4605add09e48615cd3762d35e353487a91656624"
+			}
+		},
+		"folders one name space": {
+			"ok": true,
+			"output": {
+				"$json": 705,
+				"sha256": "c1a72161f2090d228704fc05e8d4d408fa5539022763894f4be8d91ff1a53f3a"
+			}
+		},
+		"folders one name one": {
+			"ok": true,
+			"output": {
+				"$json": 705,
+				"sha256": "081f530083b3722487b937c113f24c32f8b3c45aaf5bae62f8ecaded59a4e518"
+			}
+		},
+		"folders one name spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "a77b426020fecea1bd2b2701d948d0c221ca410311c3ea3966e943a35723d18c"
+			}
+		},
+		"folders one name line break": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "5508c0bac09cdd670af10cf429eb629158e12137dddc6f67d1ff18d2034bdc2d"
+			}
+		},
+		"folders one name carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "87b92ef47c8b5a4df756f7c6bc208cb33e2c880497c98c103b38f7140294c067"
+			}
+		},
+		"folders one name tab": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "b978f085769447eb877493849fbcda88ba9b2531b48116d80ded18aaec6ae356"
+			}
+		},
+		"folders one name upper": {
+			"ok": true,
+			"output": {
+				"$json": 707,
+				"sha256": "6535817a2ff6bc1b3c811e5d4689c500506548a094ca18c89346c101a4aa583b"
+			}
+		},
+		"folders one name lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "5296de21d9fc738826df11ebae4431772765394a43fb8a5d03e1f0422e47300e"
+			}
+		},
+		"folders one name at max": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "79d8a9448d8d3200f935af54b3195e005d484a917124a6ab588ac3ab7571a2f6"
+			}
+		},
+		"folders one name one over": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "c88d120bb12c383595b7febff3b646b27c9cb695589a29cfd15464003d4313cd"
+			}
+		},
+		"folders one name max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 714,
+				"sha256": "e3c127007a6f05dd80976c914a12a773ac186c0e53cd0aa2b24e693b2d38d722"
+			}
+		},
+		"folders one name over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "275e6820272d8c3d884a86f863863b67e8ecca0faa49278ce57159d49441db77"
+			}
+		},
+		"folders one name max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "aa27fb7e9acf09e665479bf645280dc3adacd6e2b749be2b42111ff252a0fedb"
+			}
+		},
+		"messages left out": {
+			"ok": false
+		},
+		"messages undefined": {
+			"ok": false
+		},
+		"messages absent": {
+			"ok": false
+		},
+		"messages null": {
+			"ok": false
+		},
+		"messages number": {
+			"ok": false
+		},
+		"messages boolean": {
+			"ok": false
+		},
+		"messages date": {
+			"ok": false
+		},
+		"messages class instance": {
+			"ok": false
+		},
+		"messages empty": {
+			"ok": true,
+			"output": {
+				"version": 1,
+				"target": {
+					"workspaceId": "w1",
+					"mailboxId": "b1"
+				},
+				"source": {
+					"system": "cloudflare-agentic-inbox",
+					"address": "me@example.com"
+				},
+				"folders": [
+					{
+						"id": "inbox",
+						"name": "Inbox"
+					}
+				],
+				"messages": []
+			}
+		},
+		"messages one good": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages at max": {
+			"ok": true,
+			"output": {
+				"$json": 1749,
+				"sha256": "d00398f82a9977b4e5f15bf0cc9e1aad83996a614f059f3d48e2198a85e26142"
+			}
+		},
+		"messages one over": {
+			"ok": true,
+			"output": {
+				"$json": 2269,
+				"sha256": "e078133830af458f37126d0f8f40fc177a157254933f277d15a4324f190803cd"
+			}
+		},
+		"messages with message": {
+			"ok": true,
+			"output": {
+				"$json": 1229,
+				"sha256": "6a9980abcaa8ee810fd708f0156030010ace10244fd7c8f2b1c24b4f5d9bf783"
+			}
+		},
+		"messages one base": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one absent": {
+			"ok": false
+		},
+		"messages one null": {
+			"ok": false
+		},
+		"messages one number": {
+			"ok": false
+		},
+		"messages one boolean": {
+			"ok": false
+		},
+		"messages one array": {
+			"ok": false
+		},
+		"messages one date": {
+			"ok": false
+		},
+		"messages one class instance": {
+			"ok": false
+		},
+		"messages one empty object": {
+			"ok": false
+		},
+		"messages one extra key": {
+			"ok": false
+		},
+		"messages one keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one as class instance": {
+			"ok": false
+		},
+		"messages one as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one as array with keys": {
+			"ok": false
+		},
+		"messages one subject left out": {
+			"ok": false
+		},
+		"messages one subject undefined": {
+			"ok": false
+		},
+		"messages one subject null": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "edc6910d9130e3027a355a203624732157c706e3058bd8d19de8ec95e2f85ad0"
+			}
+		},
+		"messages one subject absent": {
+			"ok": false
+		},
+		"messages one subject null (2)": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "edc6910d9130e3027a355a203624732157c706e3058bd8d19de8ec95e2f85ad0"
+			}
+		},
+		"messages one subject number": {
+			"ok": false
+		},
+		"messages one subject boolean": {
+			"ok": false
+		},
+		"messages one subject array": {
+			"ok": false
+		},
+		"messages one subject date": {
+			"ok": false
+		},
+		"messages one subject class instance": {
+			"ok": false
+		},
+		"messages one subject empty": {
+			"ok": true,
+			"output": {
+				"$json": 707,
+				"sha256": "72e44a8f6afbec3621f4e3980db120895e0cf68f5e563eca6511da1a3df82585"
+			}
+		},
+		"messages one subject space": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "1422924d229ffe70135970207baf4848718de0023cd78dffa138ccf95ff56161"
+			}
+		},
+		"messages one subject one": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "06a2edf2f0ec862bc3e6986dd67a32c6ad469043fa0b45c17bfa6327192e97a2"
+			}
+		},
+		"messages one subject spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 712,
+				"sha256": "2a9c71bad47257b2da6ad17ee7f6abc1d0ff5b8b0b36bf8958d83e5f4ab26ddc"
+			}
+		},
+		"messages one subject line break": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "8d29becb354f281eccb65f4ae6e1486d99e8bba41f92cf70d1484d51c8fd6e71"
+			}
+		},
+		"messages one subject carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "b71df456a4bbf40672efc65219880010ed0b3018cb9d525d63ff364dcc11c355"
+			}
+		},
+		"messages one subject tab": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "42d6bf0ee9e570580507c4ca447c8b61822a36b232079a95fecc30cd282f1f5f"
+			}
+		},
+		"messages one subject upper": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "53067945e901b1d3ebe416dd311cd943db207d58a1db0f4d98646dc3dfe009ee"
+			}
+		},
+		"messages one subject lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "7f33a6c1c699d546257572a0d129d00d35bc63521c209ac1e468538a153e22fb"
+			}
+		},
+		"messages one subject at max": {
+			"ok": true,
+			"output": {
+				"$json": 712,
+				"sha256": "4b7b4394dc6fc7ac253ef782d897c7889568e1b8dce7b7a76772c960e2c5ad6e"
+			}
+		},
+		"messages one subject one over": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "c93ac003c9a96695b53a8bcfb5cc22bd6e9d0c89d4bcde98ac40a8f3003f32dd"
+			}
+		},
+		"messages one subject max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 717,
+				"sha256": "ada235a05a19c3e4ef1f9753088fd9cabe413b8df35b4a4e9af5aed7cc6a2f5b"
+			}
+		},
+		"messages one subject over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "0d4b4a2d1d04941cce2f4acb84a23d32405905495fdb1fc90ad917d0c5dd68dd"
+			}
+		},
+		"messages one subject max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 716,
+				"sha256": "be020cdc9801d83f353cdda1f6b038c68c829358f7998c7f47a41798c0fad9b4"
+			}
+		},
+		"messages one read left out": {
+			"ok": false
+		},
+		"messages one read undefined": {
+			"ok": false
+		},
+		"messages one read false": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "23b2f5e94335f51b3bda71cbf736776707cefee28a765d6d9019a735b83bd9d3"
+			}
+		},
+		"messages one read text": {
+			"ok": false
+		},
+		"messages one read number": {
+			"ok": false
+		},
+		"messages one read null": {
+			"ok": false
+		},
+		"messages one attachments left out": {
+			"ok": false
+		},
+		"messages one attachments undefined": {
+			"ok": false
+		},
+		"messages one attachments absent": {
+			"ok": false
+		},
+		"messages one attachments null": {
+			"ok": false
+		},
+		"messages one attachments number": {
+			"ok": false
+		},
+		"messages one attachments boolean": {
+			"ok": false
+		},
+		"messages one attachments date": {
+			"ok": false
+		},
+		"messages one attachments class instance": {
+			"ok": false
+		},
+		"messages one attachments empty": {
+			"ok": true,
+			"output": {
+				"$json": 512,
+				"sha256": "0d07ff14893b4374c5832ca28dbe0c270ab6bc15da91f6697b3987bd9c34121f"
+			}
+		},
+		"messages one attachments one good": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one attachments at max": {
+			"ok": true,
+			"output": {
+				"$json": 1105,
+				"sha256": "d9ba32eb4869027c91cd711b3ebfa859382824ce58a6fca5ed6aff3d252f918f"
+			}
+		},
+		"messages one attachments one over": {
+			"ok": true,
+			"output": {
+				"$json": 1303,
+				"sha256": "bcbea50eaafc3e78e49de366c98d125131f546b3809818caa9d9c7510b8320a8"
+			}
+		},
+		"messages one attachments with attachment": {
+			"ok": true,
+			"output": {
+				"$json": 907,
+				"sha256": "3937c55aa5b080eab1698ec478c3702cbb418be7fca698ebd8e09049f70972c4"
+			}
+		},
+		"messages one attachments one base": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one attachments one absent": {
+			"ok": false
+		},
+		"messages one attachments one null": {
+			"ok": false
+		},
+		"messages one attachments one number": {
+			"ok": false
+		},
+		"messages one attachments one boolean": {
+			"ok": false
+		},
+		"messages one attachments one array": {
+			"ok": false
+		},
+		"messages one attachments one date": {
+			"ok": false
+		},
+		"messages one attachments one class instance": {
+			"ok": false
+		},
+		"messages one attachments one empty object": {
+			"ok": false
+		},
+		"messages one attachments one extra key": {
+			"ok": false
+		},
+		"messages one attachments one keys reversed": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one attachments one as class instance": {
+			"ok": false
+		},
+		"messages one attachments one as null prototype": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one attachments one as array with keys": {
+			"ok": false
+		},
+		"messages one attachments one size left out": {
+			"ok": false
+		},
+		"messages one attachments one size undefined": {
+			"ok": false
+		},
+		"messages one attachments one size zero": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "cbf3bd27e94b2ad3492b5121e4467e12cc5d7c82fb9710c612bdc1a94fba769d"
+			}
+		},
+		"messages one attachments one size one": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "7a65448039fed012cc14a4f4d1d3a15df48daf95949c7dc244ace1d5af071cde"
+			}
+		},
+		"messages one attachments one size minus one": {
+			"ok": false
+		},
+		"messages one attachments one size minus zero": {
+			"ok": true,
+			"output": {
+				"$json": 724,
+				"sha256": "1baa02848de55547ff62cb64fe99332feee99ea115b597613e8ec1f743529301"
+			}
+		},
+		"messages one attachments one size half": {
+			"ok": false
+		},
+		"messages one attachments one size big safe": {
+			"ok": false
+		},
+		"messages one attachments one size past safe": {
+			"ok": false
+		},
+		"messages one attachments one size infinity": {
+			"ok": false
+		},
+		"messages one attachments one size NaN": {
+			"ok": false
+		},
+		"messages one attachments one size text number": {
+			"ok": false
+		},
+		"messages one attachments one size null": {
+			"ok": false
+		},
+		"messages one attachments one size absent": {
+			"ok": false
+		},
+		"messages one attachments one size million": {
+			"ok": true,
+			"output": {
+				"$json": 715,
+				"sha256": "7b94111dd8d9f9b53449ecaf68747c6514aa2c0fea62035c861b4319fb1cc153"
+			}
+		},
+		"messages one attachments one size million and one": {
+			"ok": true,
+			"output": {
+				"$json": 715,
+				"sha256": "c7cabf1d1386d2ac6de793b70461746b9c0ae34b2d26cd7d06ab79c177630494"
+			}
+		},
+		"messages one attachments one size 365": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "352159f1a04a75d75ff3780df2d54ad9626f0fe610ed68e6ef7e3d156ce3d848"
+			}
+		},
+		"messages one attachments one size 366": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "8cf2bea7fcddefcd5aa9d22c8d37c9938353ceae25ca994f4219e62d1e365e2a"
+			}
+		},
+		"messages one attachments one size 8 MiB": {
+			"ok": true,
+			"output": {
+				"$json": 715,
+				"sha256": "85ffd590ada246afeeaaf41b5f417af704a193781672a9c4e425d13c01919859"
+			}
+		},
+		"messages one attachments one size 8 MiB and one": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize left out": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one attachments one sourceSize undefined": {
+			"ok": true,
+			"output": {
+				"$json": 742,
+				"sha256": "e9936f3cb4efa3507c8537a16392ff7535c39ee09944805dffe701986ddeff38"
+			}
+		},
+		"messages one attachments one sourceSize zero": {
+			"ok": true,
+			"output": {
+				"$json": 724,
+				"sha256": "de64390f3b0599212a97c6cd853d4c0498ba692a26f9acbfc275337863dfb872"
+			}
+		},
+		"messages one attachments one sourceSize one": {
+			"ok": true,
+			"output": {
+				"$json": 724,
+				"sha256": "108dd578cde5abf1cb88acce70ea4a6349ac484b107867c9495ae40697751c6c"
+			}
+		},
+		"messages one attachments one sourceSize minus one": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize minus zero": {
+			"ok": true,
+			"output": {
+				"$json": 739,
+				"sha256": "baaf749167eff78579b17f1197ecdd76b6aaa3ef626f71df99129c798b3cbd9c"
+			}
+		},
+		"messages one attachments one sourceSize half": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize big safe": {
+			"ok": true,
+			"output": {
+				"$json": 739,
+				"sha256": "4e9ca289f51aa1d444f68efc74b6737bac02bae3acc98083ec233d054b9dbd48"
+			}
+		},
+		"messages one attachments one sourceSize past safe": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize infinity": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize NaN": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize text number": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize null": {
+			"ok": false
+		},
+		"messages one attachments one sourceSize absent": {
+			"ok": true,
+			"output": {
+				"$json": 742,
+				"sha256": "e9936f3cb4efa3507c8537a16392ff7535c39ee09944805dffe701986ddeff38"
+			}
+		},
+		"messages one attachments one sourceSize million": {
+			"ok": true,
+			"output": {
+				"$json": 730,
+				"sha256": "462e328d911f7a2a7592ea0bd6b951df36fead969cfffedae8217b00ffa4c6f8"
+			}
+		},
+		"messages one attachments one sourceSize million and one": {
+			"ok": true,
+			"output": {
+				"$json": 730,
+				"sha256": "d4d9ef9ee506409db44ff69c38750dd4d0988ea879295911337cd437cd966d31"
+			}
+		},
+		"messages one attachments one sourceSize 365": {
+			"ok": true,
+			"output": {
+				"$json": 726,
+				"sha256": "447a7972e329e9f51be72a5600af4d66352e4df80d373911f0c72eccac4fb547"
+			}
+		},
+		"messages one attachments one sourceSize 366": {
+			"ok": true,
+			"output": {
+				"$json": 726,
+				"sha256": "c04c79e41f56d05f31dbd881c4f57be2172a6eb4e54de6b3deb988d208faa58a"
+			}
+		},
+		"messages one attachments one sourceSize 8 MiB": {
+			"ok": true,
+			"output": {
+				"$json": 730,
+				"sha256": "844ff6e4fb354f3911b3b42de03fbe4b616e9505c6a84fc6ca3b0512ae2d644f"
+			}
+		},
+		"messages one attachments one sourceSize 8 MiB and one": {
+			"ok": true,
+			"output": {
+				"$json": 730,
+				"sha256": "75220ed17a6ccf5e73fd85457f1e44691af3afa56dad279c47189f44584a9a14"
+			}
+		},
+		"messages one attachments one sha256 left out": {
+			"ok": false
+		},
+		"messages one attachments one sha256 undefined": {
+			"ok": false
+		},
+		"messages one attachments one sha256 upper": {
+			"ok": false
+		},
+		"messages one attachments one sha256 short": {
+			"ok": false
+		},
+		"messages one attachments one sha256 long": {
+			"ok": false
+		},
+		"messages one attachments one sha256 not hex": {
+			"ok": false
+		},
+		"messages one attachments one sha256 trailing newline": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 left out": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 undefined": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 absent": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 null": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 number": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 boolean": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 array": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 date": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 class instance": {
+			"ok": false
+		},
+		"messages one attachments one bytesBase64 empty": {
+			"ok": true,
+			"output": {
+				"$json": 705,
+				"sha256": "8295e8a5d61e928d2bab288b138f89efa9d2a5bcf264b0adbee1cfa0f247fa24"
+			}
+		},
+		"messages one attachments one bytesBase64 space": {
+			"ok": true,
+			"output": {
+				"$json": 706,
+				"sha256": "9faf425438d82cd871d5847348620f1feef8bd2bf5fa52110c359c42691dc2af"
+			}
+		},
+		"messages one attachments one bytesBase64 one": {
+			"ok": true,
+			"output": {
+				"$json": 706,
+				"sha256": "5d181de0deb6a1e7e0ab5102778d49f84e996c0577e280750b8bfdd797084372"
+			}
+		},
+		"messages one attachments one bytesBase64 spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "c3a9d37a64121051565138bfc7541ec9cf1079fd4fed0d9ee5cdfcf0917625fe"
+			}
+		},
+		"messages one attachments one bytesBase64 line break": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "bea7553d5f3814e7f17e795197d28d5bf600d998f7e30b7b34b76f4c28d15bf4"
+			}
+		},
+		"messages one attachments one bytesBase64 carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "8a4f250d202c3a7a393df365e524bd7808749002aeefa4f28c5b501a2b542931"
+			}
+		},
+		"messages one attachments one bytesBase64 tab": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "fea35c9bd15c6a9bc10228f56fbabd79b33a531872819d2c7ecc1842a52934d7"
+			}
+		},
+		"messages one attachments one bytesBase64 upper": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "7a638edc7d8957e838769c0ca05ed6accfcc679f4668ee531eeb12931e53c85e"
+			}
+		},
+		"messages one attachments one bytesBase64 lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "45545e5b87e4ed72de7a3a91c6536150ee8320ada2683eca307eda20b8c236a2"
+			}
+		},
+		"messages one attachments one bytesBase64 at max": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "a3332e410375f02e7fb55913c890f23b9492f2946f81f8cd755646ae340bdb19"
+			}
+		},
+		"messages one attachments one bytesBase64 one over": {
+			"ok": true,
+			"output": {
+				"$json": 714,
+				"sha256": "522fc1dc9eb1e12b3d7be809db8d6e435e0871100bcebb84b3c5b29b9c829096"
+			}
+		},
+		"messages one attachments one bytesBase64 max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 721,
+				"sha256": "9b7ad5bda263c827dd2bc62cbd911182fe7b26b1a245d378342b639996ed1b21"
+			}
+		},
+		"messages one attachments one bytesBase64 over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 715,
+				"sha256": "49c1bfb0987a71f0317388e78c5c3e485f2e6e16a9a2be106d906700d0369828"
+			}
+		},
+		"messages one attachments one bytesBase64 max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 717,
+				"sha256": "96ab7163470a089990e14d725032a735e3e4028c83f47124a8f0af7f8723236d"
+			}
+		},
+		"messages one attachments one disposition left out": {
+			"ok": false
+		},
+		"messages one attachments one disposition undefined": {
+			"ok": false
+		},
+		"messages one attachments one disposition inline": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "9cadf14e8eda3c4f678babe2c6499db42117e673ab0491ec0b976bdd4bcf7f5e"
+			}
+		},
+		"messages one attachments one disposition absent": {
+			"ok": false
+		},
+		"messages one attachments one disposition null": {
+			"ok": true,
+			"output": {
+				"$json": 709,
+				"sha256": "28179eade13121a14d675c6d2f64542e97d97509ce909c15f2de70b1a2716d5d"
+			}
+		},
+		"messages one attachments one disposition number": {
+			"ok": false
+		},
+		"messages one attachments one disposition boolean": {
+			"ok": false
+		},
+		"messages one attachments one disposition array": {
+			"ok": false
+		},
+		"messages one attachments one disposition date": {
+			"ok": false
+		},
+		"messages one attachments one disposition class instance": {
+			"ok": false
+		},
+		"messages one attachments one disposition empty": {
+			"ok": true,
+			"output": {
+				"$json": 707,
+				"sha256": "a106183c5ce1cc0b99f995794b6c88abb0912dfac1e25f5e535d6e4bf76a556d"
+			}
+		},
+		"messages one attachments one disposition space": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "2c0cdacf3bb62a8bd7a332ca95b65b8b1bc06f48215666499d636d46530cb023"
+			}
+		},
+		"messages one attachments one disposition one": {
+			"ok": true,
+			"output": {
+				"$json": 708,
+				"sha256": "97631db6426f5fdd1d3821c6c4462a299ccf5f9a4a07a7f84d75e6152886bb3c"
+			}
+		},
+		"messages one attachments one disposition spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 712,
+				"sha256": "ddbaf7fe0415bb3a8429b1428a3d7b2328910b381673df8b5bc613093ea33ff0"
+			}
+		},
+		"messages one attachments one disposition line break": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "e285dc906a4b0f5ac7acaa18d40993d522d0e77f1d19d9aeed7aa90c84bc8d15"
+			}
+		},
+		"messages one attachments one disposition carriage return": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "11f52c6fcde6140c8205895d19d8f413724856b2cf66848a4fac8e622c84a258"
+			}
+		},
+		"messages one attachments one disposition tab": {
+			"ok": true,
+			"output": {
+				"$json": 711,
+				"sha256": "b62d3155bd33cb744976767ee5a62ced9d96385fbb7639ccfad23dba3203c4f8"
+			}
+		},
+		"messages one attachments one disposition upper": {
+			"ok": true,
+			"output": {
+				"$json": 710,
+				"sha256": "56c725f30ed0370327d43b2a0cd8c4ff050063edbd3ba618f9b704a7b3b4655f"
+			}
+		},
+		"messages one attachments one disposition lone half emoji": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "9254891c9f29d45f88f8a0404fe54835572b69e1a9e65553c8e8a6476454379f"
+			}
+		},
+		"messages one attachments one disposition at max": {
+			"ok": true,
+			"output": {
+				"$json": 712,
+				"sha256": "c88ee816e631257f42b2ec2cfdc210156e465f83ea3101676bc37148b3e3dcf4"
+			}
+		},
+		"messages one attachments one disposition one over": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "1401ac347707e5b82f109b005b01a44b4d6e2c54b1da2b78bf216c3b9974f96b"
+			}
+		},
+		"messages one attachments one disposition max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 717,
+				"sha256": "a9812c1711d462d0353601c72d7fd2defb9162061812357024250d481176fc67"
+			}
+		},
+		"messages one attachments one disposition over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 713,
+				"sha256": "58053e9382447a9957afb87a7e49b947ca7f14895d60a27f6dca108d6844047a"
+			}
+		},
+		"messages one attachments one disposition max with spaces around": {
+			"ok": true,
+			"output": {
+				"$json": 716,
+				"sha256": "485636e8ed7cdb40cd3c66d6884aa9b1245aa07a1f353e728ccebce7ad7908ad"
+			}
+		}
+	},
+	"historyPart": {
+		"absent": {
+			"ok": false
+		},
+		"null": {
+			"ok": false
+		},
+		"number": {
+			"ok": false
+		},
+		"boolean": {
+			"ok": false
+		},
+		"array": {
+			"ok": false
+		},
+		"date": {
+			"ok": false
+		},
+		"class instance": {
+			"ok": false
+		},
+		"empty": {
+			"ok": false
+		},
+		"space": {
+			"ok": false
+		},
+		"one": {
+			"ok": true,
+			"output": "a"
+		},
+		"spaces around": {
+			"ok": false
+		},
+		"line break": {
+			"ok": false
+		},
+		"carriage return": {
+			"ok": false
+		},
+		"tab": {
+			"ok": false
+		},
+		"upper": {
+			"ok": true,
+			"output": "AbC"
+		},
+		"lone half emoji": {
+			"ok": false
+		},
+		"at max": {
+			"ok": true,
+			"output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"one over": {
+			"ok": false
+		},
+		"max emoji": {
+			"ok": false
+		},
+		"over half max emoji": {
+			"ok": false
+		},
+		"max with spaces around": {
+			"ok": false
+		},
+		"dash and underscore": {
+			"ok": true,
+			"output": "a-b_C9"
+		},
+		"dot": {
+			"ok": false
+		},
+		"slash": {
+			"ok": false
+		},
+		"unicode": {
+			"ok": false
+		}
+	},
+	"agentAddress": {
+		"base": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"absent": {
+			"ok": false
+		},
+		"null": {
+			"ok": false
+		},
+		"number": {
+			"ok": false
+		},
+		"boolean": {
+			"ok": false
+		},
+		"array": {
+			"ok": false
+		},
+		"date": {
+			"ok": false
+		},
+		"class instance": {
+			"ok": false
+		},
+		"empty object": {
+			"ok": false
+		},
+		"extra key": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"keys reversed": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"as class instance": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"as null prototype": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"as array with keys": {
+			"ok": false
+		},
+		"action left out": {
+			"ok": false
+		},
+		"action undefined": {
+			"ok": false
+		},
+		"action end": {
+			"ok": false
+		},
+		"action unknown": {
+			"ok": false
+		},
+		"domain left out": {
+			"ok": false
+		},
+		"domain undefined": {
+			"ok": false
+		},
+		"domain absent": {
+			"ok": false
+		},
+		"domain null": {
+			"ok": false
+		},
+		"domain number": {
+			"ok": false
+		},
+		"domain boolean": {
+			"ok": false
+		},
+		"domain array": {
+			"ok": false
+		},
+		"domain date": {
+			"ok": false
+		},
+		"domain class instance": {
+			"ok": false
+		},
+		"domain empty": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain space": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": " ",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain one": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "a",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain spaces around": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "  a  ",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain line break": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "a\nb",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain carriage return": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "a\rb",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain tab": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "a\tb",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain upper": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "AbC",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "\ud83d",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"domain at max": {
+			"ok": true,
+			"output": {
+				"$json": 358,
+				"sha256": "0aad360617f214ffe6cbfe637af999a96a0dd83bad5938d4c82bc692dce15795"
+			}
+		},
+		"domain one over": {
+			"ok": false
+		},
+		"domain max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 658,
+				"sha256": "6f0c5ef500bc5b569fdbe9f00605b7d322969f4b9299d24bbe23b447831084ed"
+			}
+		},
+		"domain over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 360,
+				"sha256": "c553fe1abc914abbed3bbe3e57c7839e74bddf7bb8801afe08601fc80ad085ac"
+			}
+		},
+		"domain max with spaces around": {
+			"ok": false
+		},
+		"localPart left out": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"localPart undefined": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"localPart null": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"localPart absent": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"localPart null (2)": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"localPart number": {
+			"ok": false
+		},
+		"localPart boolean": {
+			"ok": false
+		},
+		"localPart array": {
+			"ok": false
+		},
+		"localPart date": {
+			"ok": false
+		},
+		"localPart class instance": {
+			"ok": false
+		},
+		"localPart empty": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "",
+				"days": null
+			}
+		},
+		"localPart space": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": " ",
+				"days": null
+			}
+		},
+		"localPart one": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "a",
+				"days": null
+			}
+		},
+		"localPart spaces around": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "  a  ",
+				"days": null
+			}
+		},
+		"localPart line break": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "a\nb",
+				"days": null
+			}
+		},
+		"localPart carriage return": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "a\rb",
+				"days": null
+			}
+		},
+		"localPart tab": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "a\tb",
+				"days": null
+			}
+		},
+		"localPart upper": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "AbC",
+				"days": null
+			}
+		},
+		"localPart lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": "\ud83d",
+				"days": null
+			}
+		},
+		"localPart at max": {
+			"ok": true,
+			"output": {
+				"$json": 367,
+				"sha256": "66650e662946ed5d19d4ba63b6297424ca1e0b5f7aa8ba9e57f7738d326825c7"
+			}
+		},
+		"localPart one over": {
+			"ok": false
+		},
+		"localPart max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 667,
+				"sha256": "f3b60884b94c631034a1ace0ed0f7596d42d80580696d668e760578134740397"
+			}
+		},
+		"localPart over half max emoji": {
+			"ok": true,
+			"output": {
+				"$json": 369,
+				"sha256": "b0af61ab79218237674ae8832b153db0eec56d50ad323bafe2e4778b6a334e0b"
+			}
+		},
+		"localPart max with spaces around": {
+			"ok": false
+		},
+		"days left out": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"days undefined": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"days zero": {
+			"ok": false
+		},
+		"days one": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": 1
+			}
+		},
+		"days minus one": {
+			"ok": false
+		},
+		"days minus zero": {
+			"ok": false
+		},
+		"days half": {
+			"ok": false
+		},
+		"days big safe": {
+			"ok": false
+		},
+		"days past safe": {
+			"ok": false
+		},
+		"days infinity": {
+			"ok": false
+		},
+		"days NaN": {
+			"ok": false
+		},
+		"days text number": {
+			"ok": false
+		},
+		"days null": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"days absent": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": null
+			}
+		},
+		"days million": {
+			"ok": false
+		},
+		"days million and one": {
+			"ok": false
+		},
+		"days 365": {
+			"ok": true,
+			"output": {
+				"action": "make",
+				"domain": "example.com",
+				"localPart": null,
+				"days": 365
+			}
+		},
+		"days 366": {
+			"ok": false
+		},
+		"days 8 MiB": {
+			"ok": false
+		},
+		"days 8 MiB and one": {
+			"ok": false
+		},
+		"base (2)": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a1"
+			}
+		},
+		"absent (2)": {
+			"ok": false
+		},
+		"null (2)": {
+			"ok": false
+		},
+		"number (2)": {
+			"ok": false
+		},
+		"boolean (2)": {
+			"ok": false
+		},
+		"array (2)": {
+			"ok": false
+		},
+		"date (2)": {
+			"ok": false
+		},
+		"class instance (2)": {
+			"ok": false
+		},
+		"empty object (2)": {
+			"ok": false
+		},
+		"extra key (2)": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a1"
+			}
+		},
+		"keys reversed (2)": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a1"
+			}
+		},
+		"as class instance (2)": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a1"
+			}
+		},
+		"as null prototype (2)": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a1"
+			}
+		},
+		"as array with keys (2)": {
+			"ok": false
+		},
+		"id left out": {
+			"ok": false
+		},
+		"id undefined": {
+			"ok": false
+		},
+		"id absent": {
+			"ok": false
+		},
+		"id null": {
+			"ok": false
+		},
+		"id number": {
+			"ok": false
+		},
+		"id boolean": {
+			"ok": false
+		},
+		"id array": {
+			"ok": false
+		},
+		"id date": {
+			"ok": false
+		},
+		"id class instance": {
+			"ok": false
+		},
+		"id empty": {
+			"ok": false
+		},
+		"id space": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": " "
+			}
+		},
+		"id one": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a"
+			}
+		},
+		"id spaces around": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "  a  "
+			}
+		},
+		"id line break": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a\nb"
+			}
+		},
+		"id carriage return": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a\rb"
+			}
+		},
+		"id tab": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "a\tb"
+			}
+		},
+		"id upper": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "AbC"
+			}
+		},
+		"id lone half emoji": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "\ud83d"
+			}
+		},
+		"id at max": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			}
+		},
+		"id one over": {
+			"ok": false
+		},
+		"id max emoji": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"id over half max emoji": {
+			"ok": true,
+			"output": {
+				"action": "end",
+				"id": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+			}
+		},
+		"id max with spaces around": {
+			"ok": false
+		}
+	}
+}
