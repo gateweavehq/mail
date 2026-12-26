@@ -307,7 +307,8 @@ export async function endAgentAddress(
 
 const Id = z.string().min(1).max(64);
 
-const Action = z.discriminatedUnion("action", [
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const Action = z.discriminatedUnion("action", [
 	z.object({
 		action: z.literal("make"),
 		domain: z.string().max(300),

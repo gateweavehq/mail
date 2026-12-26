@@ -135,8 +135,10 @@ const actions = (address: z.ZodType<string, string>) =>
 		z.object({ action: z.literal("approve"), message: Id }),
 	]);
 
-const Action = actions(Address);
-const AgentAction = actions(
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const Action = actions(Address);
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const AgentAction = actions(
 	z
 		.string()
 		.trim()

@@ -8,7 +8,8 @@ const KEY_PART = /^[A-Za-z0-9_-]+$/;
 const HASH = /^[0-9a-f]{64}$/;
 const VERSION_NAME =
 	/^v1-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/;
-const part = z.string().min(1).max(128).regex(KEY_PART);
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const part = z.string().min(1).max(128).regex(KEY_PART);
 const opaque = z.string().max(MAX_HISTORY_BYTES);
 const nullable = opaque.nullable();
 const attachment = z.strictObject({
@@ -41,7 +42,8 @@ const message = z.strictObject({
 	raw_headers: nullable,
 	attachments: z.array(attachment).max(MAX_ATTACHMENTS),
 });
-const bundleSchema = z.strictObject({
+/** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
+export const bundleSchema = z.strictObject({
 	version: z.literal(1),
 	target: z.strictObject({ workspaceId: part, mailboxId: part }),
 	source: z.strictObject({
