@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PAYLOAD_CASES } from "./payload-parity.cases";
 import recorded from "./payload-parity.zod.json";
@@ -8,7 +8,8 @@ import { ResendEmailEvent } from "./resend-events";
 // AGT-391: the provider payloads in resend-events.ts and providers/email-sending.ts move from zod to
 // Valibot. Each input of payload-parity.cases.ts must get the answer zod 4.6.7 gave: the same yes or
 // no, and the same output, key for key and in the same order.
-// Record again (only on purpose, from zod): RECORD_PAYLOAD_PARITY=1 bunx vitest run payload-parity
+// The answers were recorded on the parent of the commit that moved these schemas, from zod. Never
+// record them again from the Valibot schemas: the test would then compare them with themselves.
 
 type Answer = { ok: boolean; output?: unknown };
 
@@ -36,8 +37,8 @@ function plain(value: unknown): unknown {
 }
 
 function answer(schema: (typeof SCHEMAS)[keyof typeof SCHEMAS], input: unknown): Answer {
-	const result = schema.safeParse(input);
-	return result.success ? { ok: true, output: plain(result.data) } : { ok: false };
+	const result = v.safeParse(schema, input);
+	return result.success ? { ok: true, output: plain(result.output) } : { ok: false };
 }
 
 const answers = Object.fromEntries(
@@ -48,13 +49,6 @@ const answers = Object.fromEntries(
 		),
 	]),
 );
-
-if (process.env.RECORD_PAYLOAD_PARITY === "1") {
-	writeFileSync(
-		new URL("./payload-parity.zod.json", import.meta.url),
-		`${JSON.stringify(answers, null, "\t")}\n`,
-	);
-}
 
 describe("provider payloads give zod's answers", () => {
 	for (const [name, cases] of Object.entries(PAYLOAD_CASES)) {

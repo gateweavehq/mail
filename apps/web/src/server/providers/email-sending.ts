@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as v from "valibot";
 
 /**
  * Email Service's own suppression list, through Cloudflare's API with a token the deployment may
@@ -36,25 +36,30 @@ export function emailSendingApi(env: {
 }
 
 /** Exported for the parity test (payload-parity.test.ts), not for other modules. */
-export const Entry = z.object({
-	id: z.string().min(1).max(100),
-	email: z.string().max(1_000),
-	reason: z.string().max(100),
-	read_only: z.boolean(),
-	scope: z
-		.object({ type: z.string().max(100), value: z.string().max(1_024).optional() })
-		.optional(),
+export const Entry = v.object({
+	id: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100)),
+	email: v.pipe(v.string(), v.maxCodePoints(1_000)),
+	reason: v.pipe(v.string(), v.maxCodePoints(100)),
+	read_only: v.boolean(),
+	scope: v.optional(
+		v.object({
+			type: v.pipe(v.string(), v.maxCodePoints(100)),
+			value: v.optional(v.pipe(v.string(), v.maxCodePoints(1_024))),
+		}),
+	),
 });
 
 /** Enough of an entry to tell whether it is for the address. */
-export const Addressed = z.object({ email: z.string().max(1_000) });
+export const Addressed = v.object({ email: v.pipe(v.string(), v.maxCodePoints(1_000)) });
 
-export const Listed = z.object({
-	success: z.literal(true),
-	result: z.array(z.unknown()).max(1_000),
-	result_info: z
-		.object({ next_cursor: z.string().min(1).max(2_048).nullable().optional() })
-		.optional(),
+export const Listed = v.object({
+	success: v.literal(true),
+	result: v.pipe(v.array(v.unknown()), v.maxLength(1_000)),
+	result_info: v.optional(
+		v.object({
+			next_cursor: v.nullish(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(2_048))),
+		}),
+	),
 });
 
 /**
@@ -94,7 +99,7 @@ export async function clearEmailSendingSuppressions(
 	domains: ReadonlySet<string>,
 ): Promise<EmailSendingUnlisting> {
 	// By id, as a page may repeat one of the page before.
-	const entries = new Map<string, z.infer<typeof Entry>>();
+	const entries = new Map<string, v.InferOutput<typeof Entry>>();
 	// Entries for the address Mail can't read, which may still stop its mail.
 	let unread = 0;
 	let cursor: string | null = null;
@@ -108,23 +113,23 @@ export async function clearEmailSendingSuppressions(
 				await response.body?.cancel();
 				return { outcome: "failed", failure: `list: ${response.status}` };
 			}
-			const listed = Listed.safeParse(await response.json());
+			const listed = v.safeParse(Listed, await response.json());
 			if (!listed.success) return { outcome: "failed", failure: "list: unreadable" };
-			for (const one of listed.data.result) {
-				const said = Addressed.safeParse(one);
-				if (!said.success || said.data.email.trim().toLowerCase() !== address) continue;
-				const entry = Entry.safeParse(one);
-				if (entry.success) entries.set(entry.data.id, entry.data);
+			for (const one of listed.output.result) {
+				const said = v.safeParse(Addressed, one);
+				if (!said.success || said.output.email.trim().toLowerCase() !== address) continue;
+				const entry = v.safeParse(Entry, one);
+				if (entry.success) entries.set(entry.output.id, entry.output);
 				else unread++;
 			}
-			cursor = listed.data.result_info?.next_cursor ?? null;
+			cursor = listed.output.result_info?.next_cursor ?? null;
 			if (!cursor) break;
 		}
 	} catch {
 		return { outcome: "failed", failure: "list: unreachable" };
 	}
 
-	const ours = (entry: z.infer<typeof Entry>) =>
+	const ours = (entry: v.InferOutput<typeof Entry>) =>
 		entry.scope?.type === "sending_domain" &&
 		domains.has((entry.scope.value ?? "").toLowerCase().replace(/\.$/, ""));
 	// What may stop this workspace's mail: anything but another domain's entry.
