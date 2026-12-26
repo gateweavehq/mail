@@ -13,9 +13,14 @@
 //
 // bunfig.toml refuses a version younger than its minimumReleaseAge, and Bun applies that here too.
 // A security fix that cannot wait is named with --security-fix: one exact name@version that the pull
-// request locks, and its GHSA or CVE id. Only that package is let through, and only for this run:
-// Bun gets a copy of bunfig.toml with the name added to minimumReleaseAgeExcludes. The name lets any
-// version of the package through, so the version Bun takes is checked against the one named.
+// request locks, and its GHSA or CVE id. Only that package is let through, with the optional
+// dependencies the pull request locks for it, and only for this run: Bun gets a copy of bunfig.toml
+// with their names added to minimumReleaseAgeExcludes. A name lets any version of a package through,
+// so the versions Bun takes are checked against the pull request's.
+//
+// Bun leaves out an optional dependency it cannot take without a word, and Bun 1.5 does so for one
+// younger than the release age. A lock without a platform's binary still installs, so this stops when
+// the new lock lacks an optional dependency that the pull request locks.
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -64,6 +69,31 @@ function packagesOf(text) {
  * Dependabot's updater may place the same version differently. An entry is
  * [name@version, …, { fields }, hash], and a package of this repository has no hash.
  */
+/** The fields Bun keeps for each name@version, such as optionalDependencies. */
+const fieldsOf = (packages) =>
+	new Map(
+		Object.values(packages).map(([id, ...rest]) => [
+			id,
+			rest.find((part) => part && typeof part === "object" && !Array.isArray(part)) ?? {},
+		]),
+	);
+
+const nameOf = (id) => id.slice(0, id.lastIndexOf("@"));
+
+/** Optional dependencies that a package of the new lock names and the pull request locks, but the new lock does not. */
+function lostOptionals(made, proposed) {
+	const kept = new Set([...made.keys()].map(nameOf));
+	const offered = new Set([...proposed.keys()].map(nameOf));
+	const found = [];
+	for (const [id, fields] of made) {
+		for (const name of Object.keys(fields.optionalDependencies ?? {})) {
+			if (!kept.has(name) && offered.has(name))
+				found.push(`${id} lost its optional dependency ${name}`);
+		}
+	}
+	return found;
+}
+
 const hashesOf = (packages) =>
 	new Map(
 		Object.values(packages).map(([id, ...rest]) => [
@@ -104,7 +134,7 @@ function options([number, ...rest]) {
  * bunfig.toml with `name` in minimumReleaseAgeExcludes, for Bun's --config. Bun reads only that file
  * then, not the repository's, so everything else in it is kept as it is.
  */
-function configLettingThrough(name) {
+function configLettingThrough(names) {
 	let text;
 	try {
 		text = readFileSync("bunfig.toml", "utf8");
@@ -114,7 +144,7 @@ function configLettingThrough(name) {
 	if (!/^\s*minimumReleaseAge\s*=/m.test(text)) {
 		throw new Stop("bunfig.toml sets no minimumReleaseAge, so --security-fix is not needed.");
 	}
-	const quoted = JSON.stringify(name);
+	const quoted = names.map((name) => JSON.stringify(name)).join(", ");
 	const list = /^(\s*minimumReleaseAgeExcludes\s*=\s*\[)([^\]\n]*)\]/m;
 	if (list.test(text)) {
 		return text.replace(list, (_, start, items) =>
@@ -162,14 +192,21 @@ function repair(args) {
 	if (manifests.length === 0) throw new Stop(`#${number} changes no package.json.`);
 
 	const before = readFileSync(LOCK, "utf8");
-	const proposed = hashesOf(packagesOf(git("show", `${head}:${LOCK}`)));
+	const proposedPackages = packagesOf(git("show", `${head}:${LOCK}`));
+	const proposed = hashesOf(proposedPackages);
+	const proposedFields = fieldsOf(proposedPackages);
+	// The optional dependencies of the named fix, at the versions the pull request locks.
+	let optionals = [];
 	if (fix) {
 		if (!proposed.has(fix.id)) throw new Stop(`#${number} does not lock ${fix.id}.`);
 		if (hashesOf(packagesOf(before)).has(fix.id)) {
 			throw new Stop(`main already locks ${fix.id}, so --security-fix is not needed.`);
 		}
+		optionals = Object.entries(proposedFields.get(fix.id).optionalDependencies ?? {})
+			.map(([name, version]) => `${name}@${version}`)
+			.filter((id) => proposed.has(id));
 	}
-	const config = fix ? configLettingThrough(fix.name) : null;
+	const config = fix ? configLettingThrough([fix.name, ...optionals.map(nameOf)]) : null;
 	const patch = git("diff", "--binary", base, head, "--", ...manifests);
 	try {
 		// All of it or nothing, so a failure here leaves nothing to put back.
@@ -185,8 +222,18 @@ function repair(args) {
 			install.push(`--config=${join(folder, "bunfig.toml")}`);
 		}
 		run("bun", install);
-		const made = hashesOf(packagesOf(readFileSync(LOCK, "utf8")));
-		if (fix && !made.has(fix.id)) throw new Stop(`Bun did not lock ${fix.id}.\n${MOVED}`);
+		const madePackages = packagesOf(readFileSync(LOCK, "utf8"));
+		const made = hashesOf(madePackages);
+		const lost = lostOptionals(fieldsOf(madePackages), proposed);
+		if (lost.length > 0) {
+			throw new Stop(
+				`Bun left out optional dependencies that #${number} locks, and the lock would install without them:\n  ${lost.join("\n  ")}\n` +
+					"One cause is a version younger than the release age: name a security fix with --security-fix.",
+			);
+		}
+		for (const id of fix ? [fix.id, ...optionals] : []) {
+			if (!made.has(id)) throw new Stop(`Bun did not lock ${id}.\n${MOVED}`);
+		}
 		const found = problems({ main: hashesOf(packagesOf(before)), proposed, made });
 		if (found.length > 0) {
 			throw new Stop(
@@ -200,7 +247,9 @@ function repair(args) {
 		if (gone.length > 0) console.log(`Only in #${number}, not needed here: ${gone.join(", ")}`);
 		if (fix) {
 			console.log(
-				`Let through although younger than the release age: ${fix.id}, for ${fix.advisory}. ` +
+				`Let through although younger than the release age: ${fix.id}` +
+					(optionals.length ? ` and its optional dependencies ${optionals.join(", ")}` : "") +
+					`, for ${fix.advisory}. ` +
 					"Name both in the pull request.",
 			);
 		}

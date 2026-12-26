@@ -20,6 +20,8 @@ const PACKAGES = new Map([
 ]);
 // Versions published just now; every other one is years old.
 const YOUNG = new Set();
+// Packages the registry no longer has.
+const GONE = new Set();
 let server;
 let env;
 let root;
@@ -29,7 +31,7 @@ let clone;
 before(async () => {
 	server = createServer((request, response) => {
 		const name = request.url.slice(1);
-		const found = PACKAGES.get(name);
+		const found = GONE.has(name) ? undefined : PACKAGES.get(name);
 		if (!found) return response.writeHead(404).end();
 		const { binary, ...details } = found;
 		const versions = {};
@@ -77,6 +79,7 @@ async function propose(lock) {
 let right;
 beforeEach(async (t) => {
 	YOUNG.clear();
+	GONE.clear();
 	root = await mkdtemp(join(tmpdir(), "repair-lock-"));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	origin = join(root, "origin");
@@ -206,7 +209,10 @@ test("lets through a named security fix younger than the release age, and only f
 
 	const { stdout } = await repair("1", ...FIX);
 	assert.equal(await lockOf(clone), right);
-	assert.match(stdout, /younger than the release age: tool@1\.0\.1, for GHSA-q4m3-2j7h-f7xw\./);
+	assert.match(
+		stdout,
+		/younger than the release age: tool@1\.0\.1 and its optional dependencies tool-linux-x64@1\.0\.1, for GHSA-q4m3-2j7h-f7xw\./,
+	);
 	assert.equal(
 		(await git(clone, "status", "--porcelain")).stdout,
 		" M bun.lock\n M package.json\n",
@@ -280,4 +286,30 @@ test("says a fix is not needed for a version main already locks", async () => {
 		stderr: /main already locks other@1\.0\.0/,
 	});
 	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+// Bun leaves out an optional dependency it cannot take, without a word: Bun 1.5 does so for one
+// younger than the release age. The lock then installs without the platform's binary.
+test("stops when an optional dependency of the pull request is missing from the new lock", async () => {
+	await propose(right);
+	GONE.add("tool-linux-x64");
+	// A cache of its own: the one the fixture filled still has the package.
+	env.BUN_INSTALL_CACHE_DIR = join(root, "fresh-cache");
+	await assert.rejects(repair("1"), {
+		code: 1,
+		stderr: /tool@1\.0\.1 lost its optional dependency tool-linux-x64/,
+	});
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+test("lets the named fix bring its optional dependencies at the pull request's versions", async () => {
+	YOUNG.add("tool@1.0.1").add("tool-linux-x64@1.0.1");
+	await onMain(AGE);
+	await propose(damaged());
+	const { stdout } = await repair("1", ...FIX);
+	assert.equal(await lockOf(clone), right);
+	assert.match(
+		stdout,
+		/tool@1\.0\.1 and its optional dependencies tool-linux-x64@1\.0\.1, for GHSA/,
+	);
 });
