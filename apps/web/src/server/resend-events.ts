@@ -34,7 +34,8 @@ import type { NewSuppression } from "./suppressions";
 /** Text fields of an event's parts, any of which may be missing. */
 const Part = z.record(z.string(), z.unknown()).optional().catch(undefined);
 
-const ResendEmailEvent = z.object({
+/** Exported for the parity test (payload-parity.test.ts), not for other modules. */
+export const ResendEmailEvent = z.object({
 	type: z.string().max(100),
 	created_at: z.string().max(64).optional().catch(undefined),
 	data: z.object({

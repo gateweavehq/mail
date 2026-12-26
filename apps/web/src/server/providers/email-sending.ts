@@ -35,7 +35,8 @@ export function emailSendingApi(env: {
 	return { accountId, token };
 }
 
-const Entry = z.object({
+/** Exported for the parity test (payload-parity.test.ts), not for other modules. */
+export const Entry = z.object({
 	id: z.string().min(1).max(100),
 	email: z.string().max(1_000),
 	reason: z.string().max(100),
@@ -46,9 +47,9 @@ const Entry = z.object({
 });
 
 /** Enough of an entry to tell whether it is for the address. */
-const Addressed = z.object({ email: z.string().max(1_000) });
+export const Addressed = z.object({ email: z.string().max(1_000) });
 
-const Listed = z.object({
+export const Listed = z.object({
 	success: z.literal(true),
 	result: z.array(z.unknown()).max(1_000),
 	result_info: z
