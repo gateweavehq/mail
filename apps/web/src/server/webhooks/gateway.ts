@@ -1,8 +1,9 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { isAdminRole } from "../../lib/roles";
 import { webhookInput, webhookPatch } from "../../lib/webhook-input";
 import type { WebhookAnswer, WorkspaceWebhooks } from "../../lib/webhooks";
+import { oneOfShapes, record, text } from "../../lib/zod-words";
 import { currentMember } from "../access";
 import { noteAgent } from "../agent-log";
 import { db } from "../auth";
@@ -13,16 +14,16 @@ import { webhooksStub } from "./index";
 
 const ADMIN: Asker = { admin: true };
 
-const id = z.string().min(1).max(64);
+const id = text({ min: 1, max: 64 });
 
-const Action = z.discriminatedUnion("action", [
-	z.object({ action: z.literal("create"), input: webhookInput }),
-	z.object({ action: z.literal("update"), id, patch: webhookPatch }),
-	z.object({ action: z.literal("delete"), id }),
-	z.object({ action: z.literal("rotate"), id }),
-	z.object({ action: z.literal("test"), id }),
-	z.object({ action: z.literal("redeliver"), deliveryId: id }),
-]);
+export const Action = oneOfShapes("action", {
+	create: record({ action: v.literal("create"), input: webhookInput }),
+	update: record({ action: v.literal("update"), id, patch: webhookPatch }),
+	delete: record({ action: v.literal("delete"), id }),
+	rotate: record({ action: v.literal("rotate"), id }),
+	test: record({ action: v.literal("test"), id }),
+	redeliver: record({ action: v.literal("redeliver"), deliveryId: id }),
+});
 
 /** No caching: this names where the workspace's mail is told of, and changes at any moment. */
 function answer(body: WebhookAnswer, status = 200): Response {
@@ -82,15 +83,15 @@ export async function changeWebhooks(request: Request, slug: string): Promise<Re
 	if (!isAdminRole(member.membership.role)) {
 		return answer({ ok: false, error: "Only an owner or admin can manage webhooks." }, 403);
 	}
-	const parsed = Action.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(Action, await request.json().catch(() => null));
 	if (!parsed.success) {
-		const first = parsed.error.issues[0];
+		const first = parsed.issues[0];
 		return answer({ ok: false, error: first?.message ?? "That isn't a change we know." }, 400);
 	}
 	const { workspaceId } = member.membership;
 	const link: WebhookLink = { workspaceId, slug, origin: appOrigin() };
 	const hooks = webhooksStub(workspaceId);
-	const change = parsed.data;
+	const change = parsed.output;
 	const userId = member.user.id;
 	/** Notes in an agent's log what this admin did to a webhook it made, when an agent made it. */
 	const noteAgentsHook = async (

@@ -16,6 +16,7 @@ import {
 import type { DeliveryEvent } from "./mailbox/deliveries";
 import { DELIVERY_EVENTS, type DeliveryEventType } from "./providers/resend";
 import type { NewSuppression } from "./suppressions";
+import { Part, zodObject } from "./zod-parity";
 
 /**
  * What became of mail sent through Resend, which the workspace's webhook tells once its signature
@@ -32,29 +33,11 @@ import type { NewSuppression } from "./suppressions";
  *   again can't help: an event it can't read, or for a message not found after `FIND_WINDOW_MS`.
  */
 
-/** Text fields of an event's parts, any of which may be missing. */
-const Part = optionalOrDropped(
-	v.pipe(v.custom<Record<string, unknown>>(isPlainRecord), v.record(v.string(), v.unknown())),
-);
-
-/**
- * zod's `isPlainObject`, which its `record` asks: an object made by `{}` or `Object.create(null)`.
- * Valibot's `record` takes any object, so an array, a date or a class instance would get through.
- */
-function isPlainRecord(value: unknown): boolean {
-	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-	const made = (value as { constructor?: unknown }).constructor;
-	if (made === undefined || typeof made !== "function") return true;
-	const prototype: unknown = made.prototype;
-	if (typeof prototype !== "object" || prototype === null) return false;
-	return Object.hasOwn(prototype, "isPrototypeOf");
-}
-
 /** Exported for the parity test (payload-parity.test.ts), not for other modules. */
-export const ResendEmailEvent = v.object({
+export const ResendEmailEvent = zodObject({
 	type: v.pipe(v.string(), v.maxCodePoints(100)),
 	created_at: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(64))),
-	data: v.object({
+	data: zodObject({
 		email_id: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{1,100}$/)),
 		from: v.pipe(v.string(), v.minCodePoints(3), v.maxCodePoints(1_000)),
 		to: v.pipe(

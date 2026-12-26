@@ -22,10 +22,10 @@ import {
 } from "../../lib/outbox";
 import { MAX_TEMPLATE_NAME, MAX_VALUE, MAX_VARIABLES, renderTemplate } from "../../lib/templates";
 import { findVerificationCode } from "../../lib/verification-code";
-import { webhookInput } from "../../lib/webhook-input";
 import {
 	MAX_AGENT_WEBHOOKS,
 	MAX_WEBHOOK_MAILBOXES,
+	WEBHOOK_EVENTS,
 	type Webhook,
 	type WebhookDelivery,
 } from "../../lib/webhooks";
@@ -250,12 +250,20 @@ const waitInput = {
 };
 
 const webhookIdInput = idInput.describe("Its id, from list_webhooks.");
-const webhookUrlInput = webhookInput.shape.url.describe(
-	"Where Mail posts each event: an https URL, never Mail's own.",
-);
-const webhookEventsInput = webhookInput.shape.events.describe(
-	"What it hears of. message.received: mail came to the mailbox. message.held: mail written waits for a person to approve it. message.rejected: a person rejected it. message.sent: it went to the provider. message.delivered, message.bounced and message.complained: a recipient's server took it, refused it, or marked it as spam, told once for each recipient. Of mail you write, you aren't told of what you did yourself (holding it, or sending what needed no approval), only of what people and servers did. Events of mail written carry its context as its writer gave it: their words, never proof.",
-);
+// The agent API's inputs stay on zod, which its MCP tools and OpenAPI document are made from. These
+// two read as lib/webhook-input.ts does, and server/gateway-cases holds both to the same answers.
+export const webhookUrlInput = z
+	.url({ protocol: /^https?$/, error: "Enter an http or https URL." })
+	.max(2048, "The URL is too long.")
+	.describe("Where Mail posts each event: an https URL, never Mail's own.");
+export const webhookEventsInput = z
+	.array(z.enum(WEBHOOK_EVENTS))
+	.min(1, "Choose at least one event.")
+	.max(WEBHOOK_EVENTS.length * 2)
+	.transform((events) => WEBHOOK_EVENTS.filter((event) => events.includes(event)))
+	.describe(
+		"What it hears of. message.received: mail came to the mailbox. message.held: mail written waits for a person to approve it. message.rejected: a person rejected it. message.sent: it went to the provider. message.delivered, message.bounced and message.complained: a recipient's server took it, refused it, or marked it as spam, told once for each recipient. Of mail you write, you aren't told of what you did yourself (holding it, or sending what needed no approval), only of what people and servers did. Events of mail written carry its context as its writer gave it: their words, never proof.",
+	);
 const webhookMailboxesInput = z
 	.array(mailboxInput)
 	.min(1)

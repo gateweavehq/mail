@@ -1188,6 +1188,9 @@
 		"scope array": {
 			"ok": false
 		},
+		"scope array with a type": {
+			"ok": false
+		},
 		"scope type only": {
 			"ok": true,
 			"output": {
@@ -1492,6 +1495,9 @@
 				],
 				"result_info": {}
 			}
+		},
+		"result_info an array": {
+			"ok": false
 		},
 		"next_cursor null": {
 			"ok": true,

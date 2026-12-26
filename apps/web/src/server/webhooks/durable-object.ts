@@ -1,8 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { and, eq, inArray } from "drizzle-orm";
-import type { z } from "zod";
 import { canReadMailbox } from "../../lib/roles";
-import type { webhookInput, webhookPatch } from "../../lib/webhook-input";
+import type { WebhookFields, WebhookPatchFields } from "../../lib/webhook-input";
 import {
 	MAX_AGENT_WEBHOOKS,
 	MAX_WEBHOOKS,
@@ -110,8 +109,8 @@ const UNREAD = "The agent may no longer read that mailbox.";
 /** How long what D1 said of agents' keys and mailboxes counts, while a round of deliveries goes. */
 const READERS_FRESH_MS = 10_000;
 
-type Fields = z.output<typeof webhookInput>;
-type Patch = z.output<typeof webhookPatch>;
+type Fields = WebhookFields;
+type Patch = WebhookPatchFields;
 
 /** How many of each webhook's deliveries the settings page shows. */
 const RECENT_DELIVERIES = 10;

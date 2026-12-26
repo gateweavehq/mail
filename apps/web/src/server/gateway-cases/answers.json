@@ -1,0 +1,4530 @@
+{
+	"webhookInput": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"mb_1\",\"mb_2\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"http://example.com\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"HTTPS://EXAMPLE.COM/A\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/padded\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/ab\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://user:pass@example.com:8443/p?q=1#f\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://[::1]/\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://127.0.0.1/\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://éxample.com/ü\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "2106 sha256:3ee2d8a71285bc32c06a2018b7cce9ccf9e4165c8226099957a3446aab993a13"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "2106 sha256:3ee2d8a71285bc32c06a2018b7cce9ccf9e4165c8226099957a3446aab993a13"
+		},
+		{
+			"ok": true,
+			"out": "4134 sha256:9127a25f3fa34e3531edd1f68aba9e185c3cedc01e60717d9da996d7e97575b2"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/\\ud800\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\",\"message.sent\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose a mailbox, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"mb_1\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"mb_1\",\"mb_2\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"\\ud800\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": true,
+			"out": "469 sha256:f19a15a86bca5bca6ffe64d399a5ea42406f3843f195c363b96aac12975be6a0"
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		}
+	],
+	"webhookPatch": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": true,
+			"out": "{}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": true,
+			"out": "{}"
+		},
+		{
+			"ok": true,
+			"out": "{}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"active\":true}"
+		},
+		{
+			"ok": true,
+			"out": "{\"active\":false}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received null"
+		},
+		{
+			"ok": true,
+			"out": "{\"active\":\"<undefined>\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"<undefined>\",\"events\":\"<undefined>\",\"mailboxIds\":\"<undefined>\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":null}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/b\"}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":[\"message.received\",\"message.sent\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"<undefined>\"}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/hook\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"http://example.com\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"HTTPS://EXAMPLE.COM/A\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/padded\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/ab\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/\"}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://user:pass@example.com:8443/p?q=1#f\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://[::1]/\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://127.0.0.1/\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://éxample.com/ü\"}"
+		},
+		{
+			"ok": true,
+			"out": "2058 sha256:d97484354707850faf58eb679da50549e1cff16166fede10fee43b2ed5301bf5"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "2058 sha256:d97484354707850faf58eb679da50549e1cff16166fede10fee43b2ed5301bf5"
+		},
+		{
+			"ok": true,
+			"out": "4086 sha256:8dbe482c4dce060503cfac33b62ab040012e69a9888dcf0e73843c38bb1f839b"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "{\"url\":\"https://example.com/\\ud800\"}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":\"<undefined>\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":[\"message.received\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":[\"message.received\",\"message.sent\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":\"<undefined>\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose a mailbox, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":[\"mb_1\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":[\"mb_1\",\"mb_2\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":[\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":[\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"mailboxIds\":[\"\\ud800\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": true,
+			"out": "406 sha256:ccf00edc074ebeb948bec578b5329abc7c80f8ffe7f970f44e32a1f2f3de3d96"
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		}
+	],
+	"webhookUrl": [
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "\"https://example.com/hook\""
+		},
+		{
+			"ok": true,
+			"out": "\"http://example.com\""
+		},
+		{
+			"ok": true,
+			"out": "\"HTTPS://EXAMPLE.COM/A\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://example.com/padded\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://example.com/ab\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://example.com/\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://example.com/\""
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "\"https://user:pass@example.com:8443/p?q=1#f\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://[::1]/\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://127.0.0.1/\""
+		},
+		{
+			"ok": true,
+			"out": "\"https://éxample.com/ü\""
+		},
+		{
+			"ok": true,
+			"out": "2050 sha256:c507849a75f91bb8b942c3bfc4e4fc11920977ce6c5004d6d13612fbd1181a57"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "2050 sha256:c507849a75f91bb8b942c3bfc4e4fc11920977ce6c5004d6d13612fbd1181a57"
+		},
+		{
+			"ok": true,
+			"out": "4078 sha256:315b716232072795b3f6aacd0ef6b5aee5c5f0582510c11809bc374a2ec3036c"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "\"https://example.com/\\ud800\""
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		}
+	],
+	"webhookEvents": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "[\"message.received\"]"
+		},
+		{
+			"ok": true,
+			"out": "[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]"
+		},
+		{
+			"ok": true,
+			"out": "[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]"
+		},
+		{
+			"ok": true,
+			"out": "[\"message.received\",\"message.sent\"]"
+		},
+		{
+			"ok": true,
+			"out": "[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		}
+	],
+	"webhookActions": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"active\":false}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'create' | 'update' | 'delete' | 'rotate' | 'test' | 'redeliver'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\"d\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"delete\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"rotate\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"test\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"delete\",\"id\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"rotate\",\"id\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"test\",\"id\":\"x\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"delete\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"rotate\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"test\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"delete\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"rotate\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"test\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"delete\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"rotate\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"test\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"delete\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"rotate\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"test\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\"x\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"redeliver\",\"deliveryId\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":[\"mb_1\",\"mb_2\"]}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/hook\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"http://example.com\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"HTTPS://EXAMPLE.COM/A\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/padded\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/ab\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"create\",\"input\":{\"url\":\"https://example.com/\",\"events\":[\"message.received\"],\"mailboxIds\":null}}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/hook\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/hook\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"active\":true}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"active\":false}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received null"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"active\":\"<undefined>\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"<undefined>\",\"events\":\"<undefined>\",\"mailboxIds\":\"<undefined>\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":null}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/b\"}}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":[\"message.received\",\"message.sent\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"<undefined>\"}}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/hook\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"http://example.com\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"HTTPS://EXAMPLE.COM/A\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/padded\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/ab\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/\"}}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://user:pass@example.com:8443/p?q=1#f\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://[::1]/\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://127.0.0.1/\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://éxample.com/ü\"}}"
+		},
+		{
+			"ok": true,
+			"out": "2095 sha256:8e134b49a1f1b3dc7aed2d37d1d615e7a1470e6c3d2b9b13d380c3105eb4fa1d"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "2095 sha256:8e134b49a1f1b3dc7aed2d37d1d615e7a1470e6c3d2b9b13d380c3105eb4fa1d"
+		},
+		{
+			"ok": true,
+			"out": "4123 sha256:33acebdd5167a8a95ca58c52f47df53105929b5b97d2b6bb0da5388966b4e421"
+		},
+		{
+			"ok": false,
+			"message": "The URL is too long."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"url\":\"https://example.com/\\ud800\"}}"
+		},
+		{
+			"ok": false,
+			"message": "Enter an http or https URL."
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":\"<undefined>\"}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose at least one event."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":[\"message.received\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":[\"message.received\",\"message.sent\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"events\":[\"message.received\",\"message.held\",\"message.rejected\",\"message.sent\",\"message.delivered\",\"message.bounced\",\"message.complained\"]}}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=14 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"message.received\"|\"message.held\"|\"message.rejected\"|\"message.sent\"|\"message.delivered\"|\"message.bounced\"|\"message.complained\""
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":\"<undefined>\"}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":null}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received string"
+		},
+		{
+			"ok": false,
+			"message": "Choose a mailbox, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":[\"mb_1\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":[\"mb_1\",\"mb_2\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":[\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"]}}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":[\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"]}}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"update\",\"id\":\"w\",\"patch\":{\"mailboxIds\":[\"\\ud800\"]}}"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": true,
+			"out": "443 sha256:98bf228b8ee0999996417fd122a7c1fec29a2422fcef737c2312a9998ee67675"
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		},
+		{
+			"ok": false,
+			"message": "Choose at most 50 mailboxes, or every mailbox."
+		}
+	],
+	"templateName": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": true,
+			"out": "\"x\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "\"Welcome\""
+		},
+		{
+			"ok": true,
+			"out": "\"Welcome\""
+		},
+		{
+			"ok": true,
+			"out": "\"Welcome\""
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": true,
+			"out": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+		},
+		{
+			"ok": false,
+			"message": "A name takes 100 characters at most."
+		},
+		{
+			"ok": true,
+			"out": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+		},
+		{
+			"ok": true,
+			"out": "\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\""
+		},
+		{
+			"ok": false,
+			"message": "A name takes 100 characters at most."
+		},
+		{
+			"ok": true,
+			"out": "\"\\ud800\""
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": true,
+			"out": "\"Name\""
+		}
+	],
+	"templateInput": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"a\\nb\\nc\\n{{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Write a body."
+		},
+		{
+			"ok": true,
+			"out": "100073 sha256:ff7195694a1c32f81ff5c7bc8fccc56ed5261e7d3425342e3d67626e83c7bca2"
+		},
+		{
+			"ok": false,
+			"message": "The body takes 100000 characters at most."
+		},
+		{
+			"ok": false,
+			"message": "With these values the text is over 100000 characters."
+		},
+		{
+			"ok": false,
+			"message": "The body takes 100000 characters at most."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": true,
+			"out": "1074 sha256:24d490a165ad57aa94f08faf0c73a6c8a2d0166a63bf7f8ee19fca40b228680c"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=998 characters"
+		},
+		{
+			"ok": true,
+			"out": "1074 sha256:24d490a165ad57aa94f08faf0c73a6c8a2d0166a63bf7f8ee19fca40b228680c"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=998 characters"
+		},
+		{
+			"ok": false,
+			"message": "{{name}} is used but isn't declared. Declare it, or write \\{{ if you meant the braces."
+		},
+		{
+			"ok": false,
+			"message": "other is declared but never used in the subject or body."
+		},
+		{
+			"ok": false,
+			"message": "\"vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\" isn't a name a variable can have: lower case letters, digits and _, starting with a letter, 32 at most."
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "{{name}} is used but isn't declared. Declare it, or write \\{{ if you meant the braces."
+		},
+		{
+			"ok": false,
+			"message": "A template can have 20 variables at most."
+		},
+		{
+			"ok": false,
+			"message": "{{missing}} is used but isn't declared. Declare it, or write \\{{ if you meant the braces."
+		},
+		{
+			"ok": false,
+			"message": "In the body: Line 1 has a {{ that doesn't start a variable. A variable is {{name}}, with lower case letters, digits and _, starting with a letter; write \\{{ for {{ itself."
+		},
+		{
+			"ok": false,
+			"message": "{{other}} is used but isn't declared. Declare it, or write \\{{ if you meant the braces."
+		},
+		{
+			"ok": false,
+			"message": "The body holds a character reserved for private use."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name takes 100 characters at most."
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"x\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": false,
+			"message": "A name can't hold a line break or another control."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "A name takes 100 characters at most."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "A name takes 100 characters at most."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"\\ud800\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		},
+		{
+			"ok": false,
+			"message": "Give the template a name."
+		},
+		{
+			"ok": true,
+			"out": "{\"name\":\"Name\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}"
+		}
+	],
+	"audienceActions": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'save' | 'remove'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'save' | 'remove'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'save' | 'remove'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'save' | 'remove'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'save' | 'remove'"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":null,\"input\":{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"t\",\"input\":1}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected nonoptional, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":null,\"input\":\"<undefined>\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"t\",\"input\":{\"name\":\"Welcome\",\"subject\":\"Hi {{name}}\",\"body\":\"Hello {{name}}\",\"variables\":[\"name\"]}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'save' | 'remove'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":null,\"input\":{}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\" \",\"input\":{}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"x\",\"input\":{}}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"w\",\"input\":{}}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\",\"input\":{}}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"input\":{}}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"save\",\"id\":\"\\ud800\",\"input\":{}}"
+		}
+	],
+	"suppressionActions": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"s\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected \"remove\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"x\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove\",\"id\":\"\\ud800\"}"
+		}
+	],
+	"directoryActions": [
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'add-domain' | 'check-domain' | 'remove-domain' | 'check-receiving' | 'set-domain-sending' | 'set-domain-receiving' | 'add-mailbox' | 'set-mailbox-access' | 'remove-mailbox' | 'add-address' | 'remove-address'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected object, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'add-domain' | 'check-domain' | 'remove-domain' | 'check-receiving' | 'set-domain-sending' | 'set-domain-receiving' | 'add-mailbox' | 'set-mailbox-access' | 'remove-mailbox' | 'add-address' | 'remove-address'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'add-domain' | 'check-domain' | 'remove-domain' | 'check-receiving' | 'set-domain-sending' | 'set-domain-receiving' | 'add-mailbox' | 'set-mailbox-access' | 'remove-mailbox' | 'add-address' | 'remove-address'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'add-domain' | 'check-domain' | 'remove-domain' | 'check-receiving' | 'set-domain-sending' | 'set-domain-receiving' | 'add-mailbox' | 'set-mailbox-access' | 'remove-mailbox' | 'add-address' | 'remove-address'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'add-domain' | 'check-domain' | 'remove-domain' | 'check-receiving' | 'set-domain-sending' | 'set-domain-receiving' | 'add-mailbox' | 'set-mailbox-access' | 'remove-mailbox' | 'add-address' | 'remove-address'"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-receiving\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-receiving\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid discriminator value. Expected 'add-domain' | 'check-domain' | 'remove-domain' | 'check-receiving' | 'set-domain-sending' | 'set-domain-receiving' | 'add-mailbox' | 'set-mailbox-access' | 'remove-mailbox' | 'add-address' | 'remove-address'"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-domain\",\"name\":\"\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"\",\"everyone\":false}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"\",\"everyone\":true}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-domain\",\"name\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\" \",\"everyone\":false}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\" \",\"everyone\":true}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-domain\",\"name\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"x\",\"everyone\":false}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"x\",\"everyone\":true}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-domain\",\"name\":\"example.com\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"example.com\",\"everyone\":false}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"example.com\",\"everyone\":true}"
+		},
+		{
+			"ok": true,
+			"out": "333 sha256:03b008790c12462e396cbe1b9a6e9034b5a7b35f5d9f6ea1e1371de73dba5fb2"
+		},
+		{
+			"ok": true,
+			"out": "351 sha256:66e2f662abbcbfab03c173d28f115cac55b3e8bc6c0ea08b0824d56d18b9b71a"
+		},
+		{
+			"ok": true,
+			"out": "350 sha256:e00dc3bc77011315b46ed9eaafb603ed7651504999cecf0413eb34d52a6785f3"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": true,
+			"out": "633 sha256:12099ba8f84d6cc5edee5327b2c9c18449b5cc03754e3d8cfff59a9e5329855e"
+		},
+		{
+			"ok": true,
+			"out": "651 sha256:d40fcfc808142f4c1fc80eefe120ed5db362692579188a4ff88050e6987864cd"
+		},
+		{
+			"ok": true,
+			"out": "650 sha256:760c323db2f119ea1b46aefc92057497cbda718c142421785964805359ed25e5"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-domain\",\"name\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"\\ud800\",\"everyone\":false}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"\\ud800\",\"everyone\":true}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received null"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-mailbox\",\"name\":\"Inbox\",\"everyone\":false}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received null"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-domain\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-domain\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-mailbox\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-address\",\"id\":\" \"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-domain\",\"id\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-domain\",\"id\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-mailbox\",\"id\":\"x\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-address\",\"id\":\"x\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-domain\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-domain\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-mailbox\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-address\",\"id\":\"w\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-domain\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-domain\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-mailbox\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-address\",\"id\":\"iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-domain\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-domain\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-mailbox\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-address\",\"id\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=64 characters"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"check-domain\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-domain\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-mailbox\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"remove-address\",\"id\":\"\\ud800\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-domain-sending\",\"id\":\"d\",\"sendsWith\":\"cloudflare\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-domain-receiving\",\"id\":\"d\",\"receivesWith\":\"cloudflare\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-domain-sending\",\"id\":\"d\",\"sendsWith\":\"resend\"}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-domain-receiving\",\"id\":\"d\",\"receivesWith\":\"resend\"}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid option: expected one of \"cloudflare\"|\"resend\""
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-mailbox-access\",\"mailboxId\":\"m\",\"everyone\":false,\"memberIds\":[],\"senderIds\":[]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-mailbox-access\",\"mailboxId\":\"m\",\"everyone\":true,\"memberIds\":[\"a\"],\"senderIds\":[\"a\"]}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"set-mailbox-access\",\"mailboxId\":\"m\",\"everyone\":false,\"memberIds\":[\"a\"],\"senderIds\":[]}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected array, received null"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected string, received number"
+		},
+		{
+			"ok": true,
+			"out": "6983 sha256:7219a168c789e9003f8725fdc5063899f0e5407a4d2ddc71cd3fb352c6505d3f"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=1000 items"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected array to have <=1000 items"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected boolean, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received undefined"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-address\",\"domainId\":\"d\",\"mailboxId\":\"m\",\"localPart\":\"hi\",\"expiresInDays\":null}"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received boolean"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected number to be >=1"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected number to be >=1"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected int, received number"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received NaN"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received object"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received array"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received Date"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received Map"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received Box"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received object"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-address\",\"domainId\":\"d\",\"mailboxId\":\"m\",\"localPart\":\"hi\",\"expiresInDays\":1}"
+		},
+		{
+			"ok": true,
+			"out": "{\"action\":\"add-address\",\"domainId\":\"d\",\"mailboxId\":\"m\",\"localPart\":\"hi\",\"expiresInDays\":365}"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected number to be <=365"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected int, received number"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected int to be <=9007199254740991"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected number to be >=1"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received string"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received -Infinity"
+		},
+		{
+			"ok": false,
+			"message": "Invalid input: expected number, received undefined"
+		},
+		{
+			"ok": false,
+			"message": "Too big: expected string to have <=300 characters"
+		},
+		{
+			"ok": false,
+			"message": "Too small: expected string to have >=1 characters"
+		}
+	]
+}

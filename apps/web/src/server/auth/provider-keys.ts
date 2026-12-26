@@ -6,7 +6,7 @@ import {
 	sessionMiddleware,
 } from "better-auth/api";
 import { and, eq } from "drizzle-orm";
-import * as z from "zod";
+import * as v from "valibot";
 import { KEYED_PROVIDERS } from "../../lib/providers";
 import { isAdminRole } from "../../lib/roles";
 import type { Database } from "../db";
@@ -21,6 +21,7 @@ import { checkResendKey, RESEND_API } from "../providers/resend";
 import { isSealer, sealerFor } from "../secrets";
 import type { SecretsKeySettings } from "../secrets-key";
 import { toRole } from "../workspaces";
+import { zodObject } from "../zod-parity";
 
 /**
  * A workspace's keys for mail providers, which owners and admins keep: for now one Resend key, for
@@ -43,16 +44,62 @@ export interface ProviderSettings {
 	afterKeySet?: ((workspaceId: string) => Promise<string | null>) | undefined;
 }
 
-const id = z.string().min(1).max(64);
-const provider = z.enum(KEYED_PROVIDERS);
+// The endpoints' refusals reach the page as better-call words them, "[body.key] <message>", so
+// each message is zod 4.6.7's English one, word for word.
+
+/** What zod names a value that came in place of another (util.parsedType, its English locale). */
+function zodTypeOf(input: unknown): string {
+	// NaN and the infinities by name, as String() gives them.
+	if (typeof input === "number") return Number.isFinite(input) ? "number" : String(input);
+	if (input === null) return "null";
+	if (Array.isArray(input)) return "array";
+	if (typeof input === "object" && Object.getPrototypeOf(input) !== Object.prototype) {
+		const made = (input as { constructor?: unknown }).constructor;
+		if (typeof made === "function" && made.name) return made.name;
+	}
+	return typeof input;
+}
+
+const expected = (type: string) => (issue: v.BaseIssue<unknown>) =>
+	`Invalid input: expected ${type}, received ${zodTypeOf(issue.input)}`;
+
+const oneOf = (values: readonly string[]) =>
+	values.length === 1
+		? `Invalid input: expected "${values[0]}"`
+		: `Invalid option: expected one of ${values.map((value) => `"${value}"`).join("|")}`;
+
+/**
+ * An endpoint's body or query. Valibot words a missing key with the object's message, so it is
+ * the message the key's own schema gives for undefined, as zod's is.
+ */
+function endpointInput<T extends v.ObjectEntries>(entries: T) {
+	return zodObject(entries, (issue) => {
+		const key = issue.path?.at(-1)?.key;
+		const schema = typeof key === "string" ? entries[key] : undefined;
+		if (!schema) return expected("object")(issue);
+		return v.safeParse(schema, undefined).issues?.[0]?.message ?? expected("object")(issue);
+	});
+}
+
+const id = v.pipe(
+	v.string(expected("string")),
+	v.minCodePoints(1, "Too small: expected string to have >=1 characters"),
+	v.maxCodePoints(64, "Too big: expected string to have <=64 characters"),
+);
+const provider = v.picklist(KEYED_PROVIDERS, oneOf(KEYED_PROVIDERS));
 /** A Resend key as Resend gives one out. */
-const resendKey = z
-	.string()
-	.trim()
-	.regex(
+const resendKey = v.pipe(
+	v.string(expected("string")),
+	v.trim(),
+	v.regex(
 		/^re_[A-Za-z0-9_-]{8,200}$/,
 		"That doesn't look like a Resend key, which starts with re_.",
-	);
+	),
+);
+
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const ProviderAsked = endpointInput({ organizationId: id, provider });
+export const KeyGiven = endpointInput({ organizationId: id, provider, key: resendKey });
 
 export const SET_PROVIDER_KEY = "/providers/set-key";
 export const CHECK_PROVIDER_KEY = "/providers/check-key";
@@ -81,7 +128,7 @@ export function providerKeys({ db, settings }: { db: Database; settings: Provide
 				"/providers/key",
 				{
 					method: "GET",
-					query: z.object({ organizationId: id, provider }),
+					query: ProviderAsked,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -99,7 +146,7 @@ export function providerKeys({ db, settings }: { db: Database; settings: Provide
 				SET_PROVIDER_KEY,
 				{
 					method: "POST",
-					body: z.object({ organizationId: id, provider, key: resendKey }),
+					body: KeyGiven,
 					// The key sends mail as the workspace's domains, so putting one in, which could be the
 					// taker's own account, takes a recent sign-in: a stolen cookie can't.
 					use: [freshSessionMiddleware],
@@ -128,7 +175,7 @@ export function providerKeys({ db, settings }: { db: Database; settings: Provide
 				CHECK_PROVIDER_KEY,
 				{
 					method: "POST",
-					body: z.object({ organizationId: id, provider }),
+					body: ProviderAsked,
 					use: [sessionMiddleware],
 				},
 				async (ctx) => {
@@ -158,7 +205,7 @@ export function providerKeys({ db, settings }: { db: Database; settings: Provide
 				"/providers/remove-key",
 				{
 					method: "POST",
-					body: z.object({ organizationId: id, provider }),
+					body: ProviderAsked,
 					// Taking a key away stops mail rather than sending it anywhere, as revoking an agent's
 					// key does, so a session is enough.
 					use: [sessionMiddleware],

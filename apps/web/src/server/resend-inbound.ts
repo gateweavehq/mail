@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
 import { type AnyColumn, and, eq, exists, isNull, lt, notExists, or, sql } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { RESEND_CODE, type ReceivesWith, type SendsWith } from "../lib/providers";
+import { optionalOrDropped } from "../lib/search-schema";
 import type { SuppressionReason } from "../lib/suppressions";
 import type { Database } from "./db";
 import { schema } from "./db";
@@ -28,6 +29,7 @@ import { bareAddress, isDeliveryEvent, readResendEvent, recordResendEvent } from
 import { isSealer, sealerFor } from "./secrets";
 import { readUpTo, streamOf, textOf } from "./streams";
 import { removeProviderListed } from "./suppressions";
+import { zodObject } from "./zod-parity";
 
 /**
  * The workspace's webhook in the Resend account of its key, made once and shared by its domains:
@@ -374,24 +376,24 @@ export async function setDomainSendingWith(
 	return made.ok ? { ok: true as const } : { ok: true as const, note: made.error };
 }
 
-const Event = z.object({ type: z.string().max(100) });
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const Event = zodObject({ type: v.pipe(v.string(), v.maxCodePoints(100)) });
 
-const Received = z.object({
-	data: z.object({ email_id: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/) }),
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const Received = zodObject({
+	data: zodObject({ email_id: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{1,100}$/)) }),
 });
 
-const SuppressionRemoved = z.object({
-	created_at: z.string().max(64).optional().catch(undefined),
-	data: z.object({
-		email: z.string().max(1_000),
-		origin: z.string().max(64).optional().catch(undefined),
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const SuppressionRemoved = zodObject({
+	created_at: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(64))),
+	data: zodObject({
+		email: v.pipe(v.string(), v.maxCodePoints(1_000)),
+		origin: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(64))),
 		// The email that put the address on Resend's list; null for one put there by hand.
-		source_id: z
-			.string()
-			.regex(/^[A-Za-z0-9_-]{1,100}$/)
-			.nullable()
-			.optional()
-			.catch(null),
+		source_id: v.optional(
+			v.fallback(v.nullable(v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{1,100}$/))), null),
+		),
 	}),
 });
 
@@ -417,16 +419,16 @@ async function unlistRemoved(
 	json: unknown,
 	now: number,
 ): Promise<Response> {
-	const parsed = SuppressionRemoved.safeParse(json);
-	const address = parsed.success ? bareAddress(parsed.data.data.email) : null;
+	const parsed = v.safeParse(SuppressionRemoved, json);
+	const address = parsed.success ? bareAddress(parsed.output.data.email) : null;
 	if (!parsed.success || address === null) {
 		console.warn("resend-events: unreadable");
 		return answer(204);
 	}
-	const { source_id: source, origin } = parsed.data.data;
+	const { source_id: source, origin } = parsed.output.data;
 	const reason = origin ? REMOVED_REASON.get(origin) : undefined;
 	if (!source || !reason) return answer(204);
-	const time = Date.parse(parsed.data.created_at ?? "");
+	const time = Date.parse(parsed.output.created_at ?? "");
 	// Never after now, so that an event that comes meanwhile still counts as newer.
 	const at = Number.isFinite(time) ? Math.min(time, now) : now;
 	try {
@@ -483,7 +485,7 @@ export async function receiveFromResend(
 	let type: string;
 	try {
 		json = JSON.parse(body);
-		type = Event.parse(json).type;
+		type = v.parse(Event, json).type;
 	} catch {
 		return answer(400);
 	}
@@ -491,10 +493,10 @@ export async function receiveFromResend(
 	if (type === SUPPRESSION_REMOVED_EVENT) return unlistRemoved(db, row.organizationId, json, now);
 	// Anything else Mail didn't ask for is acknowledged, so it isn't sent again.
 	if (type !== RECEIVED_EVENT) return answer(204);
-	const received = Received.safeParse(json);
+	const received = v.safeParse(Received, json);
 	if (!received.success) return answer(400);
 
-	const outcome = await deliverReceived(db, row.organizationId, received.data.data.email_id, now);
+	const outcome = await deliverReceived(db, row.organizationId, received.output.data.email_id, now);
 	// Mail for nobody here says nothing of whether receiving works, so the last trouble stays.
 	const noted = {
 		...(outcome.stored ? { receivedAt: new Date(now) } : {}),
