@@ -18,6 +18,10 @@ const PACKAGES = new Map([
 	["tool-linux-x64", { os: ["linux"], cpu: ["x64"], libc: ["glibc"] }],
 	["other", {}],
 ]);
+// Versions published just now; every other one is years old.
+const YOUNG = new Set();
+// Packages the registry no longer has.
+const GONE = new Set();
 let server;
 let env;
 let root;
@@ -27,18 +31,21 @@ let clone;
 before(async () => {
 	server = createServer((request, response) => {
 		const name = request.url.slice(1);
-		const found = PACKAGES.get(name);
+		const found = GONE.has(name) ? undefined : PACKAGES.get(name);
 		if (!found) return response.writeHead(404).end();
 		const { binary, ...details } = found;
 		const versions = {};
+		const time = {};
 		for (const version of ["1.0.0", "1.0.1"]) {
+			const young = YOUNG.has(`${name}@${version}`);
+			time[version] = young ? new Date().toISOString() : "2020-01-01T00:00:00.000Z";
 			const integrity = `sha512-${Buffer.alloc(64, `${name}${version}`).toString("base64")}`;
 			const dist = { tarball: `${env.BUN_CONFIG_REGISTRY}/${name}-${version}.tgz`, integrity };
 			versions[version] = { name, version, dist, ...details };
 			if (binary) versions[version].optionalDependencies = { [binary]: version };
 		}
 		response.writeHead(200, { "content-type": "application/json" });
-		response.end(JSON.stringify({ name, versions, "dist-tags": { latest: "1.0.1" } }));
+		response.end(JSON.stringify({ name, versions, time, "dist-tags": { latest: "1.0.1" } }));
 	});
 	server.listen(0, "127.0.0.1");
 	await once(server, "listening");
@@ -71,6 +78,8 @@ async function propose(lock) {
 
 let right;
 beforeEach(async (t) => {
+	YOUNG.clear();
+	GONE.clear();
 	root = await mkdtemp(join(tmpdir(), "repair-lock-"));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	origin = join(root, "origin");
@@ -177,4 +186,130 @@ test("does not touch a checkout with changes, or one that is not at main", async
 	await git(clone, "commit", "-qm", "mine");
 	await assert.rejects(repair("1"), { code: 1, stderr: /Start from the latest main/ });
 	assert.equal(await readFile(join(clone, "mine.txt"), "utf8"), "mine");
+});
+
+const FIX = ["--security-fix", "tool@1.0.1", "GHSA-q4m3-2j7h-f7xw"];
+
+/** Puts `bunfig` on main, under the pull request that `propose` makes next. */
+async function onMain(bunfig) {
+	await git(origin, "checkout", "-q", "main");
+	await writeFile(join(origin, "bunfig.toml"), bunfig);
+	await git(origin, "add", "bunfig.toml");
+	await git(origin, "commit", "-qm", "release age");
+	await git(origin, "checkout", "-q", "--detach");
+}
+const AGE = '[install]\nminimumReleaseAge = 259200\nlinker = "isolated"\n';
+
+test("lets through a named security fix younger than the release age, and only for this run", async () => {
+	YOUNG.add("tool@1.0.1");
+	await onMain(AGE);
+	await propose(damaged());
+	await assert.rejects(repair("1"), { code: 1, stderr: /minimum-release-age/ });
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+
+	const { stdout } = await repair("1", ...FIX);
+	assert.equal(await lockOf(clone), right);
+	assert.match(
+		stdout,
+		/younger than the release age: tool@1\.0\.1 and its optional dependencies tool-linux-x64@1\.0\.1, for GHSA-q4m3-2j7h-f7xw\./,
+	);
+	assert.equal(
+		(await git(clone, "status", "--porcelain")).stdout,
+		" M bun.lock\n M package.json\n",
+	);
+	assert.equal(await readFile(join(clone, "bunfig.toml"), "utf8"), AGE);
+});
+
+test("lets through only the package it names", async () => {
+	// The pull request moves `other` too, and that version is young as well. (Bun 1.4 does not
+	// apply the release age to optional dependencies, so the Linux binary cannot show this.)
+	await writeFile(
+		join(origin, "package.json"),
+		JSON.stringify({ name: "fixture", dependencies: { other: "1.0.1", tool: "1.0.1" } }),
+	);
+	await exec("bun", ["install", "--lockfile-only"], { cwd: origin, env });
+	const both = await lockOf(origin);
+	YOUNG.add("tool@1.0.1").add("other@1.0.1");
+	await onMain(AGE);
+	await propose(both);
+	await assert.rejects(repair("1", ...FIX), {
+		code: 1,
+		stderr: /"1\.0\.1".*"other".*minimum-release-age|other@1\.0\.1 failed to resolve/s,
+	});
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+test("keeps the exceptions bunfig.toml already has", async () => {
+	YOUNG.add("tool@1.0.1").add("other@1.0.0");
+	await onMain('[install]\nminimumReleaseAge = 259200\nminimumReleaseAgeExcludes = ["other"]\n');
+	await propose(damaged());
+	await repair("1", ...FIX);
+	assert.equal(await lockOf(clone), right);
+});
+
+test("refuses a fix that is not exact, has no advisory, or is not what the pull request locks", async () => {
+	YOUNG.add("tool@1.0.1");
+	await onMain(AGE);
+	await propose(damaged());
+	const refused = [
+		[["--security-fix", "tool@^1.0.1", FIX[2]], /not one exact name@version/],
+		[["--security-fix", "tool", FIX[2]], /not one exact name@version/],
+		[["--security-fix", "tool@1.0.1"], /--security-fix name@version GHSA/],
+		[["--security-fix", "tool@1.0.1", "urgent"], /urgent is not a GHSA or CVE id/],
+		[["--allow", "tool@1.0.1", FIX[2]], /--security-fix name@version GHSA/],
+		[["--security-fix", "tool@1.0.2", FIX[2]], /#1 does not lock tool@1\.0\.2/],
+	];
+	for (const [args, stderr] of refused) {
+		await assert.rejects(repair("1", ...args), { code: 1, stderr });
+	}
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+test("says a fix is not needed where there is no release age", async () => {
+	await propose(damaged());
+	await assert.rejects(repair("1", ...FIX), { code: 1, stderr: /There is no bunfig\.toml/ });
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+test("says so too where bunfig.toml sets no release age", async () => {
+	await onMain('[install]\nlinker = "isolated"\n');
+	await propose(damaged());
+	await assert.rejects(repair("1", ...FIX), { code: 1, stderr: /sets no minimumReleaseAge/ });
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+test("says a fix is not needed for a version main already locks", async () => {
+	await onMain(AGE);
+	await propose(right);
+	await assert.rejects(repair("1", "--security-fix", "other@1.0.0", FIX[2]), {
+		code: 1,
+		stderr: /main already locks other@1\.0\.0/,
+	});
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+// Bun leaves out an optional dependency it cannot take, without a word: Bun 1.5 does so for one
+// younger than the release age. The lock then installs without the platform's binary.
+test("stops when an optional dependency of the pull request is missing from the new lock", async () => {
+	await propose(right);
+	GONE.add("tool-linux-x64");
+	// A cache of its own: the one the fixture filled still has the package.
+	env.BUN_INSTALL_CACHE_DIR = join(root, "fresh-cache");
+	await assert.rejects(repair("1"), {
+		code: 1,
+		stderr: /tool@1\.0\.1 lost its optional dependency tool-linux-x64/,
+	});
+	assert.equal((await git(clone, "status", "--porcelain")).stdout, "");
+});
+
+test("lets the named fix bring its optional dependencies at the pull request's versions", async () => {
+	YOUNG.add("tool@1.0.1").add("tool-linux-x64@1.0.1");
+	await onMain(AGE);
+	await propose(damaged());
+	const { stdout } = await repair("1", ...FIX);
+	assert.equal(await lockOf(clone), right);
+	assert.match(
+		stdout,
+		/tool@1\.0\.1 and its optional dependencies tool-linux-x64@1\.0\.1, for GHSA/,
+	);
 });

@@ -33,6 +33,15 @@ A command for one package names its folder: `bun run --cwd apps/web test`.
   request's number. It takes over the changes to `package.json` files, makes the lock again from
   `main`'s, and stops at a version or hash that neither the pull request nor `main` has. Open the
   result as a pull request of its own and close Dependabot's.
+- Bun refuses a version younger than the release age in `repair:lock` too. A security fix that cannot
+  wait is named with its exact version and advisory:
+  `bun run repair:lock <number> --security-fix name@version GHSA-xxxx-xxxx-xxxx`. The pull request
+  must lock that version. Only that package is let through, with the optional dependencies the pull
+  request locks for it, and only for that run: `bunfig.toml` does not change. Name the version and
+  the advisory in the pull request.
+- Bun leaves out an optional dependency it may not take, such as a platform's binary younger than the
+  release age, without a word, and that lock still installs. So `repair:lock` stops when the new lock
+  lacks an optional dependency that the pull request locks.
 
 `bun run audit:dependencies` reads what the npm registry reports for `bun.lock`. A critical finding
 always fails. So does a high one: Bun's report leaves out the paths that an exception in
