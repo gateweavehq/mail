@@ -1,5 +1,4 @@
-import { z } from "zod";
-import { parseDomainName, parseLocalPart } from "./addresses";
+import { parseLocalPart } from "./addresses";
 
 /** What addresses an agent may make for itself. Owners and admins set it on Settings → Agents. */
 export interface AgentAddressPolicy {
@@ -62,22 +61,6 @@ export const RESERVED_LOCAL_PARTS: ReadonlySet<string> = new Set([
 	"sslwebmaster",
 	"sysadmin",
 ]);
-
-/** A domain, as an admin picks it for an agent: its name, lower case. */
-const DomainName = z
-	.string()
-	.max(300)
-	.transform((name, context) => {
-		const parsed = parseDomainName(name);
-		if (!parsed) context.addIssue({ code: "custom", message: "That isn't a domain name." });
-		return parsed ?? z.NEVER;
-	});
-
-export const AgentAddressPolicyInput = z.object({
-	maxLive: z.number().int().min(0).max(MAX_AGENT_LIVE_ADDRESSES),
-	maxDays: z.number().int().min(1).max(MAX_AGENT_ADDRESS_DAYS),
-	domains: z.array(DomainName).max(MAX_AGENT_ADDRESS_DOMAINS),
-});
 
 /**
  * A local part an agent chose, as stored, or why it can't have it. Reserved names are refused

@@ -1,11 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
+import { templateInput } from "../../lib/template-input";
 import {
 	MAX_TEMPLATES,
 	MAX_VERSIONS,
 	nameKey,
 	type Template,
 	type TemplateVersion,
-	templateInput,
 } from "../../lib/templates";
 import { type BackupRow, readForBackup } from "../backup-read";
 import { migrate } from "./schema";

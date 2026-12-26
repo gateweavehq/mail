@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_HTML, MAX_SUBJECT, MAX_TEXT } from "./outbox";
+import { templateInput } from "./template-input";
 import {
 	MAX_TEMPLATES,
 	MAX_VALUE,
@@ -8,7 +9,6 @@ import {
 	readTemplate,
 	renderTemplate,
 	sampleValues,
-	templateInput,
 	usedVariables,
 } from "./templates";
 
