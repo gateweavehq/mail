@@ -26,7 +26,7 @@ export const Route = createFileRoute("/invite/")({
 	// A verification link that failed sends the browser back here with an error code.
 	validateSearch: v.object({
 		error: optionalOrDropped(v.string()),
-		flow: optionalOrDropped(v.pipe(v.string(), v.maxLength(128))),
+		flow: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(128))),
 	}),
 	loader: () => getLegalLinks(),
 	head: () => ({ meta: [{ title: `${DEFAULT_TITLE} · Gateweave Mail` }] }),

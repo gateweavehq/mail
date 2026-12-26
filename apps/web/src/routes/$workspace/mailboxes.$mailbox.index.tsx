@@ -79,10 +79,10 @@ const NAMED_SENDERS = 3;
 
 const Search = v.object({
 	// What someone looks for, when they search.
-	q: optionalOrDropped(v.pipe(v.string(), v.maxLength(MAX_QUERY_SENT))),
+	q: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(MAX_QUERY_SENT))),
 	// Where an older page starts: the last thread of the page before it.
 	beforeAt: optionalOrDropped(v.pipe(wholeNumber(), v.minValue(0))),
-	beforeId: optionalOrDropped(v.pipe(v.string(), v.maxLength(100))),
+	beforeId: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(100))),
 });
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/")({

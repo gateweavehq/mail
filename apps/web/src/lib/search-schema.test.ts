@@ -19,6 +19,15 @@ const VALUES: readonly unknown[] = [
 	"a".repeat(129),
 	"a".repeat(201),
 	"a".repeat(513),
+	// zod counted text in code points: an emoji is one character, though it is two UTF-16 units.
+	...[100, 128, 200, 512, 1000].flatMap((limit) => [
+		"\u{1F600}".repeat(limit),
+		"\u{1F600}".repeat(limit + 1),
+		`a${"\u{1F600}".repeat(limit - 1)}`,
+	]),
+	"\u{1F600}",
+	"\uD83D",
+	"\uDE00\uD83D".repeat(60),
 	"sign-in",
 	"sign-up",
 	"other",
@@ -55,12 +64,18 @@ describe("a page's address reads as it did with zod", () => {
 		same(z.string().optional().catch(undefined), optionalOrDropped(v.string()));
 		same(
 			z.string().max(100).optional().catch(undefined),
-			optionalOrDropped(v.pipe(v.string(), v.maxLength(100))),
+			optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(100))),
 		);
 		same(
 			z.string().min(1).max(512).optional().catch(undefined),
-			optionalOrDropped(v.pipe(v.string(), v.minLength(1), v.maxLength(512))),
+			optionalOrDropped(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(512))),
 		);
+		for (const limit of [128, 1000]) {
+			same(
+				z.string().max(limit).optional().catch(undefined),
+				optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(limit))),
+			);
+		}
 	});
 
 	it("for whole numbers", () => {

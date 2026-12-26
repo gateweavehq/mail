@@ -35,7 +35,7 @@ import { optionalOrDropped, wholeNumber } from "#/lib/search-schema";
 const Search = v.object({
 	// Where a page of older messages starts: the oldest message of the page after it.
 	beforeAt: optionalOrDropped(v.pipe(wholeNumber(), v.minValue(0))),
-	beforeId: optionalOrDropped(v.pipe(v.string(), v.maxLength(100))),
+	beforeId: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(100))),
 });
 
 export const Route = createFileRoute("/$workspace/mailboxes/$mailbox/threads/$thread")({
