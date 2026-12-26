@@ -45,7 +45,7 @@ from the repository root, where the build leaves its pointer next to `wrangler.j
 
 ## Commands
 
-Requirements: Node.js 24 (see `.node-version`; 22+ works) and Bun 1.5. Bun installs packages and runs
+Requirements: Node.js 26 (see `.node-version`; 22+ works) and Bun 1.5. Bun installs packages and runs
 scripts, and the scripts run on Node: see [docs/bun.md](docs/bun.md). Always write `bun run`, since
 `bun build` and `bun test` are commands of Bun's own. Run from the repository root unless noted.
 
