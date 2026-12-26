@@ -239,8 +239,7 @@ export function valueRefusal(name: string, value: unknown): string | null {
 }
 
 export type Rendered =
-	| { ok: true; subject: string; text: string; html: string | null }
-	| { ok: false; error: string };
+	{ ok: true; subject: string; text: string; html: string | null } | { ok: false; error: string };
 
 /**
  * A template's subject, text and HTML for these values. Each variable needs a value of at most

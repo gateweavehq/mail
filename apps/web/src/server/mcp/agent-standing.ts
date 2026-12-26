@@ -16,8 +16,7 @@ export interface OAuthAgentStanding {
 }
 
 export type OAuthAgentCheck =
-	| { ok: true; agent: OAuthAgentStanding }
-	| { ok: false; forbidden: boolean };
+	{ ok: true; agent: OAuthAgentStanding } | { ok: false; forbidden: boolean };
 
 /**
  * Checks what a signed JWT cannot prove anymore: that its exact consent row still exists for its

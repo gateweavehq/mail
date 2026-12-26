@@ -6,13 +6,7 @@ import { RESEND_CODE, resendReason } from "./providers";
  * until a person approves it, unless its policy lets it go as it is.
  */
 export type SendState =
-	| "held"
-	| "sending"
-	| "waiting"
-	| "sent"
-	| "refused"
-	| "uncertain"
-	| "discarded";
+	"held" | "sending" | "waiting" | "sent" | "refused" | "uncertain" | "discarded";
 
 // A type, not an interface, so that SQLite's rows can be read as it.
 export type SendStatus = {
@@ -277,8 +271,7 @@ export type Sent = { id: string; threadId: string } & SendStatus;
  * the same draft again is safe, as the server knows it.
  */
 export type OutboxAnswer<T = object> =
-	| ({ ok: true } & T)
-	| { ok: false; error: string; lost?: boolean; suppressed?: string[] };
+	({ ok: true } & T) | { ok: false; error: string; lost?: boolean; suppressed?: string[] };
 
 /** Where a mailbox sends from, tries again and discards. */
 export const outboxUrl = (workspace: string, mailbox: string) =>

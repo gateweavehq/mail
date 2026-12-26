@@ -222,8 +222,7 @@ export interface Arrival {
  * kept with its row. An object older than sealing gives none, and its mail is written as it comes.
  */
 export type Begun =
-	| { ok: true; id: string; object: string; seal: string | null }
-	| { ok: false; reason: "full" };
+	{ ok: true; id: string; object: string; seal: string | null } | { ok: false; reason: "full" };
 
 /** A message the mailbox sends: the copy it keeps, and what Email Service is asked to send. */
 export interface Sending {

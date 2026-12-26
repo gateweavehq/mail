@@ -23,8 +23,7 @@ export interface WebhookEvent {
 
 /** A delivery's headers: a fetch's `Headers`, or an object such as Node's `request.headers`. */
 export type WebhookHeaders =
-	| { get(name: string): string | null }
-	| Record<string, string | string[] | undefined>;
+	{ get(name: string): string | null } | Record<string, string | string[] | undefined>;
 
 export interface VerifyWebhookOptions {
 	/** The webhook's `whsec_` secret, as Mail gave it when the webhook was made. */
