@@ -6,7 +6,7 @@ import {
 	normalizedHost,
 	normalTarget,
 } from "./agent-policy";
-import { expectedType, integer, items, oneOf, record, yesNo } from "./zod-words";
+import { expectedType, integer, list, oneOf, record, yesNo } from "./zod-words";
 
 // The server reads an agent's sending policy with these. They live apart from agent-policy.ts,
 // which the pages import, so that the server's checks stay out of the browser. They answer as the
@@ -40,13 +40,13 @@ export const WebhookHost = v.pipe(
 /** The policy's parts, which the endpoint reads after the agent's id. */
 export const agentPolicyEntries = {
 	sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
-	allowed: items(AllowedEntry, MAX_ALLOWED_ENTRIES),
+	allowed: list(AllowedEntry, { max: MAX_ALLOWED_ENTRIES }),
 	/**
 	 * Without it, what the list alone used to say: with entries, the rest waits; empty, everything
 	 * does. So a page loaded before the choice existed still saves what it shows.
 	 */
 	approval: v.optional(oneOf(APPROVALS)),
-	webhookHosts: v.optional(items(WebhookHost, MAX_ALLOWED_ENTRIES)),
+	webhookHosts: v.optional(list(WebhookHost, { max: MAX_ALLOWED_ENTRIES })),
 	anyRecipient: v.optional(yesNo()),
 };
 

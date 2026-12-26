@@ -5,7 +5,7 @@ import {
 	MAX_AGENT_ADDRESS_DOMAINS,
 	MAX_AGENT_LIVE_ADDRESSES,
 } from "./agent-addresses";
-import { integer, items, record, text } from "./zod-words";
+import { integer, list, record, text } from "./zod-words";
 
 // The server reads an agent's address policy with this. It lives apart from agent-addresses.ts,
 // which the pages import, so that the server's checks stay out of the browser. It answers as the
@@ -26,7 +26,7 @@ const DomainName = v.pipe(
 export const agentAddressPolicyEntries = {
 	maxLive: integer({ min: 0, max: MAX_AGENT_LIVE_ADDRESSES }),
 	maxDays: integer({ min: 1, max: MAX_AGENT_ADDRESS_DAYS }),
-	domains: items(DomainName, MAX_AGENT_ADDRESS_DOMAINS),
+	domains: list(DomainName, { max: MAX_AGENT_ADDRESS_DOMAINS }),
 };
 
 export const AgentAddressPolicyInput = record(agentAddressPolicyEntries);

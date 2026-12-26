@@ -355,14 +355,54 @@ const directoryActions: unknown[] = [
 	{ action: "add-address", domainId: "", mailboxId: "m", localPart: "hi", expiresInDays: null },
 ];
 
+/**
+ * Lists past their maximum with wrong items in them, and at it. zod counted a list's items before it
+ * read any (core/schemas.js `capSize`), so a list that is too long was refused for that alone, in
+ * the maximum's own words. Added after the rest (MAIL-98), so each set's earlier answers keep
+ * their place.
+ */
+const longEvents: unknown[] = [
+	Array.from({ length: WEBHOOK_EVENTS.length * 2 + 1 }, () => "message.nope"),
+	Array.from({ length: WEBHOOK_EVENTS.length * 2 + 1 }, () => 1),
+	[...WEBHOOK_EVENTS, ...WEBHOOK_EVENTS, "message.nope"],
+	Array.from({ length: WEBHOOK_EVENTS.length * 2 }, () => "message.nope"),
+];
+const longMailboxes: unknown[] = [
+	Array.from({ length: MAX_WEBHOOK_MAILBOXES + 1 }, () => ""),
+	Array.from({ length: MAX_WEBHOOK_MAILBOXES + 1 }, () => 1),
+	[...Array.from({ length: MAX_WEBHOOK_MAILBOXES }, (_, i) => `mb_${i}`), "i".repeat(65)],
+	Array.from({ length: MAX_WEBHOOK_MAILBOXES }, () => ""),
+];
+const longVariables: unknown[] = [
+	Array.from({ length: MAX_VARIABLES + 1 }, () => 1),
+	Array.from({ length: MAX_VARIABLES + 1 }, () => "v".repeat(65)),
+	[...Array.from({ length: MAX_VARIABLES }, (_, i) => `v${i}`), emoji(65)],
+	Array.from({ length: MAX_VARIABLES }, () => 1),
+];
+const longWebhookPatches: unknown[] = [
+	...longEvents.map((list) => ({ events: list })),
+	...longMailboxes.map((list) => ({ mailboxIds: list })),
+];
+
 export const CASES = {
-	webhookInput: webhookInputs,
-	webhookPatch: webhookPatches,
+	webhookInput: [
+		...webhookInputs,
+		...longEvents.map((list) => ({ ...good, events: list })),
+		...longMailboxes.map((list) => ({ ...good, mailboxIds: list })),
+	],
+	webhookPatch: [...webhookPatches, ...longWebhookPatches],
 	webhookUrl: urls,
-	webhookEvents: events,
-	webhookActions,
+	webhookEvents: [...events, ...longEvents],
+	webhookActions: [
+		...webhookActions,
+		...longWebhookPatches.map((patch) => ({ action: "update", id: "w", patch })),
+		...longEvents.map((list) => ({ action: "create", input: { ...good, events: list } })),
+	],
 	templateName: templateNames,
-	templateInput: templateInputs,
+	templateInput: [
+		...templateInputs,
+		...longVariables.map((variables) => ({ ...template, variables })),
+	],
 	audienceActions,
 	suppressionActions,
 	directoryActions,

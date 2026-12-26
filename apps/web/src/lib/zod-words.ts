@@ -53,7 +53,7 @@ const length = (text: string) => [...text].length;
  * What zod's `.min()` and `.max()` add when the value is not of the type asked for: they still run on
  * anything with a `length` (checks.js `_whenHasLength`), and name it by what it is.
  */
-function lengthWords(input: unknown, min?: number, max?: number): string[] {
+function lengthWords(input: unknown, min?: number, max?: number, tooMany?: string): string[] {
 	if (input === null || input === undefined) return [];
 	const units = (input as { length?: unknown }).length;
 	if (units === undefined) return [];
@@ -68,7 +68,8 @@ function lengthWords(input: unknown, min?: number, max?: number): string[] {
 	}
 	if (max !== undefined && !(size <= max)) {
 		words.push(
-			origin === "unknown" ? `Too big: expected unknown to be <=${max}` : tooBig(max, unit),
+			tooMany ??
+				(origin === "unknown" ? `Too big: expected unknown to be <=${max}` : tooBig(max, unit)),
 		);
 	}
 	return words;
@@ -78,12 +79,17 @@ function lengthWords(input: unknown, min?: number, max?: number): string[] {
  * Refuses what is not `wanted`, in zod's words, with the length words zod adds. The schema after it
  * then stops the pipe, so nothing else is checked, as zod checks nothing else.
  */
-function typeAndLength<T>(wanted: "string" | "array", min?: number, max?: number) {
+function typeAndLength<T>(
+	wanted: "string" | "array",
+	min?: number,
+	max?: number,
+	tooMany?: string,
+) {
 	return v.rawCheck<T>(({ dataset, addIssue }) => {
 		const input: unknown = dataset.value;
 		if (wanted === "string" ? typeof input === "string" : Array.isArray(input)) return;
 		addIssue({ message: expectedType(wanted)({ input }) });
-		for (const message of lengthWords(input, min, max)) addIssue({ message });
+		for (const message of lengthWords(input, min, max, tooMany)) addIssue({ message });
 	});
 }
 
@@ -125,19 +131,6 @@ export function whole(min: number, max: number) {
 		v.check((value) => Number.isSafeInteger(value), "Invalid input: expected int, received number"),
 		v.check((value) => value >= min, `Too small: expected number to be >=${min}`),
 		v.check((value) => value <= max, `Too big: expected number to be <=${max}`),
-	);
-}
-
-/** An array of `item`, with zod's words for its length. */
-export function list<T extends v.GenericSchema>(
-	item: T,
-	limits: { min?: number; max?: number } = {},
-) {
-	const { min, max } = limits;
-	return v.pipe(
-		v.array(item, expectedType("array")),
-		v.check((value) => min === undefined || value.length >= min, tooSmall(min ?? 0, "items")),
-		v.check((value) => max === undefined || value.length <= max, tooBig(max ?? 0, "items")),
 	);
 }
 
@@ -186,15 +179,24 @@ export function integer(
 }
 
 /**
- * zod's `z.array(item).max(max)`. zod counts the items before it reads any of them, so a list that is
- * too long is refused for that alone, with no word about its items.
+ * zod's `z.array(item)`, with `min` and `max` items when given. With a maximum, zod counts the items
+ * before it reads any (core/schemas.js `capSize`), so a list that is too long is refused for that
+ * alone, in `tooMany` when given, with no word about its items.
  */
-export function items<T extends v.GenericSchema>(item: T, max: number) {
+export function list<T extends v.GenericSchema>(
+	item: T,
+	limits: { min?: number; max?: number; tooMany?: string } = {},
+) {
+	const { min, max, tooMany } = limits;
 	return v.pipe(
 		v.custom<v.InferInput<T>[]>(() => true),
-		typeAndLength<v.InferInput<T>[]>("array", undefined, max),
-		v.check((value) => !Array.isArray(value) || value.length <= max, tooBig(max, "items")),
+		typeAndLength<v.InferInput<T>[]>("array", min, max, tooMany),
+		v.check(
+			(value) => max === undefined || !Array.isArray(value) || value.length <= max,
+			tooMany ?? tooBig(max ?? 0, "items"),
+		),
 		v.array(item),
+		v.check((value) => min === undefined || value.length >= min, tooSmall(min ?? 0, "items")),
 	);
 }
 

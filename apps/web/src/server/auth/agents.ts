@@ -28,7 +28,7 @@ import {
 } from "../../lib/agent-policy";
 import { agentPolicyEntries } from "../../lib/agent-policy-input";
 import { isAdminRole } from "../../lib/roles";
-import { integer, items, oneOf, record, text, zodEmail } from "../../lib/zod-words";
+import { integer, list, oneOf, record, text, zodEmail } from "../../lib/zod-words";
 import type { KeyGrantInfo } from "../agent-api/key-grant";
 import { type AgentLogNote, dropAgentLog, noteAgent } from "../agent-log";
 import type { Database } from "../db";
@@ -371,7 +371,7 @@ const keyExpiry = integer(
 	[(value) => value > Date.now(), "The expiry must be in the future"],
 );
 const keyScope = oneOf(["full", "codes", "draft-replies"]);
-const keyRecipients = items(v.pipe(zodEmail(), v.trim(), v.toLowerCase()), 50);
+const keyRecipients = list(v.pipe(zodEmail(), v.trim(), v.toLowerCase()), { max: 50 });
 
 /** Exported for the parity test (agent-auth-parity.test.ts), not for other modules. */
 export const AgentsAsked = record({ organizationId: id });

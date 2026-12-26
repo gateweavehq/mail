@@ -89,6 +89,8 @@ function answer(read: Read, input: unknown): Answer {
 const FILE = new URL("./answers.json", import.meta.url);
 
 // Recorded with zod 4.6.7 before the move (see the commit that added this file); never rewritten.
+// The long lists at the end of five sets were added later (MAIL-98), recorded from the same zod
+// schemas, which first gave every answer already here.
 const recorded = JSON.parse(readFileSync(FILE, "utf8")) as Record<CaseSet, Answer[]>;
 
 for (const set of CASE_SETS) {

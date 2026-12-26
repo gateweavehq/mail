@@ -26,23 +26,18 @@ const webhookUrl = v.pipe(
 );
 
 const webhookEvents = v.pipe(
-	list(oneOf(WEBHOOK_EVENTS)),
+	list(oneOf(WEBHOOK_EVENTS), { max: WEBHOOK_EVENTS.length * 2 }),
 	v.check((events) => events.length >= 1, "Choose at least one event."),
-	v.check(
-		(events) => events.length <= WEBHOOK_EVENTS.length * 2,
-		`Too big: expected array to have <=${WEBHOOK_EVENTS.length * 2} items`,
-	),
 	v.transform((events) => WEBHOOK_EVENTS.filter((event) => events.includes(event))),
 );
 
 const webhookMailboxes = v.nullable(
 	v.pipe(
-		list(text({ min: 1, max: 64 })),
+		list(text({ min: 1, max: 64 }), {
+			max: MAX_WEBHOOK_MAILBOXES,
+			tooMany: `Choose at most ${MAX_WEBHOOK_MAILBOXES} mailboxes, or every mailbox.`,
+		}),
 		v.check((ids) => ids.length >= 1, "Choose a mailbox, or every mailbox."),
-		v.check(
-			(ids) => ids.length <= MAX_WEBHOOK_MAILBOXES,
-			`Choose at most ${MAX_WEBHOOK_MAILBOXES} mailboxes, or every mailbox.`,
-		),
 		v.transform((ids) => [...new Set(ids)].sort()),
 	),
 );
