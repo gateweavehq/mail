@@ -55,7 +55,11 @@ function same(zod: z.ZodType, valibot: v.GenericSchema) {
 	const valibotObject = v.object({ part: valibot });
 	for (const value of VALUES) {
 		const input = keyed(value);
-		expect(v.parse(valibotObject, input), JSON.stringify(value)).toEqual(zodObject.parse(input));
+		const zodOutput = zodObject.parse(input);
+		const valibotOutput = v.parse(valibotObject, input);
+		expect(valibotOutput, JSON.stringify(value)).toEqual(zodOutput);
+		// toEqual ignores the order of keys; the text does not.
+		expect(JSON.stringify(valibotOutput), JSON.stringify(value)).toBe(JSON.stringify(zodOutput));
 	}
 }
 
