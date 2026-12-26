@@ -345,6 +345,44 @@ describe("MCP over OAuth, in the Workers runtime", () => {
 		expect(foreign.status).toBe(404);
 		await mail.db.prepare("DELETE FROM mailbox WHERE id LIKE 'many-%'").run();
 
+		// A person who runs more workspaces than D1 binds to one query is offered every one of them,
+		// each with its own mailboxes.
+		const run = Array.from({ length: 101 }, (_, index) => `run-${index}-${crypto.randomUUID()}`);
+		await mail.db.batch([
+			mail.db
+				.prepare(
+					"INSERT INTO organization (id, name, slug, created_at) SELECT value, 'Run', value, 0 FROM json_each(?)",
+				)
+				.bind(JSON.stringify(run)),
+			mail.db
+				.prepare(
+					"INSERT INTO member (id, organization_id, user_id, role, created_at) SELECT 'member-' || value, value, ?, 'admin', 0 FROM json_each(?)",
+				)
+				.bind(owner.userId, JSON.stringify(run)),
+			mail.db
+				.prepare(
+					"INSERT INTO mailbox (id, organization_id, name) SELECT 'box-' || value, value, 'Run' FROM json_each(?)",
+				)
+				.bind(JSON.stringify(run)),
+		]);
+		const offered = (await (
+			await authOk("/oauth2/agent-setup-options", { oauth_query: firstSetupUrl.search.slice(1) })
+		).json()) as { workspaces: { id: string; mailboxes: { id: string; name: string }[] }[] };
+		for (const id of run) {
+			expect(offered.workspaces.find((one) => one.id === id)?.mailboxes).toEqual([
+				{ id: `box-${id}`, name: "Run" },
+			]);
+		}
+		expect(
+			offered.workspaces
+				.find((one) => one.id === space.workspaceId)
+				?.mailboxes.map((box) => box.id),
+		).toEqual(expect.arrayContaining([space.signUps.id, space.billing.id]));
+		await mail.db.batch([
+			mail.db.prepare("DELETE FROM mailbox WHERE id LIKE 'box-run-%'"),
+			mail.db.prepare("DELETE FROM organization WHERE id LIKE 'run-%'"),
+		]);
+
 		// Signed in, the owner chooses the agent's mailbox access and limits, then approves it.
 		const again = await mail.fetch(authorize, { headers: owner.headers });
 		expect(again.status).toBe(200);

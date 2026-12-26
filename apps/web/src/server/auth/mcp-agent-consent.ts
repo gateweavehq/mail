@@ -8,7 +8,7 @@ import {
 	sessionMiddleware,
 } from "better-auth/api";
 import { makeSignature } from "better-auth/crypto";
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 import {
 	MAX_AGENT_NAME,
@@ -379,7 +379,10 @@ export function mcpAgentConsent({
 									name: schema.mailbox.name,
 								})
 								.from(schema.mailbox)
-								.where(inArray(schema.mailbox.organizationId, workspaceIds))
+								// One bound value: D1 takes at most 100, and a person can run more workspaces.
+								.where(
+									sql`${schema.mailbox.organizationId} IN (SELECT value FROM json_each(${JSON.stringify(workspaceIds)}))`,
+								)
 								.all()
 						: [];
 					return ctx.json({
