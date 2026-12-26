@@ -1,7 +1,8 @@
 import { env } from "cloudflare:workers";
-import { z } from "zod";
+import * as v from "valibot";
 import { RECEIVES_WITH, SENDS_WITH } from "../../lib/providers";
 import { isAdminRole } from "../../lib/roles";
+import { list, oneOf, oneOfShapes, record, text, whole, yesNo } from "../../lib/zod-words";
 import { currentCaller, currentMember } from "../access";
 import { db } from "../auth";
 import { removeMailboxes } from "../mailbox";
@@ -27,48 +28,48 @@ import {
 	setMailboxAccess,
 } from "./index";
 
-const Id = z.string().min(1).max(64);
+const Id = text({ min: 1, max: 64 });
 
-const Action = z.discriminatedUnion("action", [
-	z.object({ action: z.literal("add-domain"), name: z.string().max(300) }),
-	z.object({ action: z.literal("check-domain"), id: Id }),
-	z.object({ action: z.literal("remove-domain"), id: Id }),
-	z.object({ action: z.literal("check-receiving") }),
-	z.object({
-		action: z.literal("set-domain-sending"),
+export const Action = oneOfShapes("action", {
+	"add-domain": record({ action: v.literal("add-domain"), name: text({ max: 300 }) }),
+	"check-domain": record({ action: v.literal("check-domain"), id: Id }),
+	"remove-domain": record({ action: v.literal("remove-domain"), id: Id }),
+	"check-receiving": record({ action: v.literal("check-receiving") }),
+	"set-domain-sending": record({
+		action: v.literal("set-domain-sending"),
 		id: Id,
-		sendsWith: z.enum(SENDS_WITH),
+		sendsWith: oneOf(SENDS_WITH),
 	}),
-	z.object({
-		action: z.literal("set-domain-receiving"),
+	"set-domain-receiving": record({
+		action: v.literal("set-domain-receiving"),
 		id: Id,
-		receivesWith: z.enum(RECEIVES_WITH),
+		receivesWith: oneOf(RECEIVES_WITH),
 	}),
-	z.object({
-		action: z.literal("add-mailbox"),
-		name: z.string().max(300),
-		everyone: z.boolean().default(false),
+	"add-mailbox": record({
+		action: v.literal("add-mailbox"),
+		name: text({ max: 300 }),
+		everyone: v.optional(yesNo(), false),
 	}),
-	z.object({
-		action: z.literal("set-mailbox-access"),
+	"set-mailbox-access": record({
+		action: v.literal("set-mailbox-access"),
 		mailboxId: Id,
-		everyone: z.boolean(),
-		memberIds: z.array(Id).max(MAX_MAILBOX_READERS),
+		everyone: yesNo(),
+		memberIds: list(Id, { max: MAX_MAILBOX_READERS }),
 		/** Those of them, agents, that may send from it too. */
-		senderIds: z.array(Id).max(MAX_MAILBOX_READERS).default([]),
+		senderIds: v.optional(list(Id, { max: MAX_MAILBOX_READERS }), () => []),
 	}),
-	z.object({ action: z.literal("remove-mailbox"), id: Id }),
-	z.object({
-		action: z.literal("add-address"),
+	"remove-mailbox": record({ action: v.literal("remove-mailbox"), id: Id }),
+	"add-address": record({
+		action: v.literal("add-address"),
 		domainId: Id,
 		mailboxId: Id,
-		localPart: z.string().max(300),
-		expiresInDays: z.number().int().min(1).max(365).nullable(),
+		localPart: text({ max: 300 }),
+		expiresInDays: v.nullable(whole(1, 365)),
 	}),
-	z.object({ action: z.literal("remove-address"), id: Id }),
-]);
+	"remove-address": record({ action: v.literal("remove-address"), id: Id }),
+});
 
-export type DirectoryAction = z.input<typeof Action>;
+export type DirectoryAction = v.InferInput<typeof Action>;
 
 /** No caching: this holds who a workspace is, and what it says can change at any moment. */
 function answer(body: unknown, status = 200): Response {
@@ -97,14 +98,14 @@ export async function changeDirectory(request: Request, slug: string): Promise<R
 	if (!isAdminRole(role)) {
 		return answer({ ok: false, error: "Only an owner or admin can change this." }, 403);
 	}
-	const parsed = Action.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(Action, await request.json().catch(() => null));
 	if (!parsed.success) return answer({ ok: false, error: "That isn't a change we know." }, 400);
 
-	const result = await run(parsed.data, workspaceId, member.user.id);
+	const result = await run(parsed.output, workspaceId, member.user.id);
 	return answer(result, result.ok ? 200 : result.status);
 }
 
-async function run(action: z.output<typeof Action>, workspaceId: string, userId: string) {
+async function run(action: v.InferOutput<typeof Action>, workspaceId: string, userId: string) {
 	const now = new Date();
 	switch (action.action) {
 		case "add-domain":

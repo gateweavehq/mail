@@ -1,22 +1,23 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { z } from "zod";
+import * as v from "valibot";
 import { isAdminRole, isPersonRole } from "../../lib/roles";
 import type { TemplateAnswer, WorkspaceTemplates } from "../../lib/workspace-templates";
+import { oneOfShapes, record, text } from "../../lib/zod-words";
 import { currentMember } from "../access";
 import { db } from "../auth";
 import { schema } from "../db";
 import { appOrigin } from "../origin";
 import { audienceStub } from "./index";
 
-const Action = z.discriminatedUnion("action", [
+export const Action = oneOfShapes("action", {
 	// What the template holds is read by the object, which decides, so it isn't read twice here.
-	z.object({
-		action: z.literal("save"),
-		id: z.string().min(1).max(64).nullable(),
-		input: z.unknown(),
+	save: record({
+		action: v.literal("save"),
+		id: v.nullable(text({ min: 1, max: 64 })),
+		input: v.unknown(),
 	}),
-	z.object({ action: z.literal("remove"), id: z.string().min(1).max(64) }),
-]);
+	remove: record({ action: v.literal("remove"), id: text({ min: 1, max: 64 }) }),
+});
 
 /** No caching: a template changes at any moment, and what it says is the workspace's. */
 function answer(body: TemplateAnswer<Record<string, unknown>>, status = 200): Response {
@@ -95,10 +96,10 @@ export async function changeTemplates(request: Request, slug: string): Promise<R
 	if (!isAdminRole(member.membership.role)) {
 		return answer({ ok: false, error: "Only an owner or admin can change templates." }, 403);
 	}
-	const parsed = Action.safeParse(await request.json().catch(() => null));
+	const parsed = v.safeParse(Action, await request.json().catch(() => null));
 	if (!parsed.success) return answer({ ok: false, error: "That isn't a change we know." }, 400);
 	const audience = audienceStub(member.membership.workspaceId);
-	const change = parsed.data;
+	const change = parsed.output;
 	if (change.action === "remove") {
 		const removed = await audience.remove(change.id);
 		return removed.ok

@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { MAX_HTML, MAX_SUBJECT, MAX_TEXT } from "./outbox";
 import { templateInput } from "./template-input";
@@ -247,12 +248,12 @@ describe("what a template may be saved as", () => {
 		...over,
 	});
 	const why = (over: Record<string, unknown>) => {
-		const parsed = templateInput.safeParse(input(over));
-		return parsed.success ? null : (parsed.error.issues[0]?.message ?? "");
+		const parsed = v.safeParse(templateInput, input(over));
+		return parsed.success ? null : (parsed.issues[0]?.message ?? "");
 	};
 
 	it("takes a name, a subject, a body and the variables they use", () => {
-		const parsed = templateInput.parse(input({ name: "  Welcome  ", body: "a {{name}}\r\nb" }));
+		const parsed = v.parse(templateInput, input({ name: "  Welcome  ", body: "a {{name}}\r\nb" }));
 		expect(parsed.name).toBe("Welcome");
 		expect(parsed.body).toBe("a {{name}}\nb");
 		expect(why({})).toBeNull();
@@ -351,14 +352,14 @@ describe("a variable beside a link", () => {
 	});
 
 	it("is refused at save, naming the variable", () => {
-		const parsed = templateInput.safeParse({
+		const parsed = v.safeParse(templateInput, {
 			name: "T",
 			subject: "Hi",
 			body: "[bank](https://bank.example){{x}}",
 			variables: ["x"],
 		});
 		expect(parsed.success).toBe(false);
-		expect(parsed.error?.issues[0]?.message).toContain("{{x}}");
+		expect(parsed.issues?.[0]?.message).toContain("{{x}}");
 	});
 
 	it("takes time that grows with the text, with many links", () => {

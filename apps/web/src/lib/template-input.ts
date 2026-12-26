@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as v from "valibot";
 import { MAX_SUBJECT, MAX_TEXT } from "./outbox";
 import {
 	MAX_TEMPLATE_NAME,
@@ -7,37 +7,60 @@ import {
 	sampleValues,
 	UNSAFE,
 } from "./templates";
+import { list, record, text } from "./zod-words";
 
 // The server reads a template with these. They live apart from templates.ts, which the pages
-// import, so that zod stays out of the browser.
+// import, so that the schemas stay out of the browser. They refuse in the words zod used
+// (zod-words.ts).
+
+const length = (value: string) => [...value].length;
 
 /** A template's name: what people and agents call it, kept in the case it was written in. */
-export const templateName = z
-	.string()
-	.trim()
-	.min(1, "Give the template a name.")
-	.max(MAX_TEMPLATE_NAME, `A name takes ${MAX_TEMPLATE_NAME} characters at most.`)
-	.refine((name) => !UNSAFE.test(name), "A name can't hold a line break or another control.");
+export const templateName = v.pipe(
+	text(),
+	v.trim(),
+	v.check((name) => length(name) >= 1, "Give the template a name."),
+	v.check(
+		(name) => length(name) <= MAX_TEMPLATE_NAME,
+		`A name takes ${MAX_TEMPLATE_NAME} characters at most.`,
+	),
+	v.check((name) => !UNSAFE.test(name), "A name can't hold a line break or another control."),
+);
 
 /**
  * A template as it may be saved, or why not: its subject and body read, its variables declared and
  * used, and the whole of it renderable, which it is tried with short values to see.
  */
-export const templateInput = z
-	.object({
+export const templateInput = v.pipe(
+	record({
 		name: templateName,
-		subject: z.string().trim().min(1, "Write a subject.").max(MAX_SUBJECT),
-		body: z
-			.string()
-			.max(MAX_TEXT, `The body takes ${MAX_TEXT} characters at most.`)
-			.refine((body) => body.trim().length > 0, "Write a body.")
-			.transform((body) => body.replace(/\r\n?/g, "\n")),
-		variables: z
-			.array(z.string().max(64))
-			.max(MAX_VARIABLES, `A template can have ${MAX_VARIABLES} variables at most.`),
-	})
-	.superRefine((input, context) => {
-		const tried = renderTemplate(input, sampleValues(input.variables));
-		if (!tried.ok) context.addIssue({ code: "custom", message: tried.error });
-	});
-export type TemplateInput = z.input<typeof templateInput>;
+		subject: v.pipe(
+			text(),
+			v.trim(),
+			v.check((subject) => length(subject) >= 1, "Write a subject."),
+			v.check(
+				(subject) => length(subject) <= MAX_SUBJECT,
+				`Too big: expected string to have <=${MAX_SUBJECT} characters`,
+			),
+		),
+		body: v.pipe(
+			text(),
+			v.check((body) => length(body) <= MAX_TEXT, `The body takes ${MAX_TEXT} characters at most.`),
+			v.check((body) => body.trim().length > 0, "Write a body."),
+			v.transform((body) => body.replace(/\r\n?/g, "\n")),
+		),
+		variables: v.pipe(
+			list(text({ max: 64 })),
+			v.check(
+				(variables) => variables.length <= MAX_VARIABLES,
+				`A template can have ${MAX_VARIABLES} variables at most.`,
+			),
+		),
+	}),
+	v.rawCheck(({ dataset, addIssue }) => {
+		if (!dataset.typed) return;
+		const tried = renderTemplate(dataset.value, sampleValues(dataset.value.variables));
+		if (!tried.ok) addIssue({ message: tried.error });
+	}),
+);
+export type TemplateInput = v.InferInput<typeof templateInput>;

@@ -1,7 +1,8 @@
-import { z } from "zod";
+import * as v from "valibot";
 import type { DeliveryState } from "../../lib/delivery";
 import { RESEND_CODE, type ResendAccess } from "../../lib/providers";
 import { readUpTo, textOf } from "../streams";
+import { orNull, zodObject } from "../zod-parity";
 
 /**
  * Sending through Resend's API with a workspace's own key, for a domain that isn't on this
@@ -302,7 +303,11 @@ async function call<T>(
 	return value === null ? { ok: false, failure: unreadable(false) } : { ok: true, value };
 }
 
-const MadeWebhook = z.object({ id: z.string().min(1).max(200), signing_secret: z.string().min(1) });
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const MadeWebhook = zodObject({
+	id: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(200)),
+	signing_secret: v.pipe(v.string(), v.minCodePoints(1)),
+});
 
 /** The event Resend sends when it received mail. */
 export const RECEIVED_EVENT = "email.received";
@@ -347,16 +352,17 @@ export function createWebhook(api: string, key: string, endpoint: string) {
 		"/webhooks",
 		{ method: "POST", body: { endpoint, events: WEBHOOK_EVENTS } },
 		(body) => {
-			const made = MadeWebhook.safeParse(body);
-			return made.success ? { id: made.data.id, secret: made.data.signing_secret } : null;
+			const made = v.safeParse(MadeWebhook, body);
+			return made.success ? { id: made.output.id, secret: made.output.signing_secret } : null;
 		},
 	);
 }
 
-const WebhookState = z.object({
-	status: z.string().max(100).nullish(),
-	endpoint: z.string().max(2_000).nullish(),
-	events: z.array(z.string().max(100)).max(100).nullish().catch(null),
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const WebhookState = zodObject({
+	status: v.nullish(v.pipe(v.string(), v.maxCodePoints(100))),
+	endpoint: v.nullish(v.pipe(v.string(), v.maxCodePoints(2_000))),
+	events: orNull(v.pipe(v.array(v.pipe(v.string(), v.maxCodePoints(100))), v.maxLength(100))),
 });
 
 /**
@@ -380,12 +386,12 @@ export async function webhookState(
 		`/webhooks/${encodeURIComponent(id)}`,
 		{},
 		(body): WebhookState | null => {
-			const read = WebhookState.safeParse(body);
+			const read = v.safeParse(WebhookState, body);
 			if (!read.success) return null;
-			const events = new Set(read.data.events ?? []);
+			const events = new Set(read.output.events ?? []);
 			return {
-				on: read.data.status !== "disabled",
-				endpoint: read.data.endpoint ?? null,
+				on: read.output.status !== "disabled",
+				endpoint: read.output.endpoint ?? null,
 				allEvents: WEBHOOK_EVENTS.every((event) => events.has(event)),
 			};
 		},
@@ -449,27 +455,49 @@ export async function removeResendSuppression(
 }
 
 /** A list of addresses, keeping only what can be one: an odd entry doesn't lose the others. */
-const Addresses = z
-	.array(z.unknown())
-	.nullish()
-	.transform((list) =>
+const Addresses = v.pipe(
+	// An absent list is read as an empty one, as zod ran its transform on it too.
+	v.nullish(v.array(v.unknown()), null),
+	v.transform((list) =>
 		(list ?? []).filter((one): one is string => typeof one === "string" && one.length <= 1_000),
-	);
+	),
+);
 
-const Verdict = z.enum(["pass", "fail", "gray", "processing_failed", "unknown"]).catch("unknown");
+const Verdict = v.fallback(
+	v.picklist(["pass", "fail", "gray", "processing_failed", "unknown"]),
+	"unknown" as const,
+);
 
-const ReceivedEmail = z.object({
-	id: z.string().min(1).max(200),
-	from: z.string().max(1_000).nullish().catch(null),
+/**
+ * zod's `z.url({ protocol: /^https$/ })`: the text trimmed must parse as a URL with the https
+ * protocol, and what is kept is that text without its tabs and line breaks, as the URL parser
+ * reads it. Not `v.url()`, which asks a pattern of its own.
+ */
+const httpsUrl = v.pipe(
+	v.string(),
+	v.rawTransform(({ dataset, addIssue, NEVER }) => {
+		const trimmed = dataset.value.trim();
+		if (URL.parse(trimmed)?.protocol !== "https:") {
+			addIssue({ message: "Invalid URL" });
+			return NEVER;
+		}
+		return trimmed.replace(/[\t\n\r]/g, "");
+	}),
+);
+
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const ReceivedEmail = zodObject({
+	id: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(200)),
+	from: orNull(v.pipe(v.string(), v.maxCodePoints(1_000))),
 	to: Addresses,
-	authentication: z
-		.object({ spf: Verdict.optional(), dkim: Verdict.optional(), dmarc: Verdict.optional() })
-		.nullish()
-		.catch(null),
-	raw: z
-		.object({ download_url: z.url({ protocol: /^https$/ }).max(8_000) })
-		.nullish()
-		.catch(null),
+	authentication: orNull(
+		zodObject({
+			spf: v.optional(Verdict),
+			dkim: v.optional(Verdict),
+			dmarc: v.optional(Verdict),
+		}),
+	),
+	raw: orNull(zodObject({ download_url: v.pipe(httpsUrl, v.maxCodePoints(8_000)) })),
 });
 
 /** What Mail reads of a received email: who it was for, Resend's checks, and where its raw mail is. */
@@ -493,7 +521,8 @@ export interface ReceivedEmail {
 	rawUrl: string | null;
 }
 
-const SentEmail = z.object({ from: z.string().max(1_000) });
+/** Exported for the parity test (provider-parity.test.ts), not for other modules. */
+export const SentEmail = zodObject({ from: v.pipe(v.string(), v.maxCodePoints(1_000)) });
 
 /**
  * Who an email Resend sent was from, by its id, as its `from` says. Needs a key with full access.
@@ -501,8 +530,8 @@ const SentEmail = z.object({ from: z.string().max(1_000) });
  */
 export function getSentEmailSender(api: string, key: string, id: string) {
 	return call(api, key, `/emails/${encodeURIComponent(id)}`, {}, (body) => {
-		const read = SentEmail.safeParse(body);
-		return read.success ? read.data.from : null;
+		const read = v.safeParse(SentEmail, body);
+		return read.success ? read.output.from : null;
 	});
 }
 
@@ -515,9 +544,9 @@ export function getReceivedEmail(api: string, key: string, id: string) {
 		`/emails/receiving/${encodeURIComponent(id)}?html_format=cid`,
 		{},
 		(body): ReceivedEmail | null => {
-			const read = ReceivedEmail.safeParse(body);
+			const read = v.safeParse(ReceivedEmail, body);
 			if (!read.success) return null;
-			const email = read.data;
+			const email = read.output;
 			return {
 				id: email.id,
 				from: email.from ?? null,

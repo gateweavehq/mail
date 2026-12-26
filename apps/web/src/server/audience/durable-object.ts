@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import * as v from "valibot";
 import { templateInput } from "../../lib/template-input";
 import {
 	MAX_TEMPLATES,
@@ -135,11 +136,11 @@ export class Audience extends DurableObject<Cloudflare.Env> {
 		input: unknown,
 		madeBy: string | null,
 	): { ok: true; template: Template } | Refused {
-		const parsed = templateInput.safeParse(input);
+		const parsed = v.safeParse(templateInput, input);
 		if (!parsed.success) {
-			return refused(400, parsed.error.issues[0]?.message ?? "That isn't a template.");
+			return refused(400, parsed.issues[0]?.message ?? "That isn't a template.");
 		}
-		const { name, subject, body, variables } = parsed.data;
+		const { name, subject, body, variables } = parsed.output;
 		const sql = this.ctx.storage.sql;
 		const now = Date.now();
 		const key = nameKey(name);

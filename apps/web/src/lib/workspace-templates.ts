@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 import { isAdminRole, isPersonRole } from "./roles";
 import type { TemplateInput } from "./template-input";
 import type { Template } from "./templates";
@@ -24,7 +24,7 @@ export const templatesUrl = (slug: string) => `/api/templates/${encodeURICompone
  * rest read. `admin` says which. Null if the caller is not a member.
  */
 export const getWorkspaceTemplates = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(v.pipe(v.string(), v.minLength(1)))
 	.handler(async ({ data: slug }): Promise<({ admin: boolean } & WorkspaceTemplates) | null> => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);

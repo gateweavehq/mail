@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import * as v from "valibot";
 import type { DirectoryAction } from "#/server/directory/gateway";
 import type { ReceivesWith, SendsWith } from "./providers";
 
@@ -81,7 +81,7 @@ export interface Directory {
 
 /** The workspace's domains and mailboxes, or null if the caller isn't in it. */
 export const getDirectory = createServerFn({ method: "GET" })
-	.validator(z.string().min(1))
+	.validator(v.pipe(v.string(), v.minLength(1)))
 	.handler(async ({ data: slug }) => {
 		const { currentMember } = await import("#/server/access");
 		const member = await currentMember(slug);
