@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { MemberAvatar } from "#/components/members/member-avatar";
 import { InvitationNotice, resentNotice } from "#/components/settings/invitation-notice";
+import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	DropdownMenu,
@@ -16,7 +17,6 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
-import { formatRelative, formatShortDate } from "#/lib/dates";
 import {
 	invitationUrl,
 	type PendingInvitation,
@@ -257,7 +257,7 @@ function InvitationRow({
 			<span className="min-w-0 flex-1 truncate">{invitation.email}</span>
 			<span className="text-muted-foreground">{ROLE_LABELS[invitation.role]}</span>
 			<span className="text-xs text-muted-foreground">
-				Expires {formatRelative(invitation.expiresAt)}
+				Expires <RelativeTime at={invitation.expiresAt} />
 			</span>
 			<div className="flex gap-1">
 				{byEmail && (
@@ -347,7 +347,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 				<p className="truncate text-xs text-muted-foreground">{member.email}</p>
 			</div>
 			<span className="hidden text-xs text-muted-foreground sm:block">
-				Joined {formatShortDate(member.joinedAt)}
+				Joined <ShortDate at={member.joinedAt} />
 			</span>
 			{canChangeRole ? (
 				<RoleSelect

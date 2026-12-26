@@ -28,19 +28,33 @@ export async function openHistory(workspace: string, mailbox: string) {
 	};
 }
 
+const WITHOUT_ZONE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/;
+
+/** An imported date can lack its zone. It is UTC then, not the zone of whoever parses it. */
+function timeOf(date: string | null): number {
+	if (date === null) return Number.NaN;
+	return Date.parse(WITHOUT_ZONE.test(date) ? `${date.replace(" ", "T")}Z` : date);
+}
+
+/** The date with its zone, so that the browser reads the same moment. An unreadable one stays as it is. */
+function momentOf(date: string | null): string | null {
+	const at = timeOf(date);
+	return Number.isFinite(at) ? new Date(at).toISOString() : date;
+}
+
 function summary(message: HistoricalMessage) {
 	return {
 		id: message.id,
 		folder: message.folder_id,
 		subject: message.subject,
 		sender: message.sender,
-		date: message.date,
+		date: momentOf(message.date),
 		attachments: message.attachments.length,
 	};
 }
 
 function dateOrder(message: HistoricalMessage): number {
-	const date = message.date === null ? Number.NaN : Date.parse(message.date);
+	const date = timeOf(message.date);
 	return Number.isFinite(date) ? date : Number.NEGATIVE_INFINITY;
 }
 

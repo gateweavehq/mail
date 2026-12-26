@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
-import { formatDateTime } from "#/lib/dates";
 import {
 	changeImageSenders,
 	type ImageSender,
@@ -115,7 +115,7 @@ function SenderList({ onRemoved }: { onRemoved: () => void }) {
 						<li key={sender.domain} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3">
 							<span className="min-w-0 flex-1 break-all text-sm font-medium">{sender.domain}</span>
 							<span className="text-sm text-muted-foreground">
-								Since {formatDateTime(sender.allowedAt)}
+								Since <DateTime at={sender.allowedAt} />
 							</span>
 							<Button
 								size="sm"

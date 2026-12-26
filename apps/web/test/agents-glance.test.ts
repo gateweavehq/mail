@@ -155,9 +155,9 @@ describe("the agents at a glance", () => {
 		expect(html).not.toBeNull();
 		expect(html?.[0]).toContain(`/${space.slug}/settings/agents/${busy.id}`);
 		expect(html?.[0]).toContain("In the last day: 2 sent, 1 held for approval, 4 reads");
-		expect(html?.[0]).toContain("Last made an address, just now");
+		expect(html?.[0]).toMatch(/>Last made an address, (<!-- -->)?just now<\/time>/);
 		expect(html?.[0]).toContain("Hasn&#x27;t used its key yet");
-		expect(html?.[0]).toContain("Used its key just now");
+		expect(html?.[0]).toMatch(/>Used its key (<!-- -->)?just now<\/time>/);
 		// Its key was used as it made the address, which the log noted.
 		expect(html?.[0]?.match(/Used its key/g)).toHaveLength(1);
 		expect(html?.[0]?.match(/>Paused</g)).toHaveLength(2);

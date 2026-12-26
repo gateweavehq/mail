@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { ArrowRight, Check, ChevronRight, Mail, Pencil, ShieldCheck } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -49,12 +51,12 @@ interface SetupView {
 	workspace: { id: string; name: string; slug: string } | null;
 }
 
-function signedQuery(searchStr: string): string | null {
-	// TanStack re-serializes repeated authorization parameters in the browser. The address bar
-	// still carries the exact request Better Auth issued; keep only the parameters it signed.
-	const exact = typeof window === "undefined" ? searchStr : window.location.search;
-	return signedOAuthQuery(exact);
-}
+// TanStack re-serializes repeated authorization parameters, such as the names Better Auth signed.
+// The address still carries the exact request, on the server as in the browser, so both show the
+// same step.
+const exactSearch = createIsomorphicFn()
+	.server(() => getRequestUrl().search)
+	.client(() => window.location.search);
 
 export const Route = createFileRoute("/oauth/consent")({
 	head: () => ({ meta: [{ title: "Connect an agent · Gateweave Mail" }] }),
@@ -73,8 +75,9 @@ export const Route = createFileRoute("/oauth/consent")({
 function ConsentPage() {
 	const { request } = Route.useLoaderData();
 	const search = Route.useSearch();
-	const searchStr = useLocation({ select: (location) => location.searchStr });
-	const actionQuery = signedQuery(searchStr);
+	// Not used itself: it renders the page again when the address changes.
+	useLocation({ select: (location) => location.searchStr });
+	const actionQuery = signedOAuthQuery(exactSearch());
 	const hasSetup = Boolean(actionQuery && new URLSearchParams(actionQuery).get("mail_agent"));
 
 	if (!request || !actionQuery) {

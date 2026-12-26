@@ -66,7 +66,8 @@ function mailbox(email: string, subjects: string[]) {
 				recipient: email,
 				cc: null,
 				bcc: null,
-				date: "2026-01-01T10:00:00.000Z",
+				// Agentic Inbox can leave out the zone. A reader far from the server must see the same moment.
+				date: "2026-01-01T00:30:00",
 				read: true,
 				starred: false,
 				thread_id: null,
@@ -144,6 +145,8 @@ async function openArchive(page: Page, slug: string, archive: string, key: strin
 	await page.getByRole("button", { name: "Open archive" }).click();
 }
 
+test.use({ timezoneId: "Asia/Tokyo" });
+
 test("an Agentic Inbox archive is imported from Settings, and importing it again changes nothing", async ({
 	page,
 	baseURL,
@@ -193,4 +196,8 @@ test("an Agentic Inbox archive is imported from Settings, and importing it again
 	await page.getByRole("link", { name: "Imported history" }).click();
 	await expect(page.getByRole("link", { name: /Old booking question/ })).toBeVisible();
 	await expect(page.getByRole("link", { name: /Old group quote/ })).toHaveCount(0);
+	await page.reload();
+	await waitForHydration(page);
+	const date = page.getByRole("link", { name: /Old booking question/ }).locator("time");
+	await expect(date).toHaveAttribute("datetime", "2026-01-01T00:30:00.000Z");
 });

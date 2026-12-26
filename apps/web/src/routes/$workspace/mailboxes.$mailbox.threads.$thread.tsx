@@ -10,10 +10,11 @@ import {
 	SentNotice,
 	sentLabel,
 } from "#/components/mail/sent-status";
+import { ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime, formatShortDate } from "#/lib/dates";
+import { formatDateTime } from "#/lib/dates";
 import { fileName } from "#/lib/file-names";
 import {
 	attachmentUrl,
@@ -386,13 +387,7 @@ function ThreadMessage({
 								<span className="truncate">{listed.verifiedDomain}</span>
 							</span>
 						)}
-						<time
-							className="shrink-0 text-xs text-muted-foreground"
-							dateTime={new Date(listed.arrivedAt).toISOString()}
-							title={formatDateTime(listed.arrivedAt)}
-						>
-							{formatShortDate(listed.arrivedAt)}
-						</time>
+						<ShortDate className="shrink-0 text-xs text-muted-foreground" at={listed.arrivedAt} />
 					</button>
 				</h2>
 				{open && (

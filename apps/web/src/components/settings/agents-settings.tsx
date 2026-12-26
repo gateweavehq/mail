@@ -3,6 +3,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { AtSign, Bot, Copy, Ellipsis, KeyRound, Pause, Play, Plus, Send } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import {
@@ -39,7 +40,6 @@ import {
 } from "#/lib/agent-policy";
 import type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/lib/agents";
 import { authClient } from "#/lib/auth-client";
-import { formatDateTime, formatRelative, formatShortDate } from "#/lib/dates";
 
 /** What to say about a refusal, where the server's own words are not for people. */
 function failure(
@@ -411,9 +411,9 @@ export function PausedNote({
 }) {
 	return (
 		<p className={`text-xs font-medium ${className}`}>
-			<span title={formatDateTime(paused.at)}>
+			<span>
 				Paused {paused.by ? `by ${paused.by} ` : ""}
-				{formatRelative(paused.at)}.
+				<RelativeTime at={paused.at} />.
 			</span>{" "}
 			<span className="font-normal text-muted-foreground">
 				Its keys do nothing until it is resumed. What it wrote that waited to be tried again waits
@@ -428,7 +428,11 @@ export function AgentKeyDetails({ keyItem }: { keyItem: AgentKeyInfo }) {
 	return (
 		<>
 			<span className="text-muted-foreground">
-				{keyItem.expiresAt === null ? "No expiry" : `Expires ${formatRelative(keyItem.expiresAt)}`}
+				{keyItem.expiresAt === null ? (
+					"No expiry"
+				) : (
+					<RelativeTime before="Expires " at={keyItem.expiresAt} />
+				)}
 			</span>
 			<span className="text-muted-foreground">
 				{keyItem.scope === "codes"
@@ -522,7 +526,7 @@ function AgentRow({
 						</Link>
 					</p>
 					<p className="text-xs text-muted-foreground">
-						Created {formatShortDate(agent.createdAt)}
+						Created <ShortDate at={agent.createdAt} />
 					</p>
 					<p className="text-xs text-muted-foreground">{policySummary(agent.policy)}</p>
 					<p className="text-xs text-muted-foreground">
@@ -583,12 +587,14 @@ function AgentRow({
 					{agent.keys.map((key) => (
 						<li key={key.id} className="flex flex-wrap items-center gap-x-3 text-xs">
 							<span className="font-mono">{key.start}…</span>
-							<span className="text-muted-foreground" title={formatDateTime(key.createdAt)}>
-								Made {formatShortDate(key.createdAt)}
-							</span>
+							<ShortDate className="text-muted-foreground" before="Made " at={key.createdAt} />
 							<AgentKeyDetails keyItem={key} />
 							<span className="flex-1 text-muted-foreground">
-								{key.lastUsedAt === null ? "Never used" : `Used ${formatRelative(key.lastUsedAt)}`}
+								{key.lastUsedAt === null ? (
+									"Never used"
+								) : (
+									<RelativeTime before="Used " at={key.lastUsedAt} />
+								)}
 							</span>
 							<Button
 								variant="ghost"
@@ -611,12 +617,11 @@ function AgentRow({
 							<span className="text-muted-foreground">
 								returns to {targetOf(grant.redirectUri)}
 							</span>
-							<span
+							<ShortDate
 								className="flex-1 text-muted-foreground"
-								title={formatDateTime(grant.allowedAt)}
-							>
-								Allowed {formatShortDate(grant.allowedAt)}
-							</span>
+								before="Allowed "
+								at={grant.allowedAt}
+							/>
 							<Button
 								variant="ghost"
 								size="sm"

@@ -1,12 +1,12 @@
 import { type FormEvent, useState } from "react";
 import { LiveButton } from "#/components/live-button";
+import { ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
-import { formatShortDate } from "#/lib/dates";
 import type { ProviderKeyInfo, ResendAccess } from "#/lib/providers";
 
 /** What the page knows of the workspace's Resend key: whether one can be kept here, and which. */
@@ -87,7 +87,7 @@ export function ResendKey({
 					<p className="text-sm">
 						<span className="font-mono">re_…{key.hint}</span>
 						<span className="text-muted-foreground">
-							, added by {key.addedBy ?? "someone no longer here"} on {formatShortDate(key.addedAt)}
+							, added by {key.addedBy ?? "someone no longer here"} on <ShortDate at={key.addedAt} />
 						</span>
 					</p>
 					<div className="flex flex-wrap gap-2">

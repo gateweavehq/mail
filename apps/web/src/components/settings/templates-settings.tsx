@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { History, Pencil, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
 	Dialog,
@@ -16,7 +17,6 @@ import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 import {
 	MAX_TEMPLATES,
 	MAX_VALUE,
@@ -119,9 +119,7 @@ export function TemplatesSettings({ data, admin }: { data: WorkspaceTemplates; a
 										<span className="wrap-anywhere text-sm font-medium">{template.name}</span>
 										<span className="text-xs text-muted-foreground">
 											version {template.number}, saved by {whoMade(template, people)}{" "}
-											<span title={formatDateTime(template.madeAt)}>
-												{formatRelative(template.madeAt)}
-											</span>
+											<RelativeTime at={template.madeAt} />
 										</span>
 									</div>
 									<p className="wrap-anywhere text-sm text-muted-foreground">{template.subject}</p>
@@ -477,10 +475,7 @@ function HistoryDialog({
 								<div className="flex flex-wrap items-center gap-2">
 									<span className="text-sm font-medium">Version {version.number}</span>
 									<span className="min-w-0 flex-1 text-xs text-muted-foreground">
-										{whoMade(version, loaded.people)},{" "}
-										<span title={formatDateTime(version.madeAt)}>
-											{formatRelative(version.madeAt)}
-										</span>
+										{whoMade(version, loaded.people)}, <RelativeTime at={version.madeAt} />
 									</span>
 									{onUse && (
 										<Button variant="outline" size="sm" onClick={() => onUse(version)}>

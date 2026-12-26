@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { SentFor } from "#/components/mail/sent-context";
+import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import {
@@ -13,7 +14,6 @@ import {
 	agentLogVerb,
 } from "#/lib/agent-log";
 import { getAgentLog } from "#/lib/agents";
-import { formatDateTime, formatRelative } from "#/lib/dates";
 
 const KINDS = Object.keys(AGENT_LOG_KINDS) as AgentLogKind[];
 
@@ -178,13 +178,7 @@ function Entry({ entry, agentName }: { entry: AgentLogEntry; agentName: string }
 					<span className={entry.by.agent ? undefined : "font-medium"}>{who}</span>{" "}
 					{agentLogVerb(entry)}
 				</span>
-				<time
-					className="shrink-0 text-xs text-muted-foreground"
-					dateTime={new Date(entry.at).toISOString()}
-					title={formatDateTime(entry.at)}
-				>
-					{formatRelative(entry.at)}
-				</time>
+				<RelativeTime className="shrink-0 text-xs text-muted-foreground" at={entry.at} />
 			</span>
 			{(entry.subject !== null || entry.detail || entry.context || entry.mailbox) && (
 				<span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
