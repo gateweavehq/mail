@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { and, eq, like } from "drizzle-orm";
-import * as z from "zod";
+import * as v from "valibot";
+import { zodObject } from "../../lib/zod-words";
 import type { Database } from "../db";
 import { schema } from "../db";
 import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, type AgentByKey, findAgentByKey } from "./agents";
@@ -14,17 +15,17 @@ export const OAUTH_AGENT_CREDENTIAL_PREFIX = "gwm_oauth_";
 export const OAUTH_AGENT_CREDENTIAL_TTL_MS = 5 * 60 * 1000;
 
 /** Exported for the parity test (page-parity.test.ts), not for other modules. */
-export const payloadSchema = z.object({
-	v: z.literal(1),
+export const payloadSchema = zodObject({
+	v: v.literal(1),
 	/** The agent membership. */
-	m: z.string().min(1).max(64),
+	m: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64)),
 	/** The exact OAuth consent this credential descends from. */
-	c: z.string().min(1).max(256),
+	c: v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(256)),
 	/** Expiry, milliseconds since the epoch. */
-	e: z.number().int().positive(),
+	e: v.pipe(v.number(), v.safeInteger(), v.gtValue(0)),
 });
 
-type CredentialPayload = z.infer<typeof payloadSchema>;
+type CredentialPayload = v.InferOutput<typeof payloadSchema>;
 
 function base64url(bytes: Uint8Array): string {
 	let binary = "";
@@ -91,9 +92,9 @@ export async function readOAuthAgentCredential(token: string): Promise<Credentia
 	const bytes = unbase64url(encoded);
 	if (!bytes) return null;
 	try {
-		const parsed = payloadSchema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
-		if (!parsed.success || parsed.data.e <= Date.now()) return null;
-		return parsed.data;
+		const parsed = v.safeParse(payloadSchema, JSON.parse(new TextDecoder().decode(bytes)));
+		if (!parsed.success || parsed.output.e <= Date.now()) return null;
+		return parsed.output;
 	} catch {
 		return null;
 	}

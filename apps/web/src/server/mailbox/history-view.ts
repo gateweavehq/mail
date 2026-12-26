@@ -1,5 +1,5 @@
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { z } from "zod";
+import * as v from "valibot";
 import { isPersonRole } from "../../lib/roles";
 import { bearsKey } from "../access";
 import { fileDownload } from "./download";
@@ -10,7 +10,7 @@ import { textOfHtml } from "./text";
 type HistoricalMessage = HistoryBundle["messages"][number];
 const PAGE = 50;
 /** Exported for the parity test (page-parity.test.ts), not for other modules. */
-export const identifier = z.string().min(1).max(512);
+export const identifier = v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(512));
 
 function missing(): Response {
 	return new Response("Not found", {
@@ -131,8 +131,7 @@ export async function historyAttachment(
 	message: string,
 	file: string,
 ) {
-	if (!identifier.safeParse(message).success || !identifier.safeParse(file).success)
-		return missing();
+	if (!v.is(identifier, message) || !v.is(identifier, file)) return missing();
 	const access = await openHistory(workspace, mailbox);
 	if (!access) return missing();
 	const snapshot = await access.box.stub.historyBundle(access.place);
