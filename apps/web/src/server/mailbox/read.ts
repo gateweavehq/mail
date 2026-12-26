@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import PostalMime from "postal-mime";
 import { z } from "zod";
 import { normalTarget } from "../../lib/agent-policy";
@@ -191,7 +191,13 @@ export async function senderNames(
 		.select({ id: member.id, name: user.name })
 		.from(member)
 		.innerJoin(user, eq(member.userId, user.id))
-		.where(and(eq(member.organizationId, workspaceId), inArray(member.id, ids)))
+		// One bound value: D1 takes at most 100 to a query, and a page of 50 can name 100 people.
+		.where(
+			and(
+				eq(member.organizationId, workspaceId),
+				sql`${member.id} IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
+			),
+		)
 		.all();
 	return new Map(found.map((one) => [one.id, one.name]));
 }
