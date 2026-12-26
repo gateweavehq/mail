@@ -1,0 +1,49 @@
+{
+	"source": "gateweavehq/track",
+	"folders": ["apps/web/src/components/ui"],
+	"parts": {
+		"apps/web/src/components/ui/avatar.tsx": {
+			"sha256": "0f5110906c91cdb837ef899099f1ab1532b69a4c89678aa52c6b9fadbced6412"
+		},
+		"apps/web/src/components/ui/button.tsx": {
+			"sha256": "121981f77d70933cd3763121aebbbdcedab26ca63267dad3ff485d7f3a5732fa"
+		},
+		"apps/web/src/components/ui/checkbox.tsx": {
+			"sha256": "21dd96c541cef0897d45cecf855e16e3ec7c115a3dd4cfe75e8782f313828ad2"
+		},
+		"apps/web/src/components/ui/dialog.test.ts": {
+			"sha256": "e6500c64c3f70d470ff8f567bf684fec936d494b8c086192be8c89b20dd29c36"
+		},
+		"apps/web/src/components/ui/dialog.tsx": {
+			"sha256": "0f4fa26c8462887aaa22723f61a20990e7fd08e0c387a586de4e1eb61021f5c6"
+		},
+		"apps/web/src/components/ui/dropdown-menu.tsx": {
+			"sha256": "c7e313614ca9eed85e2e92fe6436a6fb612f819021c647005f8ebfded8024d9a"
+		},
+		"apps/web/src/components/ui/input.tsx": {
+			"sha256": "5741c7fa18feb7cca346a8b7e6bdd8e4b5f6372d9a64c1fb3fe9710eeb070624"
+		},
+		"apps/web/src/components/ui/label.tsx": {
+			"sha256": "f6c6263419ee9a46d7dcaf046f25d90933cc915efa9d7c4e8879d4dbc442e1f3"
+		},
+		"apps/web/src/components/ui/sonner.tsx": {
+			"sha256": "d2e3b52080ac89383b7a2738626c636deedb7b3b06735888c38c11c6ea863eaa",
+			"differs": "Track's also names its notices about attachments sent while offline, which only Track has."
+		},
+		"apps/web/src/components/ui/textarea.tsx": {
+			"sha256": "a0c11ca10f9dd64be354f642cb8c78f448b5eb48bc97e2ddb21c2b0a8b1d43cb"
+		},
+		"apps/web/src/lib/utils.ts": {
+			"sha256": "fee191110dd0af781d7e90fd1864c37fdcd29f7b62f5e7b797d68355ec647c70"
+		},
+		"scripts/shared-parts.mjs": {
+			"from": "gateweavehq/agents",
+			"sha256": "b59bde5ae15c1a810e347056f1bc967be35e1dbd9ecd24474b775aa25c418332"
+		},
+		"scripts/shared-parts.test.mjs": {
+			"from": "gateweavehq/agents",
+			"sha256": "1c1aed9683301f1a80287d4c185d9b746e7b97311beff5e6455c4377fc850c33"
+		}
+	},
+	"own": {}
+}
