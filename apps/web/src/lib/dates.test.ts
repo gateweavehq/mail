@@ -6,13 +6,37 @@ import { formatDateTime, formatInZone, formatRelative, formatShortDate } from ".
  * pass on any machine — and fail if the locale pin in `dates.ts` is dropped.
  */
 describe("dates", () => {
+	const now = Date.UTC(2026, 9, 27, 12, 0, 0);
+	const minute = 60 * 1000;
+	const hour = 60 * minute;
+	const day = 24 * hour;
+	const relative = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
+
 	it("writes relative times in English", () => {
-		const now = Date.UTC(2026, 9, 27, 12, 0, 0);
 		expect(formatRelative(now - 30 * 1000, now)).toBe("just now");
-		expect(formatRelative(now - 24 * 60 * 60 * 1000, now)).toBe("yesterday");
-		expect(formatRelative(now - 3 * 24 * 60 * 60 * 1000, now)).toBe("3 days ago");
-		expect(formatRelative(now + 2 * 7 * 24 * 60 * 60 * 1000, now)).toBe("in 2 weeks");
-		expect(formatRelative(now - 60 * 60 * 1000, now)).toBe("1 hour ago");
+		expect(formatRelative(now - day, now)).toBe("yesterday");
+		expect(formatRelative(now - 3 * day, now)).toBe("3 days ago");
+		expect(formatRelative(now + 14 * day, now)).toBe("in 2 weeks");
+		expect(formatRelative(now - hour, now)).toBe("1 hour ago");
+	});
+
+	it("starts counting minutes at one minute and keeps them until the first hour", () => {
+		expect(formatRelative(now - 59 * 1000, now)).toBe("just now");
+		expect(formatRelative(now - minute, now)).toBe(relative.format(-1, "minute"));
+		expect(formatRelative(now - 5 * minute, now)).toBe(relative.format(-5, "minute"));
+		expect(formatRelative(now - 59 * minute, now)).toBe(relative.format(-59, "minute"));
+	});
+
+	it("uses hours, weeks, months and years for longer intervals", () => {
+		expect(formatRelative(now - 2 * hour, now)).toBe(relative.format(-2, "hour"));
+		expect(formatRelative(now - 14 * day, now)).toBe(relative.format(-2, "week"));
+		expect(formatRelative(now - 60 * day, now)).toBe(relative.format(-2, "month"));
+		expect(formatRelative(now - 730 * day, now)).toBe(relative.format(-2, "year"));
+	});
+
+	it("shows future minutes and switches to tomorrow at 24 hours", () => {
+		expect(formatRelative(now + 10 * minute, now)).toBe(relative.format(10, "minute"));
+		expect(formatRelative(now + day, now)).toBe(relative.format(1, "day"));
 	});
 
 	it("writes short dates as an English month and a day, in any machine language", () => {

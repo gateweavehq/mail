@@ -10,7 +10,6 @@ import { describe, expect, it } from "vitest";
 const UNTITLED = new Set([
 	"index.tsx",
 	"login.tsx",
-	"$workspace.tsx",
 	// A layout whose leaves each name themselves, and a redirect that never renders.
 	"$workspace/settings.tsx",
 	"$workspace/settings.index.tsx",

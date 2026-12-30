@@ -1,7 +1,7 @@
 import { expect, newBrowserContext, test } from "./fixtures";
-import { newPerson, startWorkspace, waitForHydration } from "./helpers";
+import { newPerson, signUp, startWorkspace, waitForHydration } from "./helpers";
 
-test("titles follow workspace settings and fall back for a missing page", async ({ page }) => {
+test("titles follow workspace settings and name a missing page", async ({ page }) => {
 	const { slug } = await startWorkspace(page);
 	await page.goto(`/${slug}/settings/members`);
 	await waitForHydration(page);
@@ -20,7 +20,38 @@ test("titles follow workspace settings and fall back for a missing page", async 
 	}, `/${slug}/settings/missing-title-test-page`);
 	await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 	expect(await page.evaluate(() => Reflect.get(window, "mailTitleProbe"))).toBe(true);
-	await expect(page).toHaveTitle("Gateweave Mail");
+	await expect(page).toHaveTitle("Page not found · Gateweave Mail");
+	await page.reload();
+	await waitForHydration(page);
+	await expect(page).toHaveTitle("Page not found · Gateweave Mail");
+	await page.goBack();
+	await expect(page).toHaveTitle("Domains · Gateweave Mail");
+});
+
+test("missing and inaccessible workspaces have the same title", async ({ browser, page }) => {
+	const { slug } = await startWorkspace(page);
+	// Both single-segment paths are workspace slugs. Neither should disclose whether it exists.
+	for (const path of ["/this-page-does-not-exist", "/no-such-workspace"]) {
+		await page.goto(path);
+		await waitForHydration(page);
+		await expect(page.getByRole("heading", { name: "Workspace not found" })).toBeVisible();
+		await expect(page).toHaveTitle("Workspace not found · Gateweave Mail");
+	}
+
+	const outsider = await newBrowserContext(browser);
+	try {
+		const other = await outsider.newPage();
+		await signUp(other);
+		await other.evaluate((path) => {
+			window.history.pushState(null, "", path);
+		}, `/${slug}`);
+		await expect(other.getByRole("heading", { name: "Workspace not found" })).toBeVisible();
+		await expect(other).toHaveTitle("Workspace not found · Gateweave Mail");
+		await other.getByRole("link", { name: "Your workspaces" }).click();
+		await expect(other).toHaveTitle("Gateweave Mail");
+	} finally {
+		await outsider.close();
+	}
 });
 
 test("falls back to the product title after leaving an expired fragment invitation", async ({
