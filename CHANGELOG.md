@@ -8,7 +8,7 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
-## [0.12.3] - 2026-12-28
+## [0.12.3] - 2026-12-30
 
 You can open messages with many different senders and approvers, and connect an agent even if you manage more than 100 workspaces.
 
@@ -16,6 +16,7 @@ You can open messages with many different senders and approvers, and connect an 
 
 - **Pages that name 100 people now load.** A page of 50 messages could fail to open if each message had a different sender and a different approver. This affected the mailbox, individual threads and the agent’s page. ([#193](https://github.com/gateweavehq/mail/pull/193))
 - **You can choose from all your workspaces when connecting an agent.** If you managed more than 100 workspaces, the page could fail before you could choose a mailbox. ([#193](https://github.com/gateweavehq/mail/pull/193))
+- **The browser tab names a missing page or workspace.** It said only “Gateweave Mail” before. ([#199](https://github.com/gateweavehq/mail/pull/199))
 
 ### Upgrade
 
