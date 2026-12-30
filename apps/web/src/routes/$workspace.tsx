@@ -20,6 +20,10 @@ export const Route = createFileRoute("/$workspace")({
 		if (!workspace) throw notFound();
 		return { workspace, inboxes: inboxes ?? [] };
 	},
+	head: ({ match }) =>
+		match.status === "notFound"
+			? { meta: [{ title: "Workspace not found · Gateweave Mail" }] }
+			: {},
 	component: WorkspaceLayout,
 	notFoundComponent: WorkspaceNotFound,
 });
