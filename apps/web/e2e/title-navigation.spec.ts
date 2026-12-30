@@ -30,10 +30,13 @@ test("titles follow workspace settings and name a missing page", async ({ page }
 
 test("missing and inaccessible workspaces have the same title", async ({ browser, page }) => {
 	const { slug } = await startWorkspace(page);
-	await page.goto("/no-such-workspace");
-	await waitForHydration(page);
-	await expect(page.getByRole("heading", { name: "Workspace not found" })).toBeVisible();
-	await expect(page).toHaveTitle("Workspace not found · Gateweave Mail");
+	// Both single-segment paths are workspace slugs. Neither should disclose whether it exists.
+	for (const path of ["/this-page-does-not-exist", "/no-such-workspace"]) {
+		await page.goto(path);
+		await waitForHydration(page);
+		await expect(page.getByRole("heading", { name: "Workspace not found" })).toBeVisible();
+		await expect(page).toHaveTitle("Workspace not found · Gateweave Mail");
+	}
 
 	const outsider = await newBrowserContext(browser);
 	try {
