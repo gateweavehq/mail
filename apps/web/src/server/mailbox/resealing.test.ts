@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	dropStale,
 	oldestStale,
-	RESEAL_BATCH,
 	RESEAL_BYTES,
 	RESEAL_TRIES,
 	rekeyedName,
@@ -128,15 +127,15 @@ describe("resealBatch", () => {
 	});
 
 	it("takes a few messages a run, the newest first, until none is left", async () => {
-		const box = mailbox(RESEAL_BATCH * 2 + 2);
+		const box = mailbox(13);
 		const r2 = bucket(box);
 		expect(await resealBatch(box.storage, r2.sealer)).toBe("more");
-		expect(box.sealed()).toEqual(ids(RESEAL_BATCH + 2, RESEAL_BATCH * 2 + 1));
+		expect(box.sealed()).toEqual(ids(8, 12));
 		expect(await resealBatch(box.storage, r2.sealer)).toBe("more");
-		expect(box.sealed().length).toBe(RESEAL_BATCH * 2);
+		expect(box.sealed()).toEqual(ids(3, 12));
 		expect(await resealBatch(box.storage, r2.sealer)).toBe("done");
-		expect(box.sealed()).toEqual(ids(0, RESEAL_BATCH * 2 + 1));
-		expect(r2.calls.copy.length).toBe(RESEAL_BATCH * 2 + 2);
+		expect(box.sealed()).toEqual(ids(0, 12));
+		expect(r2.calls.copy).toHaveLength(13);
 	});
 
 	it("takes fewer when their bytes pass the cap, and one that is over it alone", async () => {

@@ -402,10 +402,18 @@ describe("sealing mail kept as it came", () => {
 	const prefixOf = (box: { workspaceId: string; mailboxId: string }) =>
 		`${box.workspaceId}/${box.mailboxId}/`;
 
-	/** Delivers mail the key-less copy keeps as it came, and says which message it is. */
-	async function keptPlain(box: Awaited<ReturnType<typeof mailboxWithAddress>>, subject: string) {
+	/** The copy without a key keeps the message as it arrived. */
+	async function deliverPlain(
+		box: Awaited<ReturnType<typeof mailboxWithAddress>>,
+		subject: string,
+	) {
 		const raw = message(box.address, { subject, body: `The text of ${subject}.` });
 		expect((await mail.deliver("sender@example.org", box.address, raw, 1)).status).toBe(200);
+		return raw;
+	}
+
+	async function keptPlain(box: Awaited<ReturnType<typeof mailboxWithAddress>>, subject: string) {
+		const raw = await deliverPlain(box, subject);
 		const found = (await messages(box.slug, box.mailboxId)).messages.find(
 			(one) => one.subject === subject,
 		);
@@ -501,24 +509,21 @@ describe("sealing mail kept as it came", () => {
 		);
 	});
 
-	it("takes several runs for many messages, a few each", async () => {
+	it("seals more than one batch of messages from the mailbox alarm", async () => {
 		const box = await mailboxWithAddress();
-		const count = 13;
-		for (let n = 0; n < count; n++) await keptPlain(box, `Many ${n}`);
-		let seen: number[] = [];
-		const until = Date.now() + 30_000;
-		for (;;) {
-			const keys = await objects(prefixOf(box));
-			const done = keys.filter((key) => key.endsWith(".sealed.eml")).length;
-			if (seen.at(-1) !== done) seen.push(done);
-			if (done === count) break;
-			if (Date.now() > until) throw new Error(`only ${done} sealed after 30 s`);
-			await new Promise((resolve) => setTimeout(resolve, 50));
-		}
-		seen = seen.filter((done) => done > 0);
-		// Never more than a run's batch between two looks, and not all in one.
-		expect(Math.max(...seen.map((done, at) => done - (seen[at - 1] ?? 0)))).toBeLessThanOrEqual(5);
-		expect(seen.length).toBeGreaterThanOrEqual(3);
+		const subjects = Array.from({ length: 13 }, (_, n) => `Many ${n}`);
+		for (const subject of subjects) await deliverPlain(box, subject);
+		const page = await messages(box.slug, box.mailboxId);
+		expect(page.messages.map((one) => one.subject).sort()).toEqual(subjects.sort());
+		// Alarms can run between deliveries or polls. resealing.test.ts checks each batch directly.
+		const expected = page.messages.map(({ id }) => sealedKey(box, id)).sort();
+		await expect
+			.poll(
+				async () =>
+					(await objects(prefixOf(box))).filter((key) => key.endsWith(".sealed.eml")).sort(),
+				{ timeout: 15_000 },
+			)
+			.toEqual(expected);
 	});
 });
 
