@@ -8,11 +8,12 @@ import { Notice } from "#/components/workspace/notice";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
-	head: () => ({
+	head: ({ match }) => ({
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "Gateweave Mail" },
+			// An unmatched address renders the root's notFoundComponent with a successful root match.
+			{ title: match._notFound ? "Page not found · Gateweave Mail" : "Gateweave Mail" },
 			{
 				name: "description",
 				content:
