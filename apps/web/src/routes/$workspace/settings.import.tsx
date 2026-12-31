@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
+import { LiveButton } from "#/components/live-button";
 import { Button } from "#/components/ui/button";
 import { Label } from "#/components/ui/label";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
@@ -156,9 +157,9 @@ function OpenArchive({ onOpen }: { onOpen: (archive: Archive) => void }) {
 					{problem}
 				</p>
 			)}
-			<Button type="submit" disabled={opening}>
+			<LiveButton type="submit" disabled={opening}>
 				{opening ? "Opening…" : "Open archive"}
-			</Button>
+			</LiveButton>
 		</form>
 	);
 }

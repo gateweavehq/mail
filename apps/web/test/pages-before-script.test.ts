@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createWorkspace, signUp } from "./accounts";
 import { startMail } from "./mail-worker";
 
 // Pressed before the page's script has run, a submit button makes the browser send the form itself,
@@ -38,6 +39,21 @@ describe("a form that is on the page before its script", () => {
 	])("cannot be sent when %s", async (_, path) => {
 		// The attribute, not the `disabled:` of a class name in the same tag.
 		expect(await submitButton(path)).toMatch(/\sdisabled(=|\s|>)/);
+	});
+
+	it("cannot be sent when opening an archive to import", async () => {
+		const { headers } = await signUp(mail, origin, "importer");
+		await createWorkspace(mail, origin, headers, "early-import");
+
+		const response = await mail.fetch(`${origin}/early-import/settings/import`, {
+			headers: { cookie: headers.cookie },
+		});
+		expect(response.status).toBe(200);
+		const html = await response.text();
+		// The file fields have names, so an early send would put the file names in the address.
+		const form = /<form\b[\s\S]*?<\/form>/.exec(html)?.[0] ?? "";
+		expect(form).toContain('name="key"');
+		expect(/<button\b[^>]*type="submit"[^>]*>/.exec(form)?.[0]).toMatch(/\sdisabled(=|\s|>)/);
 	});
 
 	it("does not offer GitHub until it can go there", async () => {
