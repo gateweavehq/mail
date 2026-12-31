@@ -8,6 +8,20 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.3] - 2026-12-31
+
+A visitor who leaves early can no longer cause errors for others.
+
+### Fixed
+
+- **Errors after a cancelled page.** When someone left while the server was still setting up, sign-in, stored secrets,
+  message ids and the check of a domain's DNS records could fail for later requests of the same server instance.
+  ([#215](https://github.com/gateweavehq/mail/pull/215), [#216](https://github.com/gateweavehq/mail/pull/216))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.13.2] - 2026-12-31
 
 Mail that waited no longer goes out from an address the workspace has lost, and invitation emails are counted as they
