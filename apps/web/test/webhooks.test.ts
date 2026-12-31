@@ -697,6 +697,37 @@ describe("webhooks", () => {
 		});
 	});
 
+	it("are added once: the same URL and events again says it exists, also when sent twice at once (WEB-342)", async () => {
+		const space = await workspace();
+		const url = `https://${RECEIVER}${newPath()}`;
+		const create = (events: string[], mailboxIds: string[] | null = null) => ({
+			action: "create",
+			input: { url, events, mailboxIds },
+		});
+
+		const [a, b] = await Promise.all([
+			change(space.slug, create(["message.received"])),
+			change(space.slug, create(["message.received"])),
+		]);
+		expect([a.status, b.status].sort()).toEqual([200, 409]);
+		const first = (await (a.status === 200 ? a : b).json()) as { webhook: { id: string } };
+		const again = await refusal(space.slug, create(["message.received"]));
+		expect(again.status).toBe(409);
+		expect(again.error).toContain(first.webhook.id);
+		expect(again.error).toMatch(/already exists/);
+
+		// Other events, or other mailboxes, are another webhook.
+		const more = await changed<{ webhook: { id: string } }>(
+			space.slug,
+			create(["message.sent", "message.received"]),
+		);
+		expect(more.webhook.id).not.toBe(first.webhook.id);
+		// The same events in another order are the same webhook.
+		expect(
+			(await refusal(space.slug, create(["message.received", "message.sent"]))).error,
+		).toContain(more.webhook.id);
+	});
+
 	it("stop with their workspace", async () => {
 		const space = await workspace();
 		const path = newPath();

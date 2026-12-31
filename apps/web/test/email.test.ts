@@ -119,6 +119,86 @@ describe("password reset", () => {
 describe("invitations", () => {
 	const client = "203.0.113.20";
 
+	it("make one pending invitation and one mail, also when sent twice at once (WEB-342)", async () => {
+		const at = "203.0.113.24";
+		const cookie = await signUp(at, "Noor Haddad", "noor@example.com", "a-long-test-password");
+		await mail.db
+			.prepare("UPDATE user SET email_verified = 1 WHERE email = ?")
+			.bind("noor@example.com")
+			.run();
+		const created = await authApi("/organization/create", {
+			client: at,
+			cookie,
+			body: { name: "Once", slug: "once-co" },
+		});
+		const { id: organizationId } = (await created.json()) as { id: string };
+		const invite = (email: string, resend?: boolean) =>
+			authApi("/organization/invite-member", {
+				client: at,
+				cookie,
+				body: { email, role: "member", organizationId, ...(resend && { resend }) },
+			});
+		const pending = async (email: string) =>
+			(
+				await mail.db
+					.prepare(
+						"SELECT count(*) AS n FROM invitation WHERE organization_id = ? AND email = ? AND status = 'pending'",
+					)
+					.bind(organizationId, email)
+					.first<{ n: number }>()
+			)?.n;
+
+		const both = await Promise.all([invite("ivy@example.com"), invite("ivy@example.com")]);
+		expect(both.map((r) => r.status).sort()).toEqual([200, 400]);
+		expect(await pending("ivy@example.com")).toBe(1);
+		expect(await emailsTo("ivy@example.com")).toHaveLength(1);
+
+		// Inviting again after a lost answer finds the first and sends nothing.
+		const again = await invite("ivy@example.com");
+		expect(again.status).toBe(400);
+		expect(((await again.json()) as { message: string }).message).toMatch(/already invited/i);
+		expect(await pending("ivy@example.com")).toBe(1);
+
+		// Send again stays possible, as a deliberate press.
+		expect((await invite("ivy@example.com", true)).status).toBe(200);
+		expect(await pending("ivy@example.com")).toBe(1);
+
+		// Two requests at once both pass Better Auth's read; the database lets only one add its row,
+		// whatever the case of the address.
+		const inviter = await mail.db
+			.prepare("SELECT id FROM user WHERE email = ?")
+			.bind("noor@example.com")
+			.first<{ id: string }>();
+		const second = mail.db
+			.prepare(
+				"INSERT INTO invitation (id, organization_id, email, role, status, expires_at, inviter_id) VALUES (?, ?, ?, 'member', 'pending', ?, ?)",
+			)
+			.bind(
+				crypto.randomUUID(),
+				organizationId,
+				"Ivy@Example.com",
+				Date.now() + 86_400_000,
+				inviter?.id,
+			)
+			.run();
+		await expect(second).rejects.toThrow(/UNIQUE/);
+		// One that was accepted or cancelled doesn't count.
+		await mail.db
+			.prepare("UPDATE invitation SET status = 'canceled' WHERE organization_id = ?")
+			.bind(organizationId)
+			.run();
+		expect((await invite("ivy@example.com")).status).toBe(200);
+
+		// One that ran out keeps the status "pending", and must not stand in the way of a new one.
+		await mail.db
+			.prepare(
+				"UPDATE invitation SET expires_at = ? WHERE organization_id = ? AND status = 'pending'",
+			)
+			.bind(Date.now() - 1000, organizationId)
+			.run();
+		expect((await invite("ivy@example.com")).status).toBe(200);
+	});
+
 	it("are emailed only by people who verified their own address", async () => {
 		const cookie = await signUp(client, "Maya Chen", "maya@example.com", "a-long-test-password");
 		const created = await authApi("/organization/create", {

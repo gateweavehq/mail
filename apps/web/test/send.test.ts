@@ -769,6 +769,59 @@ describe("a message that isn't sent", () => {
 		expect(await sentTo(lostTo)).toEqual([]);
 	});
 
+	it("refuses a corrected text under a draft already sent, and says what became of the first (WEB-342)", async () => {
+		const box = await mailboxWithAddress();
+		const to = `fix.${box.slug}@example.org`;
+		const draft = crypto.randomUUID();
+		const first = await send(box, { to: [to], draft, text: "See you at 10." });
+		const corrected = await outbox(box, owner, {
+			action: "send",
+			to: [to],
+			draft,
+			subject: "Hello",
+			text: "See you at 11.",
+		});
+		expect(corrected.status).toBe(409);
+		const refusal = (await corrected.json()) as { ok: false; error: string; code: string };
+		expect(refusal.code).toBe("draft_changed");
+		expect(refusal.error).toMatch(
+			/first text of this message has already gone, so this changed text was not sent/,
+		);
+		expect(await sentTo(to)).toHaveLength(1);
+		// The same text again is still the first send, not a refusal.
+		expect(await send(box, { to: [to], draft, text: "See you at 10." })).toEqual(first);
+
+		// One that may have gone says so.
+		const lostTo = `lost-2@${box.slug}.example.org`;
+		const lostDraft = crypto.randomUUID();
+		await send(box, { to: [lostTo], draft: lostDraft, text: "First." });
+		const changed = await outbox(box, owner, {
+			action: "send",
+			to: [lostTo],
+			draft: lostDraft,
+			subject: "Hello",
+			text: "Second.",
+		});
+		expect(changed.status).toBe(409);
+		expect(((await changed.json()) as { error: string }).error).toMatch(/may already have gone/);
+		expect(await sentTo(lostTo)).toEqual([]);
+	});
+
+	it("two sends of one draft at once, the same or corrected, send one mail (WEB-342)", async () => {
+		const box = await mailboxWithAddress();
+		const to = `twice.${box.slug}@example.org`;
+		const draft = crypto.randomUUID();
+		const body = { action: "send", to: [to], draft, subject: "Hello", text: "Once." };
+		const bodies = [body, body, { ...body, text: "Changed." }];
+		const answers = await Promise.all(bodies.map((b) => outbox(box, owner, b)));
+		const went = await sentTo(to);
+		expect(went).toHaveLength(1);
+		// Whichever text went, every press with it is answered with it, and the other is refused.
+		for (const [i, b] of bodies.entries()) {
+			expect(answers[i]?.status).toBe(went[0]?.text.includes(b.text) ? 200 : 409);
+		}
+	});
+
 	it("takes Email Service's own failure as maybe sent", async () => {
 		const box = await mailboxWithAddress();
 		const failed = await send(box, { to: ["refuse-E_INTERNAL_SERVER_ERROR@example.org"] });

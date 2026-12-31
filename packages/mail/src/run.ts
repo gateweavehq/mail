@@ -79,6 +79,9 @@ send:
                        What it says, one of the three.
   --attach <file>      A file it carries; again for each more.
   --from <address>     One of the mailbox's addresses; its first unless you say.
+  --draft-id <id>      The message's own id. Each send makes one; when no answer comes
+                       back, it is printed, and the same command with it finds out what
+                       became of the message without sending it twice.
 
 verify-webhook:
   --id <id>, --timestamp <time>, --signature <signature>
@@ -129,6 +132,7 @@ const SEND_OPTIONS = {
 	"html-file": { type: "string" },
 	attach: { type: "string", multiple: true },
 	from: { type: "string" },
+	"draft-id": { type: "string" },
 } as const;
 const VERIFY_OPTIONS = {
 	...HELP_OPTION,
@@ -305,16 +309,35 @@ async function send(args: string[], io: CliIO, say: (text: string) => void): Pro
 			content: Buffer.from(await read(io, path)).toString("base64"),
 		})),
 	);
-	const sent = await client.sendEmail({
-		mailbox,
-		to,
-		cc,
-		subject,
-		text,
-		html,
-		attachments: attachments.length > 0 ? attachments : undefined,
-		from: values.from,
-	});
+	// One id for this message, so that sending it again after a lost answer finds the first
+	// rather than sending a second (WEB-342).
+	const draftId = values["draft-id"] ?? crypto.randomUUID();
+	if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(draftId)) {
+		throw new Usage(
+			"--draft-id takes the id a send printed, such as 3f2c8a1e-6b1d-4c3e-9a57-2d1f0b8e4c6a.",
+		);
+	}
+	let sent: Awaited<ReturnType<typeof client.sendEmail>>;
+	try {
+		sent = await client.sendEmail({
+			mailbox,
+			to,
+			cc,
+			subject,
+			text,
+			html,
+			attachments: attachments.length > 0 ? attachments : undefined,
+			from: values.from,
+			draftId,
+		});
+	} catch (error) {
+		if (error instanceof Unreachable) {
+			say(
+				`No answer came back, so the message may have gone. Run the same command again with --draft-id ${draftId} to find out: it won't go twice.`,
+			);
+		}
+		throw error;
+	}
 	io.stdout(`${JSON.stringify(sent, null, 2)}\n`);
 	if (sent.state === "held") {
 		say("It waits for a person to approve it, as the agent's policy says.");

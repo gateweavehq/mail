@@ -15,6 +15,7 @@ import {
 	MAX_SUBJECT,
 	MAX_TEXT,
 	SENDER_CHECK_PENDING,
+	type SendState,
 	type SendStatus,
 	sentContext,
 } from "../../lib/outbox";
@@ -370,7 +371,19 @@ export async function outboxAnswer(
 	const draft = box.member.draftReplies
 		? `draft-replies:${box.member.draftReplies.keyId}:${action.replyTo}:${action.draft.toLowerCase()}`
 		: action.draft;
-	const earlier = await box.stub.drafted(draft);
+	const draftSum = await sumOf({
+		to: action.to,
+		cc: action.cc,
+		subject: action.subject,
+		text: action.text,
+		html: action.html ?? null,
+		attachments: action.attachments ?? [],
+		from: action.from ?? null,
+		replyTo: action.replyTo ?? null,
+		template: action.template ?? null,
+		context: action.context ?? null,
+	});
+	const earlier = await box.stub.drafted(draft, draftSum);
 	if (earlier) return sentAnswer(earlier);
 	// Made before anything is counted, so that should it fail, nothing is used up.
 	const ownMessageId = await newOwnId(env.BETTER_AUTH_SECRET, box.id, sender);
@@ -557,6 +570,7 @@ export async function outboxAnswer(
 		files: inCopyOrder(files.files).map(({ content: _content, ...file }) => file),
 		provider,
 		draft,
+		draftSum,
 		hold,
 		context,
 	});
@@ -639,9 +653,27 @@ const TOO_LARGE =
 
 function sentAnswer(sent: Sent): Response {
 	if (sent.ok) return answer(sent);
+	if (sent.reason === "changed")
+		return answer({ ok: false, error: changedDraft(sent.first), code: DRAFT_CHANGED }, 409);
 	return sent.reason === "full"
 		? refuse("The mailbox is full. Delete some mail, then send again.", 409)
 		: refuse("It is still being saved. Look in the thread in a moment.", 409);
+}
+
+/** The code of a refusal for a draft sent before with other content (WEB-342). */
+export const DRAFT_CHANGED = "draft_changed";
+
+/** Why the same draft with other content isn't sent, by what became of the first text. */
+export function changedDraft(first: SendState): string {
+	const what =
+		first === "sent"
+			? "The first text of this message has already gone"
+			: first === "held"
+				? "The first text of this message is waiting for approval"
+				: first === "refused" || first === "discarded"
+					? "The first text of this message was not sent, but this draft was used for it"
+					: "The first text of this message may already have gone";
+	return `${what}, so this changed text was not sent. Send it as a new message.`;
 }
 
 /** How a message the mailbox keeps is being sent, or null for one that came in. */
@@ -718,3 +750,12 @@ async function answered(
 const isHeaderSafe = (id: string) => /^[\x21-\x7e]+$/.test(id);
 
 const headerSafe = (id: string | null) => (id !== null && isHeaderSafe(id) ? id : null);
+
+/** A fingerprint of what a send asks for: the same draft with another is a changed draft (WEB-342). */
+async function sumOf(asked: unknown): Promise<string> {
+	const digest = await crypto.subtle.digest(
+		"SHA-256",
+		new TextEncoder().encode(JSON.stringify(asked)),
+	);
+	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}

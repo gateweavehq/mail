@@ -314,6 +314,43 @@ describe("gateweave-mail wait", () => {
 });
 
 describe("gateweave-mail send", () => {
+	it("sends a draft id of its own, prints it when no answer comes, and takes it again (WEB-342)", async () => {
+		const args = [
+			"send",
+			"--mailbox",
+			"box",
+			"--to",
+			"a@example.org",
+			"--subject",
+			"Hi",
+			"--text",
+			"Hello.",
+		];
+		const lost = await cli(args, { answers: [] });
+		expect(lost.code).toBe(1);
+		const id = /--draft-id ([0-9a-f-]{36})/.exec(lost.stderr)?.[1];
+		expect(id).toBeTruthy();
+		expect(lost.asked[0]?.body).toMatchObject({ draftId: id });
+		expect(lost.stderr).toMatch(/may have gone.*won't go twice/);
+
+		const again = await cli([...args, "--draft-id", id ?? ""], {
+			answers: [json({ id: "m1", threadId: "t1", state: "sent" })],
+		});
+		expect(again.code).toBe(0);
+		expect(again.asked[0]?.body).toMatchObject({ draftId: id });
+
+		// Each command has its own: two sends are two messages.
+		const one = await cli(args, { answers: [json({ id: "m2", threadId: "t2", state: "sent" })] });
+		const two = await cli(args, { answers: [json({ id: "m3", threadId: "t3", state: "sent" })] });
+		const idOf = (ran: typeof one) =>
+			(ran.asked[0]?.body as { draftId?: string } | undefined)?.draftId;
+		expect(idOf(one)).toBeTruthy();
+		expect(idOf(one)).not.toBe(idOf(two));
+
+		const bad = await cli([...args, "--draft-id", "nope"], {});
+		expect(bad.code).toBe(2);
+	});
+
 	it("sends text with files, read and in Base64, and prints what became of it", async () => {
 		const ran = await cli(
 			[
@@ -381,12 +418,18 @@ describe("gateweave-mail send", () => {
 			to: ["a@example.org"],
 			subject: "Hi",
 			html: "<p>Hi</p>",
+			draftId: expect.any(String),
 		});
 		const text = await cli(
 			["send", "--mailbox", "box", "--to", "a@example.org", "--subject", "Hi", "--text", "Hello."],
 			{ answers: [json({ id: "m", threadId: "t", state: "sent" })] },
 		);
-		expect(text.asked[0]?.body).toEqual({ to: ["a@example.org"], subject: "Hi", text: "Hello." });
+		expect(text.asked[0]?.body).toEqual({
+			to: ["a@example.org"],
+			subject: "Hi",
+			text: "Hello.",
+			draftId: expect.any(String),
+		});
 	});
 
 	it("takes one body, the fields it needs, and files it can read", async () => {

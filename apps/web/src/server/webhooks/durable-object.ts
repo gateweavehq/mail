@@ -319,6 +319,24 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			if (agent !== null && n >= MAX_AGENT_WEBHOOKS) {
 				return refused(409, `An agent can have at most ${MAX_AGENT_WEBHOOKS} webhooks of its own.`);
 			}
+			// WEB-342: the same webhook again, as when the answer to adding it was lost, is not a second
+			// one that tells the same URL everything twice. In this same step, so two at once add one.
+			const same = sameWebhook(
+				sql
+					.exec<{ id: string; url: string; events: string; mailboxIds: string | null }>(
+						"SELECT id, url, events, mailbox_ids AS mailboxIds FROM webhook WHERE agent_member_id IS ? AND url = ?",
+						agent,
+						fields.url,
+					)
+					.toArray(),
+				fields,
+			);
+			if (same) {
+				return refused(
+					409,
+					`A webhook to this URL for these events already exists (${same}). Its secret was shown when it was added; renew it there if it is lost.`,
+				);
+			}
 			this.#remember(link, asker);
 			sql.exec(
 				`INSERT INTO webhook (id, url, events, mailbox_ids, active, secret, secret_start,
@@ -1436,4 +1454,22 @@ function toDelivery(row: DeliveryRow): WebhookDelivery {
 		event: row.event as WebhookDelivery["event"],
 		status: row.status as WebhookDelivery["status"],
 	};
+}
+
+/** The id of a webhook that already sends these events of these mailboxes to this URL, if any. */
+export function sameWebhook(
+	rows: { id: string; url: string; events: string; mailboxIds: string | null }[],
+	fields: { url: string; events: readonly string[]; mailboxIds: readonly string[] | null },
+): string | null {
+	const setOf = (list: readonly string[] | null) =>
+		list === null ? null : [...new Set(list)].sort().join(",");
+	const events = setOf(fields.events);
+	const boxes = setOf(fields.mailboxIds);
+	const found = rows.find(
+		(row) =>
+			row.url === fields.url &&
+			setOf(JSON.parse(row.events) as string[]) === events &&
+			setOf(row.mailboxIds === null ? null : (JSON.parse(row.mailboxIds) as string[])) === boxes,
+	);
+	return found?.id ?? null;
 }

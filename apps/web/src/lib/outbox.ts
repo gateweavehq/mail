@@ -290,7 +290,8 @@ export type Sent = { id: string; threadId: string } & SendStatus;
  * the same draft again is safe, as the server knows it.
  */
 export type OutboxAnswer<T = object> =
-	({ ok: true } & T) | { ok: false; error: string; lost?: boolean; suppressed?: string[] };
+	| ({ ok: true } & T)
+	| { ok: false; error: string; lost?: boolean; suppressed?: string[]; code?: string };
 
 /** Where a mailbox sends from, tries again and discards. */
 export const outboxUrl = (workspace: string, mailbox: string) =>

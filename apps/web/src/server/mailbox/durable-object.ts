@@ -8,6 +8,7 @@ import {
 	DIRECT_UNAVAILABLE_CODE,
 	HELD_LEFT_CODE,
 	HELD_PAUSED_CODE,
+	type SendState,
 	type SendStatus,
 	type SentContext,
 	SUPPRESSED_CODE,
@@ -258,6 +259,8 @@ export interface Sending {
 	provider: SendsWith;
 	/** The draft's own id, which makes a second send of it the first one's. */
 	draft: string;
+	/** What the draft asks to send; the same draft with another is refused, not sent (WEB-342). */
+	draftSum?: string;
 	/**
 	 * Whether it waits for a person to approve it before anything is sent, as an agent's mail to
 	 * someone it isn't allowed to write to does.
@@ -349,7 +352,9 @@ type Delivered =
 export type Sent =
 	| ({ ok: true; id: string; threadId: string } & SendStatus)
 	// "busy": a send of the same draft is still storing its copy.
-	| { ok: false; reason: "full" | "busy" };
+	| { ok: false; reason: "full" | "busy" }
+	// "changed": this draft was sent before with other content, which has gone or may have.
+	| { ok: false; reason: "changed"; first: SendState };
 
 // Types, not interfaces, so that SQLite's rows can be read as them.
 
@@ -945,7 +950,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const raw = rawMail(this.env);
 		const seal = await raw.newSeal();
 		// The same draft again, as when its answer was lost: what became of it, not a second send.
-		const earlier = this.drafted(sending.draft);
+		const earlier = this.drafted(sending.draft, sending.draftSum);
 		if (earlier) return earlier;
 		// Mail writes its copies in ASCII, so their length is their size, without a second copy.
 		const size = /[\u0080-￿]/.test(sending.raw)
@@ -990,8 +995,8 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			// for approval is left alone by the alarm.
 			sql.exec(
 				`INSERT INTO outgoing (message, state, request, attempted_at, draft, provider, workspace_id,
-					idempotency_key, files)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					idempotency_key, files, draft_sum)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 				id,
 				sending.hold ? "held" : "sending",
 				JSON.stringify(sending.request),
@@ -1002,6 +1007,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				id,
 				// A gateway of the version before gives none.
 				JSON.stringify(sending.files ?? []),
+				sending.draftSum ?? null,
 			);
 		});
 		await this.#alarmBy(Date.now() + PENDING_MS);
@@ -1065,15 +1071,27 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * What became of the message sent from this draft, or null when none was. Asked before a send,
 	 * so that sending a draft again doesn't count as another message, and again within it.
 	 */
-	drafted(draft: string): Sent | null {
+	drafted(draft: string, sum?: string): Sent | null {
 		const earlier = this.ctx.storage.sql
-			.exec<{ id: string; state: string; threadId: string | null }>(
-				`SELECT message.id AS id, message.state AS state, message.thread_id AS threadId
+			.exec<{
+				id: string;
+				state: string;
+				threadId: string | null;
+				sum: string | null;
+				sending: string;
+			}>(
+				`SELECT message.id AS id, message.state AS state, message.thread_id AS threadId,
+					outgoing.draft_sum AS sum, outgoing.state AS sending
 				FROM outgoing JOIN message ON message.id = outgoing.message WHERE outgoing.draft = ?`,
 				draft,
 			)
 			.toArray()[0];
 		if (!earlier) return null;
+		// WEB-342: the same draft with other content is not the first send again. It is refused,
+		// never sent, and never answered as sent: the person learns the first text went (or may have).
+		if (sum && earlier.sum && earlier.sum !== sum) {
+			return { ok: false, reason: "changed", first: earlier.sending as SendState };
+		}
 		if (earlier.state !== "stored" || earlier.threadId === null) {
 			return { ok: false, reason: "busy" };
 		}
