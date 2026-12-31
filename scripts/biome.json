@@ -1,0 +1,13 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+	"root": false,
+	"extends": "//",
+	"overrides": [
+		{
+			"includes": ["check-kept-promises.mjs"],
+			"assist": { "enabled": false },
+			"formatter": { "enabled": false },
+			"linter": { "enabled": false }
+		}
+	]
+}

@@ -38,7 +38,7 @@
 		"test:e2e": "bun run --cwd apps/web test:e2e",
 		"test:smoke": "bun run --cwd apps/web test:smoke",
 		"repair:lock": "node scripts/repair-lock.mjs",
-		"check": "biome check && node scripts/shared-parts.mjs",
+		"check": "biome check && node scripts/shared-parts.mjs && node scripts/check-kept-promises.mjs --root .",
 		"format": "biome check --write",
 		"verify": "bun run check && bun run typecheck && bun run test && bun run build"
 	},
