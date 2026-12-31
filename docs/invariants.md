@@ -7,8 +7,10 @@ These are load-bearing. Breaking one breaks users' data or security, usually sil
    Non-members get the same "not found" as a missing workspace.
 2. **Server code never reaches the browser bundle.** In server functions, import server modules
    dynamically inside the handler, as `apps/web/src/lib/session.ts` does.
-3. **One Better Auth instance per isolate, built on first use** (`getAuth()`). workerd forbids
-   I/O in global scope, and `test/startup-logs.test.ts` fails if a cold start logs an error.
+3. **One Better Auth instance is kept per isolate, built on first use and kept once its setup has
+   finished** (`getAuth()`). workerd forbids I/O in global scope, and `test/startup-logs.test.ts`
+   fails if a cold start logs an error. It also settles a promise only in the request that made
+   it, so an instance kept earlier would fail every request after one cancelled during its setup.
 4. **Admin rights are granted, never assumed.** What only owners and admins may do is decided
    with `isAdminRole` (`apps/web/src/lib/roles.ts`), which names the roles that may. Never compare
    a role with `member`: a role added later would be an admin without anyone granting it.
