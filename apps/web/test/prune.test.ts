@@ -75,6 +75,58 @@ describe("the daily cron", () => {
 		expect(await has("invitation", "live-invitation")).toBe(true);
 	});
 
+	it("deletes an AI tool's tokens past their time, and keeps live ones", async () => {
+		const refresh = (rowId: string, expiresAt: number) =>
+			mail.db
+				.prepare(
+					"INSERT INTO oauth_refresh_token (id, token, client_id, user_id, scopes, expires_at, created_at) VALUES (?1, ?1, 'prune-tool', 'someone', '[\"openid\"]', ?2, ?2)",
+				)
+				.bind(rowId, expiresAt);
+		const access = (rowId: string, refreshId: string | null, expiresAt: number) =>
+			mail.db
+				.prepare(
+					"INSERT INTO oauth_access_token (id, token, client_id, user_id, refresh_id, scopes, expires_at, created_at) VALUES (?1, ?1, 'prune-tool', 'someone', ?2, '[\"openid\"]', ?3, ?3)",
+				)
+				.bind(rowId, refreshId, expiresAt);
+		await mail.db.batch([
+			mail.db
+				.prepare(
+					"INSERT INTO oauth_client (id, client_id, redirect_uris, created_at, updated_at) VALUES ('prune-tool', 'prune-tool', '[\"https://tool.example/back\"]', ?1, ?1)",
+				)
+				.bind(Date.now()),
+			refresh("old-refresh", past()),
+			refresh("live-refresh", future()),
+			access("old-access", null, past()),
+			// Still within its time, but made from a refresh token that has ended.
+			access("access-of-old-refresh", "old-refresh", future()),
+			access("live-access", "live-refresh", future()),
+		]);
+		await mail.runScheduled();
+		expect(await has("oauth_refresh_token", "old-refresh")).toBe(false);
+		expect(await has("oauth_refresh_token", "live-refresh")).toBe(true);
+		expect(await has("oauth_access_token", "old-access")).toBe(false);
+		expect(await has("oauth_access_token", "access-of-old-refresh")).toBe(false);
+		expect(await has("oauth_access_token", "live-access")).toBe(true);
+	});
+
+	it("keeps a used client assertion until it is refused as expired, then deletes it", async () => {
+		const add = (rowId: string, expiresAt: number) =>
+			mail.db
+				.prepare("INSERT INTO oauth_client_assertion (id, expires_at) VALUES (?1, ?2)")
+				.bind(rowId, expiresAt);
+		const now = Date.now();
+		await mail.db.batch([
+			add("long-ended-assertion", now - 2 * 60_000),
+			// Ended a moment ago: the verifier counts in whole seconds, so it could still let it through.
+			add("just-ended-assertion", now - 10_000),
+			add("live-assertion", now + 60_000),
+		]);
+		await mail.runScheduled();
+		expect(await has("oauth_client_assertion", "long-ended-assertion")).toBe(false);
+		expect(await has("oauth_client_assertion", "just-ended-assertion")).toBe(true);
+		expect(await has("oauth_client_assertion", "live-assertion")).toBe(true);
+	});
+
 	it("leaves a person and their workspace alone", async () => {
 		await mail.runScheduled();
 		expect(await has("user", "someone")).toBe(true);
