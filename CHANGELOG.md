@@ -8,6 +8,29 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.0] - 2026-12-31
+
+Moving your mail out of an old Agentic Inbox takes one guided command, and a person keeps to one
+account at the sign-in provider.
+
+### Added
+
+- **A guided export from Agentic Inbox.** `node scripts/agentic-inbox/cli.mjs export` asks for what it
+  needs, lists the mailboxes for your yes, and writes the encrypted file that Settings, Import mail
+  takes. It has not been tried against a live Cloudflare Access yet; the way through a browser stays.
+  ([#204](https://github.com/gateweavehq/mail/pull/204))
+
+### Security
+
+- **One provider account for each person.** If you sign in through an OpenID Connect provider, a
+  second provider account with the same address is refused, and the sign-in page says what to do.
+  Joining a password account for the first time works as before. ([#205](https://github.com/gateweavehq/mail/pull/205))
+- **`ws` 8.23.4 and `js-yaml` 4.3.3** close known advisories. ([#202](https://github.com/gateweavehq/mail/pull/202))
+
+### Upgrade
+
+Run `bun run deploy` as for 0.12.3. There is no D1 migration, no mailbox schema change, and no new variable, secret or binding. Going back to 0.12.3 loses nothing.
+
 ## [0.12.3] - 2026-12-30
 
 You can open messages with many different senders and approvers, and connect an agent even if you manage more than 100 workspaces.
