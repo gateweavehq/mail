@@ -8,6 +8,26 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.1] - 2026-12-31
+
+Messages about invitations and undelivered mail now say what really happened.
+
+### Fixed
+
+- **Inviting someone again with another role** now uses the new role. The earlier invitation ends, and its link stops
+  working. ([#211](https://github.com/gateweavehq/mail/pull/211))
+- **Held mail says why it is held**, also when its writer left or is a paused agent.
+- **Mail that Mail itself could not store** is shown as failed, not as bounced.
+- **A mailbox no longer says it is full** after mail was deleted for good.
+- **Removing a domain or an address** no longer promises to refuse mail where the provider cannot do that.
+- **The webhook page** gives the right time for retries: about 17 hours.
+- **An HTML message** is now served with the same permissions header as every other page.
+  ([#209](https://github.com/gateweavehq/mail/pull/209))
+
+### If you run your own
+
+- No migration.
+
 ## [0.13.0] - 2026-12-31
 
 Moving your mail out of an old Agentic Inbox takes one guided command, and a person keeps to one
