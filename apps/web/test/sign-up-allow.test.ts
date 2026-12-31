@@ -547,6 +547,7 @@ describe("what the closed answer does and does not hide", () => {
 		const closed = alertOf(await page("/login?error=SIGN_UP_CLOSED"));
 		expect(closed).toBe(CLOSED_WORDS);
 		expect(alertOf(await page("/login?error=account_not_linked"))).toBe(closed);
+		expect(alertOf(await page("/login?error=unable_to_link_account"))).toBe(closed);
 	});
 
 	it("still tells someone on a server without a list why their account was not linked", async () => {
