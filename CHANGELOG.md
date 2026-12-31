@@ -8,6 +8,23 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.6] - 2026-12-31
+
+Buttons say so when the connection drops, and an AI tool's expired access is deleted.
+
+### Fixed
+
+- **A request without an answer.** When a sign-in, account or member request got no answer, for example without a
+  connection, the button stayed busy and the page said nothing. It now says so and can be pressed again. A sign-out that
+  failed no longer looks like one that worked, and no longer clears waiting invitations.
+  ([#223](https://github.com/gateweavehq/mail/pull/223))
+- **Expired access of AI tools.** Tokens stayed in the database after they had expired. The daily run now deletes them,
+  as the privacy page says. ([#224](https://github.com/gateweavehq/mail/pull/224))
+
+### If you run your own
+
+- One migration, `0036_prune-expired-tokens.sql`. It only adds three indexes.
+
 ## [0.13.5] - 2026-12-31
 
 An early click on the import page no longer puts file names into the web address.
