@@ -83,8 +83,9 @@ work with:
 - The pull request template asks which agent helped, if any. That is for disclosure only.
 
 [AGENTS.md](AGENTS.md) gives agents the project's commands,
-invariants and conventions, and `.claude/skills/` holds step-by-step playbooks for recurring
-tasks such as changing a schema or opening a pull request. You remain responsible for the change:
+with the [invariants](docs/invariants.md) and [conventions](docs/development.md) beside it, and
+`.claude/skills/` holds step-by-step playbooks for recurring tasks such as changing a schema or
+opening a pull request. You remain responsible for the change:
 review it, run `bun run verify`, and make sure you can explain it in review.
 
 ## Reporting bugs
