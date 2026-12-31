@@ -288,18 +288,7 @@ export function createAuth(config: AuthConfig) {
 						// people who proved they own their address send them, and only so many a day;
 						// everyone else shares the link by hand, as before.
 						if (!inviter.user.emailVerified) return;
-						const since = new Date(Date.now() - DAY_MS);
-						const sent = await config.db
-							.select({ n: count() })
-							.from(schema.invitation)
-							.where(
-								and(
-									eq(schema.invitation.inviterId, inviter.user.id),
-									gt(schema.invitation.createdAt, since),
-								),
-							)
-							.get();
-						if ((sent?.n ?? 0) > INVITATION_EMAILS_PER_DAY) {
+						if (await invitationEmailsSpent(config.db, inviter.user.id)) {
 							console.warn("auth: invitation email skipped, daily limit reached");
 							return;
 						}
@@ -496,6 +485,20 @@ export const VERIFICATION_LIFETIME_SECONDS = 24 * 60 * 60;
 export const INVITATION_EMAILS_PER_DAY = 100;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whether this person invited too many addresses in the last day for Mail to email another. The
+ * members page asks too, so that it offers the link rather than saying an email is on its way.
+ */
+export async function invitationEmailsSpent(db: Database, inviterId: string): Promise<boolean> {
+	const since = new Date(Date.now() - DAY_MS);
+	const sent = await db
+		.select({ n: count() })
+		.from(schema.invitation)
+		.where(and(eq(schema.invitation.inviterId, inviterId), gt(schema.invitation.createdAt, since)))
+		.get();
+	return (sent?.n ?? 0) > INVITATION_EMAILS_PER_DAY;
+}
 
 /** Owners and admins can invite, matching Better Auth's default access control. */
 function canInvite(role: string) {

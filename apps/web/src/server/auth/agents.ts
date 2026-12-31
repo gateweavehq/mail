@@ -251,19 +251,27 @@ export async function agentStanding(
 }
 
 /**
- * Of these memberships, those whose mail mustn't be tried again by itself: agents paused now, and
- * anyone no longer a member, as an agent deleted while paused takes its pause with it. At most 100
- * at once, as D1 binds.
+ * Of these memberships, those whose mail mustn't be tried again by itself, and why: anyone no
+ * longer a member, as an agent deleted while paused takes its pause with it, and agents paused now.
+ * At most 100 at once, as D1 binds.
  */
-export async function heldWriters(db: Database, memberIds: string[]): Promise<Set<string>> {
-	if (memberIds.length === 0) return new Set();
+export async function heldWriters(
+	db: Database,
+	memberIds: string[],
+): Promise<Map<string, "left" | "paused">> {
+	const held = new Map<string, "left" | "paused">();
+	if (memberIds.length === 0) return held;
 	const { member } = schema;
 	const [paused, present] = await Promise.all([
 		pausedAmong(db, memberIds),
 		db.select({ id: member.id }).from(member).where(inArray(member.id, memberIds)).all(),
 	]);
 	const members = new Set(present.map((row) => row.id));
-	return new Set(memberIds.filter((id) => paused.has(id) || !members.has(id)));
+	for (const id of memberIds) {
+		if (!members.has(id)) held.set(id, "left");
+		else if (paused.has(id)) held.set(id, "paused");
+	}
+	return held;
 }
 
 /**

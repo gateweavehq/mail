@@ -6,6 +6,8 @@ import {
 	DIRECT_FULL_CODE,
 	DIRECT_SENDER_CODE,
 	DIRECT_UNAVAILABLE_CODE,
+	HELD_LEFT_CODE,
+	HELD_PAUSED_CODE,
 	type SendStatus,
 	type SentContext,
 	SUPPRESSED_CODE,
@@ -36,6 +38,7 @@ import {
 import {
 	copyOutcome,
 	errorCode,
+	notStored,
 	type Outcome,
 	outcomeOf,
 	resendOutcome,
@@ -324,13 +327,16 @@ function addressesOf(request: EmailMessageBuilder): string[] {
 /** What became of a recipient of mail delivered here, to record with how the try went. */
 type Recorded = Extract<DirectOutcome, { state: DeliveryState }>;
 
+/** What a try records of a recipient, here or given up on. */
+type Kept = { recipient: string; state: DeliveryState; detail: string | null };
+
 /** How handing a message over went. */
 type Delivered =
-	| { ok: true; providerId: string | null; recipients?: Recorded[] }
+	| { ok: true; providerId: string | null; recipients?: Kept[] }
 	| {
 			ok: false;
 			/** Recipients of mail delivered here whose record this try settles. */
-			recipients?: Recorded[];
+			recipients?: Kept[];
 			outcome: Outcome;
 			detail: string | null;
 			/** Whether Resend turned the request down, which spends its key. */
@@ -1258,7 +1264,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			if (row?.by && row.approvedBy === null) writers.set(id, row.by);
 		}
 		if (writers.size === 0) return new Set();
-		let paused: Set<string>;
+		let paused: Awaited<ReturnType<typeof heldWriters>>;
 		try {
 			paused = await heldWriters(createDb(this.env.DB), [...new Set(writers.values())]);
 		} catch (error) {
@@ -1276,13 +1282,16 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			return new Set(writers.keys());
 		}
 		const taken = [...writers].filter(([, by]) => paused.has(by)).map(([id]) => id);
+		const why = (id: string) =>
+			paused.get(writers.get(id) ?? "") === "left" ? HELD_LEFT_CODE : HELD_PAUSED_CODE;
 		const held = this.ctx.storage.transactionSync(() =>
 			taken.filter((id) => {
 				const changed =
 					sql
 						.exec(
-							`UPDATE outgoing SET state = 'held', next_at = NULL
+							`UPDATE outgoing SET state = 'held', next_at = NULL, code = ?, detail = NULL
 							WHERE message = ? AND state = 'waiting' RETURNING message`,
+							why(id),
 							id,
 						)
 						.toArray().length > 0;
@@ -1304,7 +1313,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	}
 
 	/** Records what became of recipients of mail delivered here. In the caller's transaction. */
-	#recordHere(id: string, recipients: Recorded[] | undefined): void {
+	#recordHere(id: string, recipients: Kept[] | undefined): void {
 		const at = Date.now();
 		for (const { recipient, state, detail } of recipients ?? []) {
 			recordRecipient(this.ctx.storage.sql, id, { recipient, state, at, detail });
@@ -1456,16 +1465,12 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				recipients: recorded,
 			};
 		}
-		// Out of tries: sent to those who have it, and not delivered to the rest, as a bounce would say.
-		const failed = left.map(
-			(one): Recorded => ({
-				recipient: one.recipient,
-				state: "bounced",
-				detail:
-					one.state === "full"
-						? "Their mailbox is full."
-						: "Mail couldn't store it in their mailbox.",
-			}),
+		// Out of tries: sent to those who have it, and not delivered to the rest.
+		const failed = notStored(
+			left.map(({ recipient, state }) => ({
+				recipient,
+				state: state === "full" ? "full" : "unavailable",
+			})),
 		);
 		return { ok: true, providerId: null, recipients: [...recorded, ...failed] };
 	}
@@ -2232,6 +2237,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					.toArray()[0];
 				if (now && now.object !== row.object) return now;
 				sql.exec("DELETE FROM message WHERE id = ?", id);
+				// There is room again, so the page no longer says mail is turned away. A next one that
+				// still doesn't fit says so anew.
+				this.ctx.storage.kv.delete(REFUSED_FULL_AT);
 				if (now) this.#refreshThread(now.threadId);
 				return null;
 			});

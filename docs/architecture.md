@@ -298,7 +298,8 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     message goes, after reading and cleaning it; mail a provider already took is out of reach.
     What it wrote that waits to be tried again goes to a person instead: the mailbox's alarm asks
     D1 which of the writers of what is due are paused, or no longer members, as an agent deleted
-    while paused takes its pause with it, and holds their mail for approval (`message.held`).
+    while paused takes its pause with it, and holds their mail for approval (`message.held`),
+    keeping why (`mail:held_left` or `mail:held_paused`) for the page to say.
     Mail a person approved is theirs and goes on. When D1 doesn't answer, the alarm puts all of it
     off a minute rather than send what a paused agent wrote. Mail already held stays held, and
     people may still approve or reject it. Its own webhooks hear nothing while it is paused, and a
@@ -931,7 +932,7 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
       by then `bounced`. A mailbox that is full, or a store that failed, waits on the busy waits
       (`mail:direct_full`, `mail:direct_unavailable`); a mailbox keeps a message once, so trying
       again gives no one a second copy, and the alarm tries a stale `sending` one again too.
-      When the waits run out, those still without it are `bounced` and the message is `sent`. A
+      When the waits run out, those still without it are `failed` and the message is `sent`. A
       message some recipients have can't be discarded; deleting it records it as `sent`, and the
       others as `failed`. A try writes its decision and its outcome only while the row is still
       its own (`attempted_at`), so one the alarm gave up on changes nothing when it ends. The

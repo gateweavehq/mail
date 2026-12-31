@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ResendFailure } from "../providers/resend";
-import { errorCode, outcomeOf, resendOutcome, sendAttemptStateOf, WAITS_MS } from "./delivery";
+import {
+	errorCode,
+	notStored,
+	outcomeOf,
+	resendOutcome,
+	sendAttemptStateOf,
+	WAITS_MS,
+} from "./delivery";
 
 const coded = (code: string) => Object.assign(new Error("Refused"), { code });
 
@@ -133,5 +140,15 @@ describe("resendOutcome", () => {
 			code: "resend:busy",
 			nextAt: now + (WAITS_MS.busy[1] ?? 0),
 		});
+	});
+});
+
+describe("recipients here whose mailbox never stored a message", () => {
+	it("are not said to have bounced it", () => {
+		const recorded = notStored([
+			{ recipient: "ada@example.org", state: "full" },
+			{ recipient: "bo@example.org", state: "unavailable" },
+		]);
+		expect(recorded.map(({ state }) => state)).toEqual(["failed", "failed"]);
 	});
 });

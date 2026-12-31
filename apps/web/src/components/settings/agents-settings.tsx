@@ -944,8 +944,9 @@ function AddressPolicyDialog({
 					<DialogTitle className="wrap-anywhere">Addresses {agent.name} can make</DialogTitle>
 					<DialogDescription>
 						It makes them through the API, such as one for each sign-up, for a mailbox it may send
-						from. Each one ends, and mail to it is refused from then on. You can remove any of them
-						on the workspace's home.
+						from. Each one ends, and from then on mail to it is refused, or, on a domain that
+						receives with Resend, no longer kept without telling the sender. You can remove any of
+						them on the workspace's home.
 					</DialogDescription>
 				</DialogHeader>
 				<form onSubmit={onSubmit} className="space-y-4">

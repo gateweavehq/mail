@@ -19,6 +19,7 @@ import {
 	type DirectoryMailbox,
 	getDirectory,
 } from "#/lib/directory";
+import { goneMail } from "#/lib/gone-mail";
 
 export const Route = createFileRoute("/$workspace/settings/mailboxes")({
 	head: () => ({ meta: [{ title: "Mailboxes · Settings · Gateweave Mail" }] }),
@@ -87,7 +88,11 @@ function WorkspaceHome() {
 				Gateweave Mail is early: it keeps what arrives at a mailbox's addresses and shows it to
 				whoever may read that mailbox, who can answer it and write new mail in plain text. Owners
 				and admins read every one and choose who else can. Mail to an address that doesn't exist is
-				refused.
+				refused
+				{proved.some((domain) => domain.receivesWith === "resend")
+					? ", or, on a domain that receives with Resend, left out without telling the sender"
+					: ""}
+				.
 			</p>
 
 			{admin && <AddMailbox />}
@@ -176,6 +181,9 @@ function MailboxCard({
 	const [choosing, setChoosing] = useState(false);
 	const [removingAddress, setRemovingAddress] = useState<DirectoryAddress | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	const receivesWith = (address: DirectoryAddress) =>
+		domains.find((domain) => address.address.endsWith(`@${domain.name}`))?.receivesWith ??
+		"cloudflare";
 
 	async function act(action: Parameters<typeof changeDirectory>[1]) {
 		setError(null);
@@ -276,7 +284,8 @@ function MailboxCard({
 					}}
 					onClose={() => setRemoving(false)}
 				>
-					Its mail and its addresses go with it, and mail to them is refused from then on.
+					Its mail and its addresses go with it, and mail to them{" "}
+					{goneMail(box.addresses.map(receivesWith))}.
 				</ConfirmDialog>
 			)}
 
@@ -290,8 +299,8 @@ function MailboxCard({
 					}}
 					onClose={() => setRemovingAddress(null)}
 				>
-					Mail to it is refused from then on. People can use the name again straight away, agents
-					only after 30 days, as whatever wrote to it may still.
+					Mail to it {goneMail([receivesWith(removingAddress)])}. People can use the name again
+					straight away, agents only after 30 days, as whatever wrote to it may still.
 				</ConfirmDialog>
 			)}
 		</li>

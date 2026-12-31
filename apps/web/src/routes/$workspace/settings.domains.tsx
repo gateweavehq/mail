@@ -18,6 +18,7 @@ import {
 	type MailRoute,
 	type ResendReceiving,
 } from "#/lib/directory";
+import { goneMail } from "#/lib/gone-mail";
 import { type ReceivesWith, receivingTrouble, type SendsWith } from "#/lib/providers";
 
 export const Route = createFileRoute("/$workspace/settings/domains")({
@@ -595,7 +596,7 @@ function DomainRow({
 					onConfirm={remove}
 					onClose={() => setRemoving(false)}
 				>
-					Its addresses go with it, and mail to them is refused from then on.
+					Its addresses go with it, and mail to them {goneMail([domain.receivesWith])}.
 				</ConfirmDialog>
 			)}
 		</li>

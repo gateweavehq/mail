@@ -317,7 +317,7 @@ describe("a mailbox's storage", () => {
 		expect(await storage()).toEqual({ used: 0, limit: MAILBOX_BYTES, refusedAt: null });
 		expect(await page()).toContain("0 B of 391 KB used");
 
-		await fill(box);
+		const big = await fill(box);
 		const before = await page();
 		expect(before).toContain("This mailbox is nearly full");
 		expect(before).not.toContain("This mailbox is full");
@@ -337,6 +337,12 @@ describe("a mailbox's storage", () => {
 		expect(refused.status).not.toBe(200);
 		expect(await storage()).toMatchObject({ refusedAt: expect.any(Number) });
 		expect(await page()).toContain("This mailbox is full");
+
+		// Once there is room again it no longer says so, though no new mail has come.
+		const mailbox = `${origin}/api/mail/${box.slug}/${box.mailboxId}`;
+		expect((await deleteForGood(box.app, mailbox, big.id, box.person.headers)).status).toBe(200);
+		expect(await storage()).toEqual({ used: 0, limit: MAILBOX_BYTES, refusedAt: null });
+		expect(await page()).not.toContain("This mailbox is full");
 	});
 });
 
