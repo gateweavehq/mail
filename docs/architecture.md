@@ -11,8 +11,9 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   functions are the API: each one checks the session and, for workspace data, the caller's
   membership before doing anything.
 - **Better Auth** owns accounts, sessions, workspaces (its organizations), members, roles and
-  invitations, stored in **D1**. There is one Better Auth instance per isolate, built on first
-  use, because workerd forbids I/O in global scope. It can also sign people in through an OpenID
+  invitations, stored in **D1**. Each isolate keeps one Better Auth instance, built on first
+  use, because workerd forbids I/O in global scope, and kept once its setup has finished. It can
+  also sign people in through an OpenID
   Connect provider, and through GitHub: see "Signing in through a provider" below.
 - **Rate limits** on sign-in, password reset, invitations and email are counted in a
   `RateLimiter` Durable Object per client address or recipient, so they hold across isolates and

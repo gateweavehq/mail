@@ -38,16 +38,27 @@ const signUpAllow = parseAllowList(env.SIGN_UP_ALLOW);
  */
 export const signUpClosed = signUpAllow !== null;
 
-let instance: ReturnType<typeof buildAuth> | undefined;
+let kept: ReturnType<typeof buildAuth> | undefined;
 
 /**
- * The isolate's one Better Auth instance, built on first use. Better Auth starts resolving its
- * context as soon as it is created, and workerd forbids I/O in global scope, so a plugin that
- * touches the database while doing so would log an error on every cold start.
+ * The Better Auth instance this isolate keeps, built on first use and kept once its setup has
+ * finished. Better Auth starts resolving its context as soon as it is created, and the oauth-provider
+ * plugin queries D1 while doing so (it seeds `oauth_resource`). workerd forbids I/O in global scope,
+ * so building at module load logs an error on every cold start. It also settles a promise only in the
+ * request that made it: kept any earlier, an instance whose request was cancelled during its setup
+ * would fail every later one. Until one is ready, each caller gets its own.
  */
 export function getAuth() {
-	instance ??= buildAuth();
-	return instance;
+	if (kept) return kept;
+	const made = buildAuth();
+	made.$context.then(
+		() => {
+			kept ??= made;
+		},
+		// Whoever uses it is told why its setup failed. The next caller tries again.
+		() => {},
+	);
+	return made;
 }
 
 /**

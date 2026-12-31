@@ -84,6 +84,27 @@ export default {
 };
 `;
 
+// The first question about OAuth resources, which Better Auth asks while it sets itself up, waits a
+// second for D1. Later ones are asked at once.
+const SLOW_AUTH_SETUP = `
+import { env } from "cloudflare:workers";
+const statements = Object.getPrototypeOf(env.DB.prepare("SELECT 1"));
+let waited = false;
+for (const name of ["all", "first", "raw", "run"]) {
+	const ask = statements[name];
+	statements[name] = async function (...args) {
+		if (!waited && this.statement.includes("oauth_resource")) {
+			waited = true;
+			console.log("auth setup waits for D1");
+			await scheduler.wait(1_000);
+		}
+		return ask.apply(this, args);
+	};
+}
+export * from "./index.js";
+export { default } from "./index.js";
+`;
+
 // Stands in for Cloudflare Email Service behind the EMAIL binding: `send` keeps each message,
 // and a fetch lists them. A recipient's address can ask for a failure, as Email Service's would:
 // "refuse-E_CODE@" is refused with that code; "busy-N@", "daily-N@" and "lost-N@" fail N times,
@@ -356,6 +377,7 @@ export async function startMail(
 		inspectMailboxes = false,
 		senderCheckTests = false,
 		audienceDestroyFails = false,
+		slowAuthSetup = false,
 		clockScale = 1,
 	}: {
 		isolates?: number;
@@ -373,6 +395,8 @@ export async function startMail(
 		senderCheckTests?: boolean;
 		/** Makes the first Audience destroy throw; later ones use the real object. */
 		audienceDestroyFails?: boolean;
+		/** Makes D1 slow to answer the first question Better Auth's setup asks, in each isolate. */
+		slowAuthSetup?: boolean;
 		/** Runs the Worker's clock this many times as fast (see `fastClock`). */
 		clockScale?: number;
 	} = {},
@@ -392,6 +416,12 @@ export async function startMail(
 			type: "ESModule",
 			path: join(serverDir, "audience-destroy-test.js"),
 			contents: FAILING_AUDIENCE,
+		});
+	if (slowAuthSetup)
+		modules.unshift({
+			type: "ESModule",
+			path: join(serverDir, "slow-auth-setup-test.js"),
+			contents: SLOW_AUTH_SETUP,
 		});
 	const entry = modules[0];
 	if (clockScale !== 1 && entry)
