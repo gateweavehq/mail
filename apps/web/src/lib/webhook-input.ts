@@ -22,6 +22,7 @@ const webhookUrl = v.pipe(
 	v.string(URL_ERROR),
 	v.check(isHttpUrl, URL_ERROR),
 	v.transform((value) => value.trim().replace(/[\t\n\r]/g, "")),
+	// oxlint-disable-next-line typescript/no-misused-spread -- counts characters, so an emoji counts once.
 	v.check((value) => [...value].length <= 2048, "The URL is too long."),
 );
 

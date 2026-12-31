@@ -125,7 +125,7 @@ function OpenArchive({ onOpen }: { onOpen: (archive: Archive) => void }) {
 	}
 
 	return (
-		<form onSubmit={open} className="space-y-4">
+		<form onSubmit={(event) => void open(event)} className="space-y-4">
 			<div className="space-y-1.5">
 				<Label htmlFor="import-archive">Archive</Label>
 				<input

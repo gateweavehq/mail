@@ -91,7 +91,12 @@ export function ResendKey({
 						</span>
 					</p>
 					<div className="flex flex-wrap gap-2">
-						<LiveButton size="sm" variant="outline" disabled={checking} onClick={check}>
+						<LiveButton
+							size="sm"
+							variant="outline"
+							disabled={checking}
+							onClick={() => void check()}
+						>
 							{checking ? "Checking…" : "Check key"}
 						</LiveButton>
 						<Button size="sm" variant="outline" onClick={() => setReplacing(true)}>
@@ -173,7 +178,7 @@ function AddKey({
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="space-y-3 rounded-lg border p-4">
+		<form onSubmit={(event) => void onSubmit(event)} className="space-y-3 rounded-lg border p-4">
 			<div className="space-y-2">
 				<Label htmlFor="resend-key">{replacing ? "New Resend key" : "Resend key"}</Label>
 				<Input

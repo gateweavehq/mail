@@ -107,7 +107,12 @@ function ValidInvitation({
 
 	async function switchAccount() {
 		setPending(true);
-		await authClient.signOut();
+		const result = await authClient.signOut();
+		if (result.error) {
+			setPending(false);
+			toast.error("Could not sign out", { description: result.error.message });
+			return;
+		}
 		await router.invalidate();
 		await router.navigate({
 			to: "/login",
@@ -193,7 +198,7 @@ function ValidInvitation({
 					You are signed in as <span className="font-medium">{viewer.email}</span>. Sign in with{" "}
 					{invitation.email} to accept.
 				</p>
-				<Button className="w-full" onClick={switchAccount} disabled={pending}>
+				<Button className="w-full" onClick={() => void switchAccount()} disabled={pending}>
 					Switch account
 				</Button>
 			</InvitationCard>
@@ -220,10 +225,15 @@ function ValidInvitation({
 			{intro}
 			{handoffWarning}
 			<div className="space-y-2">
-				<Button className="w-full" onClick={accept} disabled={pending}>
+				<Button className="w-full" onClick={() => void accept()} disabled={pending}>
 					Join {invitation.workspaceName}
 				</Button>
-				<Button variant="ghost" className="w-full" onClick={decline} disabled={pending}>
+				<Button
+					variant="ghost"
+					className="w-full"
+					onClick={() => void decline()}
+					disabled={pending}
+				>
 					Decline
 				</Button>
 			</div>

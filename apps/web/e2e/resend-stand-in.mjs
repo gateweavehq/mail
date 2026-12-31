@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 
 export function startResendStandIn(port) {
 	const sent = [];
-	const server = createServer(async (request, response) => {
+	const handle = async (request, response) => {
 		const url = new URL(request.url ?? "/", "http://localhost");
 		const answer = (status, body) =>
 			response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
@@ -28,6 +28,13 @@ export function startResendStandIn(port) {
 			return answer(200, { id });
 		}
 		return answer(404, { name: "not_found" });
+	};
+	// A body that is not what a test sends gets an answer, rather than a request left open.
+	const server = createServer((request, response) => {
+		handle(request, response).catch(() => {
+			if (!response.headersSent) response.writeHead(400);
+			response.end();
+		});
 	});
 	server.listen(port);
 	return server;

@@ -56,12 +56,14 @@ export function AgentsAtAGlance({ initial }: { initial: AgentGlance[] }) {
 				// Offline or a deploy: the next look tries again, and what is shown stays.
 			}
 		};
-		const timer = setInterval(look, REFRESH_MS);
-		document.addEventListener("visibilitychange", look);
+		// Each look catches what goes wrong, so nothing waits for it.
+		const lookNow = () => void look();
+		const timer = setInterval(lookNow, REFRESH_MS);
+		document.addEventListener("visibilitychange", lookNow);
 		return () => {
 			gone = true;
 			clearInterval(timer);
-			document.removeEventListener("visibilitychange", look);
+			document.removeEventListener("visibilitychange", lookNow);
 		};
 	}, [slug]);
 

@@ -203,7 +203,7 @@ function Body({
 									size="sm"
 									variant="outline"
 									className="h-auto min-h-8 max-w-full whitespace-normal break-all text-left"
-									onClick={() => choose(!allowed)}
+									onClick={() => void choose(!allowed)}
 								>
 									{allowed
 										? `Stop showing images from ${domain}`
@@ -281,17 +281,19 @@ function DeleteMessage({
 				size="sm"
 				variant="outline"
 				disabled={busy}
-				onClick={async () => {
-					setBusy(true);
-					setError(null);
-					const result = await deleteMessage(workspace, mailbox, id);
-					setBusy(false);
-					if (!result.ok) {
-						setError(result.error);
-						return;
-					}
-					await onDeleted();
-				}}
+				onClick={() =>
+					void (async () => {
+						setBusy(true);
+						setError(null);
+						const result = await deleteMessage(workspace, mailbox, id);
+						setBusy(false);
+						if (!result.ok) {
+							setError(result.error);
+							return;
+						}
+						await onDeleted();
+					})()
+				}
 			>
 				<Trash2 aria-hidden />
 				Move to Trash

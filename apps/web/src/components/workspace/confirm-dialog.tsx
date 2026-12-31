@@ -50,7 +50,7 @@ export function ConfirmDialog({
 					<Button variant="outline" onClick={onClose} disabled={pending}>
 						Cancel
 					</Button>
-					<Button variant="destructive" onClick={confirm} disabled={pending}>
+					<Button variant="destructive" onClick={() => void confirm()} disabled={pending}>
 						{confirmLabel}
 					</Button>
 				</DialogFooter>

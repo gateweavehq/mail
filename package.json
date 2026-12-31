@@ -39,6 +39,7 @@
 		"test:smoke": "bun run --cwd apps/web test:smoke",
 		"repair:lock": "node scripts/repair-lock.mjs",
 		"check": "biome check && node scripts/shared-parts.mjs && node scripts/check-kept-promises.mjs --root .",
+		"lint": "bun run --cwd apps/web wrangler types && oxlint --type-aware --deny-warnings",
 		"format": "biome check --write",
 		"verify": "bun run check && bun run typecheck && bun run test && bun run build"
 	},
@@ -55,6 +56,8 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
+		"oxlint": "1.99.0",
+		"oxlint-tsgolint": "7.1.2000",
 		"typescript": "catalog:"
 	},
 	"cloudflare": {

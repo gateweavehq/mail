@@ -171,6 +171,11 @@ test("sign-out clears invitation handoffs except for the invite page's account s
 	}, key);
 	await page.goto("/");
 	await waitForHydration(page);
+	// One that does not arrive leaves the session open, so it says so and clears nothing.
+	await page.route("**/api/auth/sign-out", (route) => route.abort(), { times: 1 });
+	await page.getByRole("button", { name: "Sign out" }).click();
+	await expect(page.getByText("Could not sign out")).toBeVisible();
+	expect(await page.evaluate((storageKey) => localStorage.getItem(storageKey), key)).not.toBeNull();
 	await page.getByRole("button", { name: "Sign out" }).click();
 	await expect(page).toHaveURL(/\/login/);
 	expect(await page.evaluate((storageKey) => localStorage.getItem(storageKey), key)).toBeNull();

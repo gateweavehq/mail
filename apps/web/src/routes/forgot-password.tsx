@@ -72,7 +72,7 @@ function ForgotPasswordPage() {
 			title="Reset your password"
 			description="Enter the email address you sign in with. We will send it a link to choose a new password."
 		>
-			<form onSubmit={onSubmit} className="space-y-4">
+			<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 				<div className="space-y-2">
 					<Label htmlFor="email">Email</Label>
 					<Input

@@ -47,6 +47,7 @@ export function zodErrorMessage(issues: object[]): string {
 	return JSON.stringify(issues, null, 2);
 }
 
+// oxlint-disable-next-line typescript/no-misused-spread -- counts characters, so an emoji counts once.
 const length = (text: string) => [...text].length;
 
 /**

@@ -103,14 +103,16 @@ export function DraftReplyKey({
 							/>
 							<Button
 								variant="outline"
-								onClick={async () => {
-									try {
-										await navigator.clipboard.writeText(secret);
-										toast.success("Key copied");
-									} catch {
-										toast.error("Select the key and copy it manually");
-									}
-								}}
+								onClick={() =>
+									void (async () => {
+										try {
+											await navigator.clipboard.writeText(secret);
+											toast.success("Key copied");
+										} catch {
+											toast.error("Select the key and copy it manually");
+										}
+									})()
+								}
 							>
 								Copy key
 							</Button>
@@ -126,7 +128,7 @@ export function DraftReplyKey({
 							{secret ? "Done" : "Cancel"}
 						</Button>
 						{!secret && (
-							<Button disabled={pending} onClick={issue}>
+							<Button disabled={pending} onClick={() => void issue()}>
 								Create key
 							</Button>
 						)}

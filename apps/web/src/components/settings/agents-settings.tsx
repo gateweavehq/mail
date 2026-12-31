@@ -180,7 +180,7 @@ function CreateAgentForm({ onCreated }: { onCreated: (key: NewKey) => void }) {
 
 	return (
 		<div className="space-y-2">
-			<form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
+			<form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-2 sm:flex-row">
 				<Input
 					value={name}
 					onChange={(event) => setName(event.target.value)}
@@ -265,7 +265,7 @@ function KeyReveal({
 					onFocus={(event) => event.currentTarget.select()}
 					className="font-mono text-xs"
 				/>
-				<Button variant="outline" onClick={() => copy(newKey.secret, "Key")}>
+				<Button variant="outline" onClick={() => void copy(newKey.secret, "Key")}>
 					<Copy />
 					Copy
 				</Button>
@@ -300,7 +300,7 @@ function KeyReveal({
 						size="icon"
 						className="size-8"
 						aria-label="Copy the plugin command"
-						onClick={() => copy(pluginCommand, "Command")}
+						onClick={() => void copy(pluginCommand, "Command")}
 					>
 						<Copy />
 					</Button>
@@ -336,7 +336,7 @@ function KeyReveal({
 						size="icon"
 						className="size-8"
 						aria-label="Copy the command"
-						onClick={() => copy(command, "Command")}
+						onClick={() => void copy(command, "Command")}
 					>
 						<Copy />
 					</Button>
@@ -375,7 +375,7 @@ export function PauseButton({ agent }: { agent: Pick<AgentInfo, "id" | "name" | 
 
 	if (agent.paused) {
 		return (
-			<Button variant="outline" size="sm" disabled={pausing} onClick={() => change(false)}>
+			<Button variant="outline" size="sm" disabled={pausing} onClick={() => void change(false)}>
 				<Play />
 				Resume
 			</Button>
@@ -387,7 +387,7 @@ export function PauseButton({ agent }: { agent: Pick<AgentInfo, "id" | "name" | 
 				variant="outline"
 				size="sm"
 				disabled={pausing}
-				onClick={() => change(true)}
+				onClick={() => void change(true)}
 				aria-describedby={`pause-${agent.id}`}
 			>
 				<Pause />
@@ -535,7 +535,7 @@ function AgentRow({
 					</p>
 				</div>
 				<PauseButton agent={agent} />
-				<Button variant="outline" size="sm" onClick={newKey}>
+				<Button variant="outline" size="sm" onClick={() => void newKey()}>
 					<KeyRound />
 					New key
 				</Button>
@@ -553,11 +553,13 @@ function AgentRow({
 					<DropdownMenuContent align="end">
 						<DropdownMenuItem onSelect={() => setAction("rename")}>Rename</DropdownMenuItem>
 						<DropdownMenuItem
-							onSelect={async () => {
-								const result = await authClient.agents.policy({ query: { agentId: agent.id } });
-								if (result.error) toast.error("Could not read sending settings");
-								else setSending(result.data);
-							}}
+							onSelect={() =>
+								void (async () => {
+									const result = await authClient.agents.policy({ query: { agentId: agent.id } });
+									if (result.error) toast.error("Could not read sending settings");
+									else setSending(result.data);
+								})()
+							}
 						>
 							<Send />
 							Sending
@@ -757,7 +759,7 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 						someone who reads the mailbox.
 					</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="agent-per-day">Messages a day</Label>
 						<Input
@@ -949,7 +951,7 @@ function AddressPolicyDialog({
 						them on the workspace's home.
 					</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="agent-max-live">How many at once</Label>
 						<Input
@@ -1062,7 +1064,7 @@ function RenameAgentDialog({ agent, onClose }: { agent: AgentInfo; onClose: () =
 					<DialogTitle className="wrap-anywhere">Rename {agent.name}</DialogTitle>
 					<DialogDescription>Admins see the new name wherever it is listed.</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor="rename-agent">Name</Label>
 						<Input

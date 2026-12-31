@@ -1,5 +1,6 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -39,11 +40,18 @@ function WorkspacesPage() {
 					<Button
 						variant="ghost"
 						size="sm"
-						onClick={async () => {
-							await authClient.signOut();
-							clearPendingInvitations();
-							await router.invalidate();
-						}}
+						onClick={() =>
+							void (async () => {
+								// A sign-out that failed leaves the session open: say so, and clear nothing.
+								const result = await authClient.signOut();
+								if (result.error) {
+									toast.error("Could not sign out", { description: result.error.message });
+									return;
+								}
+								clearPendingInvitations();
+								await router.invalidate();
+							})()
+						}
 					>
 						Sign out
 					</Button>
@@ -107,7 +115,7 @@ function CreateWorkspace() {
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="space-y-4 rounded-lg border p-4">
+		<form onSubmit={(event) => void onSubmit(event)} className="space-y-4 rounded-lg border p-4">
 			<h2 className="text-sm font-medium">New workspace</h2>
 			<div className="space-y-2">
 				<Label htmlFor="workspace-name">Name</Label>

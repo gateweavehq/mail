@@ -100,7 +100,7 @@ function Trash() {
 								<Button
 									size="sm"
 									variant="outline"
-									onClick={() => change({ action: "restore", id: message.id })}
+									onClick={() => void change({ action: "restore", id: message.id })}
 								>
 									Restore
 								</Button>

@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 
 export function startDnsStandIn(port) {
 	const zones = new Map();
-	const server = createServer(async (request, response) => {
+	const handle = async (request, response) => {
 		const url = new URL(request.url ?? "/", "http://localhost");
 		if (request.method === "POST" && url.pathname === "/records") {
 			let body = "";
@@ -29,6 +29,13 @@ export function startDnsStandIn(port) {
 				),
 			}),
 		);
+	};
+	// A body that is not what a test sends gets an answer, rather than a request left open.
+	const server = createServer((request, response) => {
+		handle(request, response).catch(() => {
+			if (!response.headersSent) response.writeHead(400);
+			response.end();
+		});
 	});
 	server.listen(port);
 	return server;

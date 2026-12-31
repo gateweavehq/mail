@@ -135,7 +135,7 @@ function ChangeName({ name }: { name: string }) {
 			<h2 id="name-heading" className="text-sm font-semibold">
 				Name
 			</h2>
-			<form onSubmit={onSubmit} className="space-y-4 rounded-lg border p-4">
+			<form onSubmit={(event) => void onSubmit(event)} className="space-y-4 rounded-lg border p-4">
 				<div className="space-y-2">
 					<Label htmlFor="account-name">Your name</Label>
 					<Input
@@ -221,7 +221,10 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 					change.
 				</p>
 			) : open ? (
-				<form onSubmit={onSubmit} className="space-y-4 rounded-lg border p-4">
+				<form
+					onSubmit={(event) => void onSubmit(event)}
+					className="space-y-4 rounded-lg border p-4"
+				>
 					{/* Tells a password manager which account these passwords belong to. */}
 					<input
 						type="email"
@@ -339,7 +342,7 @@ function SignOutEverywhere({ onSignedOut }: { onSignedOut: () => void }) {
 			<div className="space-y-2 rounded-lg border p-4">
 				<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 					<p className="text-sm text-muted-foreground">Ends every session, this one too.</p>
-					<LiveButton variant="outline" size="sm" disabled={pending} onClick={endThem}>
+					<LiveButton variant="outline" size="sm" disabled={pending} onClick={() => void endThem()}>
 						Sign out everywhere
 					</LiveButton>
 				</div>
@@ -398,7 +401,10 @@ function DeleteAccount({
 				Delete account
 			</h2>
 			{open ? (
-				<form onSubmit={onSubmit} className="space-y-4 rounded-lg border p-4">
+				<form
+					onSubmit={(event) => void onSubmit(event)}
+					className="space-y-4 rounded-lg border p-4"
+				>
 					<p className="text-sm text-muted-foreground">
 						This removes your account and takes you out of your workspaces. It cannot be undone.
 					</p>

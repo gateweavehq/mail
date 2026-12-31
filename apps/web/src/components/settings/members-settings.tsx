@@ -165,7 +165,7 @@ function InviteSection({
 					<VerifyEmailButton email={verifyEmail} variant="outline" size="sm" />
 				</div>
 			)}
-			<form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
+			<form onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-2 sm:flex-row">
 				<Input
 					type="email"
 					value={email}
@@ -204,7 +204,7 @@ function InviteSection({
 							onFocus={(event) => event.currentTarget.select()}
 							className="font-mono text-xs"
 						/>
-						<Button variant="outline" onClick={() => copyLink(created.id)}>
+						<Button variant="outline" onClick={() => void copyLink(created.id)}>
 							<Copy />
 							Copy
 						</Button>
@@ -274,11 +274,11 @@ function InvitationRow({
 			</span>
 			<div className="flex gap-1">
 				{byEmail && (
-					<Button variant="ghost" size="sm" onClick={resend}>
+					<Button variant="ghost" size="sm" onClick={() => void resend()}>
 						Resend
 					</Button>
 				)}
-				<Button variant="ghost" size="sm" onClick={() => copyLink(invitation.id)}>
+				<Button variant="ghost" size="sm" onClick={() => void copyLink(invitation.id)}>
 					Copy link
 				</Button>
 				<Button variant="ghost" size="sm" onClick={() => setRevoking(true)}>
@@ -366,7 +366,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 				<RoleSelect
 					value={member.role}
 					roles={assignableRoles(myRole)}
-					onChange={changeRole}
+					onChange={(value) => void changeRole(value)}
 					label={`Role of ${member.name}`}
 				/>
 			) : (

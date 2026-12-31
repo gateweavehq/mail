@@ -368,7 +368,7 @@ export function Composer({
 
 	return (
 		<form
-			onSubmit={onSubmit}
+			onSubmit={(event) => void onSubmit(event)}
 			onKeyDown={onKeyDown}
 			onDragOver={onDragOver}
 			onDrop={onDrop}
