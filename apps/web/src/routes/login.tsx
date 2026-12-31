@@ -83,7 +83,12 @@ function ProviderButton({
 	}
 
 	return (
-		<LiveButton variant="outline" className="w-full" disabled={pending} onClick={onClick}>
+		<LiveButton
+			variant="outline"
+			className="w-full"
+			disabled={pending}
+			onClick={() => void onClick()}
+		>
 			{`Continue with ${label}`}
 		</LiveButton>
 	);
@@ -216,7 +221,7 @@ function SignInForm() {
 					</>
 				)}
 
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					{mode === "sign-up" && (
 						<div className="space-y-2">
 							<Label htmlFor="name">Name</Label>

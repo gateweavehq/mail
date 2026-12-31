@@ -143,7 +143,13 @@ export function AgentLog({
 					</ul>
 					{cursor ? (
 						<div className="flex items-center gap-3">
-							<Button type="button" size="sm" variant="outline" disabled={busy} onClick={showOlder}>
+							<Button
+								type="button"
+								size="sm"
+								variant="outline"
+								disabled={busy}
+								onClick={() => void showOlder()}
+							>
 								{busy ? "Loading…" : "Show older"}
 							</Button>
 							{olderFailed && (

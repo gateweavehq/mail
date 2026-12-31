@@ -119,7 +119,7 @@ function ResetPasswordPage() {
 
 	return (
 		<AuthPage legal={legal} title="Choose a new password">
-			<form key={token} onSubmit={onSubmit} className="space-y-4">
+			<form key={token} onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 				<div className="space-y-2">
 					<Label htmlFor="password">New password</Label>
 					<Input

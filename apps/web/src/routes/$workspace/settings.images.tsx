@@ -120,7 +120,7 @@ function SenderList({ onRemoved }: { onRemoved: () => void }) {
 							<Button
 								size="sm"
 								variant="outline"
-								onClick={() => stop(sender.domain)}
+								onClick={() => void stop(sender.domain)}
 								aria-label={`Stop showing images from ${sender.domain}`}
 							>
 								Stop

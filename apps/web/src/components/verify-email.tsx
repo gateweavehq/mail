@@ -48,7 +48,7 @@ export function VerifyEmailButton({
 			className={className}
 			variant={variant}
 			size={size}
-			onClick={send}
+			onClick={() => void send()}
 			disabled={state === "sending"}
 		>
 			Email me a link

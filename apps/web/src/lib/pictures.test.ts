@@ -73,6 +73,7 @@ describe("a picture's file", () => {
 	});
 
 	it("is known to move by what its bytes say, so that drawing doesn't stop it", () => {
+		// oxlint-disable-next-line typescript/no-misused-spread -- one letter at a time, as the code under test reads them.
 		const text = (value: string) => [...value].map((letter) => letter.charCodeAt(0));
 		const chunk = (name: string, size: number) => [
 			...[0, 0, 0, size],

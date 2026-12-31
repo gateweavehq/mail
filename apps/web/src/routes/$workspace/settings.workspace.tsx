@@ -90,7 +90,7 @@ function DeleteDialog({ id, name, onClose }: { id: string; name: string; onClose
 	return (
 		<Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
 			<DialogContent className="max-w-md">
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle>Delete {name}?</DialogTitle>
 						<DialogDescription>

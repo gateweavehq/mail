@@ -1,0 +1,41 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript"],
+	"categories": {
+		"correctness": "off"
+	},
+	"ignorePatterns": [
+		"**/worker-configuration.d.ts",
+		"**/drizzle/meta/**",
+		"**/migrations/meta/**",
+		"**/dist/**",
+		"**/.wrangler/**"
+	],
+	"rules": {
+		"typescript/no-floating-promises": [
+			"error",
+			{
+				"allowForKnownSafeCalls": [
+					{
+						"from": "package",
+						"package": "node:test",
+						"name": [
+							"test",
+							"describe",
+							"it",
+							"suite",
+							"before",
+							"after",
+							"beforeEach",
+							"afterEach"
+						]
+					}
+				]
+			}
+		],
+		"typescript/no-misused-promises": "error",
+		"typescript/await-thenable": "error",
+		"typescript/no-misused-spread": "error",
+		"typescript/no-implied-eval": "error"
+	}
+}

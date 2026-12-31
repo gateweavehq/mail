@@ -300,7 +300,7 @@ function TemplateDialog({
 						for the braces themselves.
 					</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor={`${formId}-name`}>Name</Label>
 						<Input
@@ -432,7 +432,8 @@ function HistoryDialog({
 
 	useEffect(() => {
 		let cancelled = false;
-		(async () => {
+		// It catches what goes wrong itself, so nothing waits for it.
+		void (async () => {
 			try {
 				const response = await fetch(
 					`${templatesUrl(slug)}?template=${encodeURIComponent(template.id)}`,

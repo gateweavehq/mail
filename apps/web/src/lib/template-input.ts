@@ -13,6 +13,7 @@ import { list, record, text } from "./zod-words";
 // import, so that the schemas stay out of the browser. They refuse in the words zod used
 // (zod-words.ts).
 
+// oxlint-disable-next-line typescript/no-misused-spread -- counts characters, so an emoji counts once.
 const length = (value: string) => [...value].length;
 
 /** A template's name: what people and agents call it, kept in the case it was written in. */

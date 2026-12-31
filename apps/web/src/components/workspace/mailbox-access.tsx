@@ -257,7 +257,7 @@ export function MailboxAccessDialog({
 					<Button variant="outline" onClick={onClose} disabled={pending}>
 						Cancel
 					</Button>
-					<Button onClick={save} disabled={pending || readers === null}>
+					<Button onClick={() => void save()} disabled={pending || readers === null}>
 						{pending ? "Saving…" : "Save"}
 					</Button>
 				</DialogFooter>

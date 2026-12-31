@@ -32,6 +32,10 @@ jobs:
         run: bun run audit:dependencies
       - name: Lint and format
         run: bun run check
+      # Biome checks no promises. Oxlint, with the types, finds work nobody waits for: a promise left
+      # floating, or an async function given where nothing waits for it (.oxlintrc.json).
+      - name: Find work nobody waits for
+        run: bun run lint
       - name: Typecheck
         run: bun run typecheck
       - name: Test

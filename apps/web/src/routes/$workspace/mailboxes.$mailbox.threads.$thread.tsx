@@ -360,7 +360,7 @@ function ThreadMessage({
 						type="button"
 						aria-expanded={open}
 						aria-controls={`${id}-body`}
-						onClick={toggle}
+						onClick={() => void toggle()}
 						className="flex w-full items-baseline gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
 					>
 						<Chevron className="size-4 shrink-0 self-center text-muted-foreground" aria-hidden />

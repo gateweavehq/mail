@@ -420,7 +420,11 @@ function AgentSetup({
 									No mailboxes selected. This agent will start without access to mail.
 								</p>
 							)}
-							<Button className="h-11 w-full" onClick={continueSetup} disabled={pending}>
+							<Button
+								className="h-11 w-full"
+								onClick={() => void continueSetup()}
+								disabled={pending}
+							>
 								{pending ? "Preparing review…" : "Review access"}
 								<ArrowRight aria-hidden="true" />
 							</Button>
@@ -605,7 +609,7 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 			<div className="space-y-2">
 				<Button
 					className="h-11 w-full"
-					onClick={() => decide(true)}
+					onClick={() => void decide(true)}
 					disabled={!!pending || !canApprove}
 				>
 					{pending === "allow" ? "Connecting…" : "Create agent and allow"}
@@ -613,7 +617,7 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 				<Button
 					variant="ghost"
 					className="h-10 w-full"
-					onClick={() => decide(false)}
+					onClick={() => void decide(false)}
 					disabled={!!pending}
 				>
 					{pending === "deny" ? "Declining…" : "Deny"}

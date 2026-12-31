@@ -163,7 +163,7 @@ function SecretReveal({ newSecret, onDone }: { newSecret: NewSecret; onDone: () 
 					onFocus={(event) => event.currentTarget.select()}
 					className="font-mono text-xs"
 				/>
-				<Button variant="outline" onClick={copy}>
+				<Button variant="outline" onClick={() => void copy()}>
 					<Copy />
 					Copy
 				</Button>
@@ -274,7 +274,7 @@ function WebhookRow({
 					</p>
 				</div>
 				{webhook.active && (
-					<Button variant="outline" size="sm" onClick={sendTest}>
+					<Button variant="outline" size="sm" onClick={() => void sendTest()}>
 						<Send />
 						<span className="sr-only sm:not-sr-only">Send test</span>
 					</Button>
@@ -295,7 +295,7 @@ function WebhookRow({
 						{madeBy === null && (
 							<DropdownMenuItem onSelect={() => setAction("edit")}>Edit</DropdownMenuItem>
 						)}
-						<DropdownMenuItem onSelect={() => setActive(!webhook.active)}>
+						<DropdownMenuItem onSelect={() => void setActive(!webhook.active)}>
 							{webhook.active ? "Pause" : "Resume"}
 						</DropdownMenuItem>
 						{madeBy === null && (
@@ -511,7 +511,7 @@ function WebhookDialog({
 						17 hours while the receiver fails.
 					</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={onSubmit} className="space-y-4">
+				<form onSubmit={(event) => void onSubmit(event)} className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor={`${formId}-url`}>URL</Label>
 						<Input

@@ -441,7 +441,7 @@ function AddPlannedAddress({
 						mailbox until you remove it.
 					</DialogDescription>
 				</DialogHeader>
-				<form onSubmit={add} className="space-y-4">
+				<form onSubmit={(event) => void add(event)} className="space-y-4">
 					<div className="space-y-2">
 						<Label htmlFor={mailboxField}>Mailbox</Label>
 						<select

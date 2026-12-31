@@ -196,7 +196,7 @@ function AddDomain() {
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="space-y-3 rounded-lg border p-4">
+		<form onSubmit={(event) => void onSubmit(event)} className="space-y-3 rounded-lg border p-4">
 			<div className="space-y-2">
 				<Label htmlFor="domain-name">Domain name</Label>
 				<Input
@@ -335,7 +335,7 @@ function WebhookStatus({
 				makes it again if Resend no longer has it.
 			</p>
 			<div className="flex flex-wrap items-center gap-3">
-				<LiveButton size="sm" variant="outline" disabled={pending} onClick={check}>
+				<LiveButton size="sm" variant="outline" disabled={pending} onClick={() => void check()}>
 					{pending ? "Checking…" : "Check the webhook"}
 				</LiveButton>
 				{/* Kept in the page, so a screen reader hears its words change. */}
@@ -581,7 +581,7 @@ function DomainRow({
 			)}
 			{admin && (
 				<div className="flex flex-wrap gap-2">
-					<LiveButton size="sm" variant="outline" disabled={pending} onClick={check}>
+					<LiveButton size="sm" variant="outline" disabled={pending} onClick={() => void check()}>
 						{pending ? "Checking…" : "Check DNS"}
 					</LiveButton>
 					<Button size="sm" variant="ghost" onClick={() => setRemoving(true)}>

@@ -132,7 +132,7 @@ function AddMailbox() {
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="space-y-3 rounded-lg border p-4">
+		<form onSubmit={(event) => void onSubmit(event)} className="space-y-3 rounded-lg border p-4">
 			<div className="space-y-2">
 				<Label htmlFor="mailbox-name">New mailbox</Label>
 				<Input
@@ -373,7 +373,7 @@ function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: Director
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="space-y-3 border-t pt-3">
+		<form onSubmit={(event) => void onSubmit(event)} className="space-y-3 border-t pt-3">
 			<div className="grid gap-3 sm:grid-cols-3">
 				<div className="space-y-2">
 					<Label htmlFor={`local-part-${box.id}`}>New address</Label>

@@ -135,7 +135,7 @@ export function SentNotice({
 			)}
 			{held && (
 				<div className="flex flex-wrap gap-2">
-					<Button size="sm" onClick={() => change("approve")} disabled={pending}>
+					<Button size="sm" onClick={() => void change("approve")} disabled={pending}>
 						<Check aria-hidden />
 						{pending ? "Sending…" : "Approve and send"}
 					</Button>
@@ -150,7 +150,7 @@ export function SentNotice({
 						<Button
 							size="sm"
 							variant="outline"
-							onClick={() => change("send-again")}
+							onClick={() => void change("send-again")}
 							disabled={pending}
 						>
 							<Send aria-hidden />

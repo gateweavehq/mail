@@ -19,7 +19,29 @@ const providerKeysClient = () =>
 		$InferServerPlugin: {} as ReturnType<typeof providerKeys>,
 	}) satisfies BetterAuthClientPlugin;
 
+/** What a page says when a request did not reach Mail, in the words of Mail's other requests. */
+export const NOT_SENT = "That didn't reach the server. Try again.";
+
+/**
+ * The auth client's fetch. Better Auth answers a refusal as `{ error }`, and the pages wait for that,
+ * but a request that never reached the server (offline, or a deploy) made the call throw: the page
+ * stayed busy and said nothing. Such a request now comes back as an answer like the others. One the
+ * page itself called off is still thrown, as it asked.
+ */
+export async function fetchOrAnswer(
+	input: RequestInfo | URL,
+	init?: RequestInit,
+): Promise<Response> {
+	try {
+		return await fetch(input, init);
+	} catch (caught) {
+		if (init?.signal?.aborted) throw caught;
+		return Response.json({ code: "NOT_SENT", message: NOT_SENT }, { status: 503 });
+	}
+}
+
 export const authClient = createAuthClient({
+	fetchOptions: { customFetchImpl: fetchOrAnswer },
 	plugins: [
 		organizationClient(),
 		oauthProviderClient(),
