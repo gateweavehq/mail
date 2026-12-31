@@ -333,6 +333,15 @@ describe("gateweave-mail send", () => {
 		expect(lost.asked[0]?.body).toMatchObject({ draftId: id });
 		expect(lost.stderr).toMatch(/may have gone.*won't go twice/);
 
+		// An answer that was cut off says as little as none; a refusal is an answer.
+		const cut = await cli(args, { answers: [() => new Response('{"id":"m1","sta')] });
+		expect(cut.code).toBe(1);
+		expect(cut.stderr).toContain(
+			`--draft-id ${(cut.asked[0]?.body as { draftId?: string } | undefined)?.draftId}`,
+		);
+		const refused = await cli(args, { answers: [json({ error: "No such mailbox." }, 404)] });
+		expect(refused.stderr).not.toContain("--draft-id");
+
 		const again = await cli([...args, "--draft-id", id ?? ""], {
 			answers: [json({ id: "m1", threadId: "t1", state: "sent" })],
 		});

@@ -331,9 +331,12 @@ async function send(args: string[], io: CliIO, say: (text: string) => void): Pro
 			draftId,
 		});
 	} catch (error) {
-		if (error instanceof Unreachable) {
+		// Mail's own refusal is an answer. A cut-off or unreadable one, or a server's fault, is not:
+		// the message may have been taken before it.
+		const refused = error instanceof MailError && error.status >= 400 && error.status < 500;
+		if (!refused) {
 			say(
-				`No answer came back, so the message may have gone. Run the same command again with --draft-id ${draftId} to find out: it won't go twice.`,
+				`No clear answer came back, so the message may have gone. Run the same command again with --draft-id ${draftId} to find out: it won't go twice.`,
 			);
 		}
 		throw error;

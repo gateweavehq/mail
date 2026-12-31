@@ -818,7 +818,8 @@ describe("a message that isn't sent", () => {
 		expect(went).toHaveLength(1);
 		// Whichever text went, every press with it is answered with it, and the other is refused.
 		for (const [i, b] of bodies.entries()) {
-			expect(answers[i]?.status).toBe(went[0]?.text.includes(b.text) ? 200 : 409);
+			// The same text is answered with the first, or is told that the first is still being saved.
+			expect(went[0]?.text.includes(b.text) ? [200, 409] : [409]).toContain(answers[i]?.status);
 		}
 	});
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMAIL_FROM, type SentEmail, startMail } from "./mail-worker";
 
@@ -151,6 +152,7 @@ describe("invitations", () => {
 		const both = await Promise.all([invite("ivy@example.com"), invite("ivy@example.com")]);
 		expect(both.map((r) => r.status).sort()).toEqual([200, 400]);
 		expect(await pending("ivy@example.com")).toBe(1);
+		await emailTo("ivy@example.com", "Noor Haddad invited you to Once on Gateweave Mail");
 		expect(await emailsTo("ivy@example.com")).toHaveLength(1);
 
 		// Inviting again after a lost answer finds the first and sends nothing.
@@ -197,6 +199,42 @@ describe("invitations", () => {
 			.bind(Date.now() - 1000, organizationId)
 			.run();
 		expect((await invite("ivy@example.com")).status).toBe(200);
+	});
+
+	it("keep one of two that were already open when the rule arrives (WEB-342)", async () => {
+		const run = (statement: string) => mail.db.prepare(statement).run();
+		const at = "203.0.113.25";
+		const cookie = await signUp(at, "Omar Said", "omar@example.com", "a-long-test-password");
+		const created = await authApi("/organization/create", {
+			client: at,
+			cookie,
+			body: { name: "Twins", slug: "twins-co" },
+		});
+		const { id: organizationId } = (await created.json()) as { id: string };
+		// Back to the schema before the migration, with a pair it could hold.
+		await run("DROP INDEX invitation_one_pending");
+		await run("DROP TRIGGER invitation_expired_makes_way");
+		for (const [id, address, expires] of [
+			["twin-soon", "twin@example.com", 4102444800000],
+			["twin-late", "Twin@example.com", 4102444900000],
+		] as const) {
+			await run(
+				`INSERT INTO invitation (id, organization_id, email, role, status, expires_at, inviter_id) SELECT '${id}', '${organizationId}', '${address}', 'member', 'pending', ${expires}, id FROM user WHERE email = 'omar@example.com'`,
+			);
+		}
+		const sql = readFileSync(
+			new URL("../migrations/0037_one-pending-invitation.sql", import.meta.url),
+			"utf8",
+		);
+		for (const statement of sql.split("--> statement-breakpoint")) await run(statement);
+		const { results } = await mail.db
+			.prepare("SELECT id, status FROM invitation WHERE organization_id = ? ORDER BY id")
+			.bind(organizationId)
+			.all<{ id: string; status: string }>();
+		expect(results).toEqual([
+			{ id: "twin-late", status: "pending" },
+			{ id: "twin-soon", status: "canceled" },
+		]);
 	});
 
 	it("are emailed only by people who verified their own address", async () => {
