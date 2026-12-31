@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isOwnId, newOwnId } from "./own-id";
 
 const SECRET = "a deployment's BETTER_AUTH_SECRET, long and random";
 const MAILBOX = "5f0c8a52-3d1e-4b7a-9c2f-1e6d8b4a7c30";
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("Mail's own message ids", () => {
 	it("are new each time, on the domain the message is sent from", async () => {
@@ -52,5 +54,18 @@ describe("Mail's own message ids", () => {
 
 	it("aren't ids Mail gave before they were signed", async () => {
 		expect(await isOwnId(SECRET, MAILBOX, `${crypto.randomUUID()}@acme.test`)).toBe(false);
+	});
+
+	it("are made for the next message when the request that first made the key never finished", async () => {
+		const secret = "a secret whose first request is cancelled";
+		const importKey = vi.spyOn(crypto.subtle, "importKey");
+		// A cancelled request's promise never settles.
+		importKey.mockReturnValueOnce(new Promise<never>(() => {}));
+		void newOwnId(secret, MAILBOX, "support@acme.test");
+
+		const id = await newOwnId(secret, MAILBOX, "support@acme.test");
+		expect(await isOwnId(secret, MAILBOX, id)).toBe(true);
+		// The finished key is kept.
+		expect(importKey).toHaveBeenCalledTimes(2);
 	});
 });

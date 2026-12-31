@@ -155,17 +155,18 @@ export function heldToday(
 
 /** How long one look at a domain's records is used for, by every message this object sends. */
 const RECORDS_KEPT_MS = 60_000;
-const looked = new Map<string, { at: number; records: Promise<DomainRecords> }>();
+const looked = new Map<string, { at: number; records: DomainRecords }>();
 
-/** A domain's records, asked of DNS at most once a minute in this isolate. */
-function recordsOf(lookUp: LookUpDomain, domain: string, now: Date): Promise<DomainRecords> {
+/**
+ * A domain's records, kept for a minute in this isolate once DNS has answered. Never the promise of
+ * them: the runtime settles a promise only in the request that made it, so one from a cancelled
+ * request would leave every later message waiting. Messages at the same moment each ask, and a
+ * failed look isn't kept, so the next message asks again.
+ */
+async function recordsOf(lookUp: LookUpDomain, domain: string, now: Date): Promise<DomainRecords> {
 	const kept = looked.get(domain);
 	if (kept && now.getTime() - kept.at < RECORDS_KEPT_MS) return kept.records;
-	const records = lookUp(domain);
-	// A failed look isn't kept, so the next message asks again.
-	records.catch(() => {
-		if (looked.get(domain)?.records === records) looked.delete(domain);
-	});
+	const records = await lookUp(domain);
 	if (looked.size >= 1_000) looked.clear();
 	looked.set(domain, { at: now.getTime(), records });
 	return records;
