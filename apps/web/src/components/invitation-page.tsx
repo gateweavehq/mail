@@ -107,7 +107,12 @@ function ValidInvitation({
 
 	async function switchAccount() {
 		setPending(true);
-		await authClient.signOut();
+		const result = await authClient.signOut();
+		if (result.error) {
+			setPending(false);
+			toast.error("Could not sign out", { description: result.error.message });
+			return;
+		}
 		await router.invalidate();
 		await router.navigate({
 			to: "/login",

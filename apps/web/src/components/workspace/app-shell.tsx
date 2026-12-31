@@ -13,6 +13,7 @@ import {
 	UserRound,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { MemberAvatar } from "#/components/members/member-avatar";
 import { Button } from "#/components/ui/button";
 import {
@@ -152,7 +153,12 @@ function WorkspaceMenu() {
 	const navigate = useNavigate();
 
 	async function signOut() {
-		await authClient.signOut();
+		// A sign-out that failed leaves the session open: say so, and clear nothing.
+		const result = await authClient.signOut();
+		if (result.error) {
+			toast.error("Could not sign out", { description: result.error.message });
+			return;
+		}
 		// Workspace copies and invitation handoffs are per person; leave neither on a shared browser.
 		clearPendingInvitations();
 		await navigate({ to: "/login" });
