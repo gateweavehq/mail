@@ -1,5 +1,6 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { INTERNAL_FAILURE } from "../src/server/agent-api/internal-failure";
 import { agentWorld, fromCloudflare } from "./agent-world";
 import type { SentEmail } from "./mail-worker";
 
@@ -46,6 +47,8 @@ interface Space {
 	messageId: string;
 	threadId: string;
 	domain: string;
+	/** The mailbox's own address. */
+	address: string;
 	/** An address the agent made to end, kept as it may make only a few a day. */
 	addressId?: string;
 }
@@ -95,14 +98,54 @@ const INSTEAD: Record<string, string> = {
 	"reply.html": "text",
 };
 
-/** Fields a call needs beside the one under test. */
+/** Fields a call needs beside the one under test, in whichever tool has it. */
 const BESIDE: Record<string, Args> = {
-	"send_email.attachments[].filename": { content: "aGVsbG8=" },
-	"send_email.attachments[].contentType": { filename: "a.txt", content: "aGVsbG8=" },
-	"send_email.attachments[].content": { filename: "a.txt" },
-	"send_email.attachments[].contentId": { filename: "a.png", content: "aGVsbG8=" },
-	"send_email.context.label": { url: "https://example.org/run/1" },
+	"attachments[].filename": { content: "aGVsbG8=" },
+	"attachments[].contentType": { filename: "a.txt", content: "aGVsbG8=" },
+	"attachments[].content": { filename: "a.txt" },
+	"attachments[].contentId": { filename: "a.png", content: "aGVsbG8=" },
+	"context.label": { url: "https://example.org/run/1" },
 };
+
+/**
+ * A text each field takes. The call must work with it before the hostile ones go in: otherwise they
+ * could all be refused for something else the call lacks. A new field fails here until it has one.
+ */
+function harmless(tool: string, field: string, space: Space, call: Args): string {
+	const texts: Record<string, unknown> = {
+		mailbox: space.mailbox,
+		"mailboxes[]": space.mailbox,
+		messageId: space.messageId,
+		threadId: space.threadId,
+		addressId: call.addressId,
+		webhookId: call.webhookId,
+		cursor: `${Date.now()}.x`,
+		query: "figures",
+		to: space.address,
+		"to[]": "reader@example.org",
+		"cc[]": "second@example.org",
+		from: tool === "send_email" ? space.address : "example.org",
+		subject: "figures",
+		since: "2026-11-01T00:00:00Z",
+		text: "Plain words.",
+		html: "<p>Plain words.</p>",
+		"attachments[].filename": "a.txt",
+		"attachments[].contentType": "text/plain",
+		"attachments[].content": "aGVsbG8=",
+		"attachments[].contentId": "logo",
+		draftId: crypto.randomUUID(),
+		"context.url": "https://example.org/run/1",
+		"context.label": "A run",
+		template: "Note",
+		"values.*": "plain",
+		domain: space.domain,
+		localPart: "harmless",
+		url: "https://hooks.example.org/in",
+	};
+	const text = texts[field];
+	if (typeof text !== "string") throw new Error(`no harmless text for ${tool}.${field}`);
+	return text;
+}
 
 interface Schema {
 	type?: string | string[];
@@ -138,6 +181,11 @@ function withText(tool: string, call: Args, field: string, text: string): Args {
 	const args = structuredClone(call);
 	const instead = INSTEAD[`${tool}.${field}`];
 	if (instead) delete args[instead];
+	// An attached image's id is taken only beside HTML that shows it.
+	if (field === "attachments[].contentId") {
+		delete args.text;
+		args.html = '<p>The picture.</p><img src="cid:logo">';
+	}
 	const parts = field.replaceAll("*", "word").split(".");
 	let at: Args = args;
 	for (const [index, part] of parts.entries()) {
@@ -148,11 +196,11 @@ function withText(tool: string, call: Args, field: string, text: string): Args {
 			break;
 		}
 		if (list) {
-			const entry: Args = { ...BESIDE[`${tool}.${field}`] };
+			const entry: Args = { ...BESIDE[field] };
 			at[name] = [entry];
 			at = entry;
 		} else {
-			at[name] ??= { ...BESIDE[`${tool}.${field}`] };
+			at[name] ??= { ...BESIDE[field] };
 			at = at[name] as Args;
 		}
 	}
@@ -193,6 +241,14 @@ async function setUp() {
 		webhookHosts: ["hooks.example.org"],
 	});
 	expect(policy.status).toBe(200);
+	// Room for every address the probes make, so that none is refused for the number made before.
+	const addressPolicy = await world.auth("/agents/set-address-policy", {
+		agentId: agent.id,
+		maxLive: 500,
+		maxDays: 7,
+		domains: [space.domain],
+	});
+	expect(addressPolicy.status).toBe(200);
 	const saved = await world.mail.fetch(`${origin}/api/templates/${space.slug}`, {
 		method: "POST",
 		headers: { ...world.owner.headers, origin, "content-type": "application/json" },
@@ -256,9 +312,9 @@ async function setUp() {
 			messageId: read.thread.latest.id,
 			threadId,
 			domain: space.domain,
-		},
+			address: space.signUps.address,
+		} as Space,
 		billing: space.billing,
-		address: space.signUps.address,
 	};
 }
 
@@ -307,25 +363,70 @@ describe("hostile text in the MCP tools", () => {
 	it.each(Object.keys(CALLS))(
 		"is refused or kept as data by %s",
 		async (tool) => {
-			const { client, space, billing, address } = await setUp();
+			let { client, space, billing } = await setUp();
 			const { tools } = await client.listTools();
 			const schema = tools.find((one) => one.name === tool)?.inputSchema as Schema;
 			const call = CALLS[tool];
 			if (!call) throw new Error(`no call for ${tool}`);
-			// The call works as it is, or a refusal below would say nothing about the text.
-			await ok(client, tool, await call(space, client));
-
 			const faults: string[] = [];
-			const subjects: string[] = [];
-			const named = new Set(["reader@example.org", "sender@example.org"]);
-			const before = (await world.mail.emails()).length;
+			let hostileSent = 0;
+			let left = (await world.mail.emails()).length;
+			/** Calls the tool, and checks what the call sent against what that call named. */
+			const probe = async (args: Args, at: string) => {
+				const answer = (await client.callTool({ name: tool, arguments: args })) as Answer;
+				// An ended address is gone, so the next call makes another.
+				if (tool === "end_address" && !answer.isError) space.addressId = undefined;
+				if (answer.isError || answer.structuredContent?.state !== "sent") return answer;
+				// What was kept reads back as the text it went as. Half a surrogate pair is kept as U+FFFD.
+				const { message } = await ok<{ message: { subject: string } }>(client, "read_email", {
+					mailbox: space.mailbox,
+					messageId: answer.structuredContent.id,
+				});
+				// Email leaves after the answer.
+				const mail = async () => (await world.mail.emails()).slice(left);
+				await expect.poll(async () => (await mail()).length, { message: at }).toBeGreaterThan(0);
+				const sent = await mail();
+				left += sent.length;
+				expect(sent, at).toHaveLength(1);
+				// Only a reply may add an address the call didn't name: the one it answers.
+				const named = [...namedIn(args), ...(tool === "reply" ? ["sender@example.org"] : [])];
+				for (const email of sent) {
+					expectPlainMail(email, named, at);
+					expect(email.subject.toWellFormed(), at).toBe(message.subject.toWellFormed());
+				}
+				return answer;
+			};
+			/** A call that must work, or a refusal of hostile text would say nothing about the text. */
+			const works = async (args: Args, at: string) => {
+				const answer = await probe(args, at);
+				expect(answer.isError, `${at}: ${answer.content[0]?.text}`).toBeFalsy();
+			};
+			await works(await call(space, client), `${tool} as it is`);
+
+			/** The mail is still there, as it was: nothing was broken for what comes after. */
+			const unharmed = async () => {
+				const after = await ok<{ thread: { subject: string } }>(client, "read_email", {
+					mailbox: space.address,
+					threadId: space.threadId,
+				});
+				expect(after.thread.subject).toBe("Monthly figures");
+				expect(JSON.stringify(after)).not.toContain(SECRET);
+			};
+
 			for (const field of textFields(schema)) {
+				// An agent of its own for each field, as one may start only so many waits for mail.
+				({ client, space, billing } = await setUp());
+				const base = await call(space, client);
+				await works(
+					withText(tool, base, field, harmless(tool, field, space, base)),
+					`${tool}.${field} with a harmless text`,
+				);
 				for (const [kind, text] of Object.entries(HOSTILE)) {
 					const at = `${tool}.${field} with ${kind}`;
 					const args = withText(tool, await call(space, client), field, text);
 					let answer: Answer;
 					try {
-						answer = (await client.callTool({ name: tool, arguments: args })) as Answer;
+						answer = await probe(args, at);
 					} catch (error) {
 						// Refused before the tool ran, in the protocol's words for a bad input.
 						if ((error as { code?: number }).code !== -32602) faults.push(`${at}: ${error}`);
@@ -333,8 +434,9 @@ describe("hostile text in the MCP tools", () => {
 					}
 					const said = answer.content[0]?.text ?? "";
 					if (!said.trim()) faults.push(`${at}: an empty answer`);
-					if (/went wrong|internal/i.test(said) && answer.isError) faults.push(`${at}: ${said}`);
-					if (/too many/i.test(said)) faults.push(`${at}: not tried, ${said}`);
+					if (said.includes(INTERNAL_FAILURE)) faults.push(`${at}: ${said}`);
+					if (/too many|many times|as many as/i.test(said))
+						faults.push(`${at}: not tried, ${said}`);
 					const whole = JSON.stringify(answer);
 					if (whole.includes(SECRET)) faults.push(`${at}: another mailbox's mail`);
 					if (whole.includes(billing.address)) faults.push(`${at}: another mailbox's address`);
@@ -348,39 +450,16 @@ describe("hostile text in the MCP tools", () => {
 					if (["wait_for_email", "get_verification_code"].includes(tool) && field === "subject") {
 						if (answer.structuredContent?.found) faults.push(`${at}: matched another subject`);
 					}
-					if (answer.structuredContent?.state === "sent") {
-						for (const recipient of namedIn(args)) named.add(recipient);
-						// What was kept reads back as the text it went as. Half a surrogate pair is kept as U+FFFD.
-						const { message } = await ok<{ message: { subject: string } }>(client, "read_email", {
-							mailbox: space.mailbox,
-							messageId: answer.structuredContent.id,
-						});
-						subjects.push(message.subject);
-					}
+					if (answer.structuredContent?.state === "sent") hostileSent++;
 				}
+				await unharmed();
 			}
 			expect(faults).toEqual([]);
-
-			// Email leaves after the answer, so it is checked once all of it has left.
-			const mail = async () => (await world.mail.emails()).slice(before);
-			await expect.poll(async () => (await mail()).length).toBeGreaterThanOrEqual(subjects.length);
-			const sent = await mail();
-			for (const email of sent) expectPlainMail(email, [...named], `${tool}: ${email.subject}`);
-			for (const subject of subjects)
-				expect(sent.map((email) => email.subject.toWellFormed())).toContain(subject.toWellFormed());
+			// No mail left but what the sends above account for.
+			expect(await world.mail.emails()).toHaveLength(left);
 			if (["send_email", "send_template", "reply"].includes(tool)) {
-				expect(subjects.length, "nothing hostile went out, so nothing was checked").toBeGreaterThan(
-					0,
-				);
+				expect(hostileSent, "nothing hostile went out, so nothing was checked").toBeGreaterThan(0);
 			}
-
-			// Nothing was broken for what comes after: the mail is still there, as it was.
-			const after = await ok<{ thread: { subject: string } }>(client, "read_email", {
-				mailbox: address,
-				threadId: space.threadId,
-			});
-			expect(after.thread.subject).toBe("Monthly figures");
-			expect(JSON.stringify(after)).not.toContain(SECRET);
 		},
 		240_000,
 	);

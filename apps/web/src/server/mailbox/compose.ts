@@ -189,7 +189,8 @@ const textPart = (subtype: "plain" | "html", text: string): Part => ({
 function parameter(key: string, value: string): string {
 	const quoted = `${key}="${value.replace(/(["\\])/g, "\\$1")}"`;
 	if (/^[\x20-\x7e]*$/.test(value) && quoted.length <= 70) return quoted;
-	const escaped = encodeURIComponent(value).replace(
+	// Half a surrogate pair is no character, and can't be escaped: it is written as U+FFFD.
+	const escaped = encodeURIComponent(value.toWellFormed()).replace(
 		/['()*]/g,
 		(char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
 	);

@@ -159,8 +159,7 @@ export class ApiError extends Error {
  */
 export class InternalFailure extends Error {}
 
-/** What a transport tells the caller about a failure of Mail's own. */
-export const INTERNAL_FAILURE = "Mail couldn't do that just now. Try again.";
+export { INTERNAL_FAILURE } from "./internal-failure";
 
 /** Logs a failure of Mail's own in an operation, without a word of mail or a key. */
 export function logFailure(operation: string, error: unknown): void {
