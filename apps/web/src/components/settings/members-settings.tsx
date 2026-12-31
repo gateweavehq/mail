@@ -17,6 +17,7 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { inviteWithRole } from "#/lib/invite";
 import {
 	invitationUrl,
 	type PendingInvitation,
@@ -44,6 +45,7 @@ export function MembersSettings({
 	invitations,
 	inviteByEmail,
 	emailEnabled,
+	invitationEmailsSpent,
 	focusInvite,
 }: {
 	members: WorkspaceMember[];
@@ -52,6 +54,8 @@ export function MembersSettings({
 	inviteByEmail: boolean;
 	/** Whether the server sends email at all. */
 	emailEnabled: boolean;
+	/** Whether this user sent as many invitations today as Mail emails. */
+	invitationEmailsSpent: boolean;
 	/** Puts the cursor in the invite form, for links like "Invite people". */
 	focusInvite: boolean;
 }) {
@@ -60,7 +64,8 @@ export function MembersSettings({
 	const owners = members.filter((member) => member.role === "owner").length;
 	const myEmail = members.find((member) => member.userId === userId)?.email;
 	// Invitations wait for the inviter's own address to be verified before they are emailed.
-	const verifyFirst = emailEnabled && !inviteByEmail && myEmail ? myEmail : null;
+	const verifyFirst =
+		emailEnabled && !inviteByEmail && !invitationEmailsSpent && myEmail ? myEmail : null;
 	return (
 		<div className="space-y-12">
 			{isAdminRole(role) && (
@@ -97,7 +102,7 @@ function InviteSection({
 }: {
 	invitations: PendingInvitation[];
 	byEmail: boolean;
-	/** The inviter's address, when verifying it would let Track email their invitations. */
+	/** The inviter's address, when verifying it would let Mail email their invitations. */
 	verifyEmail: string | null;
 	focus: boolean;
 }) {
@@ -114,17 +119,25 @@ function InviteSection({
 		event.preventDefault();
 		setPending(true);
 		setError(null);
+		// Asking again may cancel the invitation shown below, and its link with it.
+		setCreated(null);
 		// `resend` returns the pending invitation for this address, with a fresh expiry, instead
 		// of failing, so asking for a link twice gives the same link (and emails it again).
-		const result = await authClient.organization.inviteMember({
-			email: email.trim(),
+		const result = await inviteWithRole(
+			{
+				invite: (args) =>
+					authClient.organization.inviteMember({ ...args, organizationId, resend: true }),
+				cancel: (invitationId) => authClient.organization.cancelInvitation({ invitationId }),
+			},
+			invitations,
+			email.trim(),
 			role,
-			organizationId,
-			resend: true,
-		});
+		);
 		setPending(false);
 		if (result.error || !result.data) {
 			setError(result.error?.message ?? "Could not create the invitation");
+			// A replaced invitation may already be cancelled, so the list is read again.
+			await router.invalidate();
 			return;
 		}
 		setCreated({ id: result.data.id, email: result.data.email });
@@ -147,7 +160,7 @@ function InviteSection({
 			{verifyEmail && (
 				<div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3 text-sm sm:flex-row sm:items-center">
 					<p className="flex-1">
-						Verify your email address, and Track will email your invitations for you.
+						Verify your email address, and Mail will email your invitations for you.
 					</p>
 					<VerifyEmailButton email={verifyEmail} variant="outline" size="sm" />
 				</div>

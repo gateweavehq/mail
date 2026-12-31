@@ -27,6 +27,7 @@ function MembersPage() {
 			invitations={data.invitations}
 			inviteByEmail={data.inviteByEmail}
 			emailEnabled={data.emailEnabled}
+			invitationEmailsSpent={data.invitationEmailsSpent}
 			focusInvite={invite === true}
 		/>
 	);

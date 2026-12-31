@@ -85,6 +85,18 @@ async function stateOf(space: Space, threadId: string): Promise<string | undefin
 	return page.messages[0]?.sent?.status?.state;
 }
 
+/** Why the workspace's message is in a person's hands, as its status keeps it. */
+async function heldAs(space: Space, threadId: string): Promise<string | null | undefined> {
+	const response = await world.mail.fetch(
+		`${origin}/api/mail/${space.slug}/${space.signUps.id}/threads/${threadId}`,
+		{ headers: world.owner.headers },
+	);
+	const page = (await response.json()) as {
+		messages: { sent?: { status?: { code: string | null } } }[];
+	};
+	return page.messages[0]?.sent?.status?.code;
+}
+
 describe("pausing an agent", () => {
 	it("is for owners and admins, and its page says who did it and when", async () => {
 		const space = await workspace();
@@ -206,6 +218,7 @@ describe("pausing an agent", () => {
 			state = await stateOf(space, threadId);
 		}
 		expect(state).toBe("held");
+		expect(await heldAs(space, threadId)).toBe("mail:held_paused");
 		const sentTo = async () =>
 			(await world.mail.emails()).filter((email) => [email.to].flat().includes(to));
 		expect(await sentTo()).toEqual([]);
@@ -274,6 +287,7 @@ describe("pausing an agent", () => {
 			now = await states();
 		}
 		expect(now).toEqual(["held", "sent"]);
+		expect(await heldAs(space, waiting.threadId)).toBe("mail:held_left");
 		const sentTo = async (to: string) =>
 			(await world.mail.emails()).filter((email) => [email.to].flat().includes(to));
 		expect(await sentTo(own)).toEqual([]);

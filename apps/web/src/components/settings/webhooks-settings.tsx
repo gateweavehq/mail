@@ -507,8 +507,8 @@ function WebhookDialog({
 				<DialogHeader>
 					<DialogTitle>{webhook ? "Edit webhook" : "Add webhook"}</DialogTitle>
 					<DialogDescription>
-						Mail posts each event as JSON, signed with the webhook's secret, and retries for about a
-						day while the receiver fails.
+						Mail posts each event as JSON, signed with the webhook's secret, and retries for about
+						17 hours while the receiver fails.
 					</DialogDescription>
 				</DialogHeader>
 				<form onSubmit={onSubmit} className="space-y-4">

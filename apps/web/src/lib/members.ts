@@ -74,11 +74,15 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 			? await auth.api.listInvitations({ query: { organizationId }, headers })
 			: [];
 		const now = Date.now();
+		const { invitationEmailsSpent } = await import("#/server/auth/config");
+		const verified = canInvite && emailEnabled && session.user.emailVerified;
+		const spent = verified && (await invitationEmailsSpent(db, session.user.id, 1));
 
 		return {
 			emailEnabled,
 			// Matches when the server emails an invitation (see sendInvitationEmail).
-			inviteByEmail: canInvite && emailEnabled && session.user.emailVerified,
+			inviteByEmail: verified && !spent,
+			invitationEmailsSpent: spent,
 			// Agents are listed on their own page.
 			members: members
 				.filter((member) => !isAgentMember({ role: member.role, email: member.user.email }))

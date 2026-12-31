@@ -13,10 +13,13 @@ import {
 	troubleLabel,
 } from "#/lib/delivery";
 import {
+	COPY_UNREAD_CODE,
 	canSendAgain,
 	changeOutbox,
 	DIRECT_FULL_CODE,
 	DIRECT_UNAVAILABLE_CODE,
+	HELD_LEFT_CODE,
+	HELD_PAUSED_CODE,
 	isResendCode,
 	refusalReason,
 	type SendStatus,
@@ -237,16 +240,26 @@ export function DeliveryList({ deliveries }: { deliveries: Delivery[] }) {
 /** Resend's answers that say it sent nothing and is busy. Others it waits after may have gone. */
 const RESEND_BUSY = new Set(["resend:rate_limit_exceeded", "resend:resource_locked", "resend:429"]);
 
-function said(status: SendStatus, clock: (at: number) => string): string {
+export function said(status: SendStatus, clock: (at: number) => string): string {
 	switch (status.state) {
-		case "held":
-			return "An agent wrote this, and its settings don't let it go on its own, so it waits for someone who reads this mailbox to approve it. Check who it goes to and what it says first.";
+		case "held": {
+			const why =
+				status.code === HELD_LEFT_CODE
+					? "Whoever wrote this is no longer a member of the workspace, so Mail won't try it again by itself"
+					: status.code === HELD_PAUSED_CODE
+						? "The agent that wrote this was paused, so Mail won't try it again by itself"
+						: "An agent wrote this, and its settings don't let it go on its own";
+			return `${why}, so it waits for someone who reads this mailbox to approve it. Check who it goes to and what it says first.`;
+		}
 		case "sending":
 			return "Sending…";
 		case "waiting": {
 			const when = status.nextAt ? ` at ${clock(status.nextAt)}` : " soon";
 			// Without a code, its first try never began, as when a deploy came in between.
 			if (!status.code) return `It isn't sent yet. Mail tries${when}.`;
+			if (status.code === COPY_UNREAD_CODE) {
+				return `Mail couldn't read its files from its copy just then, so it tries again${when}.`;
+			}
 			if (status.code === DIRECT_FULL_CODE) {
 				return `A mailbox here that it goes to is full, so Mail tries again${when}. Those who have it already don't get it twice.`;
 			}
@@ -265,6 +278,9 @@ function said(status: SendStatus, clock: (at: number) => string): string {
 				: `Resend didn't say whether it went, so Mail asks again${when}. Resend knows it by its id, so it can't go twice.`;
 		}
 		case "uncertain":
+			if (status.code === COPY_UNREAD_CODE) {
+				return "An earlier try may have sent this, and Mail couldn't read its files from its copy to try again, so it stopped. It may have gone or not. Send it again only if it didn't arrive.";
+			}
 			if (status.code === DIRECT_UNAVAILABLE_CODE) {
 				return "Mail stopped while storing this in mailboxes here, so some may not have it. Sending it again can't give anyone a second copy.";
 			}

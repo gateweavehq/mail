@@ -30,6 +30,18 @@ export const WAITS_MS: Record<"busy" | "daily", number[]> = {
 	daily: [3600, 3 * 3600, 6 * 3600, 12 * 3600].map((seconds) => seconds * 1000),
 };
 
+/**
+ * What is recorded of recipients here whose mailbox still hadn't stored a message when the tries ran
+ * out. No server refused it, so it isn't a bounce.
+ */
+export const notStored = (left: { recipient: string; state: "full" | "unavailable" }[]) =>
+	left.map(({ recipient, state }) => ({
+		recipient,
+		state: "failed" as const,
+		detail:
+			state === "full" ? "Their mailbox is full." : "Mail couldn't store it in their mailbox.",
+	}));
+
 /** What became of a try. */
 export type Outcome =
 	| { state: "waiting"; code: string; nextAt: number }

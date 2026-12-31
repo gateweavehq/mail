@@ -48,6 +48,14 @@ export const DIRECT_UNAVAILABLE_CODE = "mail:direct_unavailable";
  */
 export const DIRECT_SENDER_CODE = "mail:direct_sender";
 
+/**
+ * Mail's codes for a message it put in a person's hands, rather than try it again by itself: its
+ * writer is no longer a member of the workspace, or is an agent that is paused. One its writer's
+ * policy holds has no code.
+ */
+export const HELD_LEFT_CODE = "mail:held_left";
+export const HELD_PAUSED_CODE = "mail:held_paused";
+
 /** The most people one message goes to, To and Cc together. Email Service takes up to 50. */
 export const MAX_RECIPIENTS = 20;
 
