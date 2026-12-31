@@ -138,7 +138,7 @@ function withText(tool: string, call: Args, field: string, text: string): Args {
 	const args = structuredClone(call);
 	const instead = INSTEAD[`${tool}.${field}`];
 	if (instead) delete args[instead];
-	const parts = field.replace("*", "word").split(".");
+	const parts = field.replaceAll("*", "word").split(".");
 	let at: Args = args;
 	for (const [index, part] of parts.entries()) {
 		const name = part.replace("[]", "");
