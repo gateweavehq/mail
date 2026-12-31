@@ -247,7 +247,7 @@ export function said(status: SendStatus, clock: (at: number) => string): string 
 				status.code === HELD_LEFT_CODE
 					? "Whoever wrote this is no longer a member of the workspace, so Mail won't try it again by itself"
 					: status.code === HELD_PAUSED_CODE
-						? "The agent that wrote this is paused, so Mail won't try it again by itself"
+						? "The agent that wrote this was paused, so Mail won't try it again by itself"
 						: "An agent wrote this, and its settings don't let it go on its own";
 			return `${why}, so it waits for someone who reads this mailbox to approve it. Check who it goes to and what it says first.`;
 		}

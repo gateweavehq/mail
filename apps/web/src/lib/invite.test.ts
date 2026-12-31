@@ -39,6 +39,16 @@ describe("inviting a pending address again", () => {
 		expect(open).toEqual([expect.objectContaining({ id: "invite-2", role: "member" })]);
 	});
 
+	it("does not pass off somebody else's invitation as the picked role", async () => {
+		const { api } = server("admin");
+		const renewed = api.invite;
+		// Each time, another admin has invited the address as an admin just before.
+		api.invite = async ({ email }) => renewed({ email, role: "admin" });
+		const answer = await inviteWithRole(api, [], "bo@example.com", "member");
+		expect(answer.data).toBeUndefined();
+		expect(answer.error?.message).toContain("another role");
+	});
+
 	it("keeps the link when the role is the same", async () => {
 		const { api, open } = server("member");
 		const answer = await inviteWithRole(api, [...open], "bo@example.com", "member");

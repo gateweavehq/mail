@@ -488,16 +488,21 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Whether this person invited too many addresses in the last day for Mail to email another. The
- * members page asks too, so that it offers the link rather than saying an email is on its way.
+ * members page asks too, so that it offers the link rather than saying an email is on its way. The
+ * sender counts an invitation that is already stored; the page counts the `coming` one on top.
  */
-export async function invitationEmailsSpent(db: Database, inviterId: string): Promise<boolean> {
+export async function invitationEmailsSpent(
+	db: Database,
+	inviterId: string,
+	coming = 0,
+): Promise<boolean> {
 	const since = new Date(Date.now() - DAY_MS);
 	const sent = await db
 		.select({ n: count() })
 		.from(schema.invitation)
 		.where(and(eq(schema.invitation.inviterId, inviterId), gt(schema.invitation.createdAt, since)))
 		.get();
-	return (sent?.n ?? 0) > INVITATION_EMAILS_PER_DAY;
+	return (sent?.n ?? 0) + coming > INVITATION_EMAILS_PER_DAY;
 }
 
 /** Owners and admins can invite, matching Better Auth's default access control. */

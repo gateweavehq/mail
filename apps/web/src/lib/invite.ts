@@ -31,5 +31,9 @@ export async function inviteWithRole(
 	if (!answer.data || answer.data.role === role) return answer;
 	// The page's list was behind: the address was pending with another role after all.
 	const { error } = await api.cancel(answer.data.id);
-	return error ? { error } : api.invite({ email, role });
+	if (error) return { error };
+	const again = await api.invite({ email, role });
+	if (!again.data || again.data.role === role) return again;
+	// Somebody else is inviting this address at the same moment: their choice is not overruled.
+	return { error: { message: "Someone else just invited this address with another role." } };
 }

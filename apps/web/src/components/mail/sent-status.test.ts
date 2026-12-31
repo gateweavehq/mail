@@ -9,7 +9,7 @@ describe("what a message that didn't go says", () => {
 	it("says why it was put in a person's hands", () => {
 		expect(told("held", HELD_LEFT_CODE)).toContain("no longer a member");
 		expect(told("held", HELD_LEFT_CODE)).not.toContain("agent");
-		expect(told("held", HELD_PAUSED_CODE)).toContain("is paused");
+		expect(told("held", HELD_PAUSED_CODE)).toContain("was paused");
 		expect(told("held", null)).toContain("its settings");
 	});
 

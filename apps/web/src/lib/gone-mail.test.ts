@@ -7,5 +7,6 @@ describe("what becomes of mail to an address that is gone", () => {
 		expect(goneMail(["resend"])).not.toContain("refused");
 		expect(goneMail(["resend"])).toContain("the sender is not told");
 		expect(goneMail(["cloudflare", "resend"])).toContain("refused from then on, or");
+		expect(goneMail(["cloudflare", null])).toBe("no longer reaches this workspace");
 	});
 });

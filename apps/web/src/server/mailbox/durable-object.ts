@@ -2237,10 +2237,12 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					.toArray()[0];
 				if (now && now.object !== row.object) return now;
 				sql.exec("DELETE FROM message WHERE id = ?", id);
+				// Somebody else deleted it meanwhile: this call freed no space.
+				if (!now) return null;
 				// There is room again, so the page no longer says mail is turned away. A next one that
 				// still doesn't fit says so anew.
 				this.ctx.storage.kv.delete(REFUSED_FULL_AT);
-				if (now) this.#refreshThread(now.threadId);
+				this.#refreshThread(now.threadId);
 				return null;
 			});
 			if (!moved) return true;

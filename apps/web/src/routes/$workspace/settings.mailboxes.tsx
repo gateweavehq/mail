@@ -182,8 +182,7 @@ function MailboxCard({
 	const [removingAddress, setRemovingAddress] = useState<DirectoryAddress | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const receivesWith = (address: DirectoryAddress) =>
-		domains.find((domain) => address.address.endsWith(`@${domain.name}`))?.receivesWith ??
-		"cloudflare";
+		domains.find((domain) => address.address.endsWith(`@${domain.name}`))?.receivesWith ?? null;
 
 	async function act(action: Parameters<typeof changeDirectory>[1]) {
 		setError(null);

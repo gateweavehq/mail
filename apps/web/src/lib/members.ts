@@ -76,7 +76,7 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 		const now = Date.now();
 		const { invitationEmailsSpent } = await import("#/server/auth/config");
 		const verified = canInvite && emailEnabled && session.user.emailVerified;
-		const spent = verified && (await invitationEmailsSpent(db, session.user.id));
+		const spent = verified && (await invitationEmailsSpent(db, session.user.id, 1));
 
 		return {
 			emailEnabled,
