@@ -73,7 +73,7 @@ export interface AuthConfig {
 export function createAuth(config: AuthConfig) {
 	const { mailer } = config;
 	const signUpAllow = config.signUpAllow ?? null;
-	const oidcHooks = oidcDatabaseHooks();
+	const oidcHooks = oidcDatabaseHooks(config.db);
 
 	return betterAuth({
 		secret: config.secret,

@@ -1,7 +1,7 @@
 import type { Account, GenericEndpointContext, Session } from "better-auth";
 import { createAuthEndpoint, NO_STORE_HEADERS } from "better-auth/api";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { decodeJwt, errors, jwtVerify } from "jose";
 import * as v from "valibot";
 import { anyObject, nothing, record, text } from "../../lib/zod-words";
@@ -232,13 +232,14 @@ const NO_TOKENS = {
 };
 
 /**
- * The database hooks sign-in through a provider needs. The account hook keeps none of any provider's
+ * The database hooks sign-in through a provider needs. A user gets one account at the provider: a
+ * second is refused. The account hook keeps none of any provider's
  * tokens, GitHub's included. It is also the only place that sees the ID token, which by then has been
  * checked against the provider's keys and this request's nonce, so it takes the provider's session id
  * from it, for the session row made next in the same request. That row's `oidcSid` is what a logout
  * token names.
  */
-export function oidcDatabaseHooks() {
+export function oidcDatabaseHooks(db: Database) {
 	// By the request's context, which each endpoint call gets a copy of, so that sign-ins running at
 	// once in an isolate cannot take each other's session id.
 	const sessionIds = new WeakMap<object, string>();
@@ -254,9 +255,28 @@ export function oidcDatabaseHooks() {
 		return { data: NO_TOKENS };
 	};
 
+	// One account at the provider per user. `false` makes Better Auth end the sign-in with no session.
+	const beforeNewAccount = async (account: Account, context: GenericEndpointContext | null) => {
+		if (account.providerId === OIDC_PROVIDER) {
+			const other = await db
+				.select({ id: schema.account.id })
+				.from(schema.account)
+				.where(
+					and(
+						eq(schema.account.userId, account.userId),
+						eq(schema.account.providerId, OIDC_PROVIDER),
+						ne(schema.account.accountId, account.accountId),
+					),
+				)
+				.get();
+			if (other) return false;
+		}
+		return fromProvider(account, context);
+	};
+
 	return {
 		account: {
-			create: { before: fromProvider },
+			create: { before: beforeNewAccount },
 			update: { before: fromProvider },
 		},
 		session: {

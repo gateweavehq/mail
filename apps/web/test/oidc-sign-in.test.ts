@@ -314,6 +314,29 @@ describe("signing in through a provider", () => {
 			expect((await providerAccount(mail, "sub-links"))?.user_id).toBe(user?.user.id);
 		});
 
+		it("is not joined to a second account at the provider", async () => {
+			const email = "second@oidc.test";
+			const first = await signIn(mail, provider, { sub: "sub-first", email });
+			const userId = (await sessionOf(mail, first.cookie))?.user.id ?? "";
+			const accountsOf = async () =>
+				(await mail.db.prepare("SELECT * FROM account WHERE user_id = ?").bind(userId).all())
+					.results;
+			const before = await accountsOf();
+			const sessions = (await sessionIdsOf(mail, userId)).length;
+
+			const second = await signIn(mail, provider, { sub: "sub-second", email });
+
+			expect(second.location.pathname).toBe("/login");
+			expect(second.location.searchParams.get("error")).toBe("unable_to_link_account");
+			expect(await isSignedIn(mail, second.cookie)).toBe(false);
+			expect(await providerAccount(mail, "sub-second")).toBeNull();
+			expect(await accountsOf()).toEqual(before);
+			expect(await sessionIdsOf(mail, userId)).toHaveLength(sessions);
+
+			const again = await signIn(mail, provider, { sub: "sub-first", email });
+			expect((await sessionOf(mail, again.cookie))?.user.id).toBe(userId);
+		});
+
 		it("is left alone when the provider has not verified it", async () => {
 			const email = "provider-unverified@oidc.test";
 			await signUpWithPassword(mail, email);

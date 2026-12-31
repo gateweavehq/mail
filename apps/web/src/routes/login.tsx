@@ -104,7 +104,9 @@ function SignInForm() {
 	// codes. On a closed server both read the same here, so the page says nothing about which.
 	const [error, setError] = useState(() =>
 		signInRefusal(
-			closed && search.error === "account_not_linked" ? "SIGN_UP_CLOSED" : search.error,
+			closed && (search.error === "account_not_linked" || search.error === "unable_to_link_account")
+				? "SIGN_UP_CLOSED"
+				: search.error,
 		),
 	);
 	const providers = [options.oidc, options.github ? "GitHub" : null].filter(
