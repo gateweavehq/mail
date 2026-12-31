@@ -44,6 +44,7 @@ import {
 	resendOutcome,
 	STALE_SENDING_MS,
 	sendAttemptStateOf,
+	senderOutcome,
 	WAITS_MS,
 } from "./delivery";
 import {
@@ -1516,10 +1517,40 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		}
 	}
 
+	/**
+	 * Stops a try through a provider when the address it goes from is no longer the mailbox's own on
+	 * a proved domain, as after it waited for a person or for another try. Null to go on. Never
+	 * throws: when D1 doesn't answer, nothing is sent either.
+	 */
+	async #senderGone(id: string, row: Trying): Promise<Delivered | null> {
+		const message = this.ctx.storage.sql
+			.exec<{ sender: string }>("SELECT envelope_from AS sender FROM message WHERE id = ?", id)
+			.toArray()[0];
+		const place = this.#placeOf();
+		// Written before the object kept its place or workspace, and so checked only as it was written.
+		if (!message || !place || !row.workspaceId) return null;
+		let kind: "lost" | "unchecked";
+		try {
+			const sender: Sender = {
+				address: message.sender,
+				mailboxId: place.mailboxId,
+				workspaceId: row.workspaceId,
+			};
+			if (await isOwnSender(createDb(this.env.DB), sender, new Date())) return null;
+			kind = "lost";
+		} catch {
+			kind = "unchecked";
+		}
+		const outcome = senderOutcome(kind, row.attempts, Date.now(), row.maybeSent === 1);
+		return { ok: false, outcome, detail: null, answered: false, maybeSent: false };
+	}
+
 	/** Hands a message to Email Service or Resend once, and says how that went. Never throws. */
 	async #deliver(id: string, row: Trying): Promise<Delivered> {
 		const direct = await this.#direct(id, row);
 		if (direct) return direct;
+		const lost = await this.#senderGone(id, row);
+		if (lost) return lost;
 		const written = JSON.parse(row.request) as EmailMessageBuilder;
 		const kept = JSON.parse(row.files) as SentFile[];
 		const files = kept.length > 0 ? await this.#filesOf(id, kept) : [];
@@ -1557,7 +1588,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					this.#noteEmailServiceAttempt(written, row.workspaceId, sendAttemptStateOf(error), error),
 				);
 				const outcome = outcomeOf(error, row.attempts, Date.now());
-				return { ok: false, outcome, detail: null, answered: false, maybeSent: false };
+				// Kept, so that a later try that is stopped doesn't say the message never went.
+				const maybeSent = outcome.state === "uncertain";
+				return { ok: false, outcome, detail: null, answered: false, maybeSent };
 			}
 		}
 		const earlier = row.maybeSent === 1;

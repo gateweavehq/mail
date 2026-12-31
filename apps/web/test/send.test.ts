@@ -808,6 +808,55 @@ describe("a message that isn't sent", () => {
 	});
 });
 
+describe("mail that goes later", () => {
+	// What waits, for a person or for another try, may outlast its sender's proof of the domain.
+	const unprove = (box: Box) =>
+		mail.db
+			.prepare("UPDATE mail_domain SET verified_at = NULL WHERE id = ?")
+			.bind(box.domainId)
+			.run();
+
+	it("isn't sent once approved, when the workspace no longer holds the domain", async () => {
+		const box = await mailboxWithAddress();
+		const agent = await makeAgent(box);
+		await everythingWaits(agent);
+		await letSend(box, [agent.memberId], [agent.memberId]);
+		const to = `later.${box.slug}@example.org`;
+		const held = (await (await agentSends(box, agent, [to])).json()) as Sent;
+		expect(held.state).toBe("held");
+		await unprove(box);
+
+		const approved = await outbox(box, owner, { action: "approve", message: held.id });
+		expect(await approved.json()).toMatchObject({
+			ok: true,
+			state: "refused",
+			code: "mail:sender",
+		});
+		expect(await sentTo(to)).toEqual([]);
+		// The text is still there.
+		expect((await thread(box, held.threadId)).latest.text).toContain("Your order shipped.");
+	});
+
+	it("isn't sent again after it was refused, when the workspace no longer holds the domain", async () => {
+		const box = await mailboxWithAddress();
+		const refused = await send(box, { to: ["refuse-E_RECIPIENT_SUPPRESSED@example.org"] });
+		await unprove(box);
+
+		const again = await outbox(box, owner, { action: "send-again", message: refused.id });
+		expect(await again.json()).toMatchObject({ ok: true, state: "refused", code: "mail:sender" });
+	});
+
+	it("doesn't say it never went, when an earlier try may have sent it", async () => {
+		const box = await mailboxWithAddress();
+		const lost = await send(box, { to: [`lost-1@${box.slug}.example.org`] });
+		expect(lost.state).toBe("uncertain");
+		await unprove(box);
+
+		const again = await outbox(box, owner, { action: "send-again", message: lost.id });
+		expect(await again.json()).toMatchObject({ ok: true, state: "uncertain", code: "mail:sender" });
+	});
+});
+
 describe("who may send", () => {
 	it("is a person who can read the mailbox, signed in, from this app", async () => {
 		const box = await mailboxWithAddress();

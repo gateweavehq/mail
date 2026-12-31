@@ -5,7 +5,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, count, eq, gt, like } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 import { invitationLink } from "../../lib/invitation-link";
 import type { AllowList } from "../../lib/sign-up-allow";
 import { slugProblem } from "../../lib/slug";
@@ -52,6 +52,12 @@ export interface AuthConfig {
 	allowPasswordTry?: ((userId: string) => Promise<boolean>) | undefined;
 	/** Whether this person may be emailed about those tries running out. Never without it. */
 	allowSpentTriesEmail?: ((userId: string) => Promise<boolean>) | undefined;
+	/**
+	 * Whether this person may send one more invitation by email, counting it if so: at most
+	 * `INVITATION_EMAILS_PER_DAY`, kept outside the invitation rows, which a resend and a deleted
+	 * workspace do not add to.
+	 */
+	allowInvitationEmail?: ((userId: string) => Promise<boolean>) | undefined;
 	/** Removes the mail of a deleted workspace's mailboxes. Left for the daily run without it. */
 	removeMailboxes?: ((workspaceId: string, mailboxIds: string[]) => Promise<void>) | undefined;
 	/** Removes a deleted workspace's webhooks. Each clears itself when it finds the workspace gone. */
@@ -288,12 +294,16 @@ export function createAuth(config: AuthConfig) {
 						// people who proved they own their address send them, and only so many a day;
 						// everyone else shares the link by hand, as before.
 						if (!inviter.user.emailVerified) return;
-						if (await invitationEmailsSpent(config.db, inviter.user.id)) {
+						const origin = appOrigin(config.baseURL, request);
+						if (!origin) return;
+						// Counted here, as one goes out, so that nothing that skips it uses the allowance.
+						if (
+							config.allowInvitationEmail &&
+							!(await config.allowInvitationEmail(inviter.user.id))
+						) {
 							console.warn("auth: invitation email skipped, daily limit reached");
 							return;
 						}
-						const origin = appOrigin(config.baseURL, request);
-						if (!origin) return;
 						await mailer.send({
 							to: email,
 							...invitationEmail({
@@ -481,29 +491,8 @@ export const INVITATION_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
 /** How long an emailed verification link works. */
 export const VERIFICATION_LIFETIME_SECONDS = 24 * 60 * 60;
 
-/** How many invitations one person can send by email in a day. More still work as links. */
+/** How many invitation emails one person can send in a day. More invitations still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Whether this person invited too many addresses in the last day for Mail to email another. The
- * members page asks too, so that it offers the link rather than saying an email is on its way. The
- * sender counts an invitation that is already stored; the page counts the `coming` one on top.
- */
-export async function invitationEmailsSpent(
-	db: Database,
-	inviterId: string,
-	coming = 0,
-): Promise<boolean> {
-	const since = new Date(Date.now() - DAY_MS);
-	const sent = await db
-		.select({ n: count() })
-		.from(schema.invitation)
-		.where(and(eq(schema.invitation.inviterId, inviterId), gt(schema.invitation.createdAt, since)))
-		.get();
-	return (sent?.n ?? 0) + coming > INVITATION_EMAILS_PER_DAY;
-}
 
 /** Owners and admins can invite, matching Better Auth's default access control. */
 function canInvite(role: string) {

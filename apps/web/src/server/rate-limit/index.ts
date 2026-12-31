@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { DEFAULT_AUTH_LIMIT } from "../auth/config";
+import { DEFAULT_AUTH_LIMIT, INVITATION_EMAILS_PER_DAY } from "../auth/config";
 import type { Mailer } from "../email/mailer";
 import { ownObjects } from "../jurisdiction";
 import { type Decision, LocalLimiter, type Rule } from "./gcra";
@@ -60,6 +60,33 @@ export async function allowSpentTriesEmail(userId: string): Promise<boolean> {
 		SPENT_TRIES_EMAILS_PER_PERSON,
 	);
 	return allowed;
+}
+
+/** Invitation emails one person can send: `INVITATION_EMAILS_PER_DAY`, refilling over a day. */
+export const INVITATION_EMAILS_PER_PERSON: Rule[] = [
+	{ window: 24 * 60 * 60, max: INVITATION_EMAILS_PER_DAY },
+];
+
+const invitationKey = (userId: string) => `invitation-email:${userId}`;
+
+/** Whether this person may send another invitation by email. Counts this one if so. */
+export async function allowInvitationEmail(userId: string): Promise<boolean> {
+	const { allowed } = await consumeDurably(invitationKey(userId), INVITATION_EMAILS_PER_PERSON);
+	return allowed;
+}
+
+/**
+ * Whether this person has used up the day's invitation emails, using none, so that the members page
+ * offers the link rather than saying an email is on its way. When that can't be asked, it says no.
+ */
+export async function invitationEmailsSpent(userId: string): Promise<boolean> {
+	try {
+		const limiter = await limiterFor(invitationKey(userId));
+		return !(await limiter.peek(INVITATION_EMAILS_PER_PERSON)).allowed;
+	} catch (error) {
+		console.error("rate limit: couldn't say what invitation emails are left", error);
+		return false;
+	}
 }
 
 /** Messages one workspace sends a day unless `SEND_PER_DAY` says otherwise. */
@@ -142,14 +169,18 @@ export function limitRecipients(mailer: Mailer | undefined): Mailer | undefined 
 	};
 }
 
+/**
+ * The object that counts a key. Keys hold addresses, so they are hashed before they become Durable
+ * Object names, which the dashboard can show. In the deployment's jurisdiction: counts in objects
+ * from before it was set start again there.
+ */
+async function limiterFor(key: string) {
+	return ownObjects(env.RATE_LIMITER).getByName(await sha256(key));
+}
+
 async function consumeDurably(key: string, rules: Rule[]): Promise<Decision> {
 	try {
-		// Keys hold addresses, so they are hashed before they become Durable Object names, which
-		// the dashboard can show. In the deployment's jurisdiction: counts in objects from before
-		// it was set start again there.
-		return await ownObjects(env.RATE_LIMITER)
-			.getByName(await sha256(key))
-			.consume(rules);
+		return await (await limiterFor(key)).consume(rules);
 	} catch (error) {
 		// Counting in this isolate alone is weaker, but better than refusing everyone or no one.
 		console.error("rate limit: Durable Object unavailable, counting in this isolate", error);

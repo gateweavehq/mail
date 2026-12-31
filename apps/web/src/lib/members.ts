@@ -74,9 +74,9 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 			? await auth.api.listInvitations({ query: { organizationId }, headers })
 			: [];
 		const now = Date.now();
-		const { invitationEmailsSpent } = await import("#/server/auth/config");
+		const { invitationEmailsSpent } = await import("#/server/rate-limit");
 		const verified = canInvite && emailEnabled && session.user.emailVerified;
-		const spent = verified && (await invitationEmailsSpent(db, session.user.id, 1));
+		const spent = verified && (await invitationEmailsSpent(session.user.id));
 
 		return {
 			emailEnabled,
