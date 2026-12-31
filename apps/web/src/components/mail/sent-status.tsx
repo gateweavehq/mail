@@ -22,6 +22,8 @@ import {
 	HELD_PAUSED_CODE,
 	isResendCode,
 	refusalReason,
+	SENDER_CODE,
+	SENDER_UNCHECKED_CODE,
 	type SendStatus,
 	SUPPRESSED_CODE,
 } from "#/lib/outbox";
@@ -257,6 +259,9 @@ export function said(status: SendStatus, clock: (at: number) => string): string 
 			const when = status.nextAt ? ` at ${clock(status.nextAt)}` : " soon";
 			// Without a code, its first try never began, as when a deploy came in between.
 			if (!status.code) return `It isn't sent yet. Mail tries${when}.`;
+			if (status.code === SENDER_UNCHECKED_CODE) {
+				return `Mail couldn't check the address it's from just then, so it tries again${when}.`;
+			}
 			if (status.code === COPY_UNREAD_CODE) {
 				return `Mail couldn't read its files from its copy just then, so it tries again${when}.`;
 			}
@@ -278,6 +283,9 @@ export function said(status: SendStatus, clock: (at: number) => string): string 
 				: `Resend didn't say whether it went, so Mail asks again${when}. Resend knows it by its id, so it can't go twice.`;
 		}
 		case "uncertain":
+			if (status.code === SENDER_CODE || status.code === SENDER_UNCHECKED_CODE) {
+				return `An earlier try may have sent this. ${refusalReason(status.code)} Mail stopped there, so it may have gone or not.`;
+			}
 			if (status.code === COPY_UNREAD_CODE) {
 				return "An earlier try may have sent this, and Mail couldn't read its files from its copy to try again, so it stopped. It may have gone or not. Send it again only if it didn't arrive.";
 			}

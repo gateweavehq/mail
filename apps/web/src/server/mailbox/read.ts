@@ -874,7 +874,7 @@ export async function trashPage(slug: string, mailboxId: string) {
 		messages: messages.map((row) => ({
 			id: row.id,
 			threadId: row.threadId,
-			from: sender(decoded(row.from)),
+			from: sender(row.from),
 			subject: threadSubject(decoded(row.subject)),
 			arrivedAt: row.arrivedAt,
 			trashedAt: row.trashedAt,

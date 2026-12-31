@@ -4,7 +4,12 @@ import { removeAudience } from "../audience";
 import { createDb } from "../db";
 import { mailer } from "../email";
 import { removeMailboxes } from "../mailbox";
-import { allowPasswordTry, allowSpentTriesEmail, authRateLimits } from "../rate-limit";
+import {
+	allowInvitationEmail,
+	allowPasswordTry,
+	allowSpentTriesEmail,
+	authRateLimits,
+} from "../rate-limit";
 import { removeWebhooks } from "../webhooks";
 import { countedByWhoSentIt } from "../workers-address";
 import { createAuth } from "./config";
@@ -108,6 +113,7 @@ function buildAuth() {
 		rateLimitStorage: authRateLimits,
 		allowPasswordTry,
 		allowSpentTriesEmail,
+		allowInvitationEmail,
 		removeMailboxes,
 		removeWebhooks,
 		removeAudience,

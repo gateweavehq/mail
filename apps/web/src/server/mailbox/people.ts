@@ -22,9 +22,12 @@ export function people(addresses: Address[] | undefined): Person[] {
 	return found;
 }
 
-/** The first person a From header names. */
+/**
+ * The first person a From header names. Nobody from a header kept only in part: the part can read
+ * as another address than the whole header holds.
+ */
 export function sender(value: string | null): Person | null {
-	if (!value) return null;
+	if (!value || value.length >= MAX_KEPT_HEADER) return null;
 	try {
 		return people(addressParser(value))[0] ?? null;
 	} catch {

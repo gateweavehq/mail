@@ -19,6 +19,11 @@ export class RateLimiter extends DurableObject {
 		return decision;
 	}
 
+	/** What `consume` would decide now, using nothing. */
+	peek(rules: Rule[]): Decision {
+		return take(this.ctx.storage.kv.get<Allowance>(ALLOWANCE) ?? {}, rules, Date.now()).decision;
+	}
+
 	/** Once the allowance is whole again, it is the same as none, so nothing is kept. */
 	override async alarm(): Promise<void> {
 		const refilled = refilledAt(this.ctx.storage.kv.get<Allowance>(ALLOWANCE) ?? {});

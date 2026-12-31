@@ -1,4 +1,4 @@
-import { COPY_UNREAD_CODE } from "../../lib/outbox";
+import { COPY_UNREAD_CODE, SENDER_CODE, SENDER_UNCHECKED_CODE } from "../../lib/outbox";
 import type { ResendFailure } from "../providers/resend";
 
 /**
@@ -138,5 +138,26 @@ export function resendOutcome(
 			: { state: "refused", code };
 	if (kind === "refused") return stop;
 	const wait = WAITS_MS[kind === "daily" ? "daily" : "busy"][attempts - 1];
+	return wait === undefined ? stop : { state: "waiting", code, nextAt: now + wait };
+}
+
+/**
+ * What a try means when no provider was asked because of the address it goes from: "lost" when the
+ * mailbox no longer holds it, which stops the message, "unchecked" when that couldn't be asked,
+ * which is tried again as a busy moment is. After an earlier try that may have sent it, a stopped
+ * one is uncertain rather than refused.
+ */
+export function senderOutcome(
+	kind: "lost" | "unchecked",
+	attempts: number,
+	now: number,
+	earlierMaybeSent: boolean,
+): Outcome {
+	const code = kind === "lost" ? SENDER_CODE : SENDER_UNCHECKED_CODE;
+	const stop: Outcome = earlierMaybeSent
+		? { state: "uncertain", code }
+		: { state: "refused", code };
+	if (kind === "lost") return stop;
+	const wait = WAITS_MS.busy[attempts - 1];
 	return wait === undefined ? stop : { state: "waiting", code, nextAt: now + wait };
 }

@@ -49,6 +49,13 @@ export const DIRECT_UNAVAILABLE_CODE = "mail:direct_unavailable";
 export const DIRECT_SENDER_CODE = "mail:direct_sender";
 
 /**
+ * Mail's codes for a try through a provider that didn't happen: the address it goes from is no
+ * longer the mailbox's own on a proved domain, or Mail couldn't ask just then.
+ */
+export const SENDER_CODE = "mail:sender";
+export const SENDER_UNCHECKED_CODE = "mail:sender_unchecked";
+
+/**
  * Mail's codes for a message it put in a person's hands, rather than try it again by itself: its
  * writer is no longer a member of the workspace, or is an agent that is paused. One its writer's
  * policy holds has no code.
@@ -250,6 +257,10 @@ export function refusalReason(code: string | null, detail: string | null = null)
 			return "Mail couldn't read its files from its copy, so it didn't send it. Write it again.";
 		case DIRECT_SENDER_CODE:
 			return "The address it's from isn't one of this mailbox's on a proved domain any more, so Mail didn't deliver it.";
+		case SENDER_CODE:
+			return "The address it's from isn't one of this mailbox's on a proved domain any more, so Mail didn't send it. The message is kept here.";
+		case SENDER_UNCHECKED_CODE:
+			return "Mail couldn't check the address it's from, so it didn't send it. The message is kept here.";
 		case "E_RECIPIENT_SUPPRESSED":
 			return "An address it goes to bounced before or asked not to get mail, so Email Service won't send to it.";
 		case "E_SENDER_DOMAIN_NOT_AVAILABLE":
