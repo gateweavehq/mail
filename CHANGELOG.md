@@ -8,6 +8,24 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.2] - 2026-12-31
+
+Mail that waited no longer goes out from an address the workspace has lost, and invitation emails are counted as they
+are sent.
+
+### Fixed
+
+- **Mail that goes later checks its sender again.** A message that waited for approval or for another try is stopped
+  when its address is no longer the mailbox's own on a proved domain. The text stays, and the message says why.
+- **A message that may have gone is never called "not sent".** When an earlier try got no clear answer, a later try
+  that is stopped keeps saying that it is uncertain.
+- **Invitation emails.** Each email counts towards its sender's 100 a day, also when an invitation is sent again. More
+  invitations still work as links. ([#213](https://github.com/gateweavehq/mail/pull/213))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.13.1] - 2026-12-31
 
 Messages about invitations and undelivered mail now say what really happened.
