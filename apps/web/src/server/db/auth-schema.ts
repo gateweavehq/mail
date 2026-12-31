@@ -306,6 +306,8 @@ export const oauthRefreshToken = sqliteTable(
 		index("oauthRefreshToken_sessionId_idx").on(table.sessionId),
 		index("oauthRefreshToken_userId_idx").on(table.userId),
 		index("oauthRefreshToken_authorizationCodeId_idx").on(table.authorizationCodeId),
+		// The daily prune finds expired rows by this.
+		index("oauthRefreshToken_expiresAt_idx").on(table.expiresAt),
 	],
 );
 
@@ -342,6 +344,8 @@ export const oauthAccessToken = sqliteTable(
 		index("oauthAccessToken_userId_idx").on(table.userId),
 		index("oauthAccessToken_authorizationCodeId_idx").on(table.authorizationCodeId),
 		index("oauthAccessToken_refreshId_idx").on(table.refreshId),
+		// The daily prune finds expired rows by this.
+		index("oauthAccessToken_expiresAt_idx").on(table.expiresAt),
 	],
 );
 
@@ -368,10 +372,15 @@ export const oauthConsent = sqliteTable(
 	],
 );
 
-export const oauthClientAssertion = sqliteTable("oauth_client_assertion", {
-	id: text("id").primaryKey(),
-	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-});
+export const oauthClientAssertion = sqliteTable(
+	"oauth_client_assertion",
+	{
+		id: text("id").primaryKey(),
+		expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+	},
+	// The daily prune finds expired rows by this.
+	(table) => [index("oauthClientAssertion_expiresAt_idx").on(table.expiresAt)],
+);
 
 export const userRelations = relations(user, ({ many }) => ({
 	sessions: many(session),
