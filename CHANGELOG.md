@@ -8,6 +8,20 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.5] - 2026-12-31
+
+An early click on the import page no longer puts file names into the web address.
+
+### Fixed
+
+- **Import before the page is ready.** A click on "Open archive" before the page's script had loaded sent the form the
+  browser's own way, and the names of the chosen files landed in the web address. Their contents were never sent. The
+  button now waits. ([#221](https://github.com/gateweavehq/mail/pull/221))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.13.4] - 2026-12-31
 
 Short dates name their year when it is not this one.
