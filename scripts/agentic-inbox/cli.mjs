@@ -8,6 +8,7 @@ import {
 	publishExclusive,
 	verifyEnvelope,
 } from "./envelope.mjs";
+import { guidedExport } from "./guided.mjs";
 import { verifyRouting } from "./routing.mjs";
 import { ExportError, readSource, validateManifest } from "./source.mjs";
 
@@ -85,6 +86,13 @@ async function main() {
 		} finally {
 			browser.close();
 		}
+		return;
+	}
+	if (command === "export" && !opts.has("--cdp")) {
+		const known = ["--origin", "--manifest", "--public-key", "--output"];
+		if ([...opts.keys()].some((key) => !known.includes(key)))
+			throw new ExportError("OPTIONS_INVALID");
+		await guidedExport(opts, readInput);
 		return;
 	}
 	if (command !== "preflight" && command !== "export") throw new ExportError("OPTIONS_INVALID");

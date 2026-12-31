@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { browserRead, cdpEndpoint, fetchPage, sourceOrigin } from "./browser.mjs";
 import { decryptArchive, encryptArchive, publishExclusive, verifyEnvelope } from "./envelope.mjs";
@@ -258,5 +258,111 @@ test("local CDP tab from another origin is rejected before a socket opens", asyn
 		);
 	} finally {
 		await new Promise((resolve) => server.close(resolve));
+	}
+});
+
+// A made-up inbox behind a made-up Access: the CLI's HTTPS requests are sent to a loopback server.
+async function guidedExport(input, { token = "aaaa.bbbb.cccc", args = [], existing } = {}) {
+	const item = row(0);
+	const seen = [];
+	const server = createServer((request, response) => {
+		seen.push({ method: request.method, url: request.url });
+		if (request.headers["cf-access-token"] !== token) {
+			response.writeHead(302, { location: "https://login.example.test/" });
+			return response.end();
+		}
+		let body = detail(item);
+		if (request.url === "/api/v1/mailboxes") body = manifest.mailboxes;
+		else if (request.url.endsWith("/folders"))
+			body = [{ id: "inbox", name: "Inbox", unreadCount: 0 }];
+		else if (request.url.includes("/emails?")) body = { emails: [item], totalCount: 1 };
+		response.setHeader("content-type", "application/json");
+		response.end(JSON.stringify(body));
+	});
+	await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+	const dir = await mkdtemp(join(tmpdir(), "agentic-inbox-guided-"));
+	try {
+		const preload = join(dir, "made-up-network.mjs");
+		await writeFile(
+			preload,
+			`const real = globalThis.fetch;
+globalThis.fetch = (url, options) =>
+	real(String(url).replace("https://mail.example.test", "http://127.0.0.1:${server.address().port}"), options);
+`,
+		);
+		if (existing) await writeFile(join(dir, existing), "untouched");
+		const child = spawn(
+			process.execPath,
+			[
+				"--import",
+				pathToFileURL(preload).href,
+				fileURLToPath(new URL("./cli.mjs", import.meta.url)),
+				"export",
+				...args,
+			],
+			{ cwd: dir },
+		);
+		let stdout = "";
+		let stderr = "";
+		child.stdout.on("data", (chunk) => (stdout += chunk));
+		child.stderr.on("data", (chunk) => (stderr += chunk));
+		child.stdin.on("error", () => {});
+		child.stdin.end(input.map((line) => `${line}\n`).join(""));
+		const status = await new Promise((resolve) => child.on("close", resolve));
+		const read = (name) => readFile(join(dir, name), "utf8").catch(() => null);
+		const archive = await read("agentic-inbox-export.enc.json");
+		const keyFile = "agentic-inbox-export.enc.json.private-key.pem";
+		const privateKey = await read(keyFile);
+		const keyMode = privateKey ? (await stat(join(dir, keyFile))).mode & 0o777 : null;
+		return { status, stdout, stderr, seen, archive, privateKey, keyMode };
+	} finally {
+		server.close();
+		await rm(dir, { recursive: true, force: true });
+	}
+}
+
+test("guided export needs no --cdp and writes the file the import page takes", async () => {
+	const run = await guidedExport([
+		"https://mail.example.test/",
+		"CF_Authorization=aaaa.bbbb.cccc",
+		"y",
+		"",
+		"",
+	]);
+	assert.equal(run.status, 0, run.stderr);
+	assert.deepEqual(JSON.parse(run.stdout), {
+		state: "encrypted_archive_created",
+		mailboxes: 1,
+		folders: 1,
+		messages: 1,
+		attachments: 0,
+		sizeDiscrepancies: 0,
+	});
+	assert.equal(verifyEnvelope(JSON.parse(run.archive), run.privateKey).messages, 1);
+	if (process.platform !== "win32") assert.equal(run.keyMode, 0o600);
+	assert.match(run.stderr, /user@example\.test/);
+	for (const secret of ["aaaa.bbbb.cccc", "PRIVATE KEY"])
+		assert.equal(`${run.stdout}${run.stderr}`.includes(secret), false);
+	assert.ok(run.seen.every((request) => request.method === "GET"));
+});
+
+test("guided export stops without a file on a refused sign-in, a no, or a file in the way", async () => {
+	const origin = "https://mail.example.test";
+	const cases = [
+		["SIGN_IN_FAILED", [origin, "dddd.eeee.ffff"], {}],
+		["TOKEN_INVALID", [origin, "not a token"], {}],
+		["NOT_CONFIRMED", [origin, "aaaa.bbbb.cccc", ""], {}],
+		["INPUT_ENDED", [origin], {}],
+		["OUTPUT_EXISTS", [origin, "aaaa.bbbb.cccc", "y", "", ""], "agentic-inbox-export.enc.json"],
+	];
+	for (const [code, input, existing] of cases) {
+		const run = await guidedExport(input, typeof existing === "string" ? { existing } : {});
+		assert.equal(run.status, 1, code);
+		assert.equal(run.stdout, "", code);
+		assert.equal(JSON.parse(run.stderr.trim().split("\n").at(-1)).code, code);
+		assert.equal(run.privateKey, null, code);
+		if (code !== "OUTPUT_EXISTS") assert.equal(run.archive, null, code);
+		else assert.equal(run.archive, "untouched");
+		assert.equal(run.stderr.includes("dddd.eeee.ffff"), false);
 	}
 });

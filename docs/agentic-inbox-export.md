@@ -1,8 +1,43 @@
 # Agentic Inbox source export
 
-Use the standalone Node 24 exporter to make an encrypted source archive from an existing authorized Cloudflare Agentic Inbox session. The source stays live during the export. You can verify the archive offline before preparing the destination and switching mail delivery.
+Use the standalone Node 24 exporter to make an encrypted source archive from a Cloudflare Agentic Inbox that you are signed into. The source stays live during the export. You can verify the archive offline before preparing the destination and switching mail delivery.
 
 The source contract was checked against public `cloudflare/agentic-inbox` commit `48039bb6785af34e592c2966f87cde2b255c4c80`: `workers/index.ts`, `workers/app.ts`, `workers/db/schema.ts`, `workers/durableObject/index.ts`, `workers/durableObject/migrations.ts`, `workers/lib/mailbox.ts`, and `workers/lib/email-helpers.ts` have the verified upstream blobs. Fork compatibility is checked at preflight by matching the live mailbox manifest and validating folder-filtered pages and message shapes. Unchecked forks may have different routes or data shapes; the tool fails closed.
+
+## Guided export
+
+In a copy of this repository, with Node 24, run one command and answer its questions:
+
+```sh
+node scripts/agentic-inbox/cli.mjs export
+```
+
+It needs no DevTools port. It asks for:
+
+1. The address of your old inbox.
+2. Your sign-in token. Agentic Inbox sits behind Cloudflare Access. Sign in with your usual
+   browser, open the developer tools (F12), then **Application** (Firefox: **Storage**), then
+   **Cookies**, and copy the value of `CF_Authorization`. With `cloudflared` installed,
+   `cloudflared access login <address>` and then `cloudflared access token -app=<address>` print
+   the same kind of token. The paste is not shown. The token is kept in memory only and is sent only
+   to the address you gave.
+3. A yes, after it lists the mailboxes it found. It exports all of them.
+4. A public key file, or Enter to make a new key pair.
+5. The name of the export file, or Enter for `agentic-inbox-export.enc.json`.
+
+It writes the encrypted export file and, if it made the keys, the private key beside it as
+`<export file>.private-key.pem`. That key is not protected by a password. Whoever has both files can
+read the mail, so store them apart, and delete them when you no longer need the archive. Then use
+[Import from Settings](#import-from-settings). An existing file is never overwritten.
+
+`SIGN_IN_FAILED` means that the token was refused or has run out: sign in again and copy it again.
+Never put the token in the command itself. The options `--origin`, `--manifest`, `--public-key` and
+`--output` answer a question in advance.
+
+The guided export is tested against a made-up server, not yet against a live Cloudflare Access.
+If your old inbox refuses it, use the export through a browser below.
+
+## Export through a browser
 
 Prepare a reviewed JSON manifest containing the mailbox IDs and source addresses you expect:
 
