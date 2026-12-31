@@ -845,6 +845,16 @@ describe("mail that goes later", () => {
 		const again = await outbox(box, owner, { action: "send-again", message: refused.id });
 		expect(await again.json()).toMatchObject({ ok: true, state: "refused", code: "mail:sender" });
 	});
+
+	it("doesn't say it never went, when an earlier try may have sent it", async () => {
+		const box = await mailboxWithAddress();
+		const lost = await send(box, { to: [`lost-1@${box.slug}.example.org`] });
+		expect(lost.state).toBe("uncertain");
+		await unprove(box);
+
+		const again = await outbox(box, owner, { action: "send-again", message: lost.id });
+		expect(await again.json()).toMatchObject({ ok: true, state: "uncertain", code: "mail:sender" });
+	});
 });
 
 describe("who may send", () => {

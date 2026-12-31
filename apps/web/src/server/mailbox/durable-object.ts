@@ -1588,7 +1588,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					this.#noteEmailServiceAttempt(written, row.workspaceId, sendAttemptStateOf(error), error),
 				);
 				const outcome = outcomeOf(error, row.attempts, Date.now());
-				return { ok: false, outcome, detail: null, answered: false, maybeSent: false };
+				// Kept, so that a later try that is stopped doesn't say the message never went.
+				const maybeSent = outcome.state === "uncertain";
+				return { ok: false, outcome, detail: null, answered: false, maybeSent };
 			}
 		}
 		const earlier = row.maybeSent === 1;
