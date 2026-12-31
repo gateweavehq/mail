@@ -41,7 +41,22 @@ describe("dates", () => {
 
 	it("writes short dates as an English month and a day, in any machine language", () => {
 		// The day itself depends on the machine's time zone; the shape must not.
-		expect(formatShortDate(Date.UTC(2026, 9, 27, 12, 0, 0))).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
+		expect(formatShortDate(now, undefined, now)).toMatch(/^[A-Z][a-z]{2} \d{1,2}$/);
+	});
+
+	it("adds the year to a short date from another year", () => {
+		const january = Date.UTC(2027, 0, 2, 10);
+		expect(formatShortDate(Date.UTC(2027, 0, 1), "UTC", january)).toBe("Jan 1");
+		expect(formatShortDate(Date.UTC(2026, 11, 31), "UTC", january)).toBe("Dec 31, 2026");
+		expect(formatShortDate(Date.UTC(2028, 0, 2), "UTC", january)).toBe("Jan 2, 2028");
+	});
+
+	it("takes both years in the zone the date is shown in", () => {
+		// 18:00 UTC on the last day of 2026 is 2027 in Bangkok.
+		const newYear = Date.UTC(2026, 11, 31, 18);
+		const january = Date.UTC(2027, 0, 2, 10);
+		expect(formatShortDate(newYear, "Asia/Bangkok", january)).toBe("Jan 1");
+		expect(formatShortDate(newYear, "UTC", january)).toBe("Dec 31, 2026");
 	});
 
 	it("writes long dates with English AM/PM markers, in any machine language", () => {

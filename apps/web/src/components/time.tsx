@@ -17,7 +17,7 @@ export function DateTime({ at }: { at: number }) {
 	return <time dateTime={new Date(at).toISOString()}>{useReadersClock()(at)}</time>;
 }
 
-/** "Oct 27", with the time itself as a tooltip, and `before` in front of it. */
+/** "Oct 27", or "Oct 27, 2025" from another year, with the time itself as a tooltip, and `before` in front of it. */
 export function ShortDate({
 	at,
 	before,
