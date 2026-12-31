@@ -88,18 +88,19 @@ export function withSecurityHeaders(
 		// Not `includeSubDomains`: on a self-hosted deployment those hosts are someone else's.
 		headers.set("Strict-Transport-Security", "max-age=31536000");
 	}
-	if (
-		headers.get("Content-Type")?.startsWith("text/html") &&
-		!headers.has("Content-Security-Policy")
-	) {
-		headers.set("Content-Security-Policy", contentSecurityPolicy(nonce, { url, oidcIssuer }));
-		// For browsers that predate `frame-ancestors`.
-		headers.set("X-Frame-Options", "DENY");
-		// Mail uses none of these, so a script that got into a page cannot ask for them.
+	const isPage = headers.get("Content-Type")?.startsWith("text/html");
+	// Mail uses none of these, so a script that got into a page cannot ask for them. A message's
+	// HTML too: its own policy already sandboxes it, and this is one more line behind that.
+	if (isPage) {
 		headers.set(
 			"Permissions-Policy",
 			"camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 		);
+	}
+	if (isPage && !headers.has("Content-Security-Policy")) {
+		headers.set("Content-Security-Policy", contentSecurityPolicy(nonce, { url, oidcIssuer }));
+		// For browsers that predate `frame-ancestors`.
+		headers.set("X-Frame-Options", "DENY");
 		// The page carries this response's nonce, and what it shows depends on who is signed in.
 		headers.set("Cache-Control", "private, no-store");
 	}
