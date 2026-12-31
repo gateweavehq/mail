@@ -44,31 +44,32 @@ export const canSealWith = (settings: SecretsKeySettings) =>
 
 const ID_INFO = new TextEncoder().encode("gateweave-mail/key-id");
 
-/** Each key's id and HKDF key, made once for the isolate. */
-const made = new Map<string, Promise<SecretsKey>>();
+/**
+ * Each key's id and HKDF key, made once for the isolate. Only a finished key is kept, never its promise: the
+ * runtime settles a promise only in the request that made it, so one from a cancelled request would
+ * leave every later request waiting. Requests at the same moment each make their own.
+ */
+const made = new Map<string, SecretsKey>();
 
-function keyOf(text: string | undefined): Promise<SecretsKey> | null {
+async function keyOf(text: string | undefined): Promise<SecretsKey | null> {
 	const bytes = usableKey(text);
 	if (!text || !bytes) return null;
-	let key = made.get(text);
-	if (!key) {
-		key = (async () => {
-			const mac = await crypto.subtle.importKey(
-				"raw",
-				bytes,
-				{ name: "HMAC", hash: "SHA-256" },
-				false,
-				["sign"],
-			);
-			const digest = new Uint8Array(await crypto.subtle.sign("HMAC", mac, ID_INFO));
-			return {
-				id: toBase64(digest.subarray(0, 8)),
-				hkdf: await crypto.subtle.importKey("raw", bytes, "HKDF", false, ["deriveKey"]),
-			};
-		})();
-		// Settings change only with a deploy, which starts a new isolate; this holds one or two.
-		made.set(text, key);
-	}
+	const kept = made.get(text);
+	if (kept) return kept;
+	const mac = await crypto.subtle.importKey(
+		"raw",
+		bytes,
+		{ name: "HMAC", hash: "SHA-256" },
+		false,
+		["sign"],
+	);
+	const digest = new Uint8Array(await crypto.subtle.sign("HMAC", mac, ID_INFO));
+	const key = {
+		id: toBase64(digest.subarray(0, 8)),
+		hkdf: await crypto.subtle.importKey("raw", bytes, "HKDF", false, ["deriveKey"]),
+	};
+	// Settings change only with a deploy, which starts a new isolate; this holds one or two.
+	made.set(text, key);
 	return key;
 }
 
@@ -79,7 +80,7 @@ export async function secretsKeys(settings: SecretsKeySettings): Promise<Secrets
 		keyOf(settings.SECRETS_KEY_PREVIOUS),
 	]);
 	return {
-		current: current ?? null,
+		current,
 		previous: previous && previous.id !== current?.id ? previous : null,
 	};
 }

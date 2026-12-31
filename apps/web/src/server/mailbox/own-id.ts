@@ -21,36 +21,30 @@ const SIGNATURE_BYTES = 16;
 const SIGNED =
 	/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-Za-z0-9_-]{22})@([^@\s<>]+)$/;
 
-/** The key for the deployment's `BETTER_AUTH_SECRET`, made once for the isolate. */
-let cached: { secret: string; key: Promise<CryptoKey> } | null = null;
+/**
+ * The key for the deployment's `BETTER_AUTH_SECRET`, made once for the isolate. Only a finished key is kept, never its promise: the
+ * runtime settles a promise only in the request that made it, so one from a cancelled request would
+ * leave every later request waiting. Requests at the same moment each make their own.
+ */
+let cached: { secret: string; key: CryptoKey } | null = null;
 
-function signingKey(secret: string): Promise<CryptoKey> {
+async function signingKey(secret: string): Promise<CryptoKey> {
 	// The Worker answers nothing without one (`server.ts`), so this is only ever a mistake.
 	if (!secret) throw new Error("own-id: BETTER_AUTH_SECRET isn't set");
-	if (!cached || cached.secret !== secret) {
-		const encoder = new TextEncoder();
-		const made: { secret: string; key: Promise<CryptoKey> } = {
-			secret,
-			key: crypto.subtle
-				.importKey("raw", encoder.encode(secret), "HKDF", false, ["deriveKey"])
-				.then((base) =>
-					crypto.subtle.deriveKey(
-						{ name: "HKDF", hash: "SHA-256", salt: SALT, info: encoder.encode("message ids") },
-						base,
-						{ name: "HMAC", hash: "SHA-256", length: 256 },
-						false,
-						["sign"],
-					),
-				)
-				.catch((error: unknown) => {
-					// Not kept, so the next message tries again.
-					if (cached === made) cached = null;
-					throw error;
-				}),
-		};
-		cached = made;
-	}
-	return cached.key;
+	if (cached?.secret === secret) return cached.key;
+	const encoder = new TextEncoder();
+	const base = await crypto.subtle.importKey("raw", encoder.encode(secret), "HKDF", false, [
+		"deriveKey",
+	]);
+	const key = await crypto.subtle.deriveKey(
+		{ name: "HKDF", hash: "SHA-256", salt: SALT, info: encoder.encode("message ids") },
+		base,
+		{ name: "HMAC", hash: "SHA-256", length: 256 },
+		false,
+		["sign"],
+	);
+	cached = { secret, key };
+	return key;
 }
 
 async function signature(
