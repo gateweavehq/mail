@@ -27,9 +27,18 @@ export function formatRelative(time: number, now = Date.now()): string {
 
 const long = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" });
 
-/** "Oct 27", in the reader's time zone unless another one is given. */
-export function formatShortDate(time: number, timeZone?: string): string {
-	return new Intl.DateTimeFormat(LOCALE, { month: "short", day: "numeric", timeZone }).format(time);
+/**
+ * "Oct 27", with its year once that is not this one: "Oct 27, 2025". In the reader's time zone
+ * unless another one is given.
+ */
+export function formatShortDate(time: number, timeZone?: string, now = Date.now()): string {
+	const year = new Intl.DateTimeFormat(LOCALE, { year: "numeric", timeZone });
+	return new Intl.DateTimeFormat(LOCALE, {
+		month: "short",
+		day: "numeric",
+		...(year.format(time) !== year.format(now) && { year: "numeric" }),
+		timeZone,
+	}).format(time);
 }
 
 /** "Oct 27, 2026, 5:31 PM", for tooltips. */
