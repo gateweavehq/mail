@@ -2393,6 +2393,10 @@ describe("a message's HTML", () => {
 		]);
 		// The app's own policy and its frame ban stay off it.
 		expect(response.headers.get("x-frame-options")).toBeNull();
+		// It can't ask for a device or a payment either, like every other page.
+		expect(response.headers.get("permissions-policy")).toBe(
+			"camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+		);
 		expect(response.headers.get("referrer-policy")).toBe("no-referrer");
 		expect(response.headers.get("cache-control")).toBe("private, no-store");
 		expect(response.headers.get("x-content-type-options")).toBe("nosniff");
