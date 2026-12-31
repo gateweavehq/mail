@@ -8,6 +8,19 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.4] - 2026-12-31
+
+Short dates name their year when it is not this one.
+
+### Fixed
+
+- **Dates from another year.** Lists showed "Dec 31" for a message of last year as they do for one of this year. The
+  year now stands with it. ([#218](https://github.com/gateweavehq/mail/pull/218))
+
+### If you run your own
+
+- No migration and no new setting.
+
 ## [0.13.3] - 2026-12-31
 
 A visitor who leaves early can no longer cause errors for others.
