@@ -14,6 +14,9 @@ async function pruneOlder(
 		| typeof schema.session
 		| typeof schema.verification
 		| typeof schema.invitation
+		| typeof schema.oauthRefreshToken
+		| typeof schema.oauthAccessToken
+		| typeof schema.oauthClientAssertion
 		| typeof schema.mailAddress
 		| typeof schema.agentLog,
 	column: Column,
@@ -51,12 +54,28 @@ async function pruneRemovedAddresses(db: Database, before: Date) {
  * suppression that has ended goes at once: it names someone the workspace wrote to, and no longer
  * stops anything. One someone removed goes once no event from before then can still come. An
  * agent's log keeps what it did, and who changed it, for `AGENT_LOG_DAYS`.
+ *
+ * An AI tool's access is kept until it expires, as the privacy policy says, and then goes: the
+ * library refuses an expired token before it looks at rotation or reuse, so nothing needs the row
+ * after that. A used client assertion is kept to refuse a second use, so it goes only once the
+ * assertion itself is refused as expired.
  */
 export async function pruneExpired(db: Database): Promise<void> {
 	const now = new Date();
 	await pruneOlder(db, schema.session, schema.session.expiresAt, now);
 	await pruneOlder(db, schema.verification, schema.verification.expiresAt, now);
 	await pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now);
+	// Refresh tokens first, because deleting one takes the access tokens made from it along.
+	await pruneOlder(db, schema.oauthRefreshToken, schema.oauthRefreshToken.expiresAt, now);
+	await pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now);
+	// A minute later than its end: the verifier counts in whole seconds, so it takes an assertion a
+	// little longer, and a row deleted at once would leave a moment to use the assertion again.
+	await pruneOlder(
+		db,
+		schema.oauthClientAssertion,
+		schema.oauthClientAssertion.expiresAt,
+		new Date(now.getTime() - 60_000),
+	);
 	const keptSince = new Date(now.getTime() - ENDED_ADDRESS_KEPT_DAYS * 24 * 60 * 60 * 1000);
 	await pruneOlder(db, schema.mailAddress, schema.mailAddress.expiresAt, keptSince);
 	await pruneRemovedAddresses(db, keptSince);
