@@ -54,9 +54,7 @@ test("missing and inaccessible workspaces have the same title", async ({ browser
 	}
 });
 
-test("shows the sign-in title after leaving an expired fragment invitation", async ({
-	page,
-}) => {
+test("shows the sign-in title after leaving an expired fragment invitation", async ({ page }) => {
 	await page.goto("/invite#synthetic-expired-invitation");
 	await expect(
 		page.getByRole("heading", { name: "This invitation is no longer valid" }),
