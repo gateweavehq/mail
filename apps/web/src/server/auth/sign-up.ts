@@ -2,6 +2,7 @@ import { and, eq, gt } from "drizzle-orm";
 import { type AllowList, isListed, SIGN_UP_CLOSED_MESSAGE } from "../../lib/sign-up-allow";
 import type { Database } from "../db";
 import { schema } from "../db";
+import { senderMayStillInvite } from "./invitation-sender";
 
 // "Who may make an account" in docs/architecture.md. A deployment that sets `SIGN_UP_ALLOW` takes
 // new accounts only for addresses a sign-in provider proved: the ones it lists, and the ones a
@@ -50,6 +51,7 @@ async function hasPendingInvitation(db: Database, email: string) {
 				eq(invitation.email, email.toLowerCase()),
 				eq(invitation.status, "pending"),
 				gt(invitation.expiresAt, new Date()),
+				senderMayStillInvite,
 			),
 		)
 		.get();

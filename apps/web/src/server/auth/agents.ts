@@ -314,6 +314,10 @@ export interface AgentOAuthGrantInfo {
 	clientName: string | null;
 	redirectUri: string | null;
 	allowedAt: number;
+	/** Who approved it. */
+	approvedBy: string;
+	/** That they are no longer an owner or admin, so the approval no longer counts. */
+	ended: boolean;
 }
 
 export interface AgentInfo {
@@ -838,6 +842,8 @@ export function agentMembers({ db }: { db: Database }) {
 									id: schema.oauthConsent.id,
 									clientId: schema.oauthConsent.clientId,
 									referenceId: schema.oauthConsent.referenceId,
+									approvedBy: schema.user.name,
+									approverRole: schema.member.role,
 									scopes: schema.oauthConsent.scopes,
 									createdAt: schema.oauthConsent.createdAt,
 									updatedAt: schema.oauthConsent.updatedAt,
@@ -848,6 +854,14 @@ export function agentMembers({ db }: { db: Database }) {
 								.innerJoin(
 									schema.oauthClient,
 									eq(schema.oauthClient.clientId, schema.oauthConsent.clientId),
+								)
+								.innerJoin(schema.user, eq(schema.user.id, schema.oauthConsent.userId))
+								.leftJoin(
+									schema.member,
+									and(
+										eq(schema.member.userId, schema.oauthConsent.userId),
+										eq(schema.member.organizationId, organizationId),
+									),
 								)
 								.where(inArray(schema.oauthConsent.referenceId, memberIds))
 								.all()
@@ -861,6 +875,8 @@ export function agentMembers({ db }: { db: Database }) {
 							clientName: consent.clientName?.trim() || null,
 							redirectUri: strings(consent.redirectUris)[0] ?? null,
 							allowedAt: Math.max(consent.createdAt.getTime(), consent.updatedAt.getTime()),
+							approvedBy: consent.approvedBy,
+							ended: consent.approverRole === null || !isAdminRole(toRole(consent.approverRole)),
 						};
 						grantsByMember.set(consent.referenceId, [
 							...(grantsByMember.get(consent.referenceId) ?? []),

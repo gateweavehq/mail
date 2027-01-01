@@ -69,12 +69,19 @@ const VERSION_4 = `
 ALTER TABLE delivery ADD COLUMN claim TEXT;
 `;
 
+// Who added a workspace's webhook, by user id, so that the page can say so. Not known for those
+// added before this, and none for an agent's own.
+const VERSION_5 = `
+ALTER TABLE webhook ADD COLUMN added_by TEXT;
+`;
+
 /** Each brings the schema from the version before it. Append only: objects keep what they ran. */
 export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	(sql) => sql.exec(VERSION_1),
 	(sql) => sql.exec(VERSION_2),
 	(sql) => sql.exec(VERSION_3),
 	(sql) => sql.exec(VERSION_4),
+	(sql) => sql.exec(VERSION_5),
 ];
 
 /** Runs the migrations this object hasn't, all or none. */

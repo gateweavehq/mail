@@ -9,6 +9,7 @@ import { noteAgent } from "../agent-log";
 import { db } from "../auth";
 import { schema } from "../db";
 import { appOrigin } from "../origin";
+import { toRole } from "../workspaces";
 import type { Asker, Refused, WebhookLink } from "./durable-object";
 import { webhooksStub } from "./index";
 
@@ -64,7 +65,34 @@ export async function readWebhooks(workspaceId: string): Promise<WorkspaceWebhoo
 			.all();
 		agents.push(...rows);
 	}
-	return { ...listed, mailboxes, agents };
+	return { ...listed, mailboxes, agents, adders: await addersOf(workspaceId, listed.webhooks) };
+}
+
+/** Who added these, by name, and whether each may still manage webhooks. Gone accounts are left out. */
+async function addersOf(
+	workspaceId: string,
+	webhooks: WorkspaceWebhooks["webhooks"],
+): Promise<WorkspaceWebhooks["adders"]> {
+	const ids = [...new Set(webhooks.flatMap((hook) => hook.addedBy ?? []))];
+	const { member, user } = schema;
+	const adders: WorkspaceWebhooks["adders"] = [];
+	// D1 binds at most 100 values in a statement.
+	for (let at = 0; at < ids.length; at += 90) {
+		const rows = await db
+			.select({ userId: user.id, name: user.name, role: member.role })
+			.from(user)
+			.leftJoin(member, and(eq(member.userId, user.id), eq(member.organizationId, workspaceId)))
+			.where(inArray(user.id, ids.slice(at, at + 90)))
+			.all();
+		adders.push(
+			...rows.map(({ userId, name, role }) => ({
+				userId,
+				name,
+				admin: role !== null && isAdminRole(toRole(role)),
+			})),
+		);
+	}
+	return adders;
 }
 
 /**
@@ -108,7 +136,7 @@ export async function changeWebhooks(request: Request, slug: string): Promise<Re
 		case "create": {
 			const unknown = await unknownMailbox(workspaceId, change.input.mailboxIds);
 			if (unknown) return unknown;
-			return reply(await hooks.create(link, change.input, ADMIN));
+			return reply(await hooks.create(link, change.input, { ...ADMIN, userId }));
 		}
 		case "update": {
 			const unknown = await unknownMailbox(workspaceId, change.patch.mailboxIds);

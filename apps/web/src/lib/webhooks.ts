@@ -57,6 +57,8 @@ export interface Webhook {
 	mailboxIds: string[] | null;
 	/** The agent that made it for itself, by membership; null for the workspace's own. */
 	agentMemberId: string | null;
+	/** The user who added a workspace's webhook; absent where that was not recorded. */
+	addedBy?: string;
 	/** For an agent's own, that an admin paused it, which only an admin undoes. */
 	pausedByAdmin: boolean;
 	/** A paused webhook queues nothing and drops what it had not delivered. */
@@ -205,6 +207,8 @@ export interface WorkspaceWebhooks {
 	mailboxes: { id: string; name: string }[];
 	/** The agents that made webhooks of their own, by membership, to name them. */
 	agents: { memberId: string; name: string }[];
+	/** Who added webhooks, and whether each is still an owner or admin. */
+	adders: { userId: string; name: string; admin: boolean }[];
 }
 
 /** A change, as the page sends it to `/api/webhooks/<workspace>`. */

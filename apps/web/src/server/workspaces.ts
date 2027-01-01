@@ -1,5 +1,6 @@
 import { and, eq, gt } from "drizzle-orm";
 import type { MemberRole, PersonRole } from "#/lib/roles";
+import { senderMayStillInvite } from "./auth/invitation-sender";
 import type { Database } from "./db";
 import { schema } from "./db";
 
@@ -119,6 +120,7 @@ export async function findPendingInvitation(
 				eq(schema.invitation.id, invitationId),
 				eq(schema.invitation.status, "pending"),
 				gt(schema.invitation.expiresAt, new Date()),
+				senderMayStillInvite,
 			),
 		)
 		.get();

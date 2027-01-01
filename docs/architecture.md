@@ -1145,6 +1145,18 @@ signing out everywhere or deleting the account clears every handoff; the invite 
 account-switch sign-out keeps them so the invited person can come back. Links in the older shape,
 `/invite/:id`, still open until their invitations expire.
 
+### When someone is no longer an admin
+
+- **An invitation counts only while its sender may still send it** (`invitation-sender.ts`):
+  still an owner, or an admin where the invitation is not for an owner. Removing a member, their
+  leaving and a role change end their pending invitations, and accepting, the invitation page and
+  sign-up ask again.
+- **An MCP approval counts only while whoever gave it is an owner or admin** of the agent's
+  workspace (`approverStillAdmin`, asked on every call and on every token). The agents page names
+  them and says when the approval has ended.
+- **A workspace webhook stays and keeps sending.** The page names who added it, where that was
+  recorded, and says when they are no longer an admin.
+
 ### Signing in through a provider
 
 With `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` set, Mail is a client of an OpenID
