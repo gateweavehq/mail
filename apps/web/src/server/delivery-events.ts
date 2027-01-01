@@ -325,11 +325,20 @@ export function failureOf(where: string, error: unknown): string {
  * dropped. One whose message isn't found yet is looked for again for a while, in case its send
  * isn't recorded yet. When D1 or a mailbox fails, the events wait and come again.
  */
+/** The consumer's `max_retries` in wrangler.jsonc: a message's last delivery is attempt 16. */
+export const MAX_RETRIES = 15;
+
+/** Keeps events the queue would drop, without the mail's content, to be run again (AGT-420). */
+export type KeepEvents = (
+	events: { id: string; body: unknown; reason: "gave_up" | "unreadable" }[],
+) => Promise<void>;
+
 export async function receiveDeliveryEvents(
 	batch: MessageBatch<unknown>,
 	directory: EventDirectory,
 	mailbox: (id: string) => DeliveryRecorder,
 	now = Date.now(),
+	keep?: KeepEvents,
 ): Promise<EventsHandled> {
 	const handled: EventsHandled = {
 		recorded: 0,
@@ -341,8 +350,27 @@ export async function receiveDeliveryEvents(
 		failed: 0,
 		failures: [],
 	};
+	// What the queue would drop is kept first; only a kept event is acked, and one that could not be
+	// kept is tried again as before.
+	const toKeep: { message: Message<unknown>; reason: "gave_up" | "unreadable" }[] = [];
+	const settleKept = async () => {
+		if (toKeep.length === 0) return;
+		try {
+			if (!keep) throw new Error("Nowhere to keep them");
+			await keep(
+				toKeep.map(({ message, reason }) => ({ id: message.id, body: message.body, reason })),
+			);
+			for (const { message } of toKeep) message.ack();
+		} catch {
+			for (const { message } of toKeep)
+				message.retry({ delaySeconds: failureDelay(message.attempts) });
+		}
+	};
 	const fail = (messages: Message<unknown>[], failure: string) => {
-		for (const message of messages) message.retry({ delaySeconds: failureDelay(message.attempts) });
+		for (const message of messages) {
+			if (message.attempts > MAX_RETRIES) toKeep.push({ message, reason: "gave_up" });
+			else message.retry({ delaySeconds: failureDelay(message.attempts) });
+		}
 		handled.failed += messages.length;
 		if (!handled.failures.includes(failure)) handled.failures.push(failure);
 	};
@@ -351,12 +379,18 @@ export async function receiveDeliveryEvents(
 		const event = readEvent(message.body, message.timestamp.getTime());
 		if (event) {
 			read.push({ message, event });
+		} else if (keep) {
+			toKeep.push({ message, reason: "unreadable" });
+			handled.unreadable++;
 		} else {
 			message.ack();
 			handled.unreadable++;
 		}
 	}
-	if (read.length === 0) return handled;
+	if (read.length === 0) {
+		await settleKept();
+		return handled;
+	}
 
 	let mailboxes: Map<string, Sender>;
 	try {
@@ -369,6 +403,7 @@ export async function receiveDeliveryEvents(
 			read.map(({ message }) => message),
 			failureOf("directory", error),
 		);
+		await settleKept();
 		return handled;
 	}
 
@@ -453,5 +488,47 @@ export async function receiveDeliveryEvents(
 			handled.notFound++;
 		}
 	}
+	await settleKept();
 	return handled;
+}
+
+/**
+ * Runs kept events through the same handling again (AGT-420). An event counts as done only when it
+ * can now be read and was acked: recorded, not ours or not found. One that is still unreadable, or
+ * would be tried again, is not done and waits for the next run.
+ */
+export async function replayEvents(
+	events: { id: string; body: unknown }[],
+	directory: EventDirectory,
+	mailbox: (id: string) => DeliveryRecorder,
+	now = Date.now(),
+): Promise<{ done: Set<string>; failed: number }> {
+	const done = new Set<string>();
+	// A readable event tried again instead of acked failed this time, and fails the step.
+	let failed = 0;
+	const messages = events
+		.filter(({ body }) => readEvent(body, now) !== null)
+		.map(({ id, body }) => ({
+			id,
+			body,
+			timestamp: new Date(now),
+			attempts: 1,
+			ack: () => done.add(id),
+			retry: () => {
+				failed++;
+			},
+		}));
+	if (messages.length === 0) return { done, failed };
+	await receiveDeliveryEvents(
+		{
+			queue: "kept",
+			messages,
+			ackAll: () => undefined,
+			retryAll: () => undefined,
+		} as unknown as MessageBatch<unknown>,
+		directory,
+		mailbox,
+		now,
+	);
+	return { done, failed };
 }

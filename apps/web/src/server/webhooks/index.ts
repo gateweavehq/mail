@@ -60,6 +60,8 @@ export interface WebhooksResealed {
 	unopened: number;
 	/** Workspaces whose webhooks may still need the previous key, after this run. */
 	left: number;
+	/** Objects that could not be asked; each fails the step (AGT-420). */
+	failed: number;
 }
 
 /**
@@ -87,7 +89,7 @@ export async function resealWebhooks(
 		.orderBy(sql`random()`)
 		.limit(RESEAL_WEBHOOKS_PER_RUN)
 		.all();
-	const done: WebhooksResealed = { asked: 0, unopened: 0, left: 0 };
+	const done: WebhooksResealed = { asked: 0, unopened: 0, left: 0, failed: 0 };
 	// A few at once: each is a call to the workspace's object.
 	for (let at = 0; at < due.length; at += 10) {
 		await Promise.all(
@@ -109,6 +111,7 @@ export async function resealWebhooks(
 							.run();
 					}
 				} catch (error) {
+					done.failed++;
 					console.error("webhooks: asking about secrets under the previous key failed", {
 						name: error instanceof Error ? error.name : "unknown",
 					});

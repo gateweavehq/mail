@@ -153,3 +153,41 @@ function escapeHtml(value: string): string {
 		.replaceAll('"', "&quot;")
 		.replaceAll("'", "&#39;");
 }
+
+/** To a workspace's owners and admins, once a day at most, while a mailbox turns mail away (AGT-420). */
+export function mailboxFullEmail({
+	mailbox,
+	workspace,
+}: {
+	mailbox: string;
+	workspace: string;
+}): Message {
+	return compose({
+		subject: `${mailbox} in ${workspace} is full and turns mail away`,
+		heading: "A mailbox is full",
+		body: [
+			`The mailbox ${mailbox} in ${workspace} is full, so mail sent to it is turned away for now. Senders are told to try again later and give up after their own time, usually a few days.`,
+			"Delete mail from it, or empty its Trash, to make room. This mail comes again tomorrow if it is still full.",
+		],
+		footer: "You get this as an owner or admin of the workspace.",
+	});
+}
+
+/** To a workspace's owners and admins, once, when a webhook has failed every try of a delivery (AGT-420). */
+export function webhookFailingEmail({
+	host,
+	workspace,
+}: {
+	host: string;
+	workspace: string;
+}): Message {
+	return compose({
+		subject: `A webhook of ${workspace} to ${host} is failing`,
+		heading: "A webhook is failing",
+		body: [
+			`A webhook of ${workspace} to ${host} did not take a delivery in any of its tries, over about 18 hours. What it should have been told is marked failed in the workspace's webhook settings, where it can be sent again.`,
+			"Check that the address answers. This mail does not come again for this webhook until it has taken a delivery.",
+		],
+		footer: "You get this as an owner or admin of the workspace.",
+	});
+}

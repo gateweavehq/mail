@@ -337,6 +337,17 @@ describe("a mailbox's storage", () => {
 		expect(refused.status).not.toBe(200);
 		expect(await storage()).toMatchObject({ refusedAt: expect.any(Number) });
 		expect(await page()).toContain("This mailbox is full");
+		// Its owners and admins are mailed once that day, however often mail is turned away (AGT-420).
+		const notices = async () =>
+			(await box.app.emails()).filter((email) =>
+				email.subject.includes("is full and turns mail away"),
+			);
+		expect(await notices()).toHaveLength(1);
+		more[4] = `Message-ID: <more-${++counter}@example.org>`;
+		expect(
+			(await box.app.deliver("ada@example.org", box.address, more.join("\r\n"))).status,
+		).not.toBe(200);
+		expect(await notices()).toHaveLength(1);
 
 		// Once there is room again it no longer says so, though no new mail has come.
 		const mailbox = `${origin}/api/mail/${box.slug}/${box.mailboxId}`;

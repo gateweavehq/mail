@@ -76,6 +76,16 @@ function DomainsPage() {
 				) : (
 					<p className="text-sm text-muted-foreground">An owner or admin can add a domain.</p>
 				)}
+				{admin && data.keptDeliveryEvents !== null && data.keptDeliveryEvents > 0 && (
+					<p role="status" className="text-sm text-destructive">
+						{data.keptDeliveryEvents === 1
+							? "1 delivery report"
+							: `${data.keptDeliveryEvents} delivery reports`}{" "}
+						from the mail service could not be handled and{" "}
+						{data.keptDeliveryEvents === 1 ? "is" : "are"} kept. They run again each night; until
+						then, an address they report as bouncing may be mailed again.
+					</p>
+				)}
 				{admin && (
 					<WebhookStatus
 						state={data.resendReceiving}
