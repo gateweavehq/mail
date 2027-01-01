@@ -8,6 +8,25 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.13] - 2027-01-01
+
+Deleting and removing say what goes before the press, and the Trash keeps what came back.
+
+### Fixed
+
+- **Mail that was not sent.** "Move to Trash" never deletes it. It says why and points to Discard or Reject. An owner or
+  admin can delete it for good after a question, and never while it is being sent.
+- **Empty trash** deletes what the page listed. Mail put in the Trash or restored since then stays.
+- **Removing** a person, an agent, a key or a sign-in, and changing who may use a mailbox, say what ends with it: webhooks,
+  addresses and the activity log.
+- **A send without a clear answer.** Discarding it says that it may already have arrived.
+
+All in [#251](https://github.com/gateweavehq/mail/pull/251).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.13.12] - 2027-01-01
 
 Webhooks and daily limits follow the settings as they are now.
