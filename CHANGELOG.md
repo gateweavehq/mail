@@ -14,8 +14,9 @@ The job health now tells the truth in more cases, and dates say which day and ho
 
 ### Fixed
 
-- **Job health.** A step that could not read a broken archive, seal a webhook's secret again or remove a mailbox shows as
-  failed, and one that had nothing to do says so. A mail without a Message-ID is counted once.
+- **Job health.** A daily step whose mailbox removals or deletes at Resend failed shows as failed. A mailbox step shows
+  after three failures in a row, and now also when it cannot read a broken archive. Single webhook secrets that cannot
+  be opened are still only in the log. A mail without a Message-ID is counted once.
 - **Removals.** Mailboxes whose removal failed before keep a place in each daily run, so many new ones cannot hold them
   back.
 - **Unused Resend webhooks** are first taken out of use and then deleted at Resend. A refused delete is tried again the next
