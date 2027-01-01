@@ -18,8 +18,8 @@ Notices reach owners and admins once, and while they are true.
 
 ### Fixed
 
-- **Notices about your own account or workspace** have a sending allowance of their own. One that could not go does not
-  count as told.
+- **Notices about your own account or workspace** have a sending allowance of their own. One that could go to
+  nobody does not count as told.
 - **A failing webhook** is told again at most once a day, and at once after its address or secret changed. One whose secret
   can no longer be read says so, with what to do.
 - **Mail through Resend that stopped.** When Resend switched the receiving webhook off or deleted it, owners and admins
