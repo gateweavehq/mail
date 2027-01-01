@@ -10,7 +10,7 @@ notes. Publishing a release deploys it.
 
 ## [0.13.18] - 2027-01-01
 
-A page that is open while Mail is updated loses nothing.
+A page that is open while Mail is updated brings your text back. Attached files must be added again.
 
 ### Fixed
 
@@ -21,8 +21,14 @@ A page that is open while Mail is updated loses nothing.
 - **Empty Trash** from a page that does not say when its list was made is refused, and nothing is deleted.
 - **The home says** when its agent figures stopped refreshing.
 - **On a phone**, a menu that closes late no longer takes the focus out of sight.
+- **Mail limits count one spelling of an address:** without `+tag`, and for Gmail without dots. Mail still goes to the address as
+  written. Password resets have an allowance of their own, so invitations cannot use it up.
+- **An account's first day** sends at most 10 invitation emails, afterwards 100 a day as before. Further invitations work as links.
+- **One person can own 20 workspaces.** Those they have stay.
+- **Saving a template** has a limit, 300 an hour and 1,000 a day for a workspace, and says how long to wait.
+- **A sign-in request** holds 16 KB at most, and a workspace name 100 characters.
 
-All in [#263](https://github.com/gateweavehq/mail/pull/263).
+All in [#263](https://github.com/gateweavehq/mail/pull/263) and [#265](https://github.com/gateweavehq/mail/pull/265).
 
 ### If you run your own
 
