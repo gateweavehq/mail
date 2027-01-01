@@ -7,6 +7,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { fieldError, formError } from "#/lib/field-error";
+import { dropAllKeptDrafts } from "#/lib/kept-draft";
 import { focusHeading } from "#/lib/page-focus";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
@@ -88,6 +89,7 @@ function AccountPage() {
 				onSignedOut={() => {
 					// Leave no invitation handoffs on this browser, and no page this account opened.
 					clearPendingInvitations();
+					dropAllKeptDrafts();
 					forgetLoadedPages(router);
 					setSignedOut(true);
 				}}
@@ -98,6 +100,7 @@ function AccountPage() {
 				onDeleted={() => {
 					// The account is gone; leave no invitation handoffs behind, and no page it opened.
 					clearPendingInvitations();
+					dropAllKeptDrafts();
 					forgetLoadedPages(router);
 					setDeleted(true);
 				}}

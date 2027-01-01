@@ -1934,6 +1934,30 @@ describe("mail in the Trash", () => {
 		expect(left.map((row) => row.id)).toEqual([later]);
 	});
 
+	it("is not emptied from a page that predates the listing time: it is asked to reload (WEB-366)", async () => {
+		const space = await workspace();
+		const trashed = await receive(space.desk, `old-page-${++counter}@example.com`, [], "pass");
+		expect((await toTrash(space, trashed)).status).toBe(200);
+		// A page loaded before the listing time existed sends no `listedAt`.
+		const refused = await trashAction(space, { action: "empty" });
+		expect(refused.status).toBe(409);
+		expect(await refused.json()).toMatchObject({
+			error: expect.stringContaining("Reload the page"),
+		});
+		const sql = await mail.mailboxStorage(space.desk.id);
+		expect(
+			await sql.exec("SELECT id FROM message WHERE state = 'stored' AND trashed_at IS NOT NULL"),
+		).toEqual([{ id: trashed }]);
+	});
+
+	it("takes a newer page's Trash action with a field this release does not know (WEB-366)", async () => {
+		const space = await workspace();
+		const trashed = await receive(space.desk, `new-page-${++counter}@example.com`, [], "pass");
+		expect((await toTrash(space, trashed)).status).toBe(200);
+		const restored = await trashAction(space, { action: "restore", id: trashed, from: "list" });
+		expect(restored.status).toBe(200);
+	});
+
 	it("is as gone to an agent as mail deleted: reading and answering it find nothing", async () => {
 		const space = await workspace();
 		const agent = await agentOf(space);

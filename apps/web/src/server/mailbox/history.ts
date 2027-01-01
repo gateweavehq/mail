@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ZOD_EMAIL, zodStrictObject } from "../../lib/zod-words";
+import { ZOD_EMAIL, zodObject, zodStrictObject } from "../../lib/zod-words";
 import type { RawMail, RawRef } from "./sealed";
 
 export const MAX_HISTORY_BYTES = 8 * 1024 * 1024;
@@ -15,47 +15,58 @@ const opaque = v.pipe(v.string(), v.maxCodePoints(MAX_HISTORY_BYTES));
 const nullable = v.nullable(opaque);
 /** A whole number, as zod's `.int().nonnegative()`, of at most `max`. */
 const count = (max: number) => v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(max));
-const attachment = zodStrictObject({
-	id: opaque,
-	filename: opaque,
-	mimetype: opaque,
-	size: count(MAX_HISTORY_BYTES),
-	sourceSize: v.optional(count(Number.MAX_SAFE_INTEGER)),
-	content_id: nullable,
-	disposition: nullable,
-	sha256: v.pipe(v.string(), v.regex(HASH)),
-	bytesBase64: v.pipe(v.string(), v.maxCodePoints(Math.ceil(MAX_HISTORY_BYTES / 3) * 4)),
-});
-const message = zodStrictObject({
-	id: opaque,
-	folder_id: opaque,
-	subject: nullable,
-	sender: nullable,
-	recipient: nullable,
-	cc: nullable,
-	bcc: nullable,
-	date: nullable,
-	read: v.boolean(),
-	starred: v.boolean(),
-	body: nullable,
-	in_reply_to: nullable,
-	email_references: nullable,
-	thread_id: nullable,
-	message_id: nullable,
-	raw_headers: nullable,
-	attachments: v.pipe(v.array(attachment), v.maxLength(MAX_ATTACHMENTS)),
-});
+/**
+ * The file's shape, built with `object`: strict for what is imported, loose for a snapshot read
+ * back from storage (WEB-366). A stored snapshot is proven unchanged by its hash; a field a later
+ * or earlier release wrote is dropped there, not a reason to call the whole history invalid.
+ */
+function shapeWith(object: typeof zodStrictObject) {
+	const attachment = object({
+		id: opaque,
+		filename: opaque,
+		mimetype: opaque,
+		size: count(MAX_HISTORY_BYTES),
+		sourceSize: v.optional(count(Number.MAX_SAFE_INTEGER)),
+		content_id: nullable,
+		disposition: nullable,
+		sha256: v.pipe(v.string(), v.regex(HASH)),
+		bytesBase64: v.pipe(v.string(), v.maxCodePoints(Math.ceil(MAX_HISTORY_BYTES / 3) * 4)),
+	});
+	const message = object({
+		id: opaque,
+		folder_id: opaque,
+		subject: nullable,
+		sender: nullable,
+		recipient: nullable,
+		cc: nullable,
+		bcc: nullable,
+		date: nullable,
+		read: v.boolean(),
+		starred: v.boolean(),
+		body: nullable,
+		in_reply_to: nullable,
+		email_references: nullable,
+		thread_id: nullable,
+		message_id: nullable,
+		raw_headers: nullable,
+		attachments: v.pipe(v.array(attachment), v.maxLength(MAX_ATTACHMENTS)),
+	});
+	return object({
+		version: v.literal(1),
+		target: object({ workspaceId: part, mailboxId: part }),
+		source: object({
+			system: v.literal("cloudflare-agentic-inbox"),
+			address: v.pipe(v.string(), v.regex(ZOD_EMAIL), v.maxCodePoints(320)),
+		}),
+		folders: v.pipe(v.array(object({ id: opaque, name: opaque })), v.maxLength(MAX_RECORDS)),
+		messages: v.pipe(v.array(message), v.maxLength(MAX_RECORDS)),
+	});
+}
 /** Exported for the parity test (mailbox-parity.test.ts), not for other modules. */
-export const bundleSchema = zodStrictObject({
-	version: v.literal(1),
-	target: zodStrictObject({ workspaceId: part, mailboxId: part }),
-	source: zodStrictObject({
-		system: v.literal("cloudflare-agentic-inbox"),
-		address: v.pipe(v.string(), v.regex(ZOD_EMAIL), v.maxCodePoints(320)),
-	}),
-	folders: v.pipe(v.array(zodStrictObject({ id: opaque, name: opaque })), v.maxLength(MAX_RECORDS)),
-	messages: v.pipe(v.array(message), v.maxLength(MAX_RECORDS)),
-});
+export const bundleSchema = shapeWith(zodStrictObject);
+// The same output type: only fields outside the shape are treated differently.
+const storedBundleSchema = shapeWith((<T extends v.ObjectEntries>(entries: T) =>
+	zodObject(entries)) as unknown as typeof zodStrictObject);
 
 export type HistoryBundle = v.InferOutput<typeof bundleSchema>;
 export interface HistoryRef extends RawRef {
@@ -142,6 +153,7 @@ function checkRecordCounts(input: unknown): void {
 function decode(
 	bytes: Uint8Array<ArrayBuffer>,
 	place: Place,
+	schema: typeof bundleSchema = bundleSchema,
 ): { bundle: HistoryBundle; text: string } {
 	if (
 		!(bytes instanceof Uint8Array) ||
@@ -160,7 +172,7 @@ function decode(
 		invalid();
 	}
 	checkRecordCounts(input);
-	const parsed = v.safeParse(bundleSchema, input);
+	const parsed = v.safeParse(schema, input);
 	if (!parsed.success) invalid();
 	const bundle = parsed.output;
 	if (
@@ -225,8 +237,8 @@ export async function readHistory(
 	}
 	if (bytes === null) return null;
 	if (bytes.length !== ref.size || (await hash(bytes)) !== ref.sha256) invalid();
-	const { bundle, text } = decode(bytes, place);
-	if (JSON.stringify(bundle) !== text) invalid();
+	// The hash above is the proof that nothing was changed since it was written.
+	const { bundle } = decode(bytes, place, storedBundleSchema);
 	await validateRelations(bundle);
 	return bundle;
 }

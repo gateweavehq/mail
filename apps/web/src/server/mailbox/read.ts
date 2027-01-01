@@ -19,7 +19,7 @@ import type {
 import { MAX_QUERY_SENT, UNREAD_SHOWN } from "../../lib/mailbox";
 import { isAddress, keptContext, MAX_RECIPIENTS, type SendStatus } from "../../lib/outbox";
 import { canReadMailbox, isAdminRole, isPersonRole } from "../../lib/roles";
-import { oneOfShapes, zodStrictObject } from "../../lib/zod-words";
+import { oneOfShapes, zodObject } from "../../lib/zod-words";
 import {
 	bearsKey,
 	type Caller,
@@ -938,11 +938,13 @@ export async function trashPage(slug: string, mailboxId: string) {
 
 /** Exported for the parity test (page-parity.test.ts), not for other modules. */
 const trashId = () => v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100));
+// Fields it does not know are dropped, as every other action here does: a page from a newer or
+// older release than the server still restores and empties its Trash (WEB-366).
 export const trashAction = oneOfShapes("action", {
-	restore: zodStrictObject({ action: v.literal("restore"), id: trashId() }),
-	"delete-forever": zodStrictObject({ action: v.literal("delete-forever"), id: trashId() }),
+	restore: zodObject({ action: v.literal("restore"), id: trashId() }),
+	"delete-forever": zodObject({ action: v.literal("delete-forever"), id: trashId() }),
 	// `listedAt`: when the page showing the Trash was listed; only what was there then goes.
-	empty: zodStrictObject({
+	empty: zodObject({
 		action: v.literal("empty"),
 		listedAt: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
 	}),
@@ -979,6 +981,17 @@ export async function changeTrashAnswer(
 			? answer({ ok: true })
 			: notFoundJson();
 	}
-	const left = await box.stub.purgeTrash(true, memberId, action.listedAt ?? null);
+	// A page from before `listedAt` existed would empty everything, mail trashed after it was shown
+	// included (WEB-366). It is asked to reload instead.
+	if (action.listedAt === undefined) {
+		return answer(
+			{
+				ok: false,
+				error: "This page was opened before an update. Reload the page to empty the Trash.",
+			},
+			409,
+		);
+	}
+	const left = await box.stub.purgeTrash(true, memberId, action.listedAt);
 	return answer({ ok: true, more: left === "more" });
 }
