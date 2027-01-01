@@ -1,6 +1,5 @@
 import { mcp } from "@better-auth/mcp";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { jwt, organization } from "better-auth/plugins";
@@ -15,6 +14,7 @@ import type { Mailer } from "../email/mailer";
 import { invitationEmail, passwordResetEmail, verificationEmail } from "../email/templates";
 import { tellOfChangedPassword, validName, validRename } from "./account-changes";
 import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, agentMembers } from "./agents";
+import { databaseAdapter } from "./database-adapter";
 import { deleteAccount } from "./delete-account";
 import { findConsentId } from "./grants";
 import { mcpAgentConsent, mcpAgentReferenceOf } from "./mcp-agent-consent";
@@ -84,7 +84,7 @@ export function createAuth(config: AuthConfig) {
 	return betterAuth({
 		secret: config.secret,
 		baseURL: config.baseURL,
-		database: drizzleAdapter(config.db, { provider: "sqlite", schema }),
+		database: databaseAdapter(config.db),
 		telemetry: { enabled: false },
 		// A reset link signs whoever holds it in, so the database keeps only its SHA-256: someone who
 		// can read the verification table, or a backup of it, cannot use a link waiting there. The

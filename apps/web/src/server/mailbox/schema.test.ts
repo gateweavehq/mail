@@ -64,6 +64,7 @@ describe("migrate", () => {
 			{ version: 22 },
 			{ version: 23 },
 			{ version: 24 },
+			{ version: 25 },
 		]);
 	});
 
@@ -116,6 +117,8 @@ describe("migrate", () => {
 				files: "[]",
 				// Version 16's: which way it goes is decided at its next try.
 				direct: null,
+				// Version 25's: sent before drafts were compared, so taken as the same (WEB-342).
+				draft_sum: null,
 			},
 		]);
 		sent("held");

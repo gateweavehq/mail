@@ -94,8 +94,10 @@ export function Composer({
 	onPendingChange?: (pending: boolean) => void;
 }) {
 	const id = useId();
-	// The draft's own id: sending it again, as after a lost answer, never sends it twice.
-	const [draftId] = useState(() => crypto.randomUUID());
+	// The draft's own id: sending it again, as after a lost answer, never sends it twice. A changed
+	// text under the same id is refused (WEB-342); the composer then makes it a new message, keeping
+	// what was typed.
+	const [draftId, setDraftId] = useState(() => crypto.randomUUID());
 	const toField = useRef<HTMLInputElement>(null);
 	const textField = useRef<HTMLTextAreaElement>(null);
 	const fileField = useRef<HTMLInputElement>(null);
@@ -213,7 +215,13 @@ export function Composer({
 			setError(
 				"No answer came back, so it may have gone. Press Send again to find out: it won't go twice. Until then it can't be changed.",
 			);
-		} else setError(result.error);
+		} else {
+			if (result.code === "draft_changed") {
+				setDraftId(crypto.randomUUID());
+				setLocked(false);
+			}
+			setError(result.error);
+		}
 	}
 
 	// Ctrl or Cmd and Enter sends, as in most mail programs.

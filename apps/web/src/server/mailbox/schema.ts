@@ -419,6 +419,9 @@ export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	ALTER TABLE message ADD COLUMN trashed_by TEXT;
 	ALTER TABLE message ADD COLUMN trashed_from_import INTEGER NOT NULL DEFAULT 0;
 	CREATE INDEX message_trashed ON message (trashed_at) WHERE trashed_at IS NOT NULL;`),
+	// WEB-342: what a draft asked to send, so the same draft with other content is told apart from
+	// a send again of the same one. Messages sent before have none and are taken as the same.
+	(sql) => sql.exec("ALTER TABLE outgoing ADD COLUMN draft_sum TEXT;"),
 ];
 
 /** What migrating needs of a Durable Object's storage. */
