@@ -288,6 +288,20 @@
       "when": 1798764906713,
       "tag": "0040_true-health",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1798800131690,
+      "tag": "0041_webhooks_removal",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1798800132562,
+      "tag": "0042_webhooks_removal_trigger",
+      "breakpoints": true
     }
   ]
 }
