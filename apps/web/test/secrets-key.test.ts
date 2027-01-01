@@ -157,4 +157,15 @@ describe("a changed SECRETS_KEY", () => {
 		expect(await open(NEW, "zz", place, (await keyRow("zz"))?.sealed ?? "")).toBe("re_zz");
 		expect(secretsLogs().at(-1)).toEqual({ resealed: 1, unopened: 502, left: 502 });
 	});
+
+	it("fails its step when something was due and none of it could be opened (AGT-420)", async () => {
+		// What is left from the test before opens with neither key.
+		await mail.runScheduled(1);
+		expect(secretsLogs().at(-1)).toMatchObject({ resealed: 0, unopened: 502 });
+		const row = await mail.db
+			.prepare("SELECT ok, failed_steps FROM job_run WHERE name = 'daily'")
+			.first<{ ok: number; failed_steps: string }>();
+		expect(row?.ok).toBe(0);
+		expect(JSON.parse(row?.failed_steps ?? "[]")).toContain("reseal-secrets");
+	});
 });

@@ -8,6 +8,7 @@ import type { Database } from "./db";
 import { schema } from "./db";
 import { directoryIn } from "./delivery-events";
 import { findAddress, setDomainSending } from "./directory";
+import { inboundKey, recordInboundFailure } from "./jobs";
 import { judgedByResend, MailboxFullError, mailboxStub, storeMail } from "./mailbox";
 import { openProviderKey } from "./providers/keys";
 import {
@@ -294,37 +295,52 @@ export async function noteWebhookUse(
  */
 export async function dropUnusedWebhooks(db: Database, now = Date.now()): Promise<number> {
 	const { mailDomain, resendInbound } = schema;
-	// One statement, so a domain switched to Resend at the same moment keeps its workspace's webhook.
-	const dropped = await db
-		.delete(resendInbound)
-		.where(
-			and(
-				lt(resendInbound.unusedSince, new Date(now - UNUSED_WEBHOOK_DAYS * 24 * 60 * 60 * 1000)),
-				notExists(
-					db
-						.select({ id: mailDomain.id })
-						.from(mailDomain)
-						.where(usingResend(resendInbound.organizationId)),
-				),
-			),
-		)
-		.returning({ workspaceId: resendInbound.organizationId, webhookId: resendInbound.webhookId })
+	const unused = and(
+		lt(resendInbound.unusedSince, new Date(now - UNUSED_WEBHOOK_DAYS * 24 * 60 * 60 * 1000)),
+		notExists(
+			db
+				.select({ id: mailDomain.id })
+				.from(mailDomain)
+				.where(usingResend(resendInbound.organizationId)),
+		),
+	);
+	const due = await db
+		.select({ workspaceId: resendInbound.organizationId, webhookId: resendInbound.webhookId })
+		.from(resendInbound)
+		.where(unused)
 		.all();
-	// Each is tried though one fails; a failure then fails the step, so /health/jobs shows it (AGT-420).
-	// A webhook left in Resend points at a workspace that no longer takes mail through it, and Resend
-	// turns it off once its deliveries keep failing.
+	// At Resend first, then the row (AGT-420): a delete Resend refuses keeps the row, and is tried
+	// again the next day. "Not found" there counts as deleted (deleteWebhook). Without a Resend key
+	// at all there is nothing to delete with, and the row goes. Each is tried though one fails; a
+	// failure then fails the step, so /health/jobs shows it.
 	let failed = 0;
-	for (const { workspaceId, webhookId } of dropped) {
-		if (!webhookId) continue;
+	let dropped = 0;
+	for (const { workspaceId, webhookId } of due) {
 		try {
-			const opened = await openProviderKey(db, env, workspaceId, "resend");
-			if (opened.ok && !(await deleteWebhook(api(), opened.key, webhookId)).ok) failed++;
+			if (webhookId) {
+				const opened = await openProviderKey(db, env, workspaceId, "resend");
+				if (!opened.ok && opened.code !== "no_key") {
+					failed++;
+					continue;
+				}
+				if (opened.ok && !(await deleteWebhook(api(), opened.key, webhookId)).ok) {
+					failed++;
+					continue;
+				}
+			}
+			// In one statement with the same test, so a domain switched to Resend since keeps its row.
+			const gone = await db
+				.delete(resendInbound)
+				.where(and(eq(resendInbound.organizationId, workspaceId), unused))
+				.returning({ workspaceId: resendInbound.organizationId })
+				.all();
+			dropped += gone.length;
 		} catch {
 			failed++;
 		}
 	}
 	if (failed > 0) throw new Error(`unused webhooks: ${failed} not deleted in Resend`);
-	return dropped.length;
+	return dropped;
 }
 
 /**
@@ -505,6 +521,11 @@ export async function receiveFromResend(
 	if (!received.success) return answer(400);
 
 	const outcome = await deliverReceived(db, row.organizationId, received.output.data.email_id, now);
+	// As email() does: mail that could not be stored is noted for GET /health/jobs, by a hash of
+	// Resend's id for it, so one message failing again counts once (AGT-420).
+	if (outcome.trouble === "store_failed") {
+		await recordInboundFailure(db, await inboundKey(received.output.data.email_id, ""));
+	}
 	// Mail for nobody here says nothing of whether receiving works, so the last trouble stays.
 	const noted = {
 		...(outcome.stored ? { receivedAt: new Date(now) } : {}),

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import type { Database } from "./db";
 import { schema } from "./db";
 
@@ -14,6 +14,28 @@ export type JobName = keyof typeof INTERVAL_MINUTES;
 export const KEPT_DAYS = 30;
 /** Inbound mail that could not be stored shows as failed this long after it happened. */
 const INBOUND_FAILURE_SHOWN_MS = 60 * 60 * 1000;
+/**
+ * Inbound is failed only when more than one message could not be stored in that hour: one
+ * message that fails each time its sender tries again is that message's, not the server's.
+ */
+const INBOUND_MESSAGES_FAILED = 2;
+/**
+ * Delivery events: failed while at least this many events we could not read, or whose tries ran
+ * out, were kept in the last day and the newest of them in the last hour. A new event format keeps
+ * every event from being read, so it shows within the hour and stays while they keep coming; one
+ * odd event among good ones never does, nor two in a day. Kept events stay for their 30 days and
+ * are run again each night, so they are recorded once the reading is repaired.
+ */
+const KEPT_EVENTS_FAILED = 3;
+const KEPT_EVENTS_WINDOW_MS = 24 * 60 * 60 * 1000;
+const KEPT_EVENT_FRESH_MS = 60 * 60 * 1000;
+/**
+ * How long a note of a failing alarm step counts: a day and an hour. A step that still fails writes
+ * it again at each try; one whose object no longer runs its alarm ages out.
+ */
+export const ALARM_NOTE_MS = 25 * 60 * 60 * 1000;
+/** Failures in a row of an alarm step before it is noted. */
+export const ALARM_FAILURES_NOTED = 3;
 
 /**
  * Runs each step of a job on its own, so one that fails stops none after it, records the run
@@ -68,9 +90,79 @@ async function recordRun(
 	}
 }
 
-/** Notes that inbound mail could not be stored, for GET /health/jobs. Never throws. */
-export async function recordInboundFailure(db: Database, at = new Date()): Promise<void> {
-	await recordRun(db, "inbound", { startedAt: at, finishedAt: at, failedSteps: ["store"] });
+/** A key for one inbound message that names nothing of it: a hash of its id, or of its size and time. */
+export async function inboundKey(
+	messageId: string | null | undefined,
+	fallback: string,
+): Promise<string> {
+	const data = new TextEncoder().encode(messageId?.trim() || fallback);
+	const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+	return Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Notes that an inbound message could not be stored, for GET /health/jobs, under `key` from
+ * `inboundKey`: the same message failing again is the same row. Never throws.
+ */
+export async function recordInboundFailure(
+	db: Database,
+	key: string,
+	at = new Date(),
+): Promise<void> {
+	try {
+		await db
+			.insert(schema.inboundFailure)
+			.values({ key, at })
+			.onConflictDoUpdate({ target: schema.inboundFailure.key, set: { at } });
+	} catch (error) {
+		console.error("inbound failure not recorded", {
+			name: error instanceof Error ? error.name : "unknown",
+		});
+	}
+}
+
+/**
+ * Counts an alarm step's outcome in the object's own storage, and notes it in D1 once it failed
+ * ALARM_FAILURES_NOTED times in a row, until it works again. IDLE says nothing of whether it works.
+ * Never throws: telling is never why an alarm fails.
+ */
+export async function countAlarmStep(
+	storage: DurableObjectStorage,
+	d1: D1Database | undefined,
+	object: string,
+	step: string,
+	outcome: "ok" | "idle" | "failed",
+	now = Date.now(),
+): Promise<void> {
+	try {
+		const key = `alarm-step-failing:${step}`;
+		const failures = (await storage.get<number>(key)) ?? 0;
+		if (outcome === "failed") {
+			await storage.put(key, failures + 1);
+			if (failures + 1 >= ALARM_FAILURES_NOTED && d1) {
+				await d1
+					.prepare(
+						`INSERT INTO alarm_failure (object, step, failed_at) VALUES (?1, ?2, ?3)
+						ON CONFLICT (object, step) DO UPDATE SET failed_at = ?3`,
+					)
+					.bind(object, step, now)
+					.run();
+			}
+		} else if (outcome === "ok" && failures > 0) {
+			// The note first: when D1 cannot take it away, the count stays, and the next success tries again.
+			if (failures >= ALARM_FAILURES_NOTED && d1) {
+				await d1
+					.prepare("DELETE FROM alarm_failure WHERE object = ?1 AND step = ?2")
+					.bind(object, step)
+					.run();
+			}
+			await storage.delete(key);
+		}
+	} catch (error) {
+		console.error(`alarm: step ${step}'s state could not be noted`, {
+			name: error instanceof Error ? error.name : "unknown",
+		});
+	}
 }
 
 export type JobState = "ok" | "late" | "failed";
@@ -81,25 +173,70 @@ export interface JobsHealth {
 
 type Row = typeof schema.jobRun.$inferSelect;
 
-/** Names, ages and states only: no counts, no error text, no addresses. */
-export function jobsHealth(rows: Row[], now: Date): JobsHealth {
+/** What GET /health/jobs is worked out from, read in `healthJobsResponse`. */
+export interface HealthInput {
+	rows: Row[];
+	/** When events we could not read, or whose tries ran out, were kept in the last day. */
+	keptAt?: Date[];
+	/** When each inbound message that could not be stored last failed, in the last hour. */
+	inboundFailedAt?: Date[];
+	/** When alarm steps noted as failing last failed. */
+	alarmFailedAt?: Date[];
+}
+
+const minutesSince = (now: Date, at: Date) =>
+	Math.max(0, Math.floor((now.getTime() - at.getTime()) / 60_000));
+const newest = (dates: Date[]) =>
+	dates.reduce<Date | null>((last, at) => (last && last > at ? last : at), null);
+
+/**
+ * Names, ages and states only: no counts, no error text, no addresses. A job is late after its
+ * interval and an hour; one with no row at all has never run here and is late too (migration 0040
+ * dates the daily one as run when it was applied).
+ */
+export function jobsHealth(input: HealthInput | Row[], now: Date): JobsHealth {
+	const {
+		rows,
+		keptAt = [],
+		inboundFailedAt = [],
+		alarmFailedAt = [],
+	} = Array.isArray(input) ? { rows: input } : input;
 	const jobs: JobsHealth["jobs"] = [];
 	for (const name of Object.keys(INTERVAL_MINUTES) as JobName[]) {
 		const row = rows.find((one) => one.name === name);
-		// A job that never ran here (a new server) is not reported.
-		if (!row) continue;
-		const ageMinutes = Math.max(0, Math.floor((now.getTime() - row.finishedAt.getTime()) / 60_000));
-		const late = ageMinutes > 2 * INTERVAL_MINUTES[name] + 15;
+		if (!row) {
+			jobs.push({ name, ageMinutes: 0, state: "late" });
+			continue;
+		}
+		const ageMinutes = minutesSince(now, row.finishedAt);
+		const late = ageMinutes > INTERVAL_MINUTES[name] + 60;
 		jobs.push({ name, ageMinutes, state: late ? "late" : row.ok ? "ok" : "failed" });
 	}
-	const inbound = rows.find((one) => one.name === "inbound");
-	if (inbound && now.getTime() - inbound.finishedAt.getTime() < INBOUND_FAILURE_SHOWN_MS) {
-		const ageMinutes = Math.max(
-			0,
-			Math.floor((now.getTime() - inbound.finishedAt.getTime()) / 60_000),
-		);
-		jobs.push({ name: "inbound", ageMinutes, state: "failed" });
+	const recentInbound = inboundFailedAt.filter(
+		(at) => now.getTime() - at.getTime() < INBOUND_FAILURE_SHOWN_MS,
+	);
+	const lastInbound = newest(recentInbound);
+	if (lastInbound && recentInbound.length >= INBOUND_MESSAGES_FAILED) {
+		jobs.push({ name: "inbound", ageMinutes: minutesSince(now, lastInbound), state: "failed" });
 	}
+	const kept = keptAt.filter((at) => now.getTime() - at.getTime() < KEPT_EVENTS_WINDOW_MS);
+	const lastKept = newest(kept);
+	const keptFailing =
+		lastKept !== null &&
+		kept.length >= KEPT_EVENTS_FAILED &&
+		now.getTime() - lastKept.getTime() < KEPT_EVENT_FRESH_MS;
+	jobs.push({
+		name: "delivery-events",
+		ageMinutes: lastKept ? minutesSince(now, lastKept) : 0,
+		state: keptFailing ? "failed" : "ok",
+	});
+	const alarms = alarmFailedAt.filter((at) => now.getTime() - at.getTime() < ALARM_NOTE_MS);
+	const lastAlarm = newest(alarms);
+	jobs.push({
+		name: "alarms",
+		ageMinutes: lastAlarm ? minutesSince(now, lastAlarm) : 0,
+		state: lastAlarm ? "failed" : "ok",
+	});
 	return { ok: jobs.every((job) => job.state === "ok"), jobs };
 }
 
@@ -108,7 +245,36 @@ export async function healthJobsResponse(db: Database | null, now = new Date()):
 	let body: JobsHealth;
 	try {
 		if (!db) throw new Error("No database");
-		body = jobsHealth(await db.select().from(schema.jobRun), now);
+		const [rows, kept, inbound, alarms] = await Promise.all([
+			db.select().from(schema.jobRun),
+			db
+				.select({ at: schema.keptDeliveryEvent.keptAt })
+				.from(schema.keptDeliveryEvent)
+				.where(
+					and(
+						inArray(schema.keptDeliveryEvent.reason, ["gave_up", "unreadable"]),
+						gt(schema.keptDeliveryEvent.keptAt, new Date(now.getTime() - KEPT_EVENTS_WINDOW_MS)),
+					),
+				)
+				.limit(KEPT_EVENTS_FAILED * 100),
+			db
+				.select({ at: schema.inboundFailure.at })
+				.from(schema.inboundFailure)
+				.where(gt(schema.inboundFailure.at, new Date(now.getTime() - INBOUND_FAILURE_SHOWN_MS))),
+			db
+				.select({ at: schema.alarmFailure.failedAt })
+				.from(schema.alarmFailure)
+				.where(gt(schema.alarmFailure.failedAt, new Date(now.getTime() - ALARM_NOTE_MS))),
+		]);
+		body = jobsHealth(
+			{
+				rows,
+				keptAt: kept.map((row) => row.at),
+				inboundFailedAt: inbound.map((row) => row.at),
+				alarmFailedAt: alarms.map((row) => row.at),
+			},
+			now,
+		);
 	} catch {
 		body = { ok: false, jobs: [] };
 	}

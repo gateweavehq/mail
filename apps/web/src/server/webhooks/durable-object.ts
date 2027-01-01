@@ -17,6 +17,7 @@ import { SENT_UNTRUSTED, UNTRUSTED } from "../agent-api/untrusted";
 import { isAgentMembership, pausedAmong } from "../auth/agents";
 import { type BackupRow, readForBackup } from "../backup-read";
 import { createDb, schema } from "../db";
+import { countAlarmStep } from "../jobs";
 import type { SentFacts } from "../mailbox/events";
 import { decoded, sender } from "../mailbox/people";
 import { keysDone } from "../reseal-state";
@@ -138,6 +139,8 @@ export interface SecretsStatus {
 	left: number;
 	unopened: number;
 	keys: string | null;
+	/** True when there is a current key but no sealer could be made from it (AGT-420). */
+	unsealable?: true;
 }
 
 // Types, not interfaces, so that SQLite's rows can be read as them.
@@ -702,6 +705,20 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	}
 
 	/** Sends what is due, drops what is past its time, and sets the alarm for what comes next. */
+	/**
+	 * A step of the alarm that failed on our side three times in a row is noted in D1 until it works
+	 * again, for GET /health/jobs (AGT-420).
+	 */
+	#countStep(step: string, outcome: "ok" | "idle" | "failed"): Promise<void> {
+		return countAlarmStep(
+			this.ctx.storage,
+			this.env.DB,
+			`webhooks:${this.ctx.id.name ?? this.ctx.id.toString()}`,
+			step,
+			outcome,
+		);
+	}
+
 	override async alarm(): Promise<void> {
 		const workspaceId = this.#meta("workspace");
 		if (workspaceId) {
@@ -719,6 +736,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 					name: error instanceof Error ? error.name : "unknown",
 				});
 				await this.#alarmBy(Date.now() + D1_RETRY_MS);
+				// Noted in the object only: D1 is what failed, so a third time may not reach it either.
+				await this.#countStep("alarm", "failed");
 				return;
 			}
 			if (!there) {
@@ -733,7 +752,14 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			now - DELIVERY_RETENTION_MS,
 		);
 		sql.exec("DELETE FROM seen_event WHERE at < ?", now - DELIVERY_RETENTION_MS);
-		const more = await this.#deliverDue();
+		const tally = { claimed: 0, lost: 0 };
+		const more = await this.#deliverDue(tally);
+		await this.#countStep("alarm", "ok");
+		// A receiver that refuses is its owner's to fix; a signing secret that won't open is ours.
+		await this.#countStep(
+			"deliveries",
+			tally.lost > 0 ? "failed" : tally.claimed === 0 ? "idle" : "ok",
+		);
 		const next = sql
 			.exec<{ due: number | null; finished: number | null; seen: number | null }>(
 				`SELECT (SELECT min(next_attempt_at) FROM delivery WHERE status = 'pending') AS due,
@@ -753,7 +779,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	}
 
 	/** Sends the deliveries that are due. Says whether more were due than one round sends. */
-	async #deliverDue(): Promise<boolean> {
+	async #deliverDue(tally = { claimed: 0, lost: 0 }): Promise<boolean> {
 		const sql = this.ctx.storage.sql;
 		const claims = this.ctx.storage.transactionSync(() => {
 			const now = Date.now();
@@ -825,6 +851,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 				try {
 					secret = await this.#opened(sending.webhookId, sending.secret);
 				} catch {
+					tally.lost++;
 					const lost: Outcome = { ok: false, responseStatus: null, error: SECRET_LOST };
 					this.ctx.storage.transactionSync(() => this.#record(claim, lost, Date.now()));
 					continue;
@@ -839,6 +866,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 				await this.#tellOwners(sending.webhookId, sending.url, claim, outcome);
 			}
 		};
+		tally.claimed = claims.length;
 		await Promise.all(Array.from({ length: Math.min(CONCURRENCY, claims.length) }, worker));
 		return claims.length === BATCH_SIZE;
 	}
@@ -1115,7 +1143,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	async #sealSecrets(): Promise<SecretsStatus> {
 		const { current, previous } = await secretsKeys(this.env);
 		const sealer = current ? await this.#sealer() : null;
-		if (!current || !sealer) return { left: 0, unopened: 0, keys: null };
+		if (!current) return { left: 0, unopened: 0, keys: null };
+		if (!sealer) return { left: 0, unopened: 0, keys: null, unsealable: true };
 		const sql = this.ctx.storage.sql;
 		const under = `v2.${current.id}.`;
 		const rows = sql

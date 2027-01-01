@@ -8,6 +8,7 @@ import { findAddress } from "./server/directory";
 import { receiveMail } from "./server/inbound";
 import {
 	healthJobsResponse,
+	inboundKey,
 	keepDeliveryEvents,
 	recordInboundFailure,
 	replayKeptEvents,
@@ -55,9 +56,21 @@ function route(request: Request, nonce: string): Response | Promise<Response> {
 }
 
 /** A reseal's counts as logged: `failed` only when some did (AGT-420), so the usual line is as before. */
-function shown<T extends { failed: number }>(counts: T): Omit<T, "failed"> | T {
-	const { failed, ...rest } = counts;
-	return failed > 0 ? counts : rest;
+function shown<T extends { failed: number; due?: number; unsealable?: number }>(counts: T): object {
+	const { failed, due: _due, unsealable, ...rest } = counts;
+	return {
+		...rest,
+		...(failed > 0 ? { failed } : {}),
+		...(unsealable ? { unsealable } : {}),
+	};
+}
+
+/**
+ * A reseal step fails when something was due and none of it could be opened, as after a wrong
+ * SECRETS_KEY_PREVIOUS, where the rotation would otherwise never finish unseen (AGT-420).
+ */
+function nothingOpened(due: number, unopened: number): boolean {
+	return due > 0 && unopened >= due;
 }
 
 export default {
@@ -80,8 +93,15 @@ export default {
 		} catch (error) {
 			// The sender tries again later, then bounces: noted, so /health/jobs shows it (AGT-420). A
 			// full mailbox is its owners' to empty, and told to them, not a fault of the service.
+			// By a hash of the message: one that fails each time its sender tries again counts once.
 			if (env.DB && !(error instanceof Error && error.name === "MailboxFullError"))
-				await recordInboundFailure(db);
+				await recordInboundFailure(
+					db,
+					await inboundKey(
+						message.headers.get("message-id"),
+						`${message.rawSize}:${Math.floor(Date.now() / 3_600_000)}`,
+					),
+				);
 			throw error;
 		}
 	},
@@ -128,10 +148,15 @@ export default {
 					const secrets = await resealSecrets(db, env);
 					// Counts only. While any of the three `left`s isn't 0, SECRETS_KEY_PREVIOUS is still needed.
 					if (secrets && (secrets.resealed > 0 || secrets.left > 0)) {
-						(secrets.unopened > 0 ? console.error : console.log)(
-							`secrets: ${JSON.stringify(secrets)}`,
+						const { unsealable, ...counts } = secrets;
+						(secrets.unopened > 0 || unsealable > 0 ? console.error : console.log)(
+							`secrets: ${JSON.stringify(unsealable > 0 ? secrets : counts)}`,
 						);
 					}
+					if (secrets && secrets.unsealable > 0)
+						throw new Error(`reseal secrets: ${secrets.unsealable} without a sealer`);
+					if (secrets && secrets.resealed === 0 && secrets.unopened > 0)
+						throw new Error("reseal secrets: nothing due could be opened");
 				},
 			],
 			[
@@ -143,6 +168,8 @@ export default {
 							`raw mail: ${JSON.stringify(shown(mail))}`,
 						);
 					if (mail && mail.failed > 0) throw new Error(`reseal mail: ${mail.failed} not asked`);
+					if (mail && nothingOpened(mail.messages + mail.unopened, mail.unopened))
+						throw new Error("reseal mail: nothing due could be opened");
 				},
 			],
 			[
@@ -155,6 +182,10 @@ export default {
 						);
 					if (hooks && hooks.failed > 0)
 						throw new Error(`reseal webhooks: ${hooks.failed} not asked`);
+					if (hooks && nothingOpened(hooks.due, hooks.unopened))
+						throw new Error("reseal webhooks: nothing due could be opened");
+					if (hooks && hooks.unsealable > 0)
+						throw new Error(`reseal webhooks: ${hooks.unsealable} without a sealer`);
 				},
 			],
 		]);

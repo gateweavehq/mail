@@ -26,6 +26,8 @@ export interface SecretsResealed {
 	unopened: number;
 	/** Still under another key after this run, those that don't open among them. */
 	left: number;
+	/** Values whose workspace's sealer could not be made, so not even tried (AGT-420). */
+	unsealable: number;
 }
 
 /** What this run did, or null when the deployment has no current key to seal with. */
@@ -48,11 +50,14 @@ export async function resealSecrets(
 		}
 		return made;
 	};
-	const done: SecretsResealed = { resealed: 0, unopened: 0, left: 0 };
+	const done: SecretsResealed = { resealed: 0, unopened: 0, left: 0, unsealable: 0 };
 	/** Opens and seals one value again, or says it doesn't open. */
 	const again = async (workspaceId: string, where: string, sealed: string) => {
 		const sealer = await sealerOf(workspaceId);
-		if (!sealer) return null;
+		if (!sealer) {
+			done.unsealable++;
+			return null;
+		}
 		try {
 			return await sealer.seal(where, await sealer.open(where, sealed));
 		} catch {

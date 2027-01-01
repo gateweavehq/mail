@@ -129,7 +129,8 @@ export async function finishRemovals(db: Database, now = Date.now()): Promise<nu
 		.select()
 		.from(schema.mailboxRemoval)
 		.where(lte(schema.mailboxRemoval.removedAt, new Date(now - REMOVAL_SETTLES_MS)))
-		.orderBy(asc(schema.mailboxRemoval.removedAt))
+		// Those that keep failing go after the others, so they can't hold them back (AGT-420).
+		.orderBy(asc(schema.mailboxRemoval.attempts), asc(schema.mailboxRemoval.removedAt))
 		.limit(REMOVALS_PER_RUN)
 		.all();
 	let finished = 0;
@@ -147,6 +148,12 @@ export async function finishRemovals(db: Database, now = Date.now()): Promise<nu
 					finished++;
 				} catch (error) {
 					failed++;
+					await db
+						.update(schema.mailboxRemoval)
+						.set({ attempts: removal.attempts + 1 })
+						.where(eq(schema.mailboxRemoval.mailboxId, removal.mailboxId))
+						.run()
+						.catch(() => undefined);
 					console.error("mailbox: finishing a removal failed; the next run will", {
 						name: error instanceof Error ? error.name : "unknown",
 					});

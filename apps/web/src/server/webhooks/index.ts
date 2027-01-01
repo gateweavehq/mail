@@ -60,6 +60,10 @@ export interface WebhooksResealed {
 	unopened: number;
 	/** Workspaces whose webhooks may still need the previous key, after this run. */
 	left: number;
+	/** Secrets still under the previous key in the objects asked, the unopened among them (AGT-420). */
+	due: number;
+	/** Objects that have a current key and could not make a sealer from it. */
+	unsealable: number;
 	/** Objects that could not be asked; each fails the step (AGT-420). */
 	failed: number;
 }
@@ -89,7 +93,14 @@ export async function resealWebhooks(
 		.orderBy(sql`random()`)
 		.limit(RESEAL_WEBHOOKS_PER_RUN)
 		.all();
-	const done: WebhooksResealed = { asked: 0, unopened: 0, left: 0, failed: 0 };
+	const done: WebhooksResealed = {
+		asked: 0,
+		unopened: 0,
+		left: 0,
+		failed: 0,
+		due: 0,
+		unsealable: 0,
+	};
 	// A few at once: each is a call to the workspace's object.
 	for (let at = 0; at < due.length; at += 10) {
 		await Promise.all(
@@ -98,6 +109,8 @@ export async function resealWebhooks(
 					const status = await webhooksStub(id).secretsStatus();
 					done.asked++;
 					done.unopened += status.unopened;
+					done.due += status.left + status.unopened;
+					if (status.unsealable) done.unsealable++;
 					// Only an object that judged by these same keys is done with the previous one: one
 					// still running with others, as during a deploy, is asked again another day.
 					if (status.left === 0 && status.keys === doneWith) {

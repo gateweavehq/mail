@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 // What runs on its own keeps a record a person can see (AGT-420, migrations/0039_job-runs.sql).
 
@@ -26,3 +26,20 @@ export const notice = sqliteTable("notice", {
 	key: text("key").primaryKey(),
 	at: integer("at", { mode: "timestamp_ms" }).notNull(),
 });
+
+/** Inbound mail that could not be stored, by a hash of the message (migration 0040). */
+export const inboundFailure = sqliteTable("inbound_failure", {
+	key: text("key").primaryKey(),
+	at: integer("at", { mode: "timestamp_ms" }).notNull(),
+});
+
+/** A Durable Object's alarm step that failed three times in a row, until it works (migration 0040). */
+export const alarmFailure = sqliteTable(
+	"alarm_failure",
+	{
+		object: text("object").notNull(),
+		step: text("step").notNull(),
+		failedAt: integer("failed_at", { mode: "timestamp_ms" }).notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.object, table.step] })],
+);

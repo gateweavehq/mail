@@ -19,6 +19,7 @@ import { heldWriters } from "../auth/agents";
 import { type BackupRow, readForBackup } from "../backup-read";
 import { createDb, schema } from "../db";
 import { DEFAULT_DNS_RESOLVER, dnsLookup } from "../directory/dns";
+import { countAlarmStep } from "../jobs";
 import { ownObjects } from "../jurisdiction";
 import { openProviderKey } from "../providers/keys";
 import { RESEND_API, type ResendFailure, sendWithResend } from "../providers/resend";
@@ -2506,12 +2507,28 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	override async alarm(): Promise<void> {
 		try {
 			await this.#alarmWork();
+			await this.#countStep("alarm", "ok");
 		} catch (error) {
 			const set = await this.ctx.storage.getAlarm();
 			const retryAt = Date.now() + ALARM_RETRY_MS;
 			await this.ctx.storage.setAlarm(set === null ? retryAt : Math.min(set, retryAt));
+			await this.#countStep("alarm", "failed");
 			throw error;
 		}
+	}
+
+	/**
+	 * A step of the alarm that failed on our side three times in a row is noted in D1 until it works
+	 * again, for GET /health/jobs (AGT-420). A receiver that refuses is its owner's matter, not counted.
+	 */
+	#countStep(step: string, outcome: "ok" | "idle" | "failed"): Promise<void> {
+		return countAlarmStep(
+			this.ctx.storage,
+			this.env.DB,
+			`mailbox:${this.ctx.id.name ?? this.ctx.id.toString()}`,
+			step,
+			outcome,
+		);
 	}
 
 	async #alarmWork(): Promise<void> {
@@ -2543,7 +2560,12 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				name: error instanceof Error ? error.name : "unknown",
 			});
 		}
+		await this.#countStep(
+			"clean-up",
+			cleanupFailed ? "failed" : expired.length > 0 ? "ok" : "idle",
+		);
 		const told = await this.#tellWebhooks();
+		await this.#countStep("delivery-events", told === "failed" ? "failed" : "ok");
 		const stale = Date.now() - STALE_SENDING_MS;
 		// A stored message whose first try never began, as when this object stopped just before it,
 		// sent nothing, so it waits to be tried.
@@ -2601,7 +2623,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const raw = rawMail(this.env);
 		await this.#checkOldSenders();
 		const indexed = await indexBatch(this.ctx.storage, (message) => searchable(raw, message));
+		await this.#countStep("index", indexed === "failed" ? "failed" : "ok");
 		const { sealed, staleAt } = await this.#sealSome();
+		await this.#countStep("reseal", sealed === "failed" ? "failed" : "ok");
 		const next = sql
 			.exec<{ at: number | null }>(
 				"SELECT min(arrived_at) AS at FROM message WHERE state = 'pending'",

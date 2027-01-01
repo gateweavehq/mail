@@ -32,12 +32,20 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   agent's log after 90 days.
 - **What runs on its own keeps a record.** Each step of the daily run, and each table of its
   prune, runs on its own: one that fails stops none after it, and the run then ends as failed.
-  The last run of each job, with the names of the steps that failed, and the last time inbound
-  mail could not be stored are kept in `job_run`. `GET /health/jobs` answers from it, public, read
-  only and cached a minute: `{"ok":…,"jobs":[{"name","ageMinutes","state"}]}` with `ok`, `late`
-  (past twice the job's interval plus 15 minutes) or `failed`, 200 when all are ok and 503
-  otherwise, 503 with no jobs when the database can't be read. Names and ages only, so a monitor
-  outside can watch it. A delivery event the queue gives up on, or can't read, is kept without the
+  The last run of each job, with the names of the steps that failed, is kept in `job_run`; the
+  daily row starts as run when migration 0040 is applied, so a server whose cron never runs turns
+  late. `GET /health/jobs` answers from it, public, read only and cached a minute:
+  `{"ok":…,"jobs":[{"name","ageMinutes","state"}]}` with `ok`, `late` (past the job's interval
+  plus an hour, or no row) or `failed`, 200 when all are ok and 503 otherwise, 503 with no jobs
+  when the database can't be read. Names and ages only, so a monitor outside can watch it. Beside
+  `daily` it always has `delivery-events`, failed while three or more events that could not be
+  read, or whose tries ran out, were kept in the last day and the newest of them in the last hour:
+  a new event format shows within the hour, one odd event never. And `alarms`, failed while a step
+  of a mailbox's or a webhooks object's alarm has failed on our side three times in a row, until
+  it works again (`alarm_failure`, no name shown; a receiver that refuses is its owner's matter).
+  `inbound` shows, failed, for an hour when more than one message could not be stored, through
+  Email Routing or Resend; each message counts once, by a hash of its id (`inbound_failure`). The
+  reseal steps fail when something was due and none of it opened, or no sealer could be made. A delivery event the queue gives up on, or can't read, is kept without the
   mail's content (`kept_delivery_event`), counted for owners and admins on the Domains page, and
   run again each night; running one twice changes nothing twice. Owners and admins are mailed
   once a day while a mailbox turns mail away because it is full, and once when a webhook fails

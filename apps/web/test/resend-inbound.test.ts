@@ -51,6 +51,8 @@ const accounts: Record<string, string> = {
 };
 
 const webhooks = new Map<string, Webhook>();
+/** While true, Resend answers a webhook's delete with a 500. */
+let refuseDeletes = false;
 const received = new Map<string, Received>();
 /** Raw downloads that fail before one works, by email id: with Resend's error, or no answer. */
 const failingDownloads = new Map<string, number>();
@@ -97,7 +99,10 @@ async function resend(request: Request): Promise<Response> {
 	if (webhook) {
 		const found = webhooks.get(webhook);
 		if (!found || found.account !== account) return notFound("Webhook");
-		if (request.method === "DELETE") webhooks.delete(webhook);
+		if (request.method === "DELETE") {
+			if (refuseDeletes) return Response.json({ message: "busy" }, { status: 500 });
+			webhooks.delete(webhook);
+		}
 		if (request.method === "PATCH") {
 			const body = (await request.json()) as {
 				status?: "enabled" | "disabled";
@@ -445,6 +450,7 @@ async function opened(box: Box, id: string) {
 
 beforeAll(async () => {
 	mail = await startMail(origin, {
+		inspectMailboxes: true,
 		hosts: { "cloudflare-dns.com": dns, "api.resend.com": resend, "raw.resend.test": download },
 		settings: {
 			SECRETS_KEY: Buffer.alloc(32, 9).toString("base64"),
@@ -459,6 +465,28 @@ afterAll(async () => {
 });
 
 describe("receiving through Resend", () => {
+	it("keeps an unused webhook's row while Resend refuses its delete, and tries again the next day (AGT-420)", async () => {
+		const box = await workspace();
+		const webhook = await receiving(box);
+		for (const domain of box.domains) {
+			expect((await directory(box.slug, { action: "remove-domain", id: domain.id })).status).toBe(
+				200,
+			);
+		}
+		await unusedFor(box, 15 * DAY);
+		refuseDeletes = true;
+		try {
+			await mail.runScheduled();
+		} finally {
+			refuseDeletes = false;
+		}
+		expect(webhooks.has(webhook.id)).toBe(true);
+		expect(await unusedSince(box)).not.toBeNull();
+		await mail.runScheduled();
+		expect(webhooks.has(webhook.id)).toBe(false);
+		expect((await directory(box.slug)).body.resendReceiving).toBeNull();
+	});
+
 	it("needs a key with full access, and leaves the domain as it was without one", async () => {
 		const box = await workspace(SENDING_KEY);
 		const before = webhooks.size;
@@ -769,6 +797,34 @@ describe("receiving through Resend", () => {
 		);
 		expect(raw.status).toBe(200);
 		expect(await raw.text()).toBe(email.raw);
+	});
+
+	it("notes mail it could not store for /health/jobs, once per message (AGT-420)", async () => {
+		const box = await workspace();
+		const webhook = await receiving(box);
+		await mail.db.prepare("DELETE FROM inbound_failure").run();
+		// The mailbox's own storage refuses: the mail can't be stored, and Resend is asked to try again.
+		const storage = await mail.mailboxStorage(box.mailboxId);
+		await storage.exec("ALTER TABLE message RENAME TO message_away");
+		try {
+			const first = eventFor(receivedFor(box, { subject: "One" }));
+			expect((await deliver(webhook, first)).status).not.toBe(200);
+			expect((await deliver(webhook, first)).status).not.toBe(200);
+			const failures = async () =>
+				Number(await mail.db.prepare("SELECT count(*) AS n FROM inbound_failure").first("n"));
+			// The same message twice is one.
+			expect(await failures()).toBe(1);
+			expect(
+				(await deliver(webhook, eventFor(receivedFor(box, { subject: "Two" })))).status,
+			).not.toBe(200);
+			expect(await failures()).toBe(2);
+			const health = (await (await mail.fetch(`${origin}/health/jobs`)).json()) as {
+				jobs: { name: string; state: string }[];
+			};
+			expect(health.jobs.find((job) => job.name === "inbound")?.state).toBe("failed");
+		} finally {
+			await storage.exec("ALTER TABLE message_away RENAME TO message");
+		}
 	});
 
 	it("keeps Resend trying while the key can only send, or the mailbox is full", async () => {

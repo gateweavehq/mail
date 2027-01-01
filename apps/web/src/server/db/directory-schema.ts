@@ -140,6 +140,8 @@ export const mailboxRemoval = sqliteTable(
 		removedAt: integer("removed_at", { mode: "timestamp_ms" })
 			.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 			.notNull(),
+		/** Tries that failed, so those that keep failing go after the others (migration 0040). */
+		attempts: integer("attempts").default(0).notNull(),
 	},
 	(table) => [index("mailbox_removal_removed_at_idx").on(table.removedAt)],
 );
