@@ -4,6 +4,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import PostalMime from "postal-mime";
 import * as v from "valibot";
 import { normalTarget } from "../../lib/agent-policy";
+import { byName } from "../../lib/by-name";
 import type { Delivery } from "../../lib/delivery";
 import type {
 	ListedMessage,
@@ -120,9 +121,11 @@ export async function readableMailboxes(slug: string) {
 		)
 		.where(eq(mailbox.organizationId, workspaceId))
 		.orderBy(mailbox.name, mailbox.id);
-	const readable = rows.filter((row) =>
-		canReadMailbox(role, { everyone: row.everyone, granted: row.granted !== null }),
-	);
+	const readable = rows
+		.filter((row) =>
+			canReadMailbox(role, { everyone: row.everyone, granted: row.granted !== null }),
+		)
+		.sort(byName);
 	const counts = await Promise.allSettled(
 		readable.map((row) => mailboxStub(row.id).unreadCount(memberId, UNREAD_SHOWN + 1)),
 	);

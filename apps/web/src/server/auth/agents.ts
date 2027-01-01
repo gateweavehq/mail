@@ -27,6 +27,7 @@ import {
 	readPolicy,
 } from "../../lib/agent-policy";
 import { agentPolicyEntries } from "../../lib/agent-policy-input";
+import { byName } from "../../lib/by-name";
 import { isAdminRole } from "../../lib/roles";
 import { integer, list, oneOf, record, text, zodEmail } from "../../lib/zod-words";
 import type { KeyGrantInfo } from "../agent-api/key-grant";
@@ -727,7 +728,7 @@ export function agentMembers({ db }: { db: Database }) {
 							});
 						}
 					}
-					return ctx.json([...agents.values()]);
+					return ctx.json([...agents.values()].sort(byName));
 				},
 			),
 
