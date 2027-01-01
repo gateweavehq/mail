@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { splitRecipient } from "../../lib/addresses";
 import { isAdminRole } from "../../lib/roles";
@@ -7,8 +8,12 @@ import { appOrigin } from "../origin";
 import { historySourceAddress, MAX_HISTORY_BYTES } from "./history";
 import type { HistoryPlace } from "./history-pointer";
 import { openHistory } from "./history-view";
+import { rawMail } from "./sealed";
 
 const HASH = /^[a-f0-9]{64}$/;
+
+const NO_KEY =
+	"This server has no SECRETS_KEY of 32 bytes or more, so it can't keep imported history. Ask whoever runs it to set one, then import again";
 
 function answer(body: unknown, status = 200): Response {
 	return Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
@@ -106,6 +111,7 @@ export async function importHistory(request: Request, workspace: string, mailbox
 	if (!expected || (expected !== "none" && !HASH.test(expected))) {
 		return answer({ error: "Archive revision required" }, 428);
 	}
+	if (!rawMail(env).canSeal()) return answer({ error: NO_KEY }, 503);
 	const type = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
 	if (type !== "application/json") return answer({ error: "Expected a history bundle" }, 415);
 	try {
