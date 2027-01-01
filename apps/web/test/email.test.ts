@@ -370,4 +370,34 @@ describe("limits", () => {
 		expect(mail.logs.filter((log) => log.message.startsWith("email: not sent"))).toHaveLength(1);
 		expect(mail.logs.filter((log) => log.message.startsWith("rate limit:"))).toEqual([]);
 	});
+
+	it("keeps an account's own notices apart from what others can have sent to its address", async () => {
+		const cookie = await signUp(
+			"203.0.113.60",
+			"Lia Moss",
+			"lia@example.com",
+			"a-long-test-password",
+		);
+		// Resets anyone can ask for use up what the address may be sent of those.
+		for (let n = 1; n <= 6; n++) {
+			await authApi("/request-password-reset", {
+				client: `203.0.113.${60 + n}`,
+				body: { email: "lia@example.com", redirectTo: "/reset-password" },
+			});
+		}
+		for (let attempt = 0; attempt < 100; attempt++) {
+			if ((await emailsTo("lia@example.com")).length >= 5) break;
+			await new Promise((resolve) => setTimeout(resolve, 50));
+		}
+		// Changing the password still tells its owner.
+		const changed = await authApi("/change-password", {
+			client: "203.0.113.70",
+			cookie,
+			body: { currentPassword: "a-long-test-password", newPassword: "another-long-password" },
+		});
+		expect(changed.status).toBe(200);
+		expect((await emailTo("lia@example.com", "Your Gateweave Mail password was changed")).to).toBe(
+			"lia@example.com",
+		);
+	});
 });

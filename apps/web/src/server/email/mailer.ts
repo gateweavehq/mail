@@ -7,6 +7,12 @@ export interface Email {
 	subject: string;
 	text: string;
 	html: string;
+	/**
+	 * A notice to the address's own account or workspace (a changed password, a deleted account,
+	 * an owner's alert): nobody else can have it sent, so it is counted apart from the mail anyone
+	 * can ask for, and over its limit the send throws, so a claim on it is given back.
+	 */
+	notice?: true;
 }
 
 export interface Mailer {

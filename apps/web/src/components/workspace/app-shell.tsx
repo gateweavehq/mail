@@ -24,6 +24,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
+import { AwaitingBadge } from "#/components/workspace/awaiting-badge";
 import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
 import { type Inbox as InboxEntry, UNREAD_SHOWN } from "#/lib/mailbox";
@@ -112,6 +113,7 @@ function Sidebar({ inboxes }: { inboxes: InboxEntry[] }) {
 											{inbox.unread > UNREAD_SHOWN ? `${UNREAD_SHOWN}+` : inbox.unread}
 										</span>
 									) : null}
+									<AwaitingBadge count={inbox.awaiting} />
 								</Link>
 							</li>
 						))}

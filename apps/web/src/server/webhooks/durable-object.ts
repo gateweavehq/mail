@@ -402,7 +402,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		if (!before) return refused(404, "No such webhook.");
 		const targets = changesTarget(before) ? await this.#targets(asker) : null;
 		const now = Date.now();
-		return this.ctx.storage.transactionSync(() => {
+		const result = this.ctx.storage.transactionSync(() => {
 			const row = this.#row(id, asker);
 			if (!row) return refused(404, "No such webhook.");
 			if (changesTarget(row)) {
@@ -454,6 +454,16 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			if (!changed) throw new Error("The webhook just changed isn't there");
 			return { ok: true as const, webhook: toWebhook(changed), secret };
 		});
+		if (result.ok && (renew || (patch.url !== undefined && patch.url !== before.url))) {
+			await this.#changedTarget(id);
+		}
+		return result;
+	}
+
+	/** A new address or secret: the failures before it are not this webhook's any more. */
+	async #changedTarget(webhookId: string): Promise<void> {
+		const { noticeWebhookChanged } = await import("../notices");
+		await noticeWebhookChanged(webhookId);
 	}
 
 	/** Deletes a webhook and what it had not delivered, and says which agent's it was, if any. */
@@ -476,7 +486,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		const sql = this.ctx.storage.sql;
 		const secret = newSecret();
 		const stored = await this.#stored(id, secret);
-		return this.ctx.storage.transactionSync(() => {
+		const result = this.ctx.storage.transactionSync(() => {
 			const row = this.#row(id, asker);
 			if (!row) return refused(404, "No such webhook.");
 			// The agent couldn't learn it, and would no longer know its deliveries for Mail's.
@@ -492,6 +502,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			if (!changed) throw new Error("The webhook just changed isn't there");
 			return { ok: true as const, webhook: toWebhook(changed), secret };
 		});
+		if (result.ok) await this.#changedTarget(id);
+		return result;
 	}
 
 	/**
@@ -904,6 +916,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 					tally.lost++;
 					const lost: Outcome = { ok: false, responseStatus: null, error: SECRET_LOST };
 					this.ctx.storage.transactionSync(() => this.#record(claim, lost, Date.now()));
+					// Every later try fails the same way until someone gives it a new secret: say so.
+					await this.#tellOwners(sending.webhookId, sending.url, claim, lost);
 					continue;
 				}
 				const outcome = await attempt({
@@ -985,7 +999,12 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		const { noticeWebhookFailing, noticeWebhookWorked } = await import("../notices");
 		if (outcome.ok) await noticeWebhookWorked(webhookId);
 		else if (RETRY_DELAYS_MS[claim.attempts - 1] === undefined)
-			await noticeWebhookFailing({ workspaceId, webhookId, url });
+			await noticeWebhookFailing({
+				workspaceId,
+				webhookId,
+				url,
+				secretLost: outcome.error === SECRET_LOST,
+			});
 	}
 
 	#record(claim: Claim, outcome: Outcome, now: number): void {

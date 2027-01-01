@@ -1,9 +1,16 @@
-import { and, eq, inArray, lte } from "drizzle-orm";
+import { and, eq, lte } from "drizzle-orm";
+import { isAdminRole } from "../lib/roles";
 import { db } from "./auth";
 import { schema } from "./db";
 import { mailer } from "./email";
-import { mailboxFullEmail, webhookFailingEmail } from "./email/templates";
+import {
+	domainMovedEmail,
+	mailboxFullEmail,
+	resendReceivingOffEmail,
+	webhookFailingEmail,
+} from "./email/templates";
 import { claimNotice, releaseNotice } from "./jobs";
+import { toRole } from "./workspaces";
 
 // Notices to a workspace's owners and admins about what runs on its own (AGT-420). Each is claimed
 // once in D1 by its key before it is sent, and given back when no mail left, so it is sent again
@@ -24,14 +31,11 @@ async function ownersAndAdmins(database: Database, workspaceId: string) {
 		.from(schema.member)
 		.innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
 		.innerJoin(schema.organization, eq(schema.organization.id, schema.member.organizationId))
-		.where(
-			and(
-				eq(schema.member.organizationId, workspaceId),
-				inArray(schema.member.role, ["owner", "admin"]),
-			),
-		);
+		.where(eq(schema.member.organizationId, workspaceId));
+	// Roles are stored as a list ("admin,member"): read as everywhere else, the highest one wins.
+	const admins = rows.filter((row) => isAdminRole(toRole(row.role)));
 	return {
-		emails: [...new Set(rows.map((row) => row.email))],
+		emails: [...new Set(admins.map((row) => row.email))],
 		workspace: rows[0]?.workspace ?? "your workspace",
 	};
 }
@@ -49,7 +53,7 @@ async function tell(
 		if (!(await claimNotice(database, key))) return false;
 		const { emails, workspace } = await ownersAndAdmins(database, workspaceId);
 		const sent = await Promise.allSettled(
-			emails.map((to) => send.send({ to, ...message(workspace) })),
+			emails.map((to) => send.send({ to, notice: true, ...message(workspace) })),
 		);
 		if (!sent.some((one) => one.status === "fulfilled")) {
 			await releaseNotice(database, key);
@@ -100,7 +104,7 @@ export async function noticeMailboxFull(
 
 /** A webhook failed every try of a delivery: once, until it takes one again. */
 export function noticeWebhookFailing(
-	webhook: { workspaceId: string; webhookId: string; url: string },
+	webhook: { workspaceId: string; webhookId: string; url: string; secretLost?: boolean },
 	database: Database = db,
 ): Promise<boolean> {
 	let host = "its address";
@@ -110,12 +114,75 @@ export function noticeWebhookFailing(
 		// Only for the words.
 	}
 	return tell(database, `webhook-failing:${webhook.webhookId}`, webhook.workspaceId, (workspace) =>
-		webhookFailingEmail({ host, workspace }),
+		webhookFailingEmail({ host, workspace, secretLost: webhook.secretLost }),
 	);
 }
 
-/** A webhook took a delivery: the next streak of failures is told again. */
+/** Resend stopped passing a workspace's mail on: once, until it passes mail on again. */
+export function noticeResendReceivingOff(
+	workspaceId: string,
+	gone: boolean,
+	database: Database = db,
+): Promise<boolean> {
+	return tell(database, `resend-off:${workspaceId}`, workspaceId, (workspace) =>
+		resendReceivingOffEmail({ workspace, gone }),
+	);
+}
+
+/** Resend passes the workspace's mail on again: the next stop is told again. */
+export async function noticeResendReceivingOn(
+	workspaceId: string,
+	database: Database = db,
+): Promise<void> {
+	try {
+		await releaseNotice(database, `resend-off:${workspaceId}`);
+	} catch {
+		// Kept: at worst the next stop is not told.
+	}
+}
+
+/**
+ * Another workspace proved a domain this one held: its owners and admins hear once, for that release.
+ * The key holds the time of the release, so a domain proved back and taken again is told again.
+ */
+export function noticeDomainMoved(
+	moved: { workspaceId: string; domain: string; at: Date },
+	database: Database = db,
+): Promise<boolean> {
+	return tell(
+		database,
+		`domain-moved:${moved.workspaceId}:${moved.domain}:${moved.at.getTime()}`,
+		moved.workspaceId,
+		(workspace) => domainMovedEmail({ domain: moved.domain, workspace }),
+	);
+}
+
+/**
+ * A webhook took a delivery: the next streak of failures is told again, but not sooner than a day
+ * after the last notice. A receiver that takes some deliveries and turns others away would otherwise
+ * bring owners a notice after every success.
+ */
 export async function noticeWebhookWorked(
+	webhookId: string,
+	at = new Date(),
+	database: Database = db,
+): Promise<void> {
+	try {
+		await database
+			.delete(schema.notice)
+			.where(
+				and(
+					eq(schema.notice.key, `webhook-failing:${webhookId}`),
+					lte(schema.notice.at, new Date(at.getTime() - NOTICE_EVERY_MS)),
+				),
+			);
+	} catch {
+		// Kept: at worst the next streak is not told.
+	}
+}
+
+/** A webhook's address or secret changed: whatever fails from now on is a new streak, told again. */
+export async function noticeWebhookChanged(
 	webhookId: string,
 	database: Database = db,
 ): Promise<void> {

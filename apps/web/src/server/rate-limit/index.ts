@@ -24,6 +24,20 @@ export const EMAILS_PER_RECIPIENT: Rule[] = [
 ];
 
 /**
+ * Notices one address can be sent, counted apart from `EMAILS_PER_RECIPIENT`: mail anyone can ask for
+ * (a reset, a verification) never uses up what an account's own notices need.
+ */
+export const NOTICES_PER_RECIPIENT: Rule[] = [
+	{ window: 60 * 60, max: 5 },
+	{ window: 24 * 60 * 60, max: 10 },
+];
+
+/** A notice over its address's limit: thrown, so whoever claimed it gives the claim back. */
+export class NoticeLimitError extends Error {
+	override name = "NoticeLimitError";
+}
+
+/**
  * Passwords one person's sessions can offer, from however many addresses: 10 at once, refilling over
  * an hour, within 30 that refill over a day. Someone who has forgotten theirs will have gone for a
  * reset long before this.
@@ -152,18 +166,20 @@ export const authRateLimits: NonNullable<BetterAuthRateLimitOptions["customStora
 
 /**
  * Caps how many emails any one address gets, however many clients ask for them. Over the cap,
- * an email is dropped without telling the requester, as a reset for an unknown address is.
+ * an email is dropped without telling the requester, as a reset for an unknown address is. Notices
+ * have an allowance of their own, and one over it throws instead, so it is not taken as sent.
  */
 export function limitRecipients(mailer: Mailer | undefined): Mailer | undefined {
 	if (!mailer) return undefined;
 	return {
-		async send(email) {
-			const { allowed } = await consumeDurably(
-				`email:${email.to.trim().toLowerCase()}`,
-				EMAILS_PER_RECIPIENT,
-			);
+		async send({ notice, ...email }) {
+			const address = email.to.trim().toLowerCase();
+			const { allowed } = notice
+				? await consumeDurably(`email-notice:${address}`, NOTICES_PER_RECIPIENT)
+				: await consumeDurably(`email:${address}`, EMAILS_PER_RECIPIENT);
 			if (!allowed) {
 				console.warn("email: not sent, this address got too many emails recently");
+				if (notice) throw new NoticeLimitError("This address got too many notices recently.");
 				return;
 			}
 			await mailer.send(email);

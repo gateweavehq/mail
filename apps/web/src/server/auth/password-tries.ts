@@ -39,7 +39,7 @@ export async function tellOfSpentTries(
 	if (!mailer || !allowEmail || !emailVerified) return;
 	try {
 		if (await allowEmail(id)) {
-			await mailer.send({ to: email, ...passwordTriesSpentEmail({ email }) });
+			await mailer.send({ to: email, notice: true, ...passwordTriesSpentEmail({ email }) });
 		}
 	} catch (error) {
 		const kind = error instanceof Error ? error.name : "unknown";

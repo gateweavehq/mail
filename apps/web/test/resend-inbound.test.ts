@@ -976,7 +976,7 @@ describe("receiving through Resend", () => {
 		expect(await messages(box)).toHaveLength(1);
 	});
 
-	it("checks the webhook daily: one Resend turned off is noted and fails the run", async () => {
+	it("checks the webhook daily: one Resend turned off is noted and told to owners once, not failing the run", async () => {
 		const box = await workspace();
 		const webhook = await receiving(box);
 		const trouble = async () => (await directory(box.slug)).body.resendReceiving?.trouble;
@@ -992,12 +992,27 @@ describe("receiving through Resend", () => {
 		expect(await failedSteps()).not.toContain("resend-webhooks");
 		expect(await trouble()).toBeNull();
 
+		const told = async () =>
+			(await mail.emails()).filter(
+				(sent) => sent.subject === `Mail to ${box.slug} through Resend has stopped`,
+			);
+		// The workspace's own webhook, turned off in its own Resend account: the run is for this
+		// server's faults, and the owners are the ones who can turn it back on.
 		webhook.status = "disabled";
-		expect(await failedSteps()).toContain("resend-webhooks");
+		expect(await failedSteps()).not.toContain("resend-webhooks");
 		expect(await trouble()).toBe("webhook_off");
+		expect(await told()).toHaveLength(1);
+		expect((await told())[0]?.text).toContain("is switched off in Resend");
+		// Still off the next day: not told again.
+		await failedSteps();
+		expect(await told()).toHaveLength(1);
 
 		webhook.status = "enabled";
 		expect(await failedSteps()).not.toContain("resend-webhooks");
 		expect(await trouble()).toBeNull();
+		// Off again after it worked: told again.
+		webhook.status = "disabled";
+		await failedSteps();
+		expect(await told()).toHaveLength(2);
 	});
 });
