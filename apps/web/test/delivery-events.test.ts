@@ -219,6 +219,31 @@ describe("delivery events", () => {
 		expect((await domainOf(owner.headers))?.eventsAt).toBeGreaterThanOrEqual(before);
 	});
 
+	it("keeps when events last came, though a replay at night runs older ones again (WEB-363)", async () => {
+		const box = await mailboxWithAddress();
+		const domainOf = async () =>
+			(await directory(box.slug, owner.headers)).domains.find(({ name }) => name === box.domain);
+		const one = (id: string) =>
+			event("delivered", {
+				messageId: `<${id}@example.com>`,
+				sender: `notifications@${box.domain}`,
+				recipient: "ada@example.org",
+			});
+		await mail.runQueue(QUEUE, [one("live")]);
+		const came = (await domainOf())?.eventsAt;
+		expect(came).toEqual(expect.any(Number));
+		const kept = Date.now() - 3 * 24 * 60 * 60 * 1000;
+		await mail.db
+			.prepare(
+				"INSERT INTO kept_delivery_event (id, reason, body, kept_at) VALUES (?, 'gave_up', ?, ?)",
+			)
+			.bind(`kept-${++counter}`, JSON.stringify(one("kept").body), kept)
+			.run();
+		await mail.runScheduled();
+		// Neither moved on to the night it ran, nor back to when it was kept.
+		expect((await domainOf())?.eventsAt).toBe(came);
+	});
+
 	it("tells only the workspace that proved the domain when its events come", async () => {
 		const box = await mailboxWithAddress();
 		// Another workspace adds the same domain without proving it.

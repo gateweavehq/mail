@@ -20,7 +20,15 @@ export const MAX_LOGGED_DETAIL = 300;
  */
 export const AGENT_LOG_KINDS = {
 	reads: ["message.read", "code.read", "attachment.read", "mail.searched"],
-	mail: ["message.refused", "message.sent", "message.held", "message.approved", "message.rejected"],
+	mail: [
+		"message.refused",
+		"message.sent",
+		"message.held",
+		"message.not-sent",
+		"message.pending",
+		"message.approved",
+		"message.rejected",
+	],
 	addresses: ["address.made", "address.ended"],
 	webhooks: [
 		"webhook.refused",
@@ -108,6 +116,10 @@ export function agentLogVerb(entry: Pick<AgentLogEntry, "action" | "detail">): s
 			return "sent a message";
 		case "message.held":
 			return "wrote a message that waits for approval";
+		case "message.not-sent":
+			return "wrote a message that was not sent";
+		case "message.pending":
+			return "wrote a message that did not go at once; its state is on the message";
 		case "message.approved":
 			return "approved its message";
 		case "message.rejected":

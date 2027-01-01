@@ -545,6 +545,26 @@ describe("receiving through Resend", () => {
 		expect(without.body.error).toMatch(/Resend key first/);
 	});
 
+	it("takes back a webhook it made but couldn't store, so none is left in the customer's account (WEB-363)", async () => {
+		const box = await workspace();
+		const before = webhooks.size;
+		await mail.db
+			.prepare(
+				"CREATE TRIGGER keep_no_webhook BEFORE UPDATE OF webhook_id ON resend_inbound WHEN NEW.webhook_id IS NOT NULL BEGIN SELECT RAISE(ABORT, 'D1 went away'); END",
+			)
+			.run();
+		try {
+			const answer = await receiveWith(box, "resend");
+			expect(answer.status).toBeGreaterThanOrEqual(500);
+		} finally {
+			await mail.db.prepare("DROP TRIGGER keep_no_webhook").run();
+		}
+		expect(webhooks.size).toBe(before);
+		// The next try makes one, and it is stored.
+		expect((await receiveWith(box, "resend")).status).toBe(200);
+		expect(webhooks.size).toBe(before + 1);
+	});
+
 	it("makes one webhook for the workspace, and removes it two weeks after no domain receives with Resend", async () => {
 		const box = await workspace();
 		const webhook = await receiving(box);

@@ -167,8 +167,9 @@ function batchOf(...messages: Message<unknown>[]): MessageBatch<unknown> {
 function directory(
 	fails?: Error,
 	suppressFails?: Error,
-): EventDirectory & { came: string[][]; suppressed: NewSuppression[] } {
+): EventDirectory & { came: string[][]; cameAt: number[]; suppressed: NewSuppression[] } {
 	const came: string[][] = [];
+	const cameAt: number[] = [];
 	const suppressed: NewSuppression[] = [];
 	const known = new Map<string, Sender>([
 		["help@example.com", { mailboxId: "box-help", workspaceId: "ws-help" }],
@@ -176,11 +177,13 @@ function directory(
 	]);
 	return {
 		came,
+		cameAt,
 		suppressed,
-		async eventsCame(domains, _at, { provider }) {
+		async eventsCame(domains, at, { provider }) {
 			if (fails) throw fails;
 			expect(provider).toBe("cloudflare");
 			came.push(domains);
+			cameAt.push(at);
 		},
 		async mailboxesOf(senders) {
 			return new Map(
@@ -622,5 +625,36 @@ describe("events the queue would drop (AGT-420)", () => {
 		expect([...done.done]).toEqual(["a"]);
 		expect(done.failed).toBe(0);
 		expect(list.suppressed).toHaveLength(1);
+	});
+
+	it("dates a replayed event at the time it was kept, not the night it runs again", async () => {
+		const list = directory();
+		const kept = at - 3 * 24 * 60 * 60 * 1000;
+		const untimed = event("bounced", { bounce: { type: "hard", reason: "550 no" } });
+		untimed.metadata.eventTimestamp = "";
+		await replayEvents([{ id: "a", body: untimed, keptAt: kept }], list, recorder, at);
+		// "Delivery events last came" stays at when it came, and the bounce is dated then too, so a
+		// removal from the list made since still wins over it.
+		expect(list.cameAt).toEqual([kept]);
+		expect(list.suppressed.map((entry) => entry.at)).toEqual([kept]);
+	});
+	it("gives each domain the time of its own newest event, not another domain's", async () => {
+		const list = directory();
+		const from = (domain: string) => ({
+			...event("delivered", { sender: `help@${domain}` }),
+			source: { type: "email.sending", zoneId: "z", domain },
+		});
+		await replayEvents(
+			[
+				{ id: "a", body: from("example.com"), keptAt: 10 },
+				{ id: "b", body: from("example.org"), keptAt: 100 },
+				{ id: "c", body: from("example.com"), keptAt: 5 },
+			],
+			list,
+			recorder,
+			200,
+		);
+		expect(list.came).toEqual([["example.com"], ["example.org"]]);
+		expect(list.cameAt).toEqual([10, 100]);
 	});
 });
