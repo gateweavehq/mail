@@ -341,6 +341,10 @@ export async function receiveDeliveryEvents(
 	mailbox: (id: string) => DeliveryRecorder,
 	now = Date.now(),
 	keep?: KeepEvents,
+	// A batch from the dead-letter queue is on its last life: its tries there count from one
+	// again, so `MAX_RETRIES` never comes, and a failure it doesn't survive is dropped where nobody
+	// reads. What fails there is kept at once, as one at its last try here is.
+	onLastLife = false,
 ): Promise<EventsHandled> {
 	const handled: EventsHandled = {
 		recorded: 0,
@@ -370,7 +374,7 @@ export async function receiveDeliveryEvents(
 	};
 	const fail = (messages: Message<unknown>[], failure: string) => {
 		for (const message of messages) {
-			if (message.attempts > MAX_RETRIES) toKeep.push({ message, reason: "gave_up" });
+			if (onLastLife || message.attempts > MAX_RETRIES) toKeep.push({ message, reason: "gave_up" });
 			else message.retry({ delaySeconds: failureDelay(message.attempts) });
 		}
 		handled.failed += messages.length;

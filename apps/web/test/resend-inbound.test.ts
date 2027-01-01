@@ -736,6 +736,27 @@ describe("receiving through Resend", () => {
 		expect(await messages(box)).toHaveLength(0);
 	});
 
+	it("notes a signed delivery it refuses, once per delivery, and none without the signed shape", async () => {
+		await mail.db.prepare("DELETE FROM inbound_failure").run();
+		const box = await workspace();
+		const webhook = await receiving(box);
+		const other = await workspace();
+		const theirs = await receiving(other);
+		const email = receivedFor(box, { subject: "Wrong secret" });
+		const body = eventFor(email);
+		const wrong = signed(theirs.secret, body);
+		const rows = () => mail.db.prepare("SELECT count(*) AS n FROM inbound_failure").first("n");
+
+		expect((await deliver(webhook, body, wrong)).status).toBe(401);
+		expect(await rows()).toBe(1);
+		// Resend's retry of the same delivery is the same row.
+		expect((await deliver(webhook, body, wrong)).status).toBe(401);
+		expect(await rows()).toBe(1);
+		// What never carried the signed shape is nobody's trouble.
+		expect((await deliver(webhook, body, {} as ReturnType<typeof signed>)).status).toBe(401);
+		expect(await rows()).toBe(1);
+	});
+
 	it("stores a retry, or the same mail sent twice, once", async () => {
 		const box = await workspace();
 		const webhook = await receiving(box);

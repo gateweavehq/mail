@@ -687,6 +687,35 @@ describe("the domain's last send through Email Service", () => {
 	});
 });
 
+describe("the provider's own refusals as the server's trouble", () => {
+	const trouble = () =>
+		mail.db
+			.prepare("SELECT count(*) AS n FROM alarm_failure WHERE object = 'mail-send'")
+			.first("n");
+	const clearRows = () =>
+		mail.db.prepare("DELETE FROM alarm_failure WHERE object = 'mail-send'").run();
+
+	it("is noted while every send is refused, and the first send through clears the note", async () => {
+		await clearRows();
+		const box = await mailboxWithAddress();
+		const refused = await send(box, { to: ["refuse-E_VALIDATION_ERROR@example.org"] });
+		expect(refused).toMatchObject({ state: "refused", code: "E_VALIDATION_ERROR" });
+		await expect.poll(trouble, { timeout: 10_000 }).toBe(1);
+		const sent = await send(box, { to: [`works.${box.slug}@example.org`] });
+		expect(sent.state).toBe("sent");
+		await expect.poll(trouble, { timeout: 10_000 }).toBe(0);
+	});
+
+	it("never counts a recipient's own refusal, nor one Mail itself stopped", async () => {
+		await clearRows();
+		const box = await mailboxWithAddress();
+		const refused = await send(box, { to: ["refuse-E_RECIPIENT_SUPPRESSED@example.org"] });
+		expect(refused).toMatchObject({ state: "refused", code: "E_RECIPIENT_SUPPRESSED" });
+		await new Promise((resolve) => setTimeout(resolve, 1_000));
+		expect(await trouble()).toBe(0);
+	});
+});
+
 describe("a message that isn't sent", () => {
 	it("says why, and can be sent again or discarded", async () => {
 		const box = await mailboxWithAddress();
