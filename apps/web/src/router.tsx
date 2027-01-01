@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createIsomorphicFn, getGlobalStartContext } from "@tanstack/react-start";
 import { RouteError } from "./components/route-error";
+import { focusEachPage } from "./lib/page-focus";
 import { routeTree } from "./routeTree.gen";
 
 /**
@@ -30,6 +31,7 @@ export function getRouter() {
 		ssr: { nonce: requestNonce() },
 	});
 
+	focusEachPage(router);
 	return router;
 }
 

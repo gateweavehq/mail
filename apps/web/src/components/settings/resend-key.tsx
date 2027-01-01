@@ -7,6 +7,7 @@ import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { formError } from "#/lib/field-error";
 import type { ProviderKeyInfo, ResendAccess } from "#/lib/providers";
 
 /** What the page knows of the workspace's Resend key: whether one can be kept here, and which. */
@@ -184,6 +185,7 @@ function AddKey({
 				<Label htmlFor="resend-key">{replacing ? "New Resend key" : "Resend key"}</Label>
 				<Input
 					id="resend-key"
+					{...formError("resend-key-error", error !== null)}
 					type="password"
 					autoComplete="off"
 					spellCheck={false}
@@ -197,7 +199,7 @@ function AddKey({
 				</p>
 			</div>
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<p id="resend-key-error" role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}

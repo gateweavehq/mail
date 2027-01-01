@@ -280,7 +280,7 @@ function Messages({ messages, kind }: { messages: AgentMessage[]; kind: "wrote" 
 							<Link
 								to="/$workspace/mailboxes/$mailbox/threads/$thread"
 								params={{ workspace: slug, mailbox: message.mailbox.id, thread: message.threadId }}
-								className="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+								className="flex flex-col gap-0.5 px-4 py-2.5 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 							>
 								<span className="flex min-w-0 items-baseline gap-3">
 									<span className="min-w-0 flex-1 truncate text-sm">

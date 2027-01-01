@@ -309,7 +309,7 @@ function ThreadRow({ thread }: { thread: ListedThread }) {
 			<Link
 				to="/$workspace/mailboxes/$mailbox/threads/$thread"
 				params={{ workspace: slug, mailbox, thread: thread.id }}
-				className="flex flex-col gap-1 px-4 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none sm:flex-row sm:items-baseline sm:gap-3"
+				className="flex flex-col gap-1 px-4 py-3 hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:flex-row sm:items-baseline sm:gap-3"
 			>
 				<span className="flex min-w-0 items-baseline gap-3 sm:w-48 sm:shrink-0">
 					<span

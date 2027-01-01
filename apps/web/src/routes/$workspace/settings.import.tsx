@@ -22,6 +22,7 @@ import {
 import { type Directory, getDirectory } from "#/lib/directory";
 import { canKeepHistory } from "#/lib/history-keeping";
 import { LIMIT_WORDS, planState, SKIP } from "#/lib/import-plan";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 export const Route = createFileRoute("/$workspace/settings/import")({
 	head: () => ({ meta: [{ title: "Import mail · Gateweave Mail" }] }),
@@ -365,7 +366,7 @@ function MailboxRow({
 						value={row.target}
 						disabled={busy}
 						onChange={(event) => onTarget(event.target.value)}
-						className="h-9 min-w-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+						className={SELECT_CLASS}
 					>
 						<option value="">Choose a mailbox</option>
 						<option value={SKIP}>Don't import this address</option>

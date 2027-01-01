@@ -1,7 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { History, Pencil, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
-import { toast } from "sonner";
 import { RelativeTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import {
@@ -26,6 +25,7 @@ import {
 	type TemplateVersion,
 	usedVariables,
 } from "#/lib/templates";
+import { toastError } from "#/lib/toast-error";
 import {
 	type TemplateAction,
 	type TemplateAnswer,
@@ -68,7 +68,7 @@ export function TemplatesSettings({ data, admin }: { data: WorkspaceTemplates; a
 	async function remove(template: Template) {
 		const result = await change(slug, { action: "remove", id: template.id });
 		if (!result.ok) {
-			toast.error(result.error);
+			toastError(result.error);
 			return;
 		}
 		await router.invalidate();

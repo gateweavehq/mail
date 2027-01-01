@@ -169,7 +169,7 @@ function HistoryPage() {
 								name="folder"
 								defaultValue={search.folder ?? ""}
 								aria-label="Folder"
-								className="max-w-40 rounded-md border bg-background px-2 text-sm"
+								className="max-w-40 rounded-md border bg-background px-2 text-base md:text-sm"
 							>
 								<option value="">All folders</option>
 								{page.folders.map((folder) => (

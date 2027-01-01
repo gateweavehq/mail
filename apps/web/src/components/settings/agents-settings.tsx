@@ -41,6 +41,8 @@ import {
 } from "#/lib/agent-policy";
 import type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/lib/agents";
 import { authClient } from "#/lib/auth-client";
+import { fieldError, formError } from "#/lib/field-error";
+import { toastError } from "#/lib/toast-error";
 
 /** What to say about a refusal, where the server's own words are not for people. */
 function failure(
@@ -202,7 +204,7 @@ function CreateAgentForm({ onCreated }: { onCreated: (key: NewKey) => void }) {
 					value={scope}
 					onChange={(event) => setScope(event.target.value === "codes" ? "codes" : "full")}
 					aria-label="First key scope"
-					className="h-9 rounded-md border bg-background px-3 text-sm"
+					className="h-9 rounded-md border bg-background px-3 text-base md:text-sm"
 				>
 					<option value="full">Full access</option>
 					<option value="codes">Verification codes only</option>
@@ -243,7 +245,7 @@ function KeyReveal({
 			await navigator.clipboard.writeText(text);
 			toast.success(`${what} copied`);
 		} catch {
-			toast.error(`Could not copy the ${what.toLowerCase()}`);
+			toastError(`Could not copy the ${what.toLowerCase()}`);
 		}
 	}
 	const mcpUrl = new URL("/mcp", apiUrl).href;
@@ -264,7 +266,7 @@ function KeyReveal({
 					value={newKey.secret}
 					aria-label="Agent key"
 					onFocus={(event) => event.currentTarget.select()}
-					className="font-mono text-xs"
+					className="font-mono"
 				/>
 				<Button variant="outline" onClick={() => void copy(newKey.secret, "Key")}>
 					<Copy />
@@ -365,7 +367,7 @@ export function PauseButton({ agent }: { agent: Pick<AgentInfo, "id" | "name" | 
 			: await authClient.agents.resume({ agentId: agent.id });
 		setPausing(false);
 		if (result.error) {
-			toast.error(`Could not ${pause ? "pause" : "resume"} ${agent.name}`, {
+			toastError(`Could not ${pause ? "pause" : "resume"} ${agent.name}`, {
 				description: failure(result.error, "Something went wrong"),
 			});
 			return;
@@ -467,7 +469,7 @@ function AgentRow({
 	async function newKey() {
 		const result = await authClient.agents.createKey({ agentId: agent.id });
 		if (result.error || !result.data) {
-			toast.error("Could not make a key", {
+			toastError("Could not make a key", {
 				description: failure(result.error ?? {}, "Something went wrong"),
 			});
 			return;
@@ -479,7 +481,7 @@ function AgentRow({
 	async function revoke(key: AgentKeyInfo) {
 		const result = await authClient.agents.revokeKey({ keyId: key.id });
 		if (result.error) {
-			toast.error("Could not revoke the key", { description: result.error.message });
+			toastError("Could not revoke the key", { description: result.error.message });
 			return;
 		}
 		toast.success(`Key ${key.start}… revoked`);
@@ -492,7 +494,7 @@ function AgentRow({
 			consentId: grant.consentId,
 		});
 		if (result.error) {
-			toast.error("Could not revoke the sign-in", { description: result.error.message });
+			toastError("Could not revoke the sign-in", { description: result.error.message });
 			return;
 		}
 		toast.success(`${grant.clientName ?? "The app"}'s sign-in was revoked`);
@@ -502,7 +504,7 @@ function AgentRow({
 	async function remove() {
 		const result = await authClient.agents.delete({ agentId: agent.id });
 		if (result.error) {
-			toast.error(`Could not delete ${agent.name}`, { description: result.error.message });
+			toastError(`Could not delete ${agent.name}`, { description: result.error.message });
 			return;
 		}
 		toast.success(`${agent.name} was deleted`);
@@ -557,7 +559,7 @@ function AgentRow({
 							onSelect={() =>
 								void (async () => {
 									const result = await authClient.agents.policy({ query: { agentId: agent.id } });
-									if (result.error) toast.error("Could not read sending settings");
+									if (result.error) toastError("Could not read sending settings");
 									else setSending(result.data);
 								})()
 							}
@@ -715,6 +717,8 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 	const [allowed, setAllowed] = useState(agent.policy.allowed.join("\n"));
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	/** The field the error is about, where it is about one. */
+	const [wrong, setWrong] = useState<"per-day" | "allowed" | null>(null);
 	// Saved with the form, so only the fields changed here are saved, and a limit someone else
 	// tightened since is not put back.
 	const [loaded, setLoaded] = useState(agent.policy);
@@ -738,18 +742,22 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 
 	async function onSubmit(event: FormEvent) {
 		event.preventDefault();
+		setWrong(null);
 		const sendPerDay = Number(perDay);
 		if (!Number.isInteger(sendPerDay) || sendPerDay < 0 || sendPerDay > MAX_AGENT_SEND_PER_DAY) {
 			setError(`A day's mail is a whole number from 0 to ${MAX_AGENT_SEND_PER_DAY}.`);
+			setWrong("per-day");
 			return;
 		}
 		const entries = typedAllowed(allowed);
 		if (entries.length > MAX_ALLOWED_ENTRIES) {
 			setError(`List up to ${MAX_ALLOWED_ENTRIES} addresses and domains.`);
+			setWrong("allowed");
 			return;
 		}
 		if (approval === "unlisted" && entries.length === 0) {
 			setError("List at least one address or domain, or choose that everything waits.");
+			setWrong("allowed");
 			return;
 		}
 		setPending(true);
@@ -812,7 +820,7 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 							step={1}
 							value={perDay}
 							onChange={(event) => setPerDay(event.target.value)}
-							aria-describedby="agent-per-day-help"
+							{...fieldError("agent-policy-error", wrong === "per-day", "agent-per-day-help")}
 							required
 						/>
 						<p id="agent-per-day-help" className="text-xs text-muted-foreground">
@@ -858,7 +866,7 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 							onChange={(event) => setAllowed(event.target.value)}
 							rows={4}
 							placeholder={"ops@example.com\n@example.com"}
-							aria-describedby="agent-allowed-help"
+							{...fieldError("agent-policy-error", wrong === "allowed", "agent-allowed-help")}
 						/>
 						<p id="agent-allowed-help" className="text-xs text-muted-foreground">
 							Enter one address or @domain per line.
@@ -902,7 +910,7 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 							: "Mail whose every recipient is an address of this workspace goes on its own, whatever you choose above."}
 					</p>
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id="agent-policy-error" role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}
@@ -939,6 +947,8 @@ function AddressPolicyDialog({
 	);
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	/** The field the error is about, where it is about one. */
+	const [wrong, setWrong] = useState<"live" | "days" | null>(null);
 	// As in PolicyDialog: only what was changed here is saved, and never over a newer value.
 	const [loaded, setLoaded] = useState(agent.addressPolicy);
 	const [reloading, setReloading] = useState(false);
@@ -973,9 +983,11 @@ function AddressPolicyDialog({
 
 	async function onSubmit(event: FormEvent) {
 		event.preventDefault();
+		setWrong(null);
 		const live = Number(maxLive);
 		if (!Number.isInteger(live) || live < 0 || live > MAX_AGENT_LIVE_ADDRESSES) {
 			setError(`How many at once is a whole number from 0 to ${MAX_AGENT_LIVE_ADDRESSES}.`);
+			setWrong("live");
 			return;
 		}
 		const days = Number(maxDays);
@@ -983,6 +995,7 @@ function AddressPolicyDialog({
 			setError(
 				`How long each lasts is a whole number of days from 1 to ${MAX_AGENT_ADDRESS_DAYS}.`,
 			);
+			setWrong("days");
 			return;
 		}
 		setPending(true);
@@ -1033,7 +1046,7 @@ function AddressPolicyDialog({
 							step={1}
 							value={maxLive}
 							onChange={(event) => setMaxLive(event.target.value)}
-							aria-describedby="agent-max-live-help"
+							{...fieldError("agent-addresses-error", wrong === "live", "agent-max-live-help")}
 							required
 						/>
 						<p id="agent-max-live-help" className="text-xs text-muted-foreground">
@@ -1044,6 +1057,7 @@ function AddressPolicyDialog({
 						<Label htmlFor="agent-max-days">Each lasts at most, in days</Label>
 						<Input
 							id="agent-max-days"
+							{...fieldError("agent-addresses-error", wrong === "days")}
 							type="number"
 							inputMode="numeric"
 							min={1}
@@ -1086,7 +1100,7 @@ function AddressPolicyDialog({
 						</p>
 					</fieldset>
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id="agent-addresses-error" role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}
@@ -1139,6 +1153,7 @@ function RenameAgentDialog({ agent, onClose }: { agent: AgentInfo; onClose: () =
 						<Label htmlFor="rename-agent">Name</Label>
 						<Input
 							id="rename-agent"
+							{...formError("rename-agent-error", error !== null)}
 							value={name}
 							onChange={(event) => setName(event.target.value)}
 							maxLength={80}
@@ -1146,7 +1161,7 @@ function RenameAgentDialog({ agent, onClose }: { agent: AgentInfo; onClose: () =
 						/>
 					</div>
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id="rename-agent-error" role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}

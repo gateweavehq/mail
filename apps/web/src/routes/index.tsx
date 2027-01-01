@@ -1,6 +1,5 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
 import { LegalLinks } from "#/components/legal-links";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -10,6 +9,7 @@ import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
 import { loadAfresh } from "#/lib/session-end";
 import { slugify, slugProblem } from "#/lib/slug";
+import { toastError } from "#/lib/toast-error";
 
 export const Route = createFileRoute("/")({
 	beforeLoad: async () => {
@@ -45,7 +45,7 @@ function WorkspacesPage() {
 								// A sign-out that failed leaves the session open: say so, and clear nothing.
 								const result = await authClient.signOut();
 								if (result.error) {
-									toast.error("Could not sign out", { description: result.error.message });
+									toastError("Could not sign out", { description: result.error.message });
 									return;
 								}
 								clearPendingInvitations();

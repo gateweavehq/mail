@@ -392,7 +392,7 @@ export function Composer({
 							value={from}
 							disabled={locked}
 							onChange={(event) => setFrom(event.target.value)}
-							className="h-9 min-w-0 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+							className="h-9 min-w-0 rounded-md border border-input bg-transparent px-3 text-base md:text-sm shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
 						>
 							{senders.map((address) => (
 								<option key={address} value={address}>
@@ -490,7 +490,7 @@ export function Composer({
 					onKeyDown={onTextKeyDown}
 					onPaste={onPaste}
 					aria-describedby={`${id}-formatting`}
-					className="rounded-none border-0 text-sm shadow-none focus-visible:ring-0"
+					className="rounded-none border-0 shadow-none focus-visible:ring-0"
 				/>
 				{preview && <Preview text={text} pictures={picturesBy((picture) => picture.src)} />}
 			</div>

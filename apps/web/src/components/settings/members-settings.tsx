@@ -17,6 +17,7 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { formError } from "#/lib/field-error";
 import { inviteWithRole } from "#/lib/invite";
 import {
 	invitationUrl,
@@ -25,6 +26,8 @@ import {
 	type WorkspaceMember,
 } from "#/lib/members";
 import type { MemberRole, PersonRole } from "#/lib/roles";
+import { SELECT_CLASS } from "#/lib/select-class";
+import { toastError } from "#/lib/toast-error";
 
 /** The roles the current user may hand out: only owners make owners. */
 function assignableRoles(myRole: MemberRole): PersonRole[] {
@@ -36,7 +39,7 @@ async function copyLink(invitationId: string) {
 		await navigator.clipboard.writeText(invitationUrl(invitationId));
 		toast.success("Invite link copied");
 	} catch {
-		toast.error("Could not copy the link", { description: invitationUrl(invitationId) });
+		toastError("Could not copy the link", { description: invitationUrl(invitationId) });
 	}
 }
 
@@ -172,6 +175,7 @@ function InviteSection({
 					onChange={(event) => setEmail(event.target.value)}
 					placeholder="name@company.com"
 					aria-label="Email address"
+					{...formError("invite-error", error !== null)}
 					autoFocus={focus}
 					required
 					className="sm:flex-1"
@@ -187,7 +191,7 @@ function InviteSection({
 				</Button>
 			</form>
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<p id="invite-error" role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}
@@ -202,7 +206,7 @@ function InviteSection({
 							value={invitationUrl(created.id)}
 							aria-label="Invite link"
 							onFocus={(event) => event.currentTarget.select()}
-							className="font-mono text-xs"
+							className="font-mono"
 						/>
 						<Button variant="outline" onClick={() => void copyLink(created.id)}>
 							<Copy />
@@ -244,7 +248,7 @@ function InvitationRow({
 			resend: true,
 		});
 		if (result.error) {
-			toast.error("Could not resend the invitation", { description: result.error.message });
+			toastError("Could not resend the invitation", { description: result.error.message });
 			return;
 		}
 		const { title, description } = resentNotice(invitation.email);
@@ -257,7 +261,7 @@ function InvitationRow({
 			invitationId: invitation.id,
 		});
 		if (result.error) {
-			toast.error("Could not revoke the invitation", { description: result.error.message });
+			toastError("Could not revoke the invitation", { description: result.error.message });
 			return;
 		}
 		toast.success(`Invitation for ${invitation.email} revoked`);
@@ -320,7 +324,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 			organizationId,
 		});
 		if (result.error) {
-			toast.error("Could not change the role", { description: result.error.message });
+			toastError("Could not change the role", { description: result.error.message });
 			return;
 		}
 		toast.success(`${member.name} is now ${ROLE_LABELS[role].toLowerCase()}`);
@@ -333,7 +337,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 			organizationId,
 		});
 		if (result.error) {
-			toast.error(`Could not remove ${member.name}`, { description: result.error.message });
+			toastError(`Could not remove ${member.name}`, { description: result.error.message });
 			return;
 		}
 		toast.success(`${member.name} was removed from ${workspaceName}`);
@@ -343,7 +347,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 	async function leave() {
 		const result = await authClient.organization.leave({ organizationId });
 		if (result.error) {
-			toast.error(`Could not leave ${workspaceName}`, { description: result.error.message });
+			toastError(`Could not leave ${workspaceName}`, { description: result.error.message });
 			return;
 		}
 		await navigate({ to: "/" });
@@ -371,7 +375,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					label={`Role of ${member.name}`}
 				/>
 			) : (
-				<span className="w-24 shrink-0 px-2 text-sm text-muted-foreground">
+				<span className="w-28 shrink-0 px-2 text-sm text-muted-foreground md:w-24">
 					{ROLE_LABELS[member.role]}
 				</span>
 			)}
@@ -453,7 +457,8 @@ function RoleSelect({
 				const role = roles.find((candidate) => candidate === event.target.value);
 				if (role) onChange(role);
 			}}
-			className="h-9 w-24 shrink-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+			// Wider on a phone, where its larger text would be cut.
+			className={`${SELECT_CLASS} w-28 shrink-0 md:w-24`}
 		>
 			{roles.map((role) => (
 				<option key={role} value={role}>

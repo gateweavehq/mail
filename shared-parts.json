@@ -15,7 +15,7 @@
 			"sha256": "e6500c64c3f70d470ff8f567bf684fec936d494b8c086192be8c89b20dd29c36"
 		},
 		"apps/web/src/components/ui/dialog.tsx": {
-			"sha256": "0f4fa26c8462887aaa22723f61a20990e7fd08e0c387a586de4e1eb61021f5c6"
+			"sha256": "64e22eeb614c7f6c751fa1fbf4881f9a03ef62fd950f3175ec8fa3f00216790e"
 		},
 		"apps/web/src/components/ui/dropdown-menu.tsx": {
 			"sha256": "c7e313614ca9eed85e2e92fe6436a6fb612f819021c647005f8ebfded8024d9a"
@@ -31,7 +31,7 @@
 			"differs": "Track's also names its notices about attachments sent while offline, which only Track has."
 		},
 		"apps/web/src/components/ui/textarea.tsx": {
-			"sha256": "a0c11ca10f9dd64be354f642cb8c78f448b5eb48bc97e2ddb21c2b0a8b1d43cb"
+			"sha256": "c94045bbe60d1c1dc509c4e2b88787914a678a5c606485303e998da7f7d1dbbf"
 		},
 		"apps/web/src/lib/utils.ts": {
 			"sha256": "fee191110dd0af781d7e90fd1864c37fdcd29f7b62f5e7b797d68355ec647c70"

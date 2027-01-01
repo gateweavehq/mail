@@ -18,8 +18,10 @@ import {
 	type MailRoute,
 	type ResendReceiving,
 } from "#/lib/directory";
+import { formError } from "#/lib/field-error";
 import { goneMail } from "#/lib/gone-mail";
 import { type ReceivesWith, receivingTrouble, type SendsWith } from "#/lib/providers";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 export const Route = createFileRoute("/$workspace/settings/domains")({
 	head: () => ({ meta: [{ title: "Domains · Gateweave Mail" }] }),
@@ -211,6 +213,7 @@ function AddDomain() {
 				<Label htmlFor="domain-name">Domain name</Label>
 				<Input
 					id="domain-name"
+					{...formError("domain-name-error", error !== null)}
 					autoComplete="off"
 					spellCheck={false}
 					placeholder="mail.example.com"
@@ -220,7 +223,7 @@ function AddDomain() {
 				/>
 			</div>
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<p id="domain-name-error" role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}
@@ -511,7 +514,7 @@ function DomainRow({
 							const chosen = event.target.value;
 							if (chosen === "cloudflare" || chosen === "resend") void sendWith(chosen);
 						}}
-						className="h-9 min-w-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+						className={SELECT_CLASS}
 					>
 						<option value="cloudflare">{SENDS_WITH_WORDS.cloudflare}</option>
 						<option value="resend" disabled={keyed === false && domain.sendsWith !== "resend"}>
@@ -537,7 +540,7 @@ function DomainRow({
 							const chosen = event.target.value;
 							if (chosen === "cloudflare" || chosen === "resend") void receiveWith(chosen);
 						}}
-						className="h-9 min-w-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+						className={SELECT_CLASS}
 					>
 						<option value="cloudflare">{RECEIVES_WITH_WORDS.cloudflare}</option>
 						<option value="resend" disabled={keyed === false && domain.receivesWith !== "resend"}>

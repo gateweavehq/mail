@@ -3,7 +3,6 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { ArrowRight, Check, ChevronRight, Mail, Pencil, ShieldCheck } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { toast } from "sonner";
 import * as v from "valibot";
 import { LegalLinks } from "#/components/legal-links";
 import {
@@ -19,9 +18,12 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY, NEW_AGENT_REACH } from "#/lib/agent-policy";
 import { authClient } from "#/lib/auth-client";
+import { fieldError } from "#/lib/field-error";
 import { getConsentRequest, redirectHost } from "#/lib/oauth";
 import { signedOAuthQuery } from "#/lib/oauth-query";
+import { useStepHeading } from "#/lib/page-focus";
 import { getLegalLinks } from "#/lib/session";
+import { toastError } from "#/lib/toast-error";
 import { optionalOrDropped } from "#/lib/zod-words";
 
 // Better Auth sends people here with the signed authorization request in the query. Loose, so
@@ -169,6 +171,8 @@ function AgentSetup({
 	const [sendPerDay, setSendPerDay] = useState("0");
 	const [approvalRequired, setApprovalRequired] = useState(true);
 	const [pending, setPending] = useState(false);
+	/** The field that has to be put right before the next step. */
+	const [wrong, setWrong] = useState<"limit" | "name" | null>(null);
 
 	useEffect(() => {
 		let active = true;
@@ -218,6 +222,7 @@ function AgentSetup({
 
 	async function continueSetup() {
 		if (!workspace || pending) return;
+		setWrong(null);
 		const limit = maySend ? Number(sendPerDay) : 0;
 		if (
 			(maySend && !/^\d+$/.test(sendPerDay)) ||
@@ -225,15 +230,13 @@ function AgentSetup({
 			limit < 0 ||
 			limit > MAX_AGENT_SEND_PER_DAY
 		) {
-			toast.error("Check the daily limit", {
-				description: `Enter a whole number from 0 to ${MAX_AGENT_SEND_PER_DAY}.`,
-			});
+			setWrong("limit");
+			document.getElementById("send-per-day")?.focus();
 			return;
 		}
 		if (!name.trim() || name.trim().length > MAX_AGENT_NAME) {
-			toast.error("Check the agent name", {
-				description: `Use 1 to ${MAX_AGENT_NAME} characters.`,
-			});
+			setWrong("name");
+			document.getElementById("agent-name")?.focus();
 			return;
 		}
 		setPending(true);
@@ -251,7 +254,7 @@ function AgentSetup({
 			});
 			const oauthQuery = (choice.data as { oauthQuery?: string } | undefined)?.oauthQuery;
 			if (choice.error || !oauthQuery) {
-				toast.error("Couldn’t prepare access", {
+				toastError("Couldn’t prepare access", {
 					description: choice.error?.message ?? "Try again.",
 				});
 				setPending(false);
@@ -264,11 +267,11 @@ function AgentSetup({
 			});
 			if (error) {
 				setPending(false);
-				toast.error("Couldn’t continue", { description: error.message });
+				toastError("Couldn’t continue", { description: error.message });
 			}
 		} catch {
 			setPending(false);
-			toast.error("Couldn’t connect to Mail. Try again.");
+			toastError("Couldn’t connect to Mail. Try again.");
 		}
 	}
 
@@ -366,9 +369,15 @@ function AgentSetup({
 										className="h-10"
 										value={name}
 										maxLength={MAX_AGENT_NAME}
+										{...fieldError("agent-name-error", wrong === "name")}
 										onChange={(event) => setName(event.target.value)}
 										disabled={pending}
 									/>
+									{wrong === "name" && (
+										<p id="agent-name-error" role="alert" className="text-sm text-destructive">
+											Check the agent name: use 1 to {MAX_AGENT_NAME} characters.
+										</p>
+									)}
 								</div>
 							</div>
 							<MailboxAccess
@@ -387,7 +396,7 @@ function AgentSetup({
 												id="send-per-day"
 												inputMode="numeric"
 												className="h-10"
-												aria-describedby="send-details"
+												{...fieldError("send-per-day-error", wrong === "limit", "send-details")}
 												value={sendPerDay}
 												onChange={(event) => setSendPerDay(event.target.value)}
 												disabled={pending}
@@ -407,6 +416,12 @@ function AgentSetup({
 											Require approval
 										</label>
 									</div>
+									{wrong === "limit" && (
+										<p id="send-per-day-error" role="alert" className="text-sm text-destructive">
+											Check the daily limit: enter a whole number from 0 to {MAX_AGENT_SEND_PER_DAY}
+											.
+										</p>
+									)}
 									<p id="send-details" className="text-xs leading-5 text-muted-foreground">
 										{Number(sendPerDay) === 0
 											? `Sending is off at 0. Enter 1–${MAX_AGENT_SEND_PER_DAY} to allow sending.`
@@ -489,11 +504,11 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 			});
 			if (error) {
 				setPending(null);
-				toast.error("Couldn’t finish connecting", { description: error.message });
+				toastError("Couldn’t finish connecting", { description: error.message });
 			}
 		} catch {
 			setPending(null);
-			toast.error("Couldn’t connect to Mail. Try again.");
+			toastError("Couldn’t connect to Mail. Try again.");
 		}
 	}
 
@@ -664,6 +679,7 @@ function MailboxGroup({ name, boxes }: { name: string; boxes: Grant[] }) {
 
 function Card({ title, children, step }: { title: string; children: ReactNode; step?: 1 | 2 }) {
 	const { legal } = Route.useLoaderData();
+	const heading = useStepHeading(title);
 	return (
 		<main className="flex min-h-svh items-center justify-center bg-muted/35 px-3 py-6 sm:px-6 sm:py-10">
 			<div className="w-full min-w-0 max-w-xl space-y-4">
@@ -696,7 +712,9 @@ function Card({ title, children, step }: { title: string; children: ReactNode; s
 					)}
 				</header>
 				<div className="space-y-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm [overflow-wrap:anywhere] sm:p-6">
-					<h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+					<h1 ref={heading} className="text-xl font-semibold tracking-tight sm:text-2xl">
+						{title}
+					</h1>
 					{children}
 				</div>
 				<LegalLinks links={legal} />

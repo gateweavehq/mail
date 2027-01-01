@@ -110,8 +110,12 @@ test("workspace choice, reversible mailbox presets and a scoped review on mobile
 	await search.clear();
 	await page.getByLabel("Messages per day").fill("1001");
 	await review.click();
-	await expect(page.getByText("Check the daily limit")).toBeVisible();
-	await page.getByLabel("Messages per day").fill("20");
+	const limit = page.getByLabel("Messages per day");
+	await expect(page.getByRole("alert")).toContainText("Check the daily limit");
+	await expect(limit).toBeFocused();
+	await expect(limit).toHaveAttribute("aria-invalid", "true");
+	await expect(limit).toHaveAccessibleDescription(/^Check the daily limit/);
+	await limit.fill("20");
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await review.click();
 	const edit = page.getByRole("button", { name: "Edit access" });
@@ -125,6 +129,8 @@ test("workspace choice, reversible mailbox presets and a scoped review on mobile
 	await expect(page.getByText("Approval required.", { exact: true })).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await edit.click();
+	// The button pressed went with the step before.
+	await expect(page.getByRole("heading", { name: /^Connect / })).toBeFocused();
 	await expect(page.getByLabel("Messages per day")).toHaveValue("20");
 	await page.getByRole("button", { name: "Show all 8 mailboxes" }).click();
 	await expect(page.getByLabel("Send from Social")).toBeChecked();

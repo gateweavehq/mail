@@ -12,8 +12,7 @@ import {
 	UserPlus,
 	UserRound,
 } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { MemberAvatar } from "#/components/members/member-avatar";
 import { Button } from "#/components/ui/button";
 import {
@@ -31,20 +30,68 @@ import { type Inbox as InboxEntry, UNREAD_SHOWN } from "#/lib/mailbox";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { loadAfresh } from "#/lib/session-end";
 import { firstCharacter } from "#/lib/slug";
+import { toastError } from "#/lib/toast-error";
 import { cn } from "#/lib/utils";
 import { isAdminRole, useMyRole, useWorkspace } from "./context";
 
 export function AppShell({ children, inboxes }: { children: ReactNode; inboxes: InboxEntry[] }) {
 	const { name } = useWorkspace();
 	const [menuOpen, setMenuOpen] = useState(false);
+	const menuRef = useRef<HTMLElement>(null);
+	const openButtonRef = useRef<HTMLButtonElement>(null);
+	const contentRef = useRef<HTMLElement>(null);
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 
 	// On small screens the sidebar is an overlay; close it once the user has gone somewhere.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: runs on navigation by design.
 	useEffect(() => setMenuOpen(false), [pathname]);
 
+	// As a dialog would: the open menu takes the focus, Escape closes it, and closing gives the
+	// focus back to the button, rather than leaving it on a link that is now out of sight.
+	useEffect(() => {
+		if (!menuOpen) return;
+		const menu = menuRef.current;
+		// The menu's visibility is still turning on when this runs, and a hidden element takes no
+		// focus: it is tried again each frame until it lands, for about half a second at most.
+		let frame = 0;
+		let tries = 0;
+		const focusFirst = () => {
+			menu?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
+			if (!menu?.contains(document.activeElement) && tries++ < 30) {
+				frame = requestAnimationFrame(focusFirst);
+			}
+		};
+		frame = requestAnimationFrame(focusFirst);
+		const openButton = openButtonRef.current;
+		const onKeyDown = (event: KeyboardEvent) => {
+			// A menu or a dialog opened from it closes first, and says so.
+			if (event.key === "Escape" && !event.defaultPrevented) setMenuOpen(false);
+		};
+		document.addEventListener("keydown", onKeyDown);
+		// Wide enough for the sidebar to stand beside the page, it is no overlay to close.
+		const wide = window.matchMedia("(min-width: 48rem)");
+		const onWide = (event: MediaQueryListEvent) => event.matches && setMenuOpen(false);
+		wide.addEventListener("change", onWide);
+		return () => {
+			cancelAnimationFrame(frame);
+			document.removeEventListener("keydown", onKeyDown);
+			wide.removeEventListener("change", onWide);
+			if (menu?.contains(document.activeElement) || document.activeElement === document.body) {
+				openButton?.focus();
+			}
+		};
+	}, [menuOpen]);
+
 	return (
 		<div className="flex h-dvh overflow-hidden">
+			{/* Shown once it has the focus. On a phone the closed menu is out of the way already. */}
+			<button
+				type="button"
+				className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border focus:bg-background focus:px-3 focus:py-2 focus:text-sm max-md:hidden"
+				onClick={() => contentRef.current?.focus()}
+			>
+				Skip to content
+			</button>
 			{menuOpen && (
 				<button
 					type="button"
@@ -54,6 +101,8 @@ export function AppShell({ children, inboxes }: { children: ReactNode; inboxes: 
 				/>
 			)}
 			<aside
+				id="workspace-menu"
+				ref={menuRef}
 				className={cn(
 					"fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r bg-background transition-[translate,visibility] md:static md:w-60 md:translate-x-0",
 					// Out of sight it is also out of reach of the keyboard and a screen reader.
@@ -62,19 +111,30 @@ export function AppShell({ children, inboxes }: { children: ReactNode; inboxes: 
 			>
 				<Sidebar inboxes={inboxes} />
 			</aside>
-			<div className="flex min-w-0 flex-1 flex-col">
+			{/* Behind the open menu, the page is out of reach, as behind a dialog. */}
+			<div className="flex min-w-0 flex-1 flex-col" inert={menuOpen || undefined}>
 				<div className="flex h-12 shrink-0 items-center gap-2 border-b px-2 md:hidden">
 					<Button
+						ref={openButtonRef}
 						variant="ghost"
 						size="icon"
 						aria-label="Open menu"
+						aria-expanded={menuOpen}
+						aria-controls="workspace-menu"
 						onClick={() => setMenuOpen(true)}
 					>
 						<Menu />
 					</Button>
 					<span className="truncate text-sm font-medium">{name}</span>
 				</div>
-				<main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+				<main
+					ref={contentRef}
+					id="content"
+					tabIndex={-1}
+					className="min-h-0 flex-1 overflow-y-auto outline-none"
+				>
+					{children}
+				</main>
 			</div>
 		</div>
 	);
@@ -158,7 +218,7 @@ function WorkspaceMenu() {
 		// A sign-out that failed leaves the session open: say so, and clear nothing.
 		const result = await authClient.signOut();
 		if (result.error) {
-			toast.error("Could not sign out", { description: result.error.message });
+			toastError("Could not sign out", { description: result.error.message });
 			return;
 		}
 		// Workspace copies and invitation handoffs are per person; leave neither on a shared browser.

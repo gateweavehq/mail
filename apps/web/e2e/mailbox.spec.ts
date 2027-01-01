@@ -1352,6 +1352,8 @@ test("an admin makes an agent, gives it a mailbox, and its key reads the mail un
 	await page.getByRole("button", { name: /^Revoke key / }).click();
 	await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
 	await expect(page.getByText("No keys or connected MCP clients.")).toBeVisible();
+	// The row with the button is gone, so the heading of its list has the focus.
+	await expect(page.locator(":focus")).toHaveRole("heading");
 	expect((await api()).status()).toBe(404);
 });
 
@@ -1458,7 +1460,9 @@ test("an agent's mail to someone its settings don't name waits until a person ap
 		"https://track.example.org/shop/issue/OPS-12",
 	);
 	await copy.getByRole("button", { name: "Approve and send" }).click();
-	await expect(copy.getByText("Sent", { exact: true })).toBeVisible();
+	await expect(copy.getByText("Sent", { exact: true }).first()).toBeVisible();
+	// The button is gone, and what became of the message has the focus and is read out.
+	await expect(copy.getByRole("status")).toBeFocused();
 	await expect(
 		copy.getByText(`Written in this mailbox by Sorter, approved by ${person.name}.`),
 	).toBeVisible();
