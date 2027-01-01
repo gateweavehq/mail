@@ -94,6 +94,10 @@ export function resendReason(code: string, detail: string | null): string {
 export function receivingTrouble(code: string): string {
 	const name = code.startsWith(RESEND_CODE) ? code.slice(RESEND_CODE.length) : code;
 	switch (name) {
+		case "webhook_off":
+			return "Resend turned the webhook off, so no mail comes through it and Mail doesn't learn what became of sent mail. Check it to turn it on again.";
+		case "webhook_gone":
+			return "Resend no longer has the webhook, so no mail comes through it and Mail doesn't learn what became of sent mail. Check it to make it again.";
 		case "no_key":
 			return "The workspace has no Resend key, so mail Resend received couldn't be fetched. Add a key with full access; Resend tries again for about a day.";
 		case "key_unreadable":

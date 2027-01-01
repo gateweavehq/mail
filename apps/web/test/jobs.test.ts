@@ -298,3 +298,25 @@ describe("what /health/jobs tells (AGT-420, the check true-mail)", () => {
 		expect(JSON.stringify(body)).not.toContain("index");
 	});
 });
+
+describe("account mail Email Service refuses", () => {
+	const ask = (email: string, ip: string) =>
+		mail.fetch(`${origin}/api/auth/sign-up/email`, {
+			method: "POST",
+			headers: { origin, "content-type": "application/json", "cf-connecting-ip": ip },
+			body: JSON.stringify({ email, name: "Someone", password: "correct horse battery staple" }),
+		});
+	const noted = async () =>
+		((await health()).body as { jobs: { name: string; state: string }[] }).jobs.find(
+			(job) => job.name === "mail-send",
+		)?.state;
+
+	it("shows in /health/jobs until a mail leaves again", async () => {
+		// The stand-in refuses this address with E_DAILY_LIMIT_EXCEEDED.
+		await ask("daily-9@example.org", "192.0.2.2");
+		await expect.poll(noted).toBe("failed");
+
+		await ask("fine@example.org", "192.0.2.3");
+		await expect.poll(noted).toBeUndefined();
+	});
+});

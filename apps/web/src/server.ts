@@ -16,7 +16,7 @@ import {
 } from "./server/jobs";
 import { finishRemovals, mailboxStub, resealMailboxes, storeMail } from "./server/mailbox";
 import { resealSecrets } from "./server/reseal-secrets";
-import { dropUnusedWebhooks } from "./server/resend-inbound";
+import { checkWebhooks, dropUnusedWebhooks } from "./server/resend-inbound";
 import { newNonce, withSecurityHeaders } from "./server/security-headers";
 import { resealWebhooks } from "./server/webhooks";
 
@@ -126,6 +126,7 @@ export default {
 			["mailbox-removals", () => finishRemovals(db)],
 			["audience-removals", () => finishAudienceRemovals(db)],
 			["unused-webhooks", () => dropUnusedWebhooks(db)],
+			["resend-webhooks", () => checkWebhooks(db)],
 			// Delivery events the queue gave up on, or could not read, run again once a day (AGT-420).
 			[
 				"kept-delivery-events",

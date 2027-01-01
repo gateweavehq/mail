@@ -174,6 +174,52 @@ export async function countAlarmStep(
 	}
 }
 
+/**
+ * Troubles noted in the alarm notes' table under names of their own, which /health/jobs lists
+ * apart from the alarms: account mail Email Service refused, and mail received through Resend that
+ * Mail gave up on. Each counts as long as an alarm note does.
+ */
+export const MAIL_SEND = "mail-send";
+export const GIVEN_UP = "resend-given-up";
+const NAMED_NOTES: string[] = [MAIL_SEND, GIVEN_UP];
+
+/** Notes a trouble under one of the names above. Never throws. */
+export async function noteTrouble(
+	db: Database,
+	object: string,
+	step: string,
+	failedAt = new Date(),
+): Promise<void> {
+	const { alarmFailure } = schema;
+	try {
+		await db
+			.insert(alarmFailure)
+			.values({ object, step, failedAt })
+			.onConflictDoUpdate({
+				target: [alarmFailure.object, alarmFailure.step],
+				set: { failedAt },
+			});
+	} catch (error) {
+		console.error(`${object}: not noted`, {
+			name: error instanceof Error ? error.name : "unknown",
+		});
+	}
+}
+
+/** Takes a note away once the thing works again. Never throws. */
+export async function clearTrouble(db: Database, object: string, step: string): Promise<void> {
+	const { alarmFailure } = schema;
+	try {
+		await db
+			.delete(alarmFailure)
+			.where(and(eq(alarmFailure.object, object), eq(alarmFailure.step, step)));
+	} catch (error) {
+		console.error(`${object}: note not cleared`, {
+			name: error instanceof Error ? error.name : "unknown",
+		});
+	}
+}
+
 export type JobState = "ok" | "late" | "failed";
 export interface JobsHealth {
 	ok: boolean;
@@ -191,6 +237,8 @@ export interface HealthInput {
 	inboundFailedAt?: Date[];
 	/** When alarm steps noted as failing last failed. */
 	alarmFailedAt?: Date[];
+	/** The notes under a name of their own, from `noteTrouble`. */
+	named?: { name: string; at: Date }[];
 }
 
 const minutesSince = (now: Date, at: Date) =>
@@ -209,6 +257,7 @@ export function jobsHealth(input: HealthInput | Row[], now: Date): JobsHealth {
 		keptAt = [],
 		inboundFailedAt = [],
 		alarmFailedAt = [],
+		named = [],
 	} = Array.isArray(input) ? { rows: input } : input;
 	const jobs: JobsHealth["jobs"] = [];
 	for (const name of Object.keys(INTERVAL_MINUTES) as JobName[]) {
@@ -246,6 +295,15 @@ export function jobsHealth(input: HealthInput | Row[], now: Date): JobsHealth {
 		ageMinutes: lastAlarm ? minutesSince(now, lastAlarm) : 0,
 		state: lastAlarm ? "failed" : "ok",
 	});
+	// Listed only while failing, as inbound is.
+	for (const name of NAMED_NOTES) {
+		const last = newest(
+			named
+				.filter((note) => note.name === name && now.getTime() - note.at.getTime() < ALARM_NOTE_MS)
+				.map((note) => note.at),
+		);
+		if (last) jobs.push({ name, ageMinutes: minutesSince(now, last), state: "failed" });
+	}
 	return { ok: jobs.every((job) => job.state === "ok"), jobs };
 }
 
@@ -273,7 +331,7 @@ export async function healthJobsResponse(db: Database | null, now = new Date()):
 				.from(schema.inboundFailure)
 				.where(gt(schema.inboundFailure.at, new Date(now.getTime() - INBOUND_FAILURE_SHOWN_MS))),
 			db
-				.select({ at: schema.alarmFailure.failedAt })
+				.select({ at: schema.alarmFailure.failedAt, object: schema.alarmFailure.object })
 				.from(schema.alarmFailure)
 				.where(gt(schema.alarmFailure.failedAt, new Date(now.getTime() - ALARM_NOTE_MS))),
 		]);
@@ -282,7 +340,10 @@ export async function healthJobsResponse(db: Database | null, now = new Date()):
 				rows,
 				keptAt: kept.map((row) => row.at),
 				inboundFailedAt: inbound.map((row) => row.at),
-				alarmFailedAt: alarms.map((row) => row.at),
+				alarmFailedAt: alarms
+					.filter((row) => !NAMED_NOTES.includes(row.object))
+					.map((row) => row.at),
+				named: alarms.map((row) => ({ name: row.object, at: row.at })),
 			},
 			now,
 		);

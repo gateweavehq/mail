@@ -4,6 +4,7 @@ import {
 	and,
 	eq,
 	exists,
+	inArray,
 	isNotNull,
 	isNull,
 	lt,
@@ -19,7 +20,7 @@ import type { Database } from "./db";
 import { schema } from "./db";
 import { directoryIn } from "./delivery-events";
 import { findAddress, setDomainSending } from "./directory";
-import { inboundKey, recordInboundFailure } from "./jobs";
+import { GIVEN_UP, inboundKey, noteTrouble, recordInboundFailure } from "./jobs";
 import { judgedByResend, MailboxFullError, mailboxStub, storeMail } from "./mailbox";
 import { openProviderKey } from "./providers/keys";
 import {
@@ -93,6 +94,25 @@ const DOWNLOAD_TIMEOUT_MS = 60_000;
 export const UNUSED_WEBHOOK_DAYS = 14;
 
 const api = () => env.RESEND_API_URL || RESEND_API;
+
+/** The troubles the daily check notes on a workspace's row, and takes away once it is mended. */
+const WEBHOOK_OFF = "webhook_off";
+const WEBHOOK_GONE = "webhook_gone";
+
+/** Takes the daily check's trouble off the row, and no other. */
+async function clearWebhookTrouble(db: Database, workspaceId: string): Promise<void> {
+	const { resendInbound } = schema;
+	await db
+		.update(resendInbound)
+		.set({ trouble: null, troubleAt: null })
+		.where(
+			and(
+				eq(resendInbound.organizationId, workspaceId),
+				inArray(resendInbound.trouble, [WEBHOOK_OFF, WEBHOOK_GONE]),
+			),
+		)
+		.run();
+}
 
 const newChannel = () => crypto.randomUUID().replaceAll("-", "");
 
@@ -177,10 +197,14 @@ export async function ensureWebhook(
 			);
 		if (state.value !== "gone") {
 			if (state.value.on && state.value.endpoint === endpoint && state.value.allEvents) {
+				await clearWebhookTrouble(db, workspaceId);
 				return { ok: true };
 			}
 			const mended = await repairWebhook(api(), opened.key, row.webhookId, endpoint);
-			if (mended.ok) return { ok: true };
+			if (mended.ok) {
+				await clearWebhookTrouble(db, workspaceId);
+				return { ok: true };
+			}
 			return refuse(`Resend didn't mend the webhook (${mended.failure.code}). Try again.`, 502);
 		}
 		await db
@@ -226,6 +250,7 @@ export async function ensureWebhook(
 		if (!now?.webhookId)
 			return refuse("The webhook was being removed at the same moment. Try again.");
 	}
+	await clearWebhookTrouble(db, workspaceId);
 	return { ok: true };
 }
 
@@ -380,6 +405,76 @@ export async function dropUnusedWebhooks(db: Database, now = Date.now()): Promis
 	}
 	if (failed > 0) throw new Error(`unused webhooks: ${failed} not deleted in Resend`);
 	return dropped;
+}
+
+/**
+ * Asks Resend, from the daily run, whether each webhook a domain still uses is there and on, as
+ * Resend turns one off whose deliveries keep failing. One that isn't is noted for the Domains page.
+ * A webhook no domain uses is left alone. Throws when any is off, gone or couldn't be asked about,
+ * so /health/jobs shows it.
+ */
+export async function checkWebhooks(db: Database, now = Date.now()): Promise<void> {
+	const { mailDomain, resendInbound } = schema;
+	const rows = await db
+		.select({
+			workspaceId: resendInbound.organizationId,
+			webhookId: resendInbound.webhookId,
+		})
+		.from(resendInbound)
+		.where(
+			and(
+				isNotNull(resendInbound.webhookId),
+				exists(
+					db
+						.select({ id: mailDomain.id })
+						.from(mailDomain)
+						.where(usingResend(resendInbound.organizationId)),
+				),
+			),
+		)
+		.all();
+	let failed = 0;
+	for (const { workspaceId, webhookId } of rows) {
+		try {
+			const opened = await openProviderKey(db, env, workspaceId, "resend");
+			if (!opened.ok) {
+				// A key an admin took away is theirs to add again.
+				if (opened.code !== "no_key") failed++;
+				continue;
+			}
+			const state = await webhookState(api(), opened.key, webhookId ?? "");
+			if (!state.ok) {
+				// A key that can only send can't look, which is fine for a workspace that only sends.
+				const onlySends =
+					state.failure.code === `${RESEND_CODE}restricted_api_key` &&
+					(await purposeOf(db, workspaceId)) === "sending";
+				if (!onlySends) failed++;
+				continue;
+			}
+			if (state.value !== "gone" && state.value.on) {
+				await clearWebhookTrouble(db, workspaceId);
+				continue;
+			}
+			failed++;
+			await db
+				.update(resendInbound)
+				.set({
+					trouble: state.value === "gone" ? WEBHOOK_GONE : WEBHOOK_OFF,
+					troubleAt: new Date(now),
+				})
+				// Still the webhook that was asked about.
+				.where(
+					and(
+						eq(resendInbound.organizationId, workspaceId),
+						eq(resendInbound.webhookId, webhookId ?? ""),
+					),
+				)
+				.run();
+		} catch {
+			failed++;
+		}
+	}
+	if (failed > 0) throw new Error(`resend webhooks: ${failed} not on`);
 }
 
 /**
@@ -581,7 +676,14 @@ export async function receiveFromResend(
 			.where(eq(resendInbound.organizationId, row.organizationId))
 			.run();
 	}
-	if (outcome.trouble) console.error("resend-inbound: not stored", { trouble: outcome.trouble });
+	const emailId = received.output.data.email_id;
+	// Answered as done, so Resend won't send it again: its id there is what an admin can find it by.
+	if (outcome.status === 200 && outcome.trouble) {
+		await noteTrouble(db, GIVEN_UP, emailId, new Date(now));
+		console.error("resend-inbound: given up", { emailId, trouble: outcome.trouble });
+	} else if (outcome.trouble) {
+		console.error("resend-inbound: not stored", { trouble: outcome.trouble });
+	}
 	return answer(outcome.status);
 }
 
