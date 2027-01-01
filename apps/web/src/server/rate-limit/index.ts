@@ -89,17 +89,19 @@ export async function invitationEmailsSpent(userId: string): Promise<boolean> {
 	}
 }
 
-/** Messages one workspace sends a day unless `SEND_PER_DAY` says otherwise. */
+/** Messages one workspace sends a day unless `SEND_PER_DAY` says otherwise; 0 there stops sending. */
 export const SEND_PER_DAY = 200;
 
 /**
  * Whether this workspace may send another message, counting it if so, with how many seconds until
  * it may when not. A whole day's allowance at once, which comes back over the day: it keeps one
  * workspace from using up what the account may send, and a stolen session from sending much.
+ * Refused with no time to wait when the server sends none.
  */
 export async function allowSend(workspaceId: string): Promise<Decision> {
-	const set = Number(env.SEND_PER_DAY);
-	const max = Number.isSafeInteger(set) && set > 0 ? set : SEND_PER_DAY;
+	const set = Number(env.SEND_PER_DAY?.trim() || Number.NaN);
+	const max = Number.isSafeInteger(set) && set >= 0 ? set : SEND_PER_DAY;
+	if (max === 0) return { allowed: false, retryAfter: null };
 	return consumeDurably(`send:${workspaceId}`, [{ window: 24 * 60 * 60, max }]);
 }
 

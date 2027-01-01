@@ -684,6 +684,8 @@ const statusOf = (row: { sending: string | null } | null) =>
 const isHeld = (row: { sending: string | null } | null) => statusOf(row)?.state === "held";
 
 function tooMany(retryAfter: number | null | undefined, who = "This workspace has sent"): Response {
+	// No time to wait: this server sends none.
+	if (retryAfter === null) return refuse("Sending is turned off on this server.", 403);
 	const hours = Math.max(1, Math.round((retryAfter ?? 0) / 3600));
 	return answer(
 		{

@@ -271,8 +271,8 @@ because `wrangler.jsonc` sets `keep_vars`.
 | `SIGN_UP_ALLOW`            | Closes sign-up to all but these addresses and `@domain`s. Unset: anyone may sign up. See [below](#closing-sign-up).                                 |
 | `SIGN_UP_REQUEST_URL`      | An `https` address where people can ask for an account, linked from the sign-in page while sign-up is closed.                                       |
 | `EMAIL_FROM`               | Turns on email (invitations, password reset), such as `Gateweave Mail <mail@example.com>`.                                                          |
-| `MAILBOX_BYTES`            | How many bytes one mailbox may hold, as a whole number. Unset: 1 GiB.                                                                               |
-| `SEND_PER_DAY`             | How many messages one workspace may send from its mailboxes a day, as a whole number. Unset: 200.                                                   |
+| `MAILBOX_BYTES`            | How many bytes one mailbox may hold, as a whole number; `0` takes no mail. Unset: 1 GiB.                                                            |
+| `SEND_PER_DAY`             | How many messages one workspace may send from its mailboxes a day, as a whole number; `0` sends none. Unset: 200.                                   |
 | `DIRECT_DELIVERY`          | `off` sends mail to this deployment's own addresses through Email Service or Resend too. Unset: straight there.                                     |
 | `SECRETS_KEY`              | Encrypts mail in R2, workspaces' keys and webhook secrets: 32 random bytes, base64. See [Where mail is kept](#where-mail-is-kept).                  |
 | `SECRETS_KEY_PREVIOUS`     | The previous `SECRETS_KEY`, which only opens what it encrypted. See [Where mail is kept](#where-mail-is-kept).                                      |
@@ -338,7 +338,8 @@ agent's activity and use none of its daily budget.
 In Settings > Agents, add a specific address or `@domain` to its allowed list. Enter exact
 hosts such as `hooks.example.com` in the separate webhook host list. Mail adds the hosts of
 existing agent webhooks when that agent's settings are opened or a webhook is first checked.
-Each list holds up to 100 entries.
+Each list holds up to 100 entries. A webhook whose host is taken off the list stays, and what it
+has yet to deliver fails, saying so. The same holds once the key that made it has expired.
 
 An owner or admin can select **Allow any recipient and
 webhook host** to turn off both target checks for that agent. A sender can still ask an agent to

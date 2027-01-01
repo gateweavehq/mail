@@ -48,9 +48,38 @@ describe("take", () => {
 		]);
 		// Set lower, or higher, the window isn't new: what was used still counts.
 		expect(one(1, "day")).toBe(false);
-		expect(one(5, "day")).toBe(false);
+		expect([one(5, "day"), one(5, "day"), one(5, "day")]).toEqual([true, true, false]);
 		// A rule without a name is another rule once its numbers change.
 		expect(one(5)).toBe(true);
+	});
+
+	it("counts a named rule's use in requests, whichever way its max changes", () => {
+		const day = 24 * 60 * 60;
+		/** How many of `tries` requests at once are allowed, after `used` at another max. */
+		const left = (used: number, was: number, is: number) => {
+			let allowance: Allowance = {};
+			const one = (max: number) => {
+				const result = take(allowance, [{ window: day, max, name: "day" }], 0);
+				allowance = result.allowance;
+				return result.decision.allowed;
+			};
+			for (let i = 0; i < used; i++) one(was);
+			return Array.from({ length: is + 1 }, () => one(is)).filter(Boolean).length;
+		};
+		expect(left(20, 1000, 20)).toBe(0);
+		expect(left(15, 1000, 20)).toBe(5);
+		expect(left(20, 20, 1000)).toBe(980);
+	});
+
+	it("says how long to wait in real time once a named rule's max is lowered", () => {
+		let allowance: Allowance = {};
+		for (let i = 0; i < 4; i++) {
+			({ allowance } = take(allowance, [{ window: 100, max: 10, name: "day" }], 0));
+		}
+		const lowered = [{ window: 100, max: 2, name: "day" }];
+		// Of the 40 seconds stored, 10 must be left for one more of two to fit.
+		expect(take(allowance, lowered, 0).decision).toEqual({ allowed: false, retryAfter: 30 });
+		expect(take(allowance, lowered, 30 * SECOND).decision.allowed).toBe(true);
 	});
 
 	it("refills completely after a quiet window", () => {

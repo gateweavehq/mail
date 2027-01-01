@@ -114,8 +114,8 @@ export const MAILBOX_BYTES = 1024 * 1024 * 1024;
 
 /** How much a mailbox may hold here: `MAILBOX_BYTES` when it is set to a whole number, or 1 GiB. */
 export function mailboxLimit(env: Cloudflare.Env): number {
-	const set = Number(env.MAILBOX_BYTES);
-	return env.MAILBOX_BYTES && Number.isSafeInteger(set) && set > 0 ? set : MAILBOX_BYTES;
+	const set = Number(env.MAILBOX_BYTES?.trim() || Number.NaN);
+	return Number.isSafeInteger(set) && set >= 0 ? set : MAILBOX_BYTES;
 }
 
 /** How long a delivery may take between being given a place and saying it's there. */
