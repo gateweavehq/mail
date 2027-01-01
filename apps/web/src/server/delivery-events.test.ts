@@ -641,7 +641,7 @@ describe("events the queue would drop (AGT-420)", () => {
 	it("gives each domain the time of its own newest event, not another domain's", async () => {
 		const list = directory();
 		const from = (domain: string) => ({
-			...sent("delivered", { sender: `help@${domain}` }),
+			...event("delivered", { sender: `help@${domain}` }),
 			source: { type: "email.sending", zoneId: "z", domain },
 		});
 		await replayEvents(
