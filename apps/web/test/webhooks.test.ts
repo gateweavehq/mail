@@ -1283,6 +1283,56 @@ describe("an agent's own webhooks", () => {
 		expect((await refusal(space.slug, pausing)).status).toBe(404);
 	});
 
+	it("drop a retry to a host the agent may no longer use, and stay", async () => {
+		const space = await workspace();
+		const agent = await agentWithReceiver(space);
+		const path = newPath();
+		// The first try fails, so a retry waits.
+		answers.set(path, [500]);
+		await agentHook(agent.key, path);
+		await arrive(space.signUps.address, { subject: "Retried" });
+		await deliveredTo(path);
+		const set = await world.auth("/agents/set-policy", {
+			agentId: agent.id,
+			approval: "never",
+			sendPerDay: 20,
+			allowed: [],
+			webhookHosts: [],
+		});
+		expect(set.status).toBe(200);
+		await pause(PAST_FIRST_RETRY);
+		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
+		const [hook] = (await ownHooks(agent.key)).webhooks;
+		expect(hook?.deliveries).toEqual([
+			expect.objectContaining({
+				status: "failed",
+				error: expect.stringContaining(`Webhook host ${RECEIVER} is not allowed.`),
+			}),
+		]);
+	});
+
+	it("stay once their key has expired, and hear nothing more, retries neither", async () => {
+		const space = await workspace();
+		const agent = await agentWithReceiver(space);
+		const path = newPath();
+		// The first try fails, so a retry waits.
+		answers.set(path, [500]);
+		const made = await agentHook(agent.key, path);
+		await arrive(space.signUps.address, { subject: "Before it expired" });
+		await deliveredTo(path);
+		await world.mail.db
+			.prepare("UPDATE agent_key SET expires_at = ? WHERE organization_id = ?")
+			.bind(Date.now() - 1000, space.workspaceId)
+			.run();
+		await arrive(space.signUps.address, { subject: "After it expired" });
+		await pause(PAST_FIRST_RETRY);
+		expect(await deliveredTo(path, 2, 0)).toHaveLength(1);
+		const sql = await world.mail.webhooksStorage(space.workspaceId);
+		expect(
+			await sql.exec("SELECT status, error FROM delivery WHERE webhook_id = ?", made.webhook.id),
+		).toEqual([{ status: "failed", error: "The key that made the webhook has expired." }]);
+	});
+
 	it("hear nothing while their agent is paused, retries neither, and hear again once resumed", async () => {
 		const space = await workspace();
 		const agent = await agentWithReceiver(space);
