@@ -33,8 +33,18 @@ const bounce = () =>
 
 describe("the daily job", () => {
 	it("runs every step though two fail, records which, and ends as failed; /health/jobs says so", async () => {
-		// Nothing has run yet: nothing to judge, and nothing is wrong.
-		expect(await health()).toMatchObject({ status: 200, body: { ok: true, jobs: [] } });
+		// Nothing has run yet: the daily job counts as run when its migration was applied (AGT-420).
+		expect(await health()).toMatchObject({
+			status: 200,
+			body: {
+				ok: true,
+				jobs: [
+					{ name: "daily", ageMinutes: 0, state: "ok" },
+					{ name: "delivery-events", state: "ok" },
+					{ name: "alarms", state: "ok" },
+				],
+			},
+		});
 
 		const expired = Date.now() - 60_000;
 		await run("ALTER TABLE agent_log RENAME TO agent_log_away");
@@ -61,7 +71,11 @@ describe("the daily job", () => {
 		expect(failed.status).toBe(503);
 		expect(failed.body).toEqual({
 			ok: false,
-			jobs: [{ name: "daily", ageMinutes: 0, state: "failed" }],
+			jobs: [
+				{ name: "daily", ageMinutes: 0, state: "failed" },
+				{ name: "delivery-events", ageMinutes: 0, state: "ok" },
+				{ name: "alarms", ageMinutes: 0, state: "ok" },
+			],
 		});
 		expect(failed.headers.get("cache-control")).toBe("public, max-age=60");
 		expect(failed.headers.get("set-cookie")).toBeNull();
@@ -71,8 +85,23 @@ describe("the daily job", () => {
 		await mail.runScheduled();
 		expect(await health()).toMatchObject({
 			status: 200,
-			body: { ok: true, jobs: [{ name: "daily", state: "ok" }] },
+			body: { ok: true, jobs: [{ name: "daily", state: "ok" }, {}, {}] },
 		});
+	});
+
+	it("clears notes of failures older than 30 days", async () => {
+		const at = Date.now();
+		const old = at - 31 * 24 * 60 * 60_000;
+		await run(`INSERT INTO inbound_failure (key, at) VALUES ('old', ${old}), ('new', ${at})`);
+		await run(
+			`INSERT INTO alarm_failure (object, step, failed_at) VALUES ('old', 'index', ${old}), ('new', 'index', ${at})`,
+		);
+		await mail.runScheduled();
+		const left = async (sql: string) => (await mail.db.prepare(sql).all()).results;
+		expect(await left("SELECT key FROM inbound_failure")).toEqual([{ key: "new" }]);
+		expect(await left("SELECT object FROM alarm_failure")).toEqual([{ object: "new" }]);
+		await run("DELETE FROM inbound_failure");
+		await run("DELETE FROM alarm_failure");
 	});
 
 	it("answers 503 with no jobs when the database cannot be read", async () => {
@@ -167,5 +196,105 @@ describe("delivery events the queue would drop", () => {
 			.prepare("SELECT body FROM kept_delivery_event WHERE id = 'long-1'")
 			.first<string>("body");
 		expect(JSON.parse(body ?? "")).toEqual({ type: "nope", tooLong: true });
+	});
+});
+
+describe("what /health/jobs tells (AGT-420, the check true-mail)", () => {
+	const state = async (name: string) =>
+		(await health()).body.jobs.find((job: { name: string }) => job.name === name)?.state;
+	const clear = () =>
+		mail.db.batch(
+			["kept_delivery_event", "inbound_failure", "alarm_failure"].map((table) =>
+				mail.db.prepare(`DELETE FROM ${table}`),
+			),
+		);
+
+	it("says late when the daily job has no row, and after a day and an hour", async () => {
+		await clear();
+		const now = Date.now();
+		await run("DELETE FROM job_run WHERE name = 'daily'");
+		expect(await state("daily")).toBe("late");
+		await mail.db
+			.prepare(
+				"INSERT INTO job_run (name, started_at, finished_at, ok, failed_steps) VALUES ('daily', ?1, ?1, 1, '[]')",
+			)
+			.bind(now - (24 * 60 + 61) * 60_000)
+			.run();
+		expect(await state("daily")).toBe("late");
+		await mail.db
+			.prepare("UPDATE job_run SET finished_at = ?1 WHERE name = 'daily'")
+			.bind(now)
+			.run();
+		expect(await state("daily")).toBe("ok");
+	});
+
+	it("fails delivery-events when events of a new shape keep coming, not for one odd event", async () => {
+		await clear();
+		const odd = { type: "cf.email.sending.message.something_new", payload: {} };
+		const one = await mail.runQueue(QUEUE, [
+			{ id: "odd-1", timestamp: new Date(), body: odd, attempts: 1 },
+		]);
+		expect(one.explicitAcks).toEqual(["odd-1"]);
+		expect(await state("delivery-events")).toBe("ok");
+		await mail.runQueue(QUEUE, [
+			{ id: "odd-2", timestamp: new Date(), body: odd, attempts: 1 },
+			{ id: "odd-3", timestamp: new Date(), body: odd, attempts: 1 },
+		]);
+		expect(await state("delivery-events")).toBe("failed");
+		// An hour after the last of them, with none since, it is ok again; the kept events stay.
+		await run(`UPDATE kept_delivery_event SET kept_at = kept_at - ${61 * 60_000}`);
+		expect(await state("delivery-events")).toBe("ok");
+		expect(await mail.db.prepare("SELECT count(*) AS n FROM kept_delivery_event").first("n")).toBe(
+			3,
+		);
+	});
+
+	it("fails inbound only when more than one message could not be stored in the hour", async () => {
+		await clear();
+		const at = Date.now();
+		await mail.db
+			.prepare("INSERT INTO inbound_failure (key, at) VALUES ('one-message', ?1)")
+			.bind(at)
+			.run();
+		expect(await state("inbound")).toBeUndefined();
+		await mail.db
+			.prepare("INSERT INTO inbound_failure (key, at) VALUES ('another-message', ?1)")
+			.bind(at)
+			.run();
+		expect(await state("inbound")).toBe("failed");
+		await run(`UPDATE inbound_failure SET at = at - ${61 * 60_000}`);
+		expect(await state("inbound")).toBeUndefined();
+	});
+
+	it("finds the newest kept events among more old ones than it reads", async () => {
+		await clear();
+		const now = Date.now();
+		const add = (id: string, at: number) =>
+			mail.db
+				.prepare(
+					"INSERT INTO kept_delivery_event (id, reason, body, kept_at) VALUES (?1, 'unreadable', '{}', ?2)",
+				)
+				.bind(id, at);
+		await mail.db.batch(
+			Array.from({ length: 300 }, (_, n) => add(`hours-ago-${n}`, now - 3 * 60 * 60_000)),
+		);
+		expect(await state("delivery-events")).toBe("ok");
+		await add("just-now", now).run();
+		expect(await state("delivery-events")).toBe("failed");
+		await clear();
+	});
+
+	it("fails alarms while a step of an object is noted, with no name in the answer", async () => {
+		await clear();
+		await mail.db
+			.prepare(
+				"INSERT INTO alarm_failure (object, step, failed_at) VALUES ('mailbox:box-7', 'index', ?1)",
+			)
+			.bind(Date.now())
+			.run();
+		const { body } = await health();
+		expect(body.jobs.find((job: { name: string }) => job.name === "alarms")?.state).toBe("failed");
+		expect(JSON.stringify(body)).not.toContain("box-7");
+		expect(JSON.stringify(body)).not.toContain("index");
 	});
 });

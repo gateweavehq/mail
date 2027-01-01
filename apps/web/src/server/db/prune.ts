@@ -106,6 +106,14 @@ export async function pruneExpired(db: Database): Promise<void> {
 			() => pruneOlder(db, schema.keptDeliveryEvent, schema.keptDeliveryEvent.keptAt, opsSince),
 		],
 		["notice", () => db.delete(schema.notice).where(lt(schema.notice.at, opsSince)).run()],
+		[
+			"inbound_failure",
+			() => db.delete(schema.inboundFailure).where(lt(schema.inboundFailure.at, opsSince)).run(),
+		],
+		[
+			"alarm_failure",
+			() => db.delete(schema.alarmFailure).where(lt(schema.alarmFailure.failedAt, opsSince)).run(),
+		],
 	];
 	const failed: string[] = [];
 	for (const [name, run] of tables) {

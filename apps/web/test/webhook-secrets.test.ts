@@ -245,6 +245,36 @@ describe("webhook secrets", () => {
 	});
 });
 
+describe("the daily run over secrets that don't open (AGT-420)", () => {
+	const failedSteps = async () => {
+		const row = await started()
+			.mail.db.prepare("SELECT failed_steps AS steps FROM job_run WHERE name = 'daily'")
+			.first<{ steps: string }>();
+		return JSON.parse(row?.steps ?? "[]") as string[];
+	};
+
+	it("goes on when some were sealed again, as the object woke too", async () => {
+		// "plain" has a secret under OTHER now, and "sealed" one under a key that is gone.
+		const mail = await start({ SECRETS_KEY: OLD, SECRETS_KEY_PREVIOUS: OTHER });
+		const plain = (await stored()).find((one) => one.id === hookNamed("plain").id);
+		expect(plain?.secret.startsWith(`v2.${await keyId(OLD)}.`)).toBe(true);
+		await mail.runScheduled(0);
+		expect(
+			mail.logs.filter((log) => log.message.startsWith("webhooks: {")).at(-1)?.message,
+		).toContain('"unopened":1');
+		expect(await failedSteps()).not.toContain("reseal-webhooks");
+	});
+
+	it("fails when none of them could be opened", async () => {
+		const mail = await start({
+			SECRETS_KEY: NEW.replace(/^.{4}/, "AAAA"),
+			SECRETS_KEY_PREVIOUS: OTHER,
+		});
+		await mail.runScheduled(0);
+		expect(await failedSteps()).toContain("reseal-webhooks");
+	});
+});
+
 describe("the daily run, while the objects still run with the key before", () => {
 	it("doesn't count a workspace as done on an object's word about other keys", async () => {
 		// The objects run in the first copy, which has only the old key, as the version before the

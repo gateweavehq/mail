@@ -19,6 +19,7 @@ import { heldWriters } from "../auth/agents";
 import { type BackupRow, readForBackup } from "../backup-read";
 import { createDb, schema } from "../db";
 import { DEFAULT_DNS_RESOLVER, dnsLookup } from "../directory/dns";
+import { countAlarmStep } from "../jobs";
 import { ownObjects } from "../jurisdiction";
 import { openProviderKey } from "../providers/keys";
 import { RESEND_API, type ResendFailure, sendWithResend } from "../providers/resend";
@@ -61,7 +62,6 @@ import { base64Size, bytesOfBase64 } from "./files";
 import { HEADER_BLOCK_LIMIT } from "./headers";
 import type { HistoryBundle } from "./history";
 import {
-	activeHistory,
 	assertHistoryPlace,
 	cleanHistory,
 	type HistoryPlace,
@@ -600,7 +600,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * also wakes it to seal that again: null when the deployment has no previous key. Mail R2
 	 * failed on too often is tried again.
 	 */
-	async resealStatus(): Promise<ResealStatus | null> {
+	async resealStatus(): Promise<(ResealStatus & { due: number }) | null> {
 		const keys = await this.#keyIds();
 		if (!keys?.previous) return null;
 		const status = resealStatus(this.ctx.storage, { ...keys, previous: keys.previous });
@@ -611,13 +611,15 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			keys.current,
 			keys.previous,
 		);
+		// An archive that doesn't open is in both of its counts.
+		const due = status.left + status.unopened + archive.left;
 		status.left += archive.left;
 		status.unopened += archive.unopened;
 		if (waitsUnderPrevious(this.ctx.storage, keys)) {
 			await this.#alarmBy(Date.now() + RESEAL_DELAY_MS);
 		}
 		if (archive.left > 0) await this.#alarmBy(Date.now() + RESEAL_DELAY_MS);
-		return status;
+		return { ...status, due };
 	}
 
 	/**
@@ -2440,23 +2442,30 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	/**
 	 * Seals a few messages' mail kept as it came, or under the previous key, and deletes the
 	 * originals of what was sealed `PENDING_MS` ago. Last in the alarm, and never throws, so that what it can't do holds up none
-	 * of the rest. Says too when the next original is due, or null.
+	 * of the rest. Says too when the next original is due, or null, and whether the archive could not
+	 * be sealed again: that waits for the next alarm, as the daily run sets one while it is due.
 	 */
-	async #sealSome(): Promise<{ sealed: Resealed; staleAt: number | null }> {
+	async #sealSome(): Promise<{
+		sealed: Resealed;
+		staleAt: number | null;
+		archiveFailed: boolean;
+	}> {
 		try {
 			const sealer = this.#sealer();
 			const stale = await dropStale(this.ctx.storage, sealer, Date.now() - PENDING_MS);
 			const keys = await this.#keyIds();
 			const sealed = keys ? await resealBatch(this.ctx.storage, sealer, keys) : "done";
 			const place = this.#placeOf();
-			if (keys && place && activeHistory(this.ctx.storage))
-				await rekeyHistory(
+			const archiveFailed =
+				keys !== null &&
+				place !== null &&
+				(await rekeyHistory(
 					this.ctx.storage,
 					rawMail(this.env),
 					place,
 					keys.current,
 					this.#archiveWrites,
-				);
+				)) === "failed";
 			let historyRetry = false;
 			try {
 				await cleanHistory(
@@ -2482,6 +2491,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					: oldest === null || stale === "failed"
 						? null
 						: oldest + PENDING_MS,
+				archiveFailed,
 			};
 		} catch (error) {
 			// The storage, not R2, which the run handles: as when the mailbox was removed meanwhile.
@@ -2490,7 +2500,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			console.error("mailbox: sealing mail failed", {
 				name: error instanceof Error ? error.name : "unknown",
 			});
-			return { sealed: "done", staleAt: null };
+			return { sealed: "done", staleAt: null, archiveFailed: false };
 		}
 	}
 
@@ -2506,12 +2516,28 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	override async alarm(): Promise<void> {
 		try {
 			await this.#alarmWork();
+			await this.#countStep("alarm", "ok");
 		} catch (error) {
 			const set = await this.ctx.storage.getAlarm();
 			const retryAt = Date.now() + ALARM_RETRY_MS;
 			await this.ctx.storage.setAlarm(set === null ? retryAt : Math.min(set, retryAt));
+			await this.#countStep("alarm", "failed");
 			throw error;
 		}
+	}
+
+	/**
+	 * A step of the alarm that failed on our side three times in a row is noted in D1 until it works
+	 * again, for GET /health/jobs (AGT-420). A receiver that refuses is its owner's matter, not counted.
+	 */
+	#countStep(step: string, outcome: "ok" | "idle" | "failed"): Promise<void> {
+		return countAlarmStep(
+			this.ctx.storage,
+			this.env.DB,
+			`mailbox:${this.ctx.id.name ?? this.ctx.id.toString()}`,
+			step,
+			outcome,
+		);
 	}
 
 	async #alarmWork(): Promise<void> {
@@ -2543,7 +2569,12 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				name: error instanceof Error ? error.name : "unknown",
 			});
 		}
+		await this.#countStep(
+			"clean-up",
+			cleanupFailed ? "failed" : expired.length > 0 ? "ok" : "idle",
+		);
 		const told = await this.#tellWebhooks();
+		await this.#countStep("delivery-events", told === "failed" ? "failed" : "ok");
 		const stale = Date.now() - STALE_SENDING_MS;
 		// A stored message whose first try never began, as when this object stopped just before it,
 		// sent nothing, so it waits to be tried.
@@ -2601,7 +2632,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		const raw = rawMail(this.env);
 		await this.#checkOldSenders();
 		const indexed = await indexBatch(this.ctx.storage, (message) => searchable(raw, message));
-		const { sealed, staleAt } = await this.#sealSome();
+		await this.#countStep("index", indexed === "failed" ? "failed" : "ok");
+		const { sealed, staleAt, archiveFailed } = await this.#sealSome();
+		await this.#countStep("reseal", sealed === "failed" || archiveFailed ? "failed" : "ok");
 		const next = sql
 			.exec<{ at: number | null }>(
 				"SELECT min(arrived_at) AS at FROM message WHERE state = 'pending'",

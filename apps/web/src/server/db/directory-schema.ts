@@ -140,6 +140,8 @@ export const mailboxRemoval = sqliteTable(
 		removedAt: integer("removed_at", { mode: "timestamp_ms" })
 			.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 			.notNull(),
+		/** Tries that failed, so those that keep failing go after the others (migration 0040). */
+		attempts: integer("attempts").default(0).notNull(),
 	},
 	(table) => [index("mailbox_removal_removed_at_idx").on(table.removedAt)],
 );
@@ -371,6 +373,11 @@ export const resendInbound = sqliteTable("resend_inbound", {
 	webhookId: text("webhook_id"),
 	/** Its signing secret, sealed, once it is made. */
 	sealedSecret: text("sealed_secret"),
+	/**
+	 * A webhook no domain used any more, which the daily run took out of use and is still to delete
+	 * at Resend (migration 0040). Never used again: a domain that needs one meanwhile makes its own.
+	 */
+	droppingWebhookId: text("dropping_webhook_id"),
 	createdAt: createdAt(),
 	/** When Mail last stored mail that came through it. */
 	receivedAt: integer("received_at", { mode: "timestamp_ms" }),
