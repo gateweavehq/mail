@@ -7,6 +7,7 @@ import { Button } from "#/components/ui/button";
 import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
+import { loadAfresh } from "#/lib/session-end";
 import type { InvitationPreview } from "#/server/workspaces";
 
 export interface InvitationPreviewResult {
@@ -108,11 +109,13 @@ function ValidInvitation({
 			toast.error("Could not sign out", { description: result.error.message });
 			return;
 		}
-		await router.invalidate();
-		await router.navigate({
-			to: "/login",
-			search: { redirect: returnTo, email: invitation.email },
-		});
+		// A full load of the sign-in page: nothing the last account opened is kept for the next one.
+		loadAfresh(
+			router.buildLocation({
+				to: "/login",
+				search: { redirect: returnTo, email: invitation.email },
+			}).href,
+		);
 	}
 
 	async function accept() {
