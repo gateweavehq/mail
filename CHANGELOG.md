@@ -8,6 +8,26 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.17] - 2027-01-01
+
+Mail works from a phone, with the keyboard alone and with a screen reader.
+
+### Fixed
+
+- **The keyboard's place is visible** on the rows of threads, messages and agents' mail, and the sidebar can be skipped.
+- **Closing a dialog** gives the focus back to what opened it, a menu's button included, or to the section's heading when that
+  is gone.
+- **The phone's menu** takes the focus, closes with Escape and gives the focus back.
+- **What becomes of an approved message** is read out.
+- **What is wrong with a field** is said with the field. Errors that belong to no field stay longer and can be closed.
+- **Fields have larger letters on a phone**, so that it no longer zooms in on them.
+
+All in [#261](https://github.com/gateweavehq/mail/pull/261).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.13.16] - 2027-01-01
 
 Work that stops half-way is finished or shown.
