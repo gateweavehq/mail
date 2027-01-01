@@ -1,11 +1,12 @@
 import { CircleUserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
+import { firstCharacter } from "#/lib/slug";
 import { cn } from "#/lib/utils";
 
 function initials(name: string): string {
 	const parts = name.trim().split(/\s+/);
-	const first = parts[0]?.[0] ?? "?";
-	const last = parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "";
+	const first = firstCharacter(parts[0] ?? "") || "?";
+	const last = parts.length > 1 ? firstCharacter(parts.at(-1) ?? "") : "";
 	return (first + last).toUpperCase();
 }
 
