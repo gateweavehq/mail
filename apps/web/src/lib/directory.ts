@@ -53,6 +53,8 @@ export interface DirectoryAddress {
 	domainProved: boolean;
 	/** The name of the agent that made it for itself, for owners and admins. */
 	madeBy: string | null;
+	/** That agent's membership, for owners and admins. */
+	madeById: string | null;
 }
 
 export interface DirectoryMailbox {

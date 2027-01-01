@@ -165,6 +165,7 @@ export async function listDirectory(
 				expiresAt: mailAddress.expiresAt,
 				// Under a name of its own: D1 gives rows keyed by column name, and the domain's is `name` too.
 				madeBy: sql<string | null>`${user.name}`.as("made_by"),
+				madeById: mailAddress.agentMemberId,
 			})
 			.from(mailAddress)
 			.innerJoin(mailDomain, eq(mailAddress.domainId, mailDomain.id))
@@ -223,6 +224,7 @@ export async function listDirectory(
 				expiresAt: address.expiresAt?.getTime() ?? null,
 				domainProved: address.domainVerifiedAt !== null,
 				madeBy: admin ? address.madeBy : null,
+				madeById: admin ? address.madeById : null,
 			})),
 			access: admin ? accessOf(box.everyone, readers.get(box.id) ?? []) : null,
 		})),

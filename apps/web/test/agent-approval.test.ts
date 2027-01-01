@@ -1751,6 +1751,75 @@ describe("mail in the Trash", () => {
 			body: JSON.stringify(body),
 		});
 
+	it("never takes mail not sent yet: Move to Trash refuses it, and one being sent stays", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space);
+		await saved(agent, { approval: "always" });
+		const held = (await (
+			await agentSends(space, agent, ["stranger@elsewhere.test"])
+		).json()) as Sent;
+		expect(held.state).toBe("held");
+
+		const refused = await toTrash(space, held.id);
+		expect(refused.status).toBe(409);
+		expect(await refused.json()).toEqual({
+			ok: false,
+			error:
+				"It isn't sent yet, so it can't go to the Trash. It waits for approval: Reject it instead.",
+			canDeleteForGood: true,
+		});
+		const sql = await mail.mailboxStorage(space.desk.id);
+		expect(await sql.exec("SELECT state FROM message WHERE id = ?", held.id)).toEqual([
+			{ state: "stored" },
+		]);
+
+		// Being sent, it can't be removed at all, not even when asked for good.
+		await sql.exec("UPDATE outgoing SET state = 'sending' WHERE message = ?", held.id);
+		const forGood = await mail.fetch(`${base(space)}/${held.id}?forGood=1`, {
+			method: "DELETE",
+			headers: asOwner(),
+		});
+		expect(forGood.status).toBe(409);
+		expect(await forGood.json()).toMatchObject({
+			error: "It is being sent right now, so it can't be removed.",
+			canDeleteForGood: false,
+		});
+		expect(await sql.exec("SELECT state FROM message WHERE id = ?", held.id)).toEqual([
+			{ state: "stored" },
+		]);
+
+		// Not being sent, an owner who asks in so many words deletes it for good.
+		await sql.exec("UPDATE outgoing SET state = 'held' WHERE message = ?", held.id);
+		const gone = await mail.fetch(`${base(space)}/${held.id}?forGood=1`, {
+			method: "DELETE",
+			headers: asOwner(),
+		});
+		expect(gone.status).toBe(200);
+	});
+
+	it("is emptied of what the page listed: mail trashed after that stays", async () => {
+		const space = await workspace();
+		const listed = await receive(space.desk, `listed-${++counter}@example.com`, [], "pass");
+		const later = await receive(space.desk, `later-${++counter}@example.com`, [], "pass");
+		expect((await toTrash(space, listed)).status).toBe(200);
+		const page = (await (
+			await mail.fetch(`${base(space)}/trash`, { headers: asOwner() })
+		).json()) as { listedAt: number; count: number };
+		expect(page.count).toBe(1);
+
+		// A colleague trashes another message while the owner decides.
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		expect((await toTrash(space, later)).status).toBe(200);
+		const emptied = await trashAction(space, { action: "empty", listedAt: page.listedAt });
+		expect(emptied.status).toBe(200);
+
+		const sql = await mail.mailboxStorage(space.desk.id);
+		const left = (await sql.exec(
+			"SELECT id FROM message WHERE state = 'stored' AND trashed_at IS NOT NULL",
+		)) as { id: string }[];
+		expect(left.map((row) => row.id)).toEqual([later]);
+	});
+
 	it("is as gone to an agent as mail deleted: reading and answering it find nothing", async () => {
 		const space = await workspace();
 		const agent = await agentOf(space);

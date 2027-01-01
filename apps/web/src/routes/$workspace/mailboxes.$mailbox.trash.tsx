@@ -33,7 +33,9 @@ function Trash() {
 	}
 
 	const change = async (
-		what: { action: "restore" | "delete-forever"; id: string } | { action: "empty" },
+		what:
+			| { action: "restore" | "delete-forever"; id: string }
+			| { action: "empty"; listedAt?: number },
 	) => {
 		setError(null);
 		let result = await changeTrash(slug, mailbox, what);
@@ -132,13 +134,14 @@ function Trash() {
 					title="Empty the Trash?"
 					confirmLabel="Delete everything for good"
 					onConfirm={async () => {
-						await change({ action: "empty" });
+						await change({ action: "empty", listedAt: page.listedAt });
 						setEmptying(false);
 					}}
 					onClose={() => setEmptying(false)}
 				>
 					{page.count === 1 ? "The message" : `All ${page.count} messages`} in the Trash go for
-					good, with their originals and files. This can't be undone.
+					good, with their originals and files. Mail put in the Trash after this page was shown
+					stays. This can't be undone.
 				</ConfirmDialog>
 			)}
 		</div>

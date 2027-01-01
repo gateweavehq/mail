@@ -229,7 +229,9 @@ export type TrashPage = NonNullable<Awaited<ReturnType<typeof getTrash>>>;
 export async function changeTrash(
 	workspace: string,
 	mailbox: string,
-	change: { action: "restore" | "delete-forever"; id: string } | { action: "empty" },
+	change:
+		| { action: "restore" | "delete-forever"; id: string }
+		| { action: "empty"; listedAt?: number },
 ): Promise<{ ok: true; more?: boolean } | { ok: false; error: string }> {
 	try {
 		const response = await fetch(
@@ -310,13 +312,17 @@ export async function deleteMessage(
 	workspace: string,
 	mailbox: string,
 	message: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+	forGood = false,
+): Promise<{ ok: true } | { ok: false; error: string; canDeleteForGood?: boolean }> {
 	try {
-		const response = await fetch(messageUrl(workspace, mailbox, message), { method: "DELETE" });
+		const url = messageUrl(workspace, mailbox, message);
+		const response = await fetch(forGood ? `${url}?forGood=1` : url, { method: "DELETE" });
 		if (response.status === 404) {
 			return { ok: false, error: "That message is gone already, or in the Trash." };
 		}
-		return (await response.json()) as { ok: true } | { ok: false; error: string };
+		return (await response.json()) as
+			| { ok: true }
+			| { ok: false; error: string; canDeleteForGood?: boolean };
 	} catch {
 		return { ok: false, error: "That didn't reach the server. Try again." };
 	}

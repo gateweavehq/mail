@@ -647,7 +647,8 @@ function AgentRow({
 					onConfirm={() => revoke(revoking)}
 					onClose={() => setRevoking(null)}
 				>
-					Whatever uses it loses access right away. {agent.name}'s other keys keep working.
+					Whatever uses it loses access right away. {agent.name}'s other keys keep working. Webhooks
+					made with this key are deleted too, with their secrets and any events not delivered yet.
 				</ConfirmDialog>
 			)}
 			{revokingGrant && (
@@ -658,7 +659,8 @@ function AgentRow({
 					onClose={() => setRevokingGrant(null)}
 				>
 					It loses access right away and has to be approved again to sign back in. {agent.name}'s
-					keys and other connected clients keep working.
+					keys and other connected clients keep working. Webhooks made through this sign-in are
+					deleted too, with their secrets and any events not delivered yet.
 				</ConfirmDialog>
 			)}
 			{action === "delete" && (
@@ -668,7 +670,9 @@ function AgentRow({
 					onConfirm={remove}
 					onClose={() => setAction(null)}
 				>
-					Its keys stop working right away, and the mailboxes it was given are no longer its.
+					Its keys stop working right away, and the mailboxes it was given are no longer its. Its
+					activity log is deleted for good, the addresses it made stop taking mail, and its webhooks
+					are deleted. This can't be undone.
 				</ConfirmDialog>
 			)}
 			{action === "rename" && <RenameAgentDialog agent={agent} onClose={() => setAction(null)} />}

@@ -13,6 +13,7 @@ import { useState } from "react";
 import { SentFor } from "#/components/mail/sent-context";
 import { DateTime } from "#/components/time";
 import { Button } from "#/components/ui/button";
+import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { fileName } from "#/lib/file-names";
 import { changeImageSenders, rememberImageChoice, useImageChoice } from "#/lib/images";
 import {
@@ -274,9 +275,30 @@ function DeleteMessage({
 }) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	// Mail not sent yet can't go in the Trash. An owner or admin is asked once before it goes for good.
+	const [askForGood, setAskForGood] = useState(false);
 
 	return (
 		<>
+			{askForGood && (
+				<ConfirmDialog
+					title="Delete this message for good?"
+					confirmLabel="Delete for good"
+					onClose={() => setAskForGood(false)}
+					onConfirm={async () => {
+						const result = await deleteMessage(workspace, mailbox, id, true);
+						setAskForGood(false);
+						if (!result.ok) {
+							setError(result.error);
+							return;
+						}
+						await onDeleted();
+					}}
+				>
+					It isn't sent yet, so it can't go to the Trash. Deleting it removes it and its files for
+					good, and it isn't sent to anyone it hasn't reached yet. This can't be undone.
+				</ConfirmDialog>
+			)}
 			<Button
 				size="sm"
 				variant="outline"
@@ -289,6 +311,7 @@ function DeleteMessage({
 						setBusy(false);
 						if (!result.ok) {
 							setError(result.error);
+							if (result.canDeleteForGood) setAskForGood(true);
 							return;
 						}
 						await onDeleted();

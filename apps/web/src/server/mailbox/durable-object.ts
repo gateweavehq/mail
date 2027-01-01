@@ -1875,15 +1875,21 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * been there `TRASH_MS` and didn't come with an import, for the alarm. At most `PURGE_BATCH` at a
 	 * time; "more" when some are left.
 	 */
-	async purgeTrash(everything: boolean, by: string | null = null): Promise<"done" | "more"> {
+	async purgeTrash(
+		everything: boolean,
+		by: string | null = null,
+		listedAt: number | null = null,
+	): Promise<"done" | "more"> {
+		// An owner empties what the Trash held when its page was listed: mail put there since stays.
+		const before = listedAt ?? Number.MAX_SAFE_INTEGER;
 		const rows = this.ctx.storage.sql
 			.exec<{ id: string }>(
 				everything
 					? `SELECT id FROM message WHERE state = 'stored' AND trashed_at IS NOT NULL
-						ORDER BY trashed_at LIMIT ?`
+						AND trashed_at <= ? ORDER BY trashed_at LIMIT ?`
 					: `SELECT id FROM message WHERE state = 'stored' AND trashed_at <= ?
 						AND trashed_from_import = 0 ORDER BY trashed_at LIMIT ?`,
-				...(everything ? [PURGE_BATCH + 1] : [Date.now() - TRASH_MS, PURGE_BATCH + 1]),
+				...(everything ? [before, PURGE_BATCH + 1] : [Date.now() - TRASH_MS, PURGE_BATCH + 1]),
 			)
 			.toArray();
 		for (const { id } of rows.slice(0, PURGE_BATCH)) await this.remove(id, by);
