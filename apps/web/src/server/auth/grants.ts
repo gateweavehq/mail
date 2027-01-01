@@ -1,4 +1,5 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { isAdminRole } from "../../lib/roles";
 import type { Database } from "../db";
 import { schema } from "../db";
@@ -74,4 +75,25 @@ export async function approverStillAdmin(
 		.where(and(eq(member.organizationId, agent.workspaceId), eq(member.userId, approverId)))
 		.get();
 	return approver !== undefined && isAdminRole(toRole(approver.role));
+}
+
+/** Of these consents, those whose approver is an owner or admin of the agent's workspace now. */
+export async function consentsStillApproved(db: Database, consentIds: string[]): Promise<string[]> {
+	const { member, oauthConsent } = schema;
+	const agent = alias(member, "agent");
+	const approver = alias(member, "approver");
+	const rows = await db
+		.select({ id: oauthConsent.id, role: approver.role })
+		.from(oauthConsent)
+		.innerJoin(agent, eq(agent.id, oauthConsent.referenceId))
+		.innerJoin(
+			approver,
+			and(
+				eq(approver.organizationId, agent.organizationId),
+				eq(approver.userId, oauthConsent.userId),
+			),
+		)
+		.where(inArray(oauthConsent.id, consentIds))
+		.all();
+	return rows.filter((row) => isAdminRole(toRole(row.role))).map((row) => row.id);
 }

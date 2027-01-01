@@ -15,6 +15,7 @@ import {
 } from "../../lib/webhooks";
 import { SENT_UNTRUSTED, UNTRUSTED } from "../agent-api/untrusted";
 import { isAgentMembership, pausedAmong } from "../auth/agents";
+import { consentsStillApproved } from "../auth/grants";
 import { type BackupRow, readForBackup } from "../backup-read";
 import { createDb, schema } from "../db";
 import { countAlarmStep } from "../jobs";
@@ -105,6 +106,7 @@ const AGENTS_SECRET = "Only the agent that made this webhook can give it a new s
 const ADMINS_PAUSE = "An admin paused this webhook, so only an admin can resume it.";
 /** Why an agent's own delivery goes no further. */
 const KEY_GONE = "The key that made the webhook was revoked.";
+const APPROVAL_ENDED = "Whoever approved the agent's client is no longer an admin.";
 const PAUSED = "The agent was paused.";
 const UNREAD = "The agent may no longer read that mailbox.";
 /** How long what D1 said of agents' keys and mailboxes counts, while a round of deliveries goes. */
@@ -175,7 +177,13 @@ type Listening = {
  * Of some agents' keys, those that still work; of some agents and mailboxes, as `pair` names them,
  * where the agent may read the mailbox now; and of those agents, the ones paused.
  */
-type Readers = { keys: Set<string>; reading: Set<string>; paused: Set<string> };
+type Readers = {
+	keys: Set<string>;
+	/** Of `keys`, the grants whose approver is no longer an admin. */
+	ended: Set<string>;
+	reading: Set<string>;
+	paused: Set<string>;
+};
 
 type DeliveryRow = {
 	id: string;
@@ -835,11 +843,14 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 					const why =
 						claim.key === null || !known.keys.has(claim.key)
 							? KEY_GONE
-							: known.paused.has(claim.agent)
-								? PAUSED
-								: claim.mailboxId !== null && !known.reading.has(pair(claim.agent, claim.mailboxId))
-									? UNREAD
-									: null;
+							: known.ended.has(claim.key)
+								? APPROVAL_ENDED
+								: known.paused.has(claim.agent)
+									? PAUSED
+									: claim.mailboxId !== null &&
+											!known.reading.has(pair(claim.agent, claim.mailboxId))
+										? UNREAD
+										: null;
 					if (why) {
 						this.#failOne(claim.id, why, Date.now(), claim.token);
 						continue;
@@ -1285,6 +1296,22 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	}
 
 	/**
+	 * Of these OAuth grants, those whose approver is no longer an admin. Their client can't call, and
+	 * hears of no mail either, but its webhooks stay, for when that person is an admin again.
+	 */
+	async #endedApprovals(keys: string[]): Promise<Set<string>> {
+		const grants = keys.filter((key) => key.startsWith("oauth:"));
+		const db = createDb(this.env.DB);
+		const approved = new Set(
+			await inChunks(
+				grants.map((key) => key.slice("oauth:".length)),
+				(some) => consentsStillApproved(db, some),
+			),
+		);
+		return new Set(grants.filter((key) => !approved.has(key.slice("oauth:".length))));
+	}
+
+	/**
 	 * Of these agents' keys, those that still work; of each agent and mailbox, whether the agent may
 	 * read that mailbox now, as `canReadMailbox` decides for its routes; and of these agents and
 	 * those, which are paused.
@@ -1298,13 +1325,14 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		const reading = new Set<string>();
 		const agents = [...new Set([...pairs.map((one) => one.agent), ...others])];
 		if (keys.length === 0 && agents.length === 0) {
-			return { keys: new Set(), reading, paused: new Set() };
+			return { keys: new Set(), ended: new Set(), reading, paused: new Set() };
 		}
 		const mailboxIds = [...new Set(pairs.map((one) => one.mailboxId))];
 		const db = createDb(this.env.DB);
 		const { mailbox, mailboxAccess, member } = schema;
-		const [working, roles, grants, boxes, paused] = await Promise.all([
+		const [working, ended, roles, grants, boxes, paused] = await Promise.all([
 			this.#workingKeys(keys),
+			this.#endedApprovals(keys),
 			inChunks(agents, (some) =>
 				db
 					.select({ id: member.id, role: member.role })
@@ -1341,7 +1369,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			});
 			if (readable) reading.add(pair(agent, mailboxId));
 		}
-		return { keys: working, reading, paused: new Set(paused) };
+		return { keys: working, ended, reading, paused: new Set(paused) };
 	}
 
 	/** Has the alarm run by then, unless it runs sooner anyway. */
@@ -1362,7 +1390,7 @@ const pair = (agent: string, mailboxId: string) => `${agent}/${mailboxId}`;
 function hears(hook: Listening, event: MailEvent, mailboxId: string, readers: Readers): boolean {
 	if (hook.agent === null) return true;
 	if (hook.key === null || !readers.keys.has(hook.key)) return false;
-	if (readers.paused.has(hook.agent)) return false;
+	if (readers.ended.has(hook.key) || readers.paused.has(hook.agent)) return false;
 	if (!readers.reading.has(pair(hook.agent, mailboxId))) return false;
 	return event.type === "message.received" || event.sent.by !== hook.agent;
 }

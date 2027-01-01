@@ -6,7 +6,7 @@ import {
 	StreamableHTTPClientTransport,
 	UnauthorizedError,
 } from "@modelcontextprotocol/client";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { signUp } from "./accounts";
 import { agentWorld } from "./agent-world";
 
@@ -19,8 +19,18 @@ const redirectUrl = "http://127.0.0.1:47199/callback";
 const world = agentWorld(origin, "leaving");
 let clients = 0;
 
+/** The subjects of what each path of the receiver was told. */
+const told = new Map<string, string[]>();
+
+async function receiver(request: Request): Promise<Response> {
+	const { pathname } = new URL(request.url);
+	const event = (await request.json()) as { data: { message: { subject: string } } };
+	told.set(pathname, [...(told.get(pathname) ?? []), event.data.message.subject]);
+	return new Response("ok");
+}
+
 beforeAll(async () => {
-	await world.start({}, true);
+	await world.start({ "hooks.example": receiver }, true);
 });
 
 afterAll(() => world.dispose());
@@ -166,6 +176,42 @@ async function connect(person: Person, space: Space) {
 	const clientId = provider.client?.client_id ?? "";
 
 	return {
+		/** Adds the client's own webhook at the receiver, as the workspace lets its agent. */
+		async listen(path: string) {
+			const agent = await world.mail.db
+				.prepare(
+					"SELECT member.user_id AS id FROM oauth_consent JOIN member ON member.id = oauth_consent.reference_id WHERE oauth_consent.client_id = ?",
+				)
+				.bind(clientId)
+				.first<{ id: string }>();
+			const policy = await world.auth("/agents/set-policy", {
+				agentId: agent?.id,
+				approval: "always",
+				sendPerDay: 0,
+				allowed: [],
+				webhookHosts: ["hooks.example"],
+			});
+			expect(policy.status).toBe(200);
+			const added = await send(`${origin}/mcp`, {
+				method: "POST",
+				headers: {
+					authorization: `Bearer ${token}`,
+					"content-type": "application/json",
+					accept: "application/json, text/event-stream",
+				},
+				body: JSON.stringify({
+					jsonrpc: "2.0",
+					id: 2,
+					method: "tools/call",
+					params: {
+						name: "create_webhook",
+						arguments: { url: `https://hooks.example${path}`, events: ["message.received"] },
+					},
+				}),
+			});
+			const answer = await added.text();
+			expect(answer).toContain("whsec_");
+		},
 		/** What the client can still do: call with the token it holds, and get a new one. */
 		async reach() {
 			const call = await send(`${origin}/mcp`, {
@@ -327,4 +373,28 @@ describe("a webhook", () => {
 		expect(after).toContain("Added by adder, who is no longer an admin");
 		expect(after).not.toContain(">Paused<");
 	});
+
+	it("of a client hears of mail only while who approved the client is an admin", async () => {
+		const space = await world.workspace();
+		const leaving = await adminOf(space, "hook-approver");
+		const staying = await adminOf(space, "hook-stayer");
+		await (await connect(leaving, space)).listen("/leaving");
+		await (await connect(staying, space)).listen("/staying");
+		const arrives = async (subject: string) => {
+			await world.arrive(space.signUps.address, { subject, messageId: `${subject}@example.org` });
+			await vi.waitFor(() => expect(told.get("/staying")).toContain(subject), { timeout: 10_000 });
+		};
+		await arrives("first");
+		await vi.waitFor(() => expect(told.get("/leaving")).toEqual(["first"]), { timeout: 10_000 });
+
+		await setRole(leaving, space, "member");
+		await arrives("second");
+		// The page removes the webhooks of agents that are gone; this one stays.
+		await page(`/${space.slug}/settings/webhooks`, world.owner);
+		await setRole(leaving, space, "admin");
+		await arrives("third");
+		await vi.waitFor(() => expect(told.get("/leaving")).toEqual(["first", "third"]), {
+			timeout: 10_000,
+		});
+	}, 60_000);
 });
