@@ -8,6 +8,37 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.11] - 2027-01-01
+
+Mail that could not be handed over is seen, and confirming an address now takes a press.
+
+### Added
+
+- **Leave a mailbox out of an import**, so that one over the limit no longer holds back the others.
+
+### Fixed
+
+- **Confirming an address.** The link in a verification mail opens a page, and the address is confirmed there by a press,
+  in the account's own session or with its password. Links already sent keep working. Resetting the password of an account
+  whose address was never confirmed also removes its other sign-ins and what apps were granted.
+- **Lost mail is seen.** The Domains page says when Resend's webhook is off or gone. `/health/jobs` shows a received message
+  Mail had to give up on, and account mail the email service refuses.
+- **Access stays as it was last set.** Saving an older page no longer brings back a person, a send limit or a recipient list
+  that someone else changed since. What you typed stays.
+- **Invitations and approvals** count only while whoever gave them may still give them. An app approval by someone who is no
+  longer an admin stops working until an admin approves the app again. Webhooks show who added them.
+- **Imports** show the server's reason when they are refused, and long file names keep their ending.
+- **Pages** no longer fail for everyone after a visitor left while the first one loaded.
+- **Texts.** A full mailbox says what really frees space.
+
+All in [#239](https://github.com/gateweavehq/mail/pull/239), [#240](https://github.com/gateweavehq/mail/pull/240), [#241](https://github.com/gateweavehq/mail/pull/241),
+[#242](https://github.com/gateweavehq/mail/pull/242), [#243](https://github.com/gateweavehq/mail/pull/243), [#244](https://github.com/gateweavehq/mail/pull/244) and
+[#245](https://github.com/gateweavehq/mail/pull/245).
+
+### If you run your own
+
+- No database migration and no new setting. A webhook object gains a column by itself.
+
 ## [0.13.10] - 2027-01-01
 
 Search finds names and words in any script, and addresses keep their letters.
