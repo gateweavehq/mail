@@ -8,6 +8,30 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.15] - 2027-01-01
+
+Agents, keys and members can do what they were given, and the pages say what that is.
+
+### Changed
+
+- **An agent's reply to its own sent mail** keeps that mail's recipients only when a person approved it. Otherwise they are
+  checked against the agent's current policy.
+- **A workspace** can have 1,000 people, with its agents on top, and says so when it is full.
+
+### Fixed
+
+- **The consent page** says whom a connected agent can write to, and where to add more.
+- **The Members page** and removing an owner work in a workspace with more than 100 members.
+- **A person's send** counts toward the day before the suppression list is checked.
+- **A key for one job** is told whom to ask, and a request with an agent's key is decided by that key alone.
+- **An agent's reply** is refused while its thread has mail in the Trash, and the answer says why.
+
+All in [#256](https://github.com/gateweavehq/mail/pull/256).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.13.14] - 2027-01-01
 
 Notices reach owners and admins once, and while they are true.
