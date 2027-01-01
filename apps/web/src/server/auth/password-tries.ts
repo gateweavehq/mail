@@ -1,6 +1,7 @@
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import type { Mailer } from "../email/mailer";
+import { operatorReach } from "../email/reach";
 import { passwordTriesSpentEmail } from "../email/templates";
 import { DELETE_ACCOUNT } from "./delete-account";
 
@@ -39,7 +40,8 @@ export async function tellOfSpentTries(
 	if (!mailer || !allowEmail || !emailVerified) return;
 	try {
 		if (await allowEmail(id)) {
-			await mailer.send({ to: email, notice: true, ...passwordTriesSpentEmail({ email }) });
+			const reach = await operatorReach();
+			await mailer.send({ to: email, notice: true, ...passwordTriesSpentEmail({ email, reach }) });
 		}
 	} catch (error) {
 		const kind = error instanceof Error ? error.name : "unknown";

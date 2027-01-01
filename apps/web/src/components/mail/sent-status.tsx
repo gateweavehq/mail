@@ -1,9 +1,10 @@
 import { Check, CircleAlert, CircleCheck, Clock, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { OperatorContact } from "#/components/operator-contact";
 import { DateTime, useReadersClock } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
-import { isAdminRole, useMyRole } from "#/components/workspace/context";
+import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import {
 	DELIVERY_RANK,
 	type Delivery,
@@ -102,6 +103,7 @@ export function SentNotice({
 	const [asking, setAsking] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const admin = isAdminRole(useMyRole());
+	const { legal } = useWorkspace();
 	const clock = useReadersClock();
 	// Once approved or sent again, the button pressed goes, and maybe all of this: what it says takes
 	// the focus then, rather than nothing.
@@ -153,8 +155,11 @@ export function SentNotice({
 				className="flex items-start gap-2 focus-visible:outline-none"
 			>
 				<Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
-				<span className="min-w-0">{said(status, clock)}</span>
+				<span className="min-w-0">{said(status, clock, Boolean(legal?.notice))}</span>
 			</p>
+			{status.state === "refused" && status.code !== null && OPERATOR_CODES.has(status.code) && (
+				<OperatorContact links={legal} lead="To have it turned on:" />
+			)}
 			{error && (
 				<p role="alert" className="text-destructive">
 					{error}
@@ -277,7 +282,10 @@ export function DeliveryList({ deliveries }: { deliveries: Delivery[] }) {
 /** Resend's answers that say it sent nothing and is busy. Others it waits after may have gone. */
 const RESEND_BUSY = new Set(["resend:rate_limit_exceeded", "resend:resource_locked", "resend:429"]);
 
-export function said(status: SendStatus, clock: (at: number) => string): string {
+/** Refusals that only whoever runs this server can lift: sending is turned on in its account. */
+const OPERATOR_CODES = new Set(["E_SENDER_DOMAIN_NOT_AVAILABLE", "E_SENDER_NOT_VERIFIED"]);
+
+export function said(status: SendStatus, clock: (at: number) => string, operator = false): string {
 	switch (status.state) {
 		case "held": {
 			const why =
@@ -347,6 +355,6 @@ export function said(status: SendStatus, clock: (at: number) => string): string 
 		case "discarded":
 			return "Discarded, so it won't be sent, but its copy is still here. Discard it again to take it out.";
 		default:
-			return `Not sent. ${refusalReason(status.code, status.detail)}`;
+			return `Not sent. ${refusalReason(status.code, status.detail, operator)}`;
 	}
 }

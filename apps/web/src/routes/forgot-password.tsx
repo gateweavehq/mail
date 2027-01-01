@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import * as v from "valibot";
 import { AuthPage } from "#/components/auth-page";
 import { LiveButton } from "#/components/live-button";
+import { ResetSent } from "#/components/reset-sent";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
@@ -50,20 +51,7 @@ function ForgotPasswordPage() {
 	}
 
 	if (sentTo) {
-		return (
-			<AuthPage
-				legal={options.legal}
-				title="Check your email"
-				description={
-					<>
-						If <span className="text-foreground">{sentTo}</span> has an account, we sent it a link
-						to choose a new password. The link works for one hour.
-					</>
-				}
-			>
-				<BackToSignIn />
-			</AuthPage>
-		);
+		return <ResetSent sentTo={sentTo} legal={options.legal} back={<BackToSignIn />} />;
 	}
 
 	return (

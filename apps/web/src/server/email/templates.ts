@@ -59,8 +59,9 @@ export function invitationEmail({
 }
 
 /** To whoever changed their password, so that someone who did not hears of it. */
-export function passwordChangedEmail({ email }: { email: string }): Message {
+export function passwordChangedEmail({ email, reach }: { email: string; reach?: string }): Message {
 	return compose({
+		reach,
 		subject: `Your ${PRODUCT} password was changed`,
 		heading: "Your password was changed",
 		body: [
@@ -72,8 +73,15 @@ export function passwordChangedEmail({ email }: { email: string }): Message {
 }
 
 /** To someone whose tries at their password ran out, which may not have been them. */
-export function passwordTriesSpentEmail({ email }: { email: string }): Message {
+export function passwordTriesSpentEmail({
+	email,
+	reach,
+}: {
+	email: string;
+	reach?: string;
+}): Message {
 	return compose({
+		reach,
 		subject: `Too many tries at your ${PRODUCT} password`,
 		heading: "Too many tries at your password",
 		body: [
@@ -85,8 +93,9 @@ export function passwordTriesSpentEmail({ email }: { email: string }): Message {
 }
 
 /** To whoever deleted their account, so that someone who did not hears of it. */
-export function accountDeletedEmail({ email }: { email: string }): Message {
+export function accountDeletedEmail({ email, reach }: { email: string; reach?: string }): Message {
 	return compose({
+		reach,
 		subject: `Your ${PRODUCT} account was deleted`,
 		heading: "Your account was deleted",
 		body: [
@@ -103,7 +112,8 @@ function compose({
 	heading,
 	body,
 	action,
-	footer,
+	footer: said,
+	reach,
 }: {
 	subject: string;
 	heading: string;
@@ -111,7 +121,10 @@ function compose({
 	/** The button, for a message that asks for something. */
 	action?: { label: string; url: string };
 	footer: string;
+	/** Where whoever runs this server can be reached, for a mail that asks to tell them. */
+	reach?: string;
 }): Message {
+	const footer = reach ? `${said} Whoever runs this server can be reached through ${reach}` : said;
 	const link = action ? [`${action.label}: ${action.url}`] : [];
 	const text = [...body, ...link, footer, `— ${PRODUCT}`].join("\n\n");
 	const button = action
