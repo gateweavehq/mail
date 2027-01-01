@@ -361,7 +361,7 @@ function ThreadMessage({
 						aria-expanded={open}
 						aria-controls={`${id}-body`}
 						onClick={() => void toggle()}
-						className="flex w-full items-baseline gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+						className="flex w-full items-baseline gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 					>
 						<Chevron className="size-4 shrink-0 self-center text-muted-foreground" aria-hidden />
 						<span className="min-w-0 flex-1 truncate font-medium">{senderName(listed.from)}</span>

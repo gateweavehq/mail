@@ -1,5 +1,5 @@
 import { Check, CircleAlert, CircleCheck, Clock, Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DateTime, useReadersClock } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
@@ -68,6 +68,9 @@ export function sentLabel(
 	}
 }
 
+/** Off while it works, yet still with the focus, which `disabled` would take: a press is refused. */
+const WAITING = "aria-disabled:pointer-events-none aria-disabled:opacity-50";
+
 /**
  * What became of a message the mailbox sent, when it isn't simply sent, and what can be done: try
  * again, or discard it, which takes its copy out of the mailbox too. What an agent wrote that waits
@@ -100,7 +103,23 @@ export function SentNotice({
 	const [error, setError] = useState<string | null>(null);
 	const admin = isAdminRole(useMyRole());
 	const clock = useReadersClock();
-	if (!status || status.state === "sent") return null;
+	// Once approved or sent again, the button pressed goes, and maybe all of this: what it says takes
+	// the focus then, rather than nothing.
+	const words = useRef<HTMLParagraphElement>(null);
+	const [pressed, setPressed] = useState(false);
+	const state = status?.state;
+	useEffect(() => {
+		if (pressed && state && document.activeElement === document.body) words.current?.focus();
+	}, [pressed, state]);
+	if (!status) return null;
+	if (status.state === "sent") {
+		if (!pressed) return null;
+		return (
+			<p ref={words} role="status" tabIndex={-1} className="sr-only">
+				Sent
+			</p>
+		);
+	}
 	const held = status.state === "held";
 	const discardable =
 		(mine || admin) &&
@@ -108,12 +127,15 @@ export function SentNotice({
 		(canSendAgain(status) || status.state === "waiting" || status.state === "discarded");
 
 	async function change(action: "send-again" | "approve") {
+		if (pending) return;
 		setPending(true);
 		setError(null);
 		const result = await changeOutbox(workspace, mailbox, { action, message: id });
 		setPending(false);
-		if (result.ok) await onChanged();
-		else setError(result.error);
+		if (result.ok) {
+			setPressed(true);
+			await onChanged();
+		} else setError(result.error);
 	}
 
 	const Icon =
@@ -124,7 +146,12 @@ export function SentNotice({
 				canSendAgain(status) ? "border-destructive/50" : ""
 			}`}
 		>
-			<p className="flex items-start gap-2">
+			<p
+				ref={words}
+				role="status"
+				tabIndex={-1}
+				className="flex items-start gap-2 focus-visible:outline-none"
+			>
 				<Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
 				<span className="min-w-0">{said(status, clock)}</span>
 			</p>
@@ -135,7 +162,12 @@ export function SentNotice({
 			)}
 			{held && (
 				<div className="flex flex-wrap gap-2">
-					<Button size="sm" onClick={() => void change("approve")} disabled={pending}>
+					<Button
+						size="sm"
+						onClick={() => void change("approve")}
+						aria-disabled={pending}
+						className={WAITING}
+					>
 						<Check aria-hidden />
 						{pending ? "Sending…" : "Approve and send"}
 					</Button>
@@ -151,7 +183,8 @@ export function SentNotice({
 							size="sm"
 							variant="outline"
 							onClick={() => void change("send-again")}
-							disabled={pending}
+							aria-disabled={pending}
+							className={WAITING}
 						>
 							<Send aria-hidden />
 							{pending ? "Sending…" : "Send again"}

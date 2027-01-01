@@ -25,6 +25,8 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
+import { fieldError } from "#/lib/field-error";
+import { toastError } from "#/lib/toast-error";
 import { cn } from "#/lib/utils";
 import {
 	MAX_WEBHOOK_MAILBOXES,
@@ -151,7 +153,7 @@ function SecretReveal({ newSecret, onDone }: { newSecret: NewSecret; onDone: () 
 			await navigator.clipboard.writeText(newSecret.secret);
 			toast.success("Secret copied");
 		} catch {
-			toast.error("Couldn't copy the secret");
+			toastError("Couldn't copy the secret");
 		}
 	}
 	return (
@@ -166,7 +168,7 @@ function SecretReveal({ newSecret, onDone }: { newSecret: NewSecret; onDone: () 
 					value={newSecret.secret}
 					aria-label="Signing secret"
 					onFocus={(event) => event.currentTarget.select()}
-					className="font-mono text-xs"
+					className="font-mono"
 				/>
 				<Button variant="outline" onClick={() => void copy()}>
 					<Copy />
@@ -233,7 +235,7 @@ function WebhookRow({
 	async function sendTest() {
 		const result = await change(slug, { action: "test", id: webhook.id });
 		if (!result.ok) {
-			toast.error("Couldn't send a test", { description: result.error });
+			toastError("Couldn't send a test", { description: result.error });
 			return;
 		}
 		toast.success("Test event queued");
@@ -245,7 +247,7 @@ function WebhookRow({
 	async function setActive(active: boolean) {
 		const result = await change(slug, { action: "update", id: webhook.id, patch: { active } });
 		if (!result.ok) {
-			toast.error(active ? "Couldn't resume the webhook" : "Couldn't pause the webhook", {
+			toastError(active ? "Couldn't resume the webhook" : "Couldn't pause the webhook", {
 				description: result.error,
 			});
 			return;
@@ -256,7 +258,7 @@ function WebhookRow({
 	async function rotate() {
 		const result = await change<{ secret: string }>(slug, { action: "rotate", id: webhook.id });
 		if (!result.ok) {
-			toast.error("Couldn't make a new secret", { description: result.error });
+			toastError("Couldn't make a new secret", { description: result.error });
 			return;
 		}
 		onSecret({ url: webhook.url, secret: result.secret });
@@ -266,7 +268,7 @@ function WebhookRow({
 	async function remove() {
 		const result = await change(slug, { action: "delete", id: webhook.id });
 		if (!result.ok) {
-			toast.error("Couldn't delete the webhook", { description: result.error });
+			toastError("Couldn't delete the webhook", { description: result.error });
 			return;
 		}
 		toast.success("Webhook deleted");
@@ -378,7 +380,7 @@ function Deliveries({ deliveries }: { deliveries: WebhookDelivery[] }) {
 		const result = await change(slug, { action: "redeliver", deliveryId });
 		setSending(null);
 		if (!result.ok) {
-			toast.error("Couldn't send it again", { description: result.error });
+			toastError("Couldn't send it again", { description: result.error });
 			return;
 		}
 		toast.success("Delivery queued again");
@@ -542,6 +544,7 @@ function WebhookDialog({
 						<Label htmlFor={`${formId}-url`}>URL</Label>
 						<Input
 							id={`${formId}-url`}
+							{...fieldError(`${formId}-error`, error !== null)}
 							type="url"
 							value={url}
 							onChange={(event) => setUrl(event.target.value)}
@@ -601,7 +604,7 @@ function WebhookDialog({
 							))}
 					</fieldset>
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id={`${formId}-error`} role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}

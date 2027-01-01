@@ -19,7 +19,9 @@ import {
 	type DirectoryMailbox,
 	getDirectory,
 } from "#/lib/directory";
+import { fieldError } from "#/lib/field-error";
 import { goneMail } from "#/lib/gone-mail";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 export const Route = createFileRoute("/$workspace/settings/mailboxes")({
 	head: () => ({ meta: [{ title: "Mailboxes · Settings · Gateweave Mail" }] }),
@@ -136,6 +138,7 @@ function AddMailbox() {
 				<Label htmlFor="mailbox-name">New mailbox</Label>
 				<Input
 					id="mailbox-name"
+					{...fieldError("mailbox-name-error", error !== null)}
 					autoComplete="off"
 					placeholder="Support"
 					value={name}
@@ -154,7 +157,7 @@ function AddMailbox() {
 				</Label>
 			</div>
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<p id="mailbox-name-error" role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}
@@ -320,9 +323,6 @@ const LIFETIMES = [
 	{ label: "30 days", days: 30 },
 ] as const;
 
-const FIELD =
-	"h-9 w-full rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
-
 function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: DirectoryDomain[] }) {
 	const { slug } = useWorkspace();
 	const router = useRouter();
@@ -378,6 +378,7 @@ function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: Director
 					<Label htmlFor={`local-part-${box.id}`}>New address</Label>
 					<Input
 						id={`local-part-${box.id}`}
+						{...fieldError(`local-part-${box.id}-error`, error !== null)}
 						autoComplete="off"
 						spellCheck={false}
 						placeholder="support"
@@ -390,7 +391,7 @@ function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: Director
 					<Label htmlFor={`domain-${box.id}`}>At</Label>
 					<select
 						id={`domain-${box.id}`}
-						className={FIELD}
+						className={`${SELECT_CLASS} w-full`}
 						value={chosen?.id}
 						onChange={(event) => setDomainId(event.target.value)}
 					>
@@ -405,7 +406,7 @@ function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: Director
 					<Label htmlFor={`lifetime-${box.id}`}>How long</Label>
 					<select
 						id={`lifetime-${box.id}`}
-						className={FIELD}
+						className={`${SELECT_CLASS} w-full`}
 						value={lifetime}
 						onChange={(event) => setLifetime(Number(event.target.value))}
 					>
@@ -418,7 +419,7 @@ function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: Director
 				</div>
 			</div>
 			{error && (
-				<p role="alert" className="text-sm text-destructive">
+				<p id={`local-part-${box.id}-error`} role="alert" className="text-sm text-destructive">
 					{error}
 				</p>
 			)}

@@ -13,6 +13,7 @@ import {
 import { Input } from "#/components/ui/input";
 import { useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
+import { toastError } from "#/lib/toast-error";
 
 export function DraftReplyKey({
 	agentId,
@@ -109,7 +110,7 @@ export function DraftReplyKey({
 											await navigator.clipboard.writeText(secret);
 											toast.success("Key copied");
 										} catch {
-											toast.error("Select the key and copy it manually");
+											toastError("Select the key and copy it manually");
 										}
 									})()
 								}

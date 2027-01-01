@@ -14,6 +14,7 @@ import {
 import { Label } from "#/components/ui/label";
 import { accessSummary } from "#/components/workspace/mailbox-access";
 import { changeDirectory, type DirectoryDomain, type DirectoryMailbox } from "#/lib/directory";
+import { fieldError } from "#/lib/field-error";
 
 const addressNotes = {
 	postmaster: "Mail delivery problems",
@@ -197,7 +198,7 @@ const purposes = [
 }[];
 
 const selectClass =
-	"h-9 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+	"h-9 w-full min-w-0 rounded-md border bg-background px-3 text-base focus-visible:outline-none md:text-sm focus-visible:ring-1 focus-visible:ring-ring";
 
 type PlanDomain = Pick<DirectoryDomain, "id" | "name" | "verifiedAt">;
 
@@ -446,6 +447,7 @@ function AddPlannedAddress({
 						<Label htmlFor={mailboxField}>Mailbox</Label>
 						<select
 							id={mailboxField}
+							{...fieldError(`${mailboxField}-error`, error !== null)}
 							className={selectClass}
 							value={mailboxId}
 							disabled={pending}
@@ -470,7 +472,7 @@ function AddPlannedAddress({
 						)}
 					</div>
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id={`${mailboxField}-error`} role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}

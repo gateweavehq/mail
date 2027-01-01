@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
+import { toastError } from "#/lib/toast-error";
 
 /**
  * Emails the signed-in user a link to the page that confirms their address. Confirming there
@@ -32,7 +32,7 @@ export function VerifyEmailButton({
 		});
 		if (result.error) {
 			setState("idle");
-			toast.error("Could not send the link", { description: result.error.message });
+			toastError("Could not send the link", { description: result.error.message });
 			return;
 		}
 		setState("idle");

@@ -6,6 +6,8 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
+import { fieldError } from "#/lib/field-error";
+import { focusHeading } from "#/lib/page-focus";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
 import { forgetLoadedPages } from "#/lib/session-end";
@@ -22,6 +24,9 @@ export const Route = createFileRoute("/settings/account")({
 	component: AccountPage,
 });
 
+/** What was pressed went with the page before, so the focus starts again at the heading. */
+const takeFocus = (heading: HTMLHeadingElement | null) => void focusHeading(heading);
+
 function AccountPage() {
 	const { account, legal } = Route.useRouteContext();
 	const router = useRouter();
@@ -32,7 +37,9 @@ function AccountPage() {
 	if (signedOut) {
 		return (
 			<main className="mx-auto max-w-lg space-y-4 p-6 pt-24">
-				<h1 className="text-xl font-semibold tracking-tight">You are signed out everywhere</h1>
+				<h1 ref={takeFocus} className="text-xl font-semibold tracking-tight">
+					You are signed out everywhere
+				</h1>
 				<p className="text-sm text-muted-foreground">
 					Every session of this account has ended, here and anywhere else.
 				</p>
@@ -48,7 +55,9 @@ function AccountPage() {
 	if (deleted) {
 		return (
 			<main className="mx-auto max-w-lg space-y-4 p-6 pt-24">
-				<h1 className="text-xl font-semibold tracking-tight">Your account is deleted</h1>
+				<h1 ref={takeFocus} className="text-xl font-semibold tracking-tight">
+					Your account is deleted
+				</h1>
 				<p className="text-sm text-muted-foreground">
 					Your account and your place in every workspace are gone.
 				</p>
@@ -145,6 +154,7 @@ function ChangeName({ name }: { name: string }) {
 					<Label htmlFor="account-name">Your name</Label>
 					<Input
 						id="account-name"
+						{...fieldError("account-name-error", error !== null)}
 						name="name"
 						value={value}
 						onChange={(event) => {
@@ -159,7 +169,7 @@ function ChangeName({ name }: { name: string }) {
 					<p className="text-sm text-muted-foreground">Everyone in your workspaces sees it.</p>
 				</div>
 				{error && (
-					<p role="alert" className="text-sm text-destructive">
+					<p id="account-name-error" role="alert" className="text-sm text-destructive">
 						{error}
 					</p>
 				)}
@@ -188,6 +198,8 @@ function ChangeName({ name }: { name: string }) {
 function ChangePassword({ email, hasPassword }: { email: string; hasPassword: boolean }) {
 	const [open, setOpen] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	/** The field the error is about, where it is about one. */
+	const [wrong, setWrong] = useState<"current" | "again" | null>(null);
 	const [changed, setChanged] = useState(false);
 	const [pending, setPending] = useState(false);
 
@@ -196,8 +208,10 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 		const form = new FormData(event.currentTarget);
 		const newPassword = String(form.get("new-password"));
 		setError(null);
+		setWrong(null);
 		if (newPassword !== String(form.get("new-password-again"))) {
 			setError("The new passwords do not match.");
+			setWrong("again");
 			return;
 		}
 		setPending(true);
@@ -209,6 +223,7 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 		setPending(false);
 		if (result.error) {
 			setError(failure(result.error));
+			if (result.error.code === "INVALID_PASSWORD") setWrong("current");
 			return;
 		}
 		setOpen(false);
@@ -243,6 +258,7 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 						<Label htmlFor="current-password">Current password</Label>
 						<Input
 							id="current-password"
+							{...fieldError("password-error", wrong === "current")}
 							name="current-password"
 							type="password"
 							autoComplete="current-password"
@@ -264,6 +280,7 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 						<Label htmlFor="new-password-again">New password again</Label>
 						<Input
 							id="new-password-again"
+							{...fieldError("password-error", wrong === "again")}
 							name="new-password-again"
 							type="password"
 							autoComplete="new-password"
@@ -273,7 +290,7 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 					</div>
 					<p className="text-sm text-muted-foreground">This signs you out on your other devices.</p>
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id="password-error" role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}
@@ -288,6 +305,7 @@ function ChangePassword({ email, hasPassword }: { email: string; hasPassword: bo
 							onClick={() => {
 								setOpen(false);
 								setError(null);
+								setWrong(null);
 							}}
 						>
 							Cancel
@@ -432,6 +450,7 @@ function DeleteAccount({
 								<Label htmlFor="delete-password">Your password</Label>
 								<Input
 									id="delete-password"
+									{...fieldError("delete-error", error !== null)}
 									name="password"
 									type="password"
 									autoComplete="current-password"
@@ -442,11 +461,18 @@ function DeleteAccount({
 					) : (
 						<div className="space-y-2">
 							<Label htmlFor="delete-address">Type your email address to confirm</Label>
-							<Input id="delete-address" name="address" type="email" autoComplete="off" required />
+							<Input
+								id="delete-address"
+								name="address"
+								type="email"
+								autoComplete="off"
+								required
+								{...fieldError("delete-error", error !== null)}
+							/>
 						</div>
 					)}
 					{error && (
-						<p role="alert" className="text-sm text-destructive">
+						<p id="delete-error" role="alert" className="text-sm text-destructive">
 							{error}
 						</p>
 					)}

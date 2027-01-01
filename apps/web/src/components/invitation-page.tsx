@@ -7,7 +7,9 @@ import { Button } from "#/components/ui/button";
 import { VerifyEmailButton } from "#/components/verify-email";
 import { authClient } from "#/lib/auth-client";
 import type { LegalLinks as LegalLinksType } from "#/lib/legal";
+import { useStepHeading } from "#/lib/page-focus";
 import { loadAfresh } from "#/lib/session-end";
+import { toastError } from "#/lib/toast-error";
 import type { InvitationPreview } from "#/server/workspaces";
 
 export interface InvitationPreviewResult {
@@ -106,7 +108,7 @@ function ValidInvitation({
 		const result = await authClient.signOut();
 		if (result.error) {
 			setPending(false);
-			toast.error("Could not sign out", { description: result.error.message });
+			toastError("Could not sign out", { description: result.error.message });
 			return;
 		}
 		// A full load of the sign-in page: nothing the last account opened is kept for the next one.
@@ -123,7 +125,7 @@ function ValidInvitation({
 		const result = await authClient.organization.acceptInvitation({ invitationId });
 		if (result.error) {
 			setPending(false);
-			toast.error("Could not join", { description: result.error.message });
+			toastError("Could not join", { description: result.error.message });
 			return;
 		}
 		onFinished?.();
@@ -135,7 +137,7 @@ function ValidInvitation({
 		const result = await authClient.organization.rejectInvitation({ invitationId });
 		setPending(false);
 		if (result.error) {
-			toast.error("Could not decline", { description: result.error.message });
+			toastError("Could not decline", { description: result.error.message });
 			return;
 		}
 		onFinished?.();
@@ -247,10 +249,13 @@ export function InvitationCard({
 	legal: LegalLinksType | undefined;
 	children: ReactNode;
 }) {
+	const heading = useStepHeading(title);
 	return (
 		<main className="flex min-h-svh items-center justify-center p-6">
 			<div className="w-full max-w-sm space-y-6">
-				<h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+				<h1 ref={heading} className="text-xl font-semibold tracking-tight">
+					{title}
+				</h1>
 				{children}
 				<LegalLinks links={legal} />
 			</div>
