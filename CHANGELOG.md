@@ -8,6 +8,24 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.12] - 2027-01-01
+
+Webhooks and daily limits follow the settings as they are now.
+
+### Fixed
+
+- **Agents' webhooks.** A webhook whose host was taken off the agent's list, or whose key has expired, gets nothing more.
+  It stays in the list, and each delivery says why it failed.
+- **Daily limits.** Lowering or raising an agent's number of messages a day counts what was already written.
+- **First steps.** The first pages say what to do next.
+
+All in [#248](https://github.com/gateweavehq/mail/pull/248) and [#249](https://github.com/gateweavehq/mail/pull/249).
+
+### If you run your own
+
+- `SEND_PER_DAY=0` now sends nothing and `MAILBOX_BYTES=0` takes no mail. Both used to mean the default.
+- No database migration and no new setting.
+
 ## [0.13.11] - 2027-01-01
 
 Mail that could not be handed over is seen, and confirming an address now takes a press.
