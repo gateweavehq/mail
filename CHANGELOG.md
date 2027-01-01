@@ -8,6 +8,25 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.16] - 2027-01-01
+
+Work that stops half-way is finished or shown.
+
+### Fixed
+
+- **Delivery events kept during an outage** are handed back when their replay stops, and the next run takes them again. They
+  count from the day they came, so an address removed from the suppression list since then stays off it.
+- **The agent log** says "sent" only for mail that went. Mail that was refused, or that did not go at once, is named as such.
+- **A Resend webhook** that could not be stored is removed from your Resend account again.
+- **A deleted workspace's webhooks** are removed also when emptying them failed the first time: the daily run finishes it.
+- **Threads that become one** keep what each person had read.
+
+All in [#258](https://github.com/gateweavehq/mail/pull/258) and [#259](https://github.com/gateweavehq/mail/pull/259).
+
+### If you run your own
+
+- Two database migrations (0041 and 0042). They only add; the deploy applies them. No new setting.
+
 ## [0.13.15] - 2027-01-01
 
 Agents, keys and members can do what they were given, and the pages say what that is.
