@@ -6,7 +6,7 @@ import { createWorkspace, newPerson, waitForHydration } from "./helpers";
 import { type InvitationWorker, withInvitationWorker } from "./invitation-worker";
 
 const authorizeEndpoint = `${OIDC.issuer}/authorize`;
-const verificationPath = "/api/auth/verify-email";
+const verificationPath = "/verify-email";
 const acceptPath = "/api/auth/organization/accept-invitation";
 
 const test = base.extend<{
@@ -151,11 +151,12 @@ test("an unverified OIDC invitee verifies by email in a second tab and joins", a
 		.toBeGreaterThan(before);
 	const link = (await verificationEmails())
 		.at(-1)
-		?.text.match(/https?:\/\/\S+\/api\/auth\/verify-email\?\S+/)?.[0];
+		?.text.match(/https?:\/\/\S+\/verify-email\?\S+/)?.[0];
 	if (!link) throw new Error("The captured verification email has no verification link");
 	const verify = new URL(link);
 	expect(verify.origin + verify.pathname).toBe(origin + verificationPath);
-	expect(verify.searchParams.has("token"), "verification link carries a signed token").toBe(true);
+	const token = verify.hash.slice(1);
+	expect(Boolean(token), "the fragment of the link carries a signed token").toBe(true);
 	const callback = verify.searchParams.get("callbackURL");
 	expect(callback === returnTo, "email callback names the original invitation flow").toBe(true);
 	expect(
@@ -167,9 +168,20 @@ test("an unverified OIDC invitee verifies by email in a second tab and joins", a
 	await verificationTab.goto(verify.href).catch(() => {
 		throw new Error("Navigation through the emailed verification link failed");
 	});
-	await expect(verificationTab, "the emailed link returns to the same flow in a new tab").toHaveURL(
+	await expect(
+		verificationTab.getByText(`Press the button to confirm that ${invitee.email} is yours.`),
+	).toBeVisible();
+	const press = verificationTab.waitForRequest("**/api/auth/confirm-address");
+	await verificationTab.getByRole("button", { name: "Confirm my address" }).click();
+	// The page sends no referrer, and its press must still say where it comes from.
+	expect((await (await press).allHeaders()).origin).toBe(origin);
+	await expect(verificationTab, "confirming returns to the same flow in a new tab").toHaveURL(
 		returnUrl,
 	);
+	expect(
+		requests.every((request) => !request.url().includes(token)),
+		"no request carries the token in its address",
+	).toBe(true);
 	const join = verificationTab.getByRole("button", { name: title });
 	await expect(join).toBeVisible();
 	const [accepted] = await Promise.all([
@@ -225,4 +237,59 @@ test("an unverified OIDC invitee verifies by email in a second tab and joins", a
 	expect(
 		mail.outbound.map((url) => new URL(url).origin).every((host) => host === OIDC.issuer),
 	).toBe(true);
+});
+
+test("someone signed out confirms an address with the account's password, then signs in", async ({
+	page,
+	ownerContext,
+	invitationWorker: { mail, origin },
+}) => {
+	const person = newPerson("confirms");
+	const first = await ownerContext.newPage();
+	await first.goto(`${origin}/login?mode=sign-up`);
+	await waitForHydration(first);
+	await first.getByLabel("Name").fill(person.name);
+	await first.getByLabel("Email").fill(person.email);
+	await first.getByLabel("Password").fill(person.password);
+	await first.getByRole("button", { name: "Create account" }).click();
+	await expect(first.getByRole("heading", { name: "Workspaces" })).toBeVisible();
+	const linkOf = async () =>
+		(await mail.emails())
+			.find(({ to }) => to === person.email)
+			?.text.match(/https?:\/\/\S+\/verify-email\S*/)?.[0];
+	await expect.poll(linkOf).toBeTruthy();
+	const link = (await linkOf()) ?? "";
+
+	await page.goto(link);
+	await expect(page.getByRole("link", { name: "reset its password" })).toBeVisible();
+	await page.getByLabel("Password").fill("not-that-password");
+	await page.getByRole("button", { name: "Confirm my address" }).click();
+	await expect(page.getByRole("alert")).toHaveText("That password is not right.");
+	await page.getByLabel("Password").fill(person.password);
+	await page.getByRole("button", { name: "Confirm my address" }).click();
+	await expect(page).toHaveURL((url) => url.pathname === "/login");
+	await expect(page.getByLabel("Email")).toHaveValue(person.email);
+
+	await page.goto(link);
+	await expect(page.getByRole("heading", { name: "Address confirmed" })).toBeVisible();
+});
+
+test("a link that no longer works offers signing in and a new link", async ({
+	page,
+	invitationWorker: { origin },
+}) => {
+	const person = newPerson("late");
+	await page.goto(`${origin}/verify-email#not-a-token`);
+	await expect(page.getByRole("heading", { name: "This link no longer works" })).toBeVisible();
+	await page.getByRole("link", { name: "Sign in" }).click();
+	await expect(page).toHaveURL((url) => url.pathname === "/login");
+	await waitForHydration(page);
+	await page.getByRole("button", { name: "Create an account" }).click();
+	await page.getByLabel("Name").fill(person.name);
+	await page.getByLabel("Email").fill(person.email);
+	await page.getByLabel("Password").fill(person.password);
+	await page.getByRole("button", { name: "Create account" }).click();
+	await expect(page).toHaveURL(`${origin}/verify-email`);
+	await page.getByRole("button", { name: "Email me a link" }).click();
+	await expect(page.getByText("Sent. Open the link in the email to")).toBeVisible();
 });

@@ -14,6 +14,7 @@ const RESERVED = new Set([
 	"settings",
 	"signup",
 	"static",
+	"verify-email",
 ]);
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;

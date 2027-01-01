@@ -72,7 +72,7 @@ describe("passwordTriesSpentEmail", () => {
 
 describe("verificationEmail", () => {
 	it("links to the verification and says how long it works", () => {
-		const url = "https://mail.example.com/api/auth/verify-email?token=t&callbackURL=%2F";
+		const url = "https://mail.example.com/verify-email?callbackURL=%2Finvite#t";
 		const email = verificationEmail({ url });
 		expect(email.subject).toBe("Verify your email for Gateweave Mail");
 		expect(email.text).toContain(url);
