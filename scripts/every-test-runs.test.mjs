@@ -53,7 +53,9 @@ function runnerCalls(command, dir, seen = new Set()) {
 				const script = json(join(folder, "package.json")).scripts?.[words[at]];
 				const key = `${folder} ${words[at]}`;
 				if (!script || seen.has(key)) return [];
-				return runnerCalls(script, folder, new Set([...seen, key]));
+				// Bun puts the words after the script's name at the end of the script.
+				const full = [script, ...words.slice(at + 1)].join(" ");
+				return runnerCalls(full, folder, new Set([...seen, key]));
 			});
 		}
 		if (words[0] === "vitest" && words[1] === "run") return [{ runner: "vitest", dir, words }];
@@ -79,7 +81,8 @@ function filesOf({ runner, dir, words }) {
 	}
 	let found;
 	if (runner === "vitest") {
-		const list = ask(dir, "vitest", ["list", "--filesOnly", "--json", ...words.slice(2)]);
+		// `--json` goes last: before a filter it would take it as the file to write to.
+		const list = ask(dir, "vitest", ["list", "--filesOnly", ...words.slice(2), "--json"]);
 		found = JSON.parse(list).map(({ file }) => posix(file));
 	} else {
 		const list = ask(dir, "playwright", ["test", "--list", "--reporter=json", ...words.slice(2)]);
@@ -131,4 +134,13 @@ test("a file that nothing runs is found", () => {
 	];
 	assert.deepEqual(notRun([...made, "scripts/every-test-runs.test.mjs"], calls), made);
 	assert.deepEqual(notRun(made, calls, { [made[0]]: "made up" }), made.slice(1));
+});
+
+test("a filter is kept through a package script and the listing leaves its file alone", () => {
+	const kept = "packages/mail/test/client.test.ts";
+	const other = "packages/mail/test/cli.test.ts";
+	const before = readFileSync(join(root, kept), "utf8");
+	const calls = runnerCalls("bun run --cwd packages/mail test test/client.test.ts", root);
+	assert.deepEqual(notRun([kept, other], calls), [other]);
+	assert.equal(readFileSync(join(root, kept), "utf8"), before);
 });
