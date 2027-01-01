@@ -8,6 +8,7 @@ import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
+import { loadAfresh } from "#/lib/session-end";
 import { slugify, slugProblem } from "#/lib/slug";
 
 export const Route = createFileRoute("/")({
@@ -23,7 +24,6 @@ export const Route = createFileRoute("/")({
 function WorkspacesPage() {
 	const { session } = Route.useRouteContext();
 	const legal = Route.useLoaderData();
-	const router = useRouter();
 	const workspaces = authClient.useListOrganizations();
 
 	return (
@@ -49,7 +49,8 @@ function WorkspacesPage() {
 									return;
 								}
 								clearPendingInvitations();
-								await router.invalidate();
+								// A full load: the pages this person opened are not kept for whoever signs in next.
+								loadAfresh("/login");
 							})()
 						}
 					>

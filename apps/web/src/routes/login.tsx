@@ -9,6 +9,7 @@ import { Label } from "#/components/ui/label";
 import { authClient, inAuthorizationFlow } from "#/lib/auth-client";
 import { safeRedirect } from "#/lib/redirect";
 import { getAuthOptions, getSession } from "#/lib/session";
+import { forgetLoadedPages } from "#/lib/session-end";
 import { signInRefusal } from "#/lib/sign-in-refusal";
 import { SIGN_UP_CLOSED_MESSAGE } from "#/lib/sign-up-allow";
 import { optionalOrDropped } from "#/lib/zod-words";
@@ -159,6 +160,9 @@ function SignInForm() {
 			data.url.length > 0;
 		if (redirecting) return;
 		setPending(false);
+		// Whoever was signed in before, in this page, may have left pages behind (a session that ran
+		// out moves here without a full load): none of them is shown to this person.
+		forgetLoadedPages(router);
 		await router.invalidate();
 		await router.navigate({ href: next });
 	}
