@@ -632,7 +632,7 @@ function assertDetails({
 	logo?: string | null | undefined;
 	metadata?: unknown;
 }) {
-	if (name !== undefined && [...name].length > MAX_WORKSPACE_NAME) {
+	if (name !== undefined && Array.from(name).length > MAX_WORKSPACE_NAME) {
 		throw new APIError("BAD_REQUEST", {
 			message: `A workspace name takes ${MAX_WORKSPACE_NAME} characters at most.`,
 		});
