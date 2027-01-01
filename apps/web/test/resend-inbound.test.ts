@@ -877,6 +877,8 @@ describe("receiving through Resend", () => {
 		expect((await directory(box.slug)).body.resendReceiving?.trouble).toBe(
 			"resend:restricted_api_key",
 		);
+		// The daily check counts a receiving workspace whose key can't look, here and in later tests.
+		await setKey(box.workspaceId, FULL_KEY);
 
 		const full = await workspace();
 		const fullHook = await receiving(full);
@@ -986,12 +988,16 @@ describe("receiving through Resend", () => {
 			return JSON.parse(run?.steps ?? "[]") as string[];
 		};
 
+		// Nothing else here fails the check, so what fails it next is the webhook turned off.
+		expect(await failedSteps()).not.toContain("resend-webhooks");
+		expect(await trouble()).toBeNull();
+
 		webhook.status = "disabled";
 		expect(await failedSteps()).toContain("resend-webhooks");
 		expect(await trouble()).toBe("webhook_off");
 
 		webhook.status = "enabled";
-		await failedSteps();
+		expect(await failedSteps()).not.toContain("resend-webhooks");
 		expect(await trouble()).toBeNull();
 	});
 });
