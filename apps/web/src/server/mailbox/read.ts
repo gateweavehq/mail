@@ -303,7 +303,7 @@ function senders(froms: (string | null)[]): Person[] {
 
 /**
  * A page of a mailbox's threads, the one with the newest message first. With a query, only the
- * threads with a message that has every word of it.
+ * threads that have every word of it, in one message or several.
  */
 export async function listThreads(
 	slug: string,

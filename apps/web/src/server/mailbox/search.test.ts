@@ -12,12 +12,17 @@ import {
 } from "./search";
 
 describe("ftsQuery", () => {
-	it("quotes each word, and lets the last be the start of one", () => {
-		expect(ftsQuery("invoice  shipp")).toBe('"invoice" "shipp"*');
+	it("also finds the words each word starts, not only the last", () => {
+		expect(ftsQuery("inv 2024")).toBe('"inv"* "2024"*');
+		expect(ftsQuery("ha ขอ 邮件 a")).toBe('"ha"* "ขอ"* "邮件"* "a"');
 	});
 
-	it("lets the last word find longer ones only when it is long enough", () => {
-		expect(ftsQuery("invoice a")).toBe('"invoice" "a"');
+	it("quotes each word, and lets the last be the start of one", () => {
+		expect(ftsQuery("invoice  shipp")).toBe('"invoice"* "shipp"*');
+	});
+
+	it("lets a word find longer ones only when it is long enough", () => {
+		expect(ftsQuery("invoice a")).toBe('"invoice"* "a"');
 		expect(ftsQuery("会")).toBe('"会"');
 		expect(ftsQuery("会議")).toBe('"会議"*');
 		// FTS5 takes the prefix from the word's last token, here a single letter or none.

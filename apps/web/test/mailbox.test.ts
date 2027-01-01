@@ -393,6 +393,49 @@ describe("raw mail in R2", () => {
 		expect(await search("邮件")).toEqual(["Teslimat"]);
 	});
 
+	it("finds a thread whose words stand in different messages, and says what it leaves out", async () => {
+		const box = await mailboxWithAddress();
+		const asked = `<${crypto.randomUUID()}@example.org>`;
+		const plain = ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: 8bit"];
+		await kept(
+			box.address,
+			message(box.address, {
+				subject: "Kettle",
+				body: "It stopped heating. ขอบคุณ",
+				messageId: asked,
+				extra: plain,
+			}),
+		);
+		await kept(
+			box.address,
+			message(box.address, {
+				subject: "Re: Kettle",
+				body: "A replacement has shipped. 邮件",
+				extra: [...plain, `In-Reply-To: ${asked}`],
+			}),
+		);
+		const search = async (q: string) => {
+			const response = await mail.fetch(
+				`${origin}/api/mail/${box.slug}/${box.mailboxId}/threads?q=${encodeURIComponent(q)}`,
+				{ headers: owner.headers },
+			);
+			return ((await response.json()) as { threads: unknown[] }).threads.length;
+		};
+		// Both messages are indexed once each word on its own is found.
+		await expect.poll(() => search("heating"), { timeout: 15_000 }).toBe(1);
+		await expect.poll(() => search("shipped"), { timeout: 15_000 }).toBe(1);
+		expect(await search("heat ship")).toBe(1);
+		expect(await search("邮件 ขอบคุณ")).toBe(1);
+		expect(await search("heating refund")).toBe(0);
+
+		const page = await mail.fetch(`${origin}/${box.slug}/mailboxes/${box.mailboxId}?q=refund`, {
+			headers: owner.headers,
+		});
+		const shown = await page.text();
+		expect(shown).toContain("Search leaves out mail in the");
+		expect(shown).toContain(`/mailboxes/${box.mailboxId}/history?query=refund`);
+	});
+
 	// The mailbox's alarm seals such mail within seconds, so this reads it at once, before then.
 	it("reads mail kept as it came, before sealing, beside sealed mail", async () => {
 		const box = await mailboxWithAddress();
