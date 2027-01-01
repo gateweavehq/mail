@@ -44,8 +44,10 @@ export async function tellOfChangedPassword(returned: unknown, mailer: Mailer | 
 	const changed = v.safeParse(passwordChanged, returned);
 	if (!changed.success || !mailer) return;
 	const { email } = changed.output.user;
-	await mailer.send({ to: email, ...passwordChangedEmail({ email }) }).catch((error: unknown) => {
-		const kind = error instanceof Error ? error.name : "unknown";
-		console.warn(`could not send the email about a changed password: ${kind}`);
-	});
+	await mailer
+		.send({ to: email, notice: true, ...passwordChangedEmail({ email }) })
+		.catch((error: unknown) => {
+			const kind = error instanceof Error ? error.name : "unknown";
+			console.warn(`could not send the email about a changed password: ${kind}`);
+		});
 }

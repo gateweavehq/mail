@@ -353,7 +353,11 @@ export async function checkDomain(
 	if (domain.verifiedAt) return { ok: true, proved: true, mail, kept };
 	if (!kept) return { ok: true, proved: false, mail, kept };
 	const holder = await db
-		.select({ id: mailDomain.id, token: mailDomain.verificationToken })
+		.select({
+			id: mailDomain.id,
+			token: mailDomain.verificationToken,
+			workspaceId: mailDomain.organizationId,
+		})
 		.from(mailDomain)
 		.where(and(eq(mailDomain.name, domain.name), isNotNull(mailDomain.verifiedAt)))
 		.get();
@@ -381,6 +385,11 @@ export async function checkDomain(
 			return refuse("Another workspace proved this domain a moment ago. Check again.", 409);
 		}
 		throw error;
+	}
+	if (holder && holder.workspaceId !== workspaceId) {
+		// Mail to the old holder's addresses is refused from now on: its owners and admins hear it once.
+		const { noticeDomainMoved } = await import("../notices");
+		await noticeDomainMoved({ workspaceId: holder.workspaceId, domain: domain.name, at: now }, db);
 	}
 	return { ok: true, proved: true, mail, kept };
 }

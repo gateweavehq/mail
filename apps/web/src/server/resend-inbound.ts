@@ -451,11 +451,15 @@ export async function checkWebhooks(db: Database, now = Date.now()): Promise<voi
 				if (!onlySends) failed++;
 				continue;
 			}
+			const { noticeResendReceivingOff, noticeResendReceivingOn } = await import("./notices");
 			if (state.value !== "gone" && state.value.on) {
 				await clearWebhookTrouble(db, workspaceId);
+				await noticeResendReceivingOn(workspaceId, db);
 				continue;
 			}
-			failed++;
+			// The workspace's own webhook, turned off or deleted in its own Resend account: its owners
+			// are told once, and the daily job, which is for this server's faults, does not fail for it.
+			await noticeResendReceivingOff(workspaceId, state.value === "gone", db);
 			await db
 				.update(resendInbound)
 				.set({

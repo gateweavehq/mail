@@ -556,6 +556,110 @@ describe("webhooks", () => {
 		expect(await notices()).toHaveLength(1);
 	});
 
+	it("tell again after a success only once a day has passed, or at once for a new address", async () => {
+		const space = await workspace();
+		const path = newPath();
+		const webhook = await hook(space.slug, path);
+		const sql = await world.mail.webhooksStorage(space.workspaceId);
+		let sent = 0;
+		const failing = async (to: string, subject: string) => {
+			answers.set(to, [500, 500]);
+			await arrive(space.signUps.address, { subject });
+			sent = (await deliveredTo(to, sent + 1, 20_000)).length;
+			await sql.exec(
+				"UPDATE delivery SET attempts = 6, next_attempt_at = ? WHERE status = 'pending'",
+				Date.now(),
+			);
+			sent = (await deliveredTo(to, sent + 1, 20_000)).length;
+		};
+		const notices = async () =>
+			(await world.mail.emails()).filter(
+				(email) => email.subject.includes("is failing") && email.subject.includes(space.slug),
+			);
+		await failing(path, "Lost one");
+		await vi.waitFor(async () => expect(await notices()).toHaveLength(1), { timeout: 10_000 });
+
+		// It takes one, then fails all its tries again within the day: no second mail.
+		await arrive(space.signUps.address, { subject: "Taken" });
+		sent = (await deliveredTo(path, sent + 1, 20_000)).length;
+		await failing(path, "Lost two");
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(await notices()).toHaveLength(1);
+
+		// A new address is a new streak: told again.
+		const moved = newPath();
+		await changed(space.slug, {
+			action: "update",
+			id: webhook.id,
+			patch: { url: `https://${RECEIVER}${moved}` },
+		});
+		sent = 0;
+		await failing(moved, "Lost at the new address");
+		await vi.waitFor(async () => expect(await notices()).toHaveLength(2), { timeout: 10_000 });
+	});
+
+	it("tell an owner whose role is stored as a list, as roles are read everywhere else", async () => {
+		const space = await workspace();
+		const path = newPath();
+		answers.set(path, [500, 500]);
+		await hook(space.slug, path);
+		await world.mail.db
+			.prepare(
+				"UPDATE member SET role = 'owner,member' WHERE organization_id = ? AND role = 'owner'",
+			)
+			.bind(space.workspaceId)
+			.run();
+		const sql = await world.mail.webhooksStorage(space.workspaceId);
+		await arrive(space.signUps.address, { subject: "Lost to a listed role" });
+		await deliveredTo(path, 1, 20_000);
+		await sql.exec(
+			"UPDATE delivery SET attempts = 6, next_attempt_at = ? WHERE status = 'pending'",
+			Date.now(),
+		);
+		await deliveredTo(path, 2, 20_000);
+		await vi.waitFor(
+			async () =>
+				expect(
+					(await world.mail.emails()).filter(
+						(email) => email.subject.includes("is failing") && email.subject.includes(space.slug),
+					),
+				).toHaveLength(1),
+			{ timeout: 10_000 },
+		);
+	});
+
+	it("tell owners when a webhook's secret can't be opened, which no retry mends", async () => {
+		const space = await workspace();
+		const path = newPath();
+		const webhook = await hook(space.slug, path);
+		const sql = await world.mail.webhooksStorage(space.workspaceId);
+		await sql.exec("UPDATE webhook SET secret = 'sealed-by-a-key-gone' WHERE id = ?", webhook.id);
+		await arrive(space.signUps.address, { subject: "Can't be signed" });
+		await vi.waitFor(
+			async () => {
+				const [row] = (await sql.exec(
+					"SELECT count(*) AS n FROM delivery WHERE status = 'pending'",
+				)) as { n: number }[];
+				expect(row?.n).toBe(1);
+			},
+			{ timeout: 10_000 },
+		);
+		await sql.exec(
+			"UPDATE delivery SET attempts = 6, next_attempt_at = ? WHERE status = 'pending'",
+			Date.now(),
+		);
+		await vi.waitFor(
+			async () => {
+				const told = (await world.mail.emails()).filter(
+					(email) => email.subject.includes("is failing") && email.subject.includes(space.slug),
+				);
+				expect(told).toHaveLength(1);
+				expect(told[0]?.text).toContain("its secret can no longer be read");
+			},
+			{ timeout: 15_000 },
+		);
+	});
+
 	it("send a failed delivery again when an admin asks, from its first try and under the same id", async () => {
 		const space = await workspace();
 		const path = newPath();

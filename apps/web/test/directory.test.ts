@@ -428,6 +428,11 @@ describe("proving a domain", () => {
 		expect(left.domains[0]?.proof?.value).toBe(old.value);
 		expect(left.mailboxes[0]?.addresses[0]?.domainProved).toBe(false);
 		await refused(`help@${domain}`);
+		// Its mail is refused from now on, so the old holder's owner hears it, once.
+		const told = (await mail.emails()).filter(
+			(sent) => sent.subject === `${domain} is no longer proved for ${old.slug}`,
+		);
+		expect(told.map((sent) => sent.to)).toEqual(["contractor@example.com"]);
 
 		// The company's own address is what mail finds now.
 		const now = await list(company.slug, company.person.headers);

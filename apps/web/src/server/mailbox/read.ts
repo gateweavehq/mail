@@ -99,8 +99,9 @@ export async function openMailbox(
 
 /**
  * The mailboxes the person signed in may read, by name, each with how many of its threads have
- * mail they haven't read. A mailbox whose count can't be had is listed without one, so one that
- * fails doesn't take the others with it.
+ * mail they haven't read, and how many of its messages wait for someone to approve them: nothing
+ * else tells approvers, and the wait has no end. A mailbox whose count can't be had is listed
+ * without one, so one that fails doesn't take the others with it.
  */
 export async function readableMailboxes(slug: string) {
 	const member = await signedIn(slug);
@@ -126,15 +127,20 @@ export async function readableMailboxes(slug: string) {
 			canReadMailbox(role, { everyone: row.everyone, granted: row.granted !== null }),
 		)
 		.sort(byName);
-	const counts = await Promise.allSettled(
-		readable.map((row) => mailboxStub(row.id).unreadCount(memberId, UNREAD_SHOWN + 1)),
-	);
+	const [counts, held] = await Promise.all([
+		Promise.allSettled(
+			readable.map((row) => mailboxStub(row.id).unreadCount(memberId, UNREAD_SHOWN + 1)),
+		),
+		Promise.allSettled(readable.map((row) => mailboxStub(row.id).awaiting(0))),
+	]);
 	return readable.map((row, at) => {
 		const counted = counts[at];
+		const waiting = held[at];
 		return {
 			id: row.id,
 			name: row.name,
 			unread: counted?.status === "fulfilled" ? counted.value : null,
+			awaiting: waiting?.status === "fulfilled" ? waiting.value.count : null,
 		};
 	});
 }

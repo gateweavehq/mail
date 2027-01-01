@@ -177,16 +177,62 @@ export function mailboxFullEmail({
 export function webhookFailingEmail({
 	host,
 	workspace,
+	secretLost = false,
 }: {
 	host: string;
 	workspace: string;
+	/** Its secret can't be opened, so nothing can be signed and every try fails the same way. */
+	secretLost?: boolean;
 }): Message {
 	return compose({
 		subject: `A webhook of ${workspace} to ${host} is failing`,
 		heading: "A webhook is failing",
 		body: [
-			`A webhook of ${workspace} to ${host} did not take a delivery in any of its tries, over about 18 hours. What it should have been told is marked failed in the workspace's webhook settings, where it can be sent again.`,
-			"Check that the address answers. This mail does not come again for this webhook until it has taken a delivery.",
+			secretLost
+				? `A webhook of ${workspace} to ${host} can't send anything: its secret can no longer be read, so no delivery can be signed. Give it a new secret in the workspace's webhook settings and pass the new one to the receiver.`
+				: `A webhook of ${workspace} to ${host} did not take a delivery in any of its tries, over about 18 hours. What it should have been told is marked failed in the workspace's webhook settings, where it can be sent again.`,
+			"Check that the address answers. This mail comes again for this webhook only after it has taken a delivery and a day has passed, or once its address or secret changes.",
+		],
+		footer: "You get this as an owner or admin of the workspace.",
+	});
+}
+
+/** To a workspace's owners and admins, once, when Resend stops passing its mail on. */
+export function resendReceivingOffEmail({
+	workspace,
+	gone,
+}: {
+	workspace: string;
+	/** The webhook was deleted in Resend, rather than switched off. */
+	gone: boolean;
+}): Message {
+	return compose({
+		subject: `Mail to ${workspace} through Resend has stopped`,
+		heading: "Mail through Resend has stopped",
+		body: [
+			gone
+				? `The webhook Resend uses to pass on mail for ${workspace} was deleted in Resend, so mail to its domains that receive through Resend no longer arrives.`
+				: `The webhook Resend uses to pass on mail for ${workspace} is switched off in Resend, so mail to its domains that receive through Resend no longer arrives.`,
+			"In the workspace's Domains settings, choose Resend again for the domain to make the webhook again, or switch it back on in Resend. This mail does not come again until mail arrives through Resend again and then stops.",
+		],
+		footer: "You get this as an owner or admin of the workspace.",
+	});
+}
+
+/** To a workspace's owners and admins, once, when another workspace proves one of its domains. */
+export function domainMovedEmail({
+	domain,
+	workspace,
+}: {
+	domain: string;
+	workspace: string;
+}): Message {
+	return compose({
+		subject: `${domain} is no longer proved for ${workspace}`,
+		heading: "A domain went to another workspace",
+		body: [
+			`Another workspace on this server proved ${domain}, so it is no longer proved for ${workspace}. Mail to its addresses in ${workspace} is refused from now on.`,
+			"If the domain is yours, add its TXT record again in the workspace's Domains settings to prove it back.",
 		],
 		footer: "You get this as an owner or admin of the workspace.",
 	});
