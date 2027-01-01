@@ -4,7 +4,9 @@ import { noted } from "./noted";
 const notes: string[] = [];
 vi.mock("../jobs", () => ({
 	MAIL_SEND: "mail-send",
-	noteTrouble: async () => void notes.push("noted"),
+	ACCOUNT_MAIL_REFUSED: "account-mail-refused",
+	noteTrouble: async (_db: unknown, object: string) =>
+		void notes.push(object === "mail-send" ? "noted" : object),
 	clearTrouble: async () => void notes.push("cleared"),
 }));
 
@@ -22,7 +24,10 @@ async function refused(code: string): Promise<string[]> {
 describe("noted", () => {
 	it("notes a refusal of the server's mail, not one of a single address", async () => {
 		expect(await refused("E_SENDER_NOT_VERIFIED")).toEqual(["noted"]);
-		expect(await refused("E_RECIPIENT_SUPPRESSED")).toEqual([]);
-		expect(await refused("E_RECIPIENT_NOT_ALLOWED")).toEqual([]);
+	});
+
+	it("notes account mail refused for its recipient under a name of its own", async () => {
+		expect(await refused("E_RECIPIENT_SUPPRESSED")).toEqual(["account-mail-refused"]);
+		expect(await refused("E_RECIPIENT_NOT_ALLOWED")).toEqual(["account-mail-refused"]);
 	});
 });

@@ -7,6 +7,7 @@ import { expectedType, tooBig, unrecognizedKeys } from "../../lib/zod-words";
 import type { Database } from "../db";
 import { schema } from "../db";
 import type { Mailer } from "../email/mailer";
+import { operatorReach } from "../email/reach";
 import { accountDeletedEmail } from "../email/templates";
 
 export const DELETE_ACCOUNT = "/account/delete";
@@ -140,8 +141,13 @@ export function deleteAccount({ db, mailer }: DeleteAccountConfig) {
 
 					if (mailer) {
 						// The account has gone by now, so a failed email must not say otherwise.
+						const reach = await operatorReach();
 						const told = mailer
-							.send({ to: user.email, notice: true, ...accountDeletedEmail({ email: user.email }) })
+							.send({
+								to: user.email,
+								notice: true,
+								...accountDeletedEmail({ email: user.email, reach }),
+							})
 							.catch((error: unknown) => {
 								const kind = error instanceof Error ? error.name : "unknown";
 								console.warn(`could not send the email about a deleted account: ${kind}`);

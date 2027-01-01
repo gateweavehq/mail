@@ -48,7 +48,10 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   headers and its size (`inbound_failure`). For 25 hours, `mail-send` shows, failed, once Email
   Service refused account mail for more than the one address, until a mail leaves again, and
   `resend-given-up` once Mail answered Resend as done without storing a message; its id at Resend
-  is noted beside it (`alarm_failure`, under those two names). The daily run also asks Resend
+  is noted beside it. `account-mail-refused` shows, failed, for 25 hours after Email Service
+  refused account mail (a reset link, a sign-in code) for its one recipient, as for an address on
+  its suppression list: that person was told it was sent and waits for it. No address is kept
+  (`alarm_failure`, under those three names). The daily run also asks Resend
   whether each webhook a domain uses is still on (`resend-webhooks`). The
   reseal steps fail when something was due and none of it opened, or no sealer could be made. A delivery event the queue gives up on, or can't read, is kept without the
   mail's content (`kept_delivery_event`), counted for owners and admins on the Domains page, and

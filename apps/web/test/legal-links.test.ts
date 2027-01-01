@@ -57,6 +57,14 @@ describe("a deployment that sets its legal pages", () => {
 		expectLinks(await page(mail, path));
 	});
 
+	it("names whoever runs the server on a page that is not there", async () => {
+		const response = await mail.fetch(`${origin}/login/no-such-page`);
+		expect(response.status).toBe(404);
+		const html = await response.text();
+		expect(html).toContain("Reach whoever runs this server");
+		expect(html).toContain('href="https://legal.test/notice?from=mail&amp;lang=en"');
+	});
+
 	it("says at sign-in that continuing means agreeing to the terms", async () => {
 		expect(await page(mail, "/login")).toContain("By continuing, you agree to the");
 		expect(await page(mail, "/forgot-password")).not.toContain("By continuing");
