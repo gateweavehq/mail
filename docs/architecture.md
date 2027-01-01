@@ -44,7 +44,8 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   of a mailbox's or a webhooks object's alarm has failed on our side three times in a row, until
   it works again (`alarm_failure`, no name shown; a receiver that refuses is its owner's matter).
   `inbound` shows, failed, for an hour when more than one message could not be stored, through
-  Email Routing or Resend; each message counts once, by a hash of its id (`inbound_failure`). The
+  Email Routing or Resend; each message counts once, by a hash of its id, or without one of a few
+  headers and its size (`inbound_failure`). The
   reseal steps fail when something was due and none of it opened, or no sealer could be made. A delivery event the queue gives up on, or can't read, is kept without the
   mail's content (`kept_delivery_event`), counted for owners and admins on the Domains page, and
   run again each night; running one twice changes nothing twice. Owners and admins are mailed
@@ -91,7 +92,9 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   keeps its id and signing secret, sealed as the key is, in `resend_inbound`. When the last one
   stops, the row notes since when (`unused_since`) and the webhook stays fourteen days
   (`UNUSED_WEBHOOK_DAYS`), as Resend still tells of mail sent before, a complaint days later among
-  it; then the daily run removes it, unless a domain uses Resend again. Sending doesn't wait for
+  it; then the daily run removes it, unless a domain uses Resend again. It is out of use before
+  Resend is asked to delete it (`dropping_webhook_id`), which is tried each day until it is gone,
+  so a domain that chooses Resend meanwhile gets a new one. Sending doesn't wait for
   it: with a sending-only key a domain still sends, and Mail says it can't learn what became of
   the mail, or, when the webhook is made, that it can't check it. Putting in a new key, choosing
   Resend again, or "Check the webhook" on the Domains page makes it again when Resend no longer has

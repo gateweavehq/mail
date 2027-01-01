@@ -266,6 +266,24 @@ describe("what /health/jobs tells (AGT-420, the check true-mail)", () => {
 		expect(await state("inbound")).toBeUndefined();
 	});
 
+	it("finds the newest kept events among more old ones than it reads", async () => {
+		await clear();
+		const now = Date.now();
+		const add = (id: string, at: number) =>
+			mail.db
+				.prepare(
+					"INSERT INTO kept_delivery_event (id, reason, body, kept_at) VALUES (?1, 'unreadable', '{}', ?2)",
+				)
+				.bind(id, at);
+		await mail.db.batch(
+			Array.from({ length: 300 }, (_, n) => add(`hours-ago-${n}`, now - 3 * 60 * 60_000)),
+		);
+		expect(await state("delivery-events")).toBe("ok");
+		await add("just-now", now).run();
+		expect(await state("delivery-events")).toBe("failed");
+		await clear();
+	});
+
 	it("fails alarms while a step of an object is noted, with no name in the answer", async () => {
 		await clear();
 		await mail.db

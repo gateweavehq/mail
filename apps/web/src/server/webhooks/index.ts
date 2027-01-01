@@ -60,7 +60,10 @@ export interface WebhooksResealed {
 	unopened: number;
 	/** Workspaces whose webhooks may still need the previous key, after this run. */
 	left: number;
-	/** Secrets still under the previous key in the objects asked, the unopened among them (AGT-420). */
+	/**
+	 * Secrets the objects asked had under another key when they woke: sealed again since, still under
+	 * the previous key, or unopened, each once (AGT-420).
+	 */
 	due: number;
 	/** Objects that have a current key and could not make a sealer from it. */
 	unsealable: number;
@@ -109,7 +112,7 @@ export async function resealWebhooks(
 					const status = await webhooksStub(id).secretsStatus();
 					done.asked++;
 					done.unopened += status.unopened;
-					done.due += status.left + status.unopened;
+					done.due += status.resealed + status.left + status.unopened;
 					if (status.unsealable) done.unsealable++;
 					// Only an object that judged by these same keys is done with the previous one: one
 					// still running with others, as during a deploy, is asked again another day.

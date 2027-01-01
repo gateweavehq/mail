@@ -90,7 +90,7 @@ async function recordRun(
 	}
 }
 
-/** A key for one inbound message that names nothing of it: a hash of its id, or of its size and time. */
+/** A key for one inbound message that names nothing of it: a hash of its id, or of `fallback`. */
 export async function inboundKey(
 	messageId: string | null | undefined,
 	fallback: string,
@@ -98,6 +98,15 @@ export async function inboundKey(
 	const data = new TextEncoder().encode(messageId?.trim() || fallback);
 	const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
 	return Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * The key of mail from Email Routing. One without an id goes by a few of its headers and its size,
+ * which are the same each time its sender tries again.
+ */
+export function inboundMailKey(message: { headers: Headers; rawSize: number }): Promise<string> {
+	const named = ["from", "to", "date", "subject"].map((name) => message.headers.get(name));
+	return inboundKey(message.headers.get("message-id"), JSON.stringify([...named, message.rawSize]));
 }
 
 /**
@@ -256,6 +265,8 @@ export async function healthJobsResponse(db: Database | null, now = new Date()):
 						gt(schema.keptDeliveryEvent.keptAt, new Date(now.getTime() - KEPT_EVENTS_WINDOW_MS)),
 					),
 				)
+				// The newest decides, so more than the limit must not leave it out.
+				.orderBy(desc(schema.keptDeliveryEvent.keptAt))
 				.limit(KEPT_EVENTS_FAILED * 100),
 			db
 				.select({ at: schema.inboundFailure.at })

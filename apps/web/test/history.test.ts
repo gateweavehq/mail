@@ -1,5 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { secretsKeys } from "../src/server/secrets-key";
 import { createWorkspace, signUp } from "./accounts";
 import { startMail } from "./mail-worker";
 
@@ -9,6 +10,8 @@ const domain = "archive.example.com";
 const foreignOrigin = "https://other.example.com";
 const address = `help@${domain}`;
 const file = "historical fixture";
+
+const PREVIOUS = randomBytes(32).toString("base64");
 
 let mail: Awaited<ReturnType<typeof startMail>>;
 let owner: Awaited<ReturnType<typeof signUp>>;
@@ -69,7 +72,10 @@ function send(body: unknown, headers: HeadersInit, expected = "none") {
 }
 
 beforeAll(async () => {
-	mail = await startMail(origin);
+	mail = await startMail(origin, {
+		inspectMailboxes: true,
+		settings: { SECRETS_KEY_PREVIOUS: PREVIOUS },
+	});
 	owner = await signUp(mail, origin, "HistoryOwner");
 	member = await signUp(mail, origin, "HistoryMember");
 	outsider = await signUp(mail, origin, "HistoryOutsider");
@@ -180,4 +186,34 @@ it("publishes sealed history only as the authorized owner and lets the team read
 	expect(bytes?.byteLength).toBeGreaterThan(0);
 	expect(new TextDecoder().decode(bytes)).not.toContain("Recovered plaintext fixture");
 	expect((await mail.emails()).length).toBe(sentBefore);
+});
+
+it("says so when the only thing under the previous key is an archive that doesn't open", async () => {
+	const { current } = await secretsKeys({ SECRETS_KEY: PREVIOUS });
+	const sql = await mail.mailboxStorage(target.mailboxId);
+	// Sealed under the previous key by name, which doesn't open it.
+	await sql.exec(
+		"UPDATE history_pointer SET seal = ? WHERE state = 'active'",
+		`v2.${current?.id}.${randomBytes(16).toString("base64")}`,
+	);
+	const refused = () =>
+		mail.logs.filter((log) => log.message.includes("archived mail could not be resealed")).length;
+	const noted = () =>
+		mail.db
+			.prepare("SELECT step FROM alarm_failure WHERE object = ?")
+			.bind(`mailbox:${target.mailboxId}`)
+			.all<{ step: string }>();
+	// Each daily run has the mailbox's alarm try the archive again.
+	for (let night = 1; night <= 3; night++) {
+		expect((await noted()).results).toEqual([]);
+		await mail.runScheduled();
+		const row = await mail.db
+			.prepare("SELECT failed_steps AS steps FROM job_run WHERE name = 'daily'")
+			.first<{ steps: string }>();
+		expect(JSON.parse(row?.steps ?? "[]")).toEqual(["reseal-mail"]);
+		await expect.poll(refused, { timeout: 15_000 }).toBe(night);
+	}
+	await expect
+		.poll(async () => (await noted()).results, { timeout: 5000 })
+		.toEqual([{ step: "reseal" }]);
 });

@@ -1,8 +1,9 @@
-import { asc, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { Database } from "../db";
 import { schema } from "../db";
 import { keysDone } from "../reseal-state";
 import { type SecretsKeySettings, secretsKeys } from "../secrets-key";
+import { removalsDue } from "./removals";
 import { mailboxStub } from "./store";
 
 export { Mailbox } from "./durable-object";
@@ -42,15 +43,6 @@ export async function removeMailboxes(workspaceId: string, mailboxIds: string[])
 	}
 }
 
-/**
- * How long after a removal the daily run finishes it. A delivery that found the mailbox just
- * before it went can land a few minutes later, and by then none can.
- */
-export const REMOVAL_SETTLES_MS = 60 * 60 * 1000;
-
-/** How many removals one daily run finishes. The rest wait for the next. */
-const REMOVALS_PER_RUN = 500;
-
 /** How many mailboxes one daily run asks about their mail under the previous key. */
 export const RESEAL_MAILBOXES_PER_RUN = 200;
 
@@ -62,6 +54,8 @@ export interface MailboxesResealed {
 	messages: number;
 	/** Messages they hold that open with neither key. */
 	unopened: number;
+	/** What they hold that is not under the current key, each once, for whether any opened (AGT-420). */
+	due: number;
 	/** Mailboxes that may still hold mail under the previous key, after this run. */
 	left: number;
 	/** Objects that could not be asked; each fails the step (AGT-420). */
@@ -92,7 +86,14 @@ export async function resealMailboxes(
 		.orderBy(sql`random()`)
 		.limit(RESEAL_MAILBOXES_PER_RUN)
 		.all();
-	const done: MailboxesResealed = { asked: 0, messages: 0, unopened: 0, left: 0, failed: 0 };
+	const done: MailboxesResealed = {
+		asked: 0,
+		messages: 0,
+		unopened: 0,
+		left: 0,
+		failed: 0,
+		due: 0,
+	};
 	// A few at once: each is a call to its mailbox's object.
 	for (let at = 0; at < due.length; at += 10) {
 		await Promise.all(
@@ -103,6 +104,7 @@ export async function resealMailboxes(
 					done.asked++;
 					done.messages += status.left;
 					done.unopened += status.unopened;
+					done.due += status.due;
 					if (status.left === 0) {
 						await db.update(mailbox).set({ sealedUnder: doneWith }).where(eq(mailbox.id, id)).run();
 					}
@@ -125,14 +127,7 @@ export async function resealMailboxes(
  * records. Only those mailboxes' prefixes are touched, so the bucket may hold other things.
  */
 export async function finishRemovals(db: Database, now = Date.now()): Promise<number> {
-	const due = await db
-		.select()
-		.from(schema.mailboxRemoval)
-		.where(lte(schema.mailboxRemoval.removedAt, new Date(now - REMOVAL_SETTLES_MS)))
-		// Those that keep failing go after the others, so they can't hold them back (AGT-420).
-		.orderBy(asc(schema.mailboxRemoval.attempts), asc(schema.mailboxRemoval.removedAt))
-		.limit(REMOVALS_PER_RUN)
-		.all();
+	const due = await removalsDue(db, now);
 	let finished = 0;
 	let failed = 0;
 	// A few at once: each is a call to its mailbox's object and a listing of R2.

@@ -1,5 +1,16 @@
 import { env } from "cloudflare:workers";
-import { type AnyColumn, and, eq, exists, isNull, lt, notExists, or, sql } from "drizzle-orm";
+import {
+	type AnyColumn,
+	and,
+	eq,
+	exists,
+	isNotNull,
+	isNull,
+	lt,
+	notExists,
+	or,
+	sql,
+} from "drizzle-orm";
 import * as v from "valibot";
 import { RESEND_CODE, type ReceivesWith, type SendsWith } from "../lib/providers";
 import type { SuppressionReason } from "../lib/suppressions";
@@ -304,12 +315,23 @@ export async function dropUnusedWebhooks(db: Database, now = Date.now()): Promis
 				.where(usingResend(resendInbound.organizationId)),
 		),
 	);
+	// Out of use first, in one statement with the test (AGT-420): a domain switched to Resend before
+	// it keeps the webhook, and one switched after finds none and makes its own, never one that is
+	// being deleted. The secret stays, for what Resend still tells until then.
+	await db
+		.update(resendInbound)
+		.set({ droppingWebhookId: sql`${resendInbound.webhookId}`, webhookId: null })
+		.where(and(unused, isNotNull(resendInbound.webhookId), isNull(resendInbound.droppingWebhookId)))
+		.run();
 	const due = await db
-		.select({ workspaceId: resendInbound.organizationId, webhookId: resendInbound.webhookId })
+		.select({
+			workspaceId: resendInbound.organizationId,
+			webhookId: resendInbound.droppingWebhookId,
+		})
 		.from(resendInbound)
-		.where(unused)
+		.where(or(isNotNull(resendInbound.droppingWebhookId), unused))
 		.all();
-	// At Resend first, then the row (AGT-420): a delete Resend refuses keeps the row, and is tried
+	// Then at Resend, then the row: a delete Resend refuses keeps the webhook's id, and is tried
 	// again the next day. "Not found" there counts as deleted (deleteWebhook). Without a Resend key
 	// at all there is nothing to delete with, and the row goes. Each is tried though one fails; a
 	// failure then fails the step, so /health/jobs shows it.
@@ -327,11 +349,28 @@ export async function dropUnusedWebhooks(db: Database, now = Date.now()): Promis
 					failed++;
 					continue;
 				}
+				await db
+					.update(resendInbound)
+					.set({ droppingWebhookId: null })
+					.where(
+						and(
+							eq(resendInbound.organizationId, workspaceId),
+							eq(resendInbound.droppingWebhookId, webhookId),
+						),
+					)
+					.run();
 			}
 			// In one statement with the same test, so a domain switched to Resend since keeps its row.
 			const gone = await db
 				.delete(resendInbound)
-				.where(and(eq(resendInbound.organizationId, workspaceId), unused))
+				.where(
+					and(
+						eq(resendInbound.organizationId, workspaceId),
+						isNull(resendInbound.webhookId),
+						isNull(resendInbound.droppingWebhookId),
+						unused,
+					),
+				)
 				.returning({ workspaceId: resendInbound.organizationId })
 				.all();
 			dropped += gone.length;

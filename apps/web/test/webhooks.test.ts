@@ -931,6 +931,42 @@ describe("an agent's own webhooks", () => {
 		expect((await asAgent(agent.key, "POST", `${path}/test`, {})).status).toBe(400);
 	});
 
+	it("leave a note of secrets that don't open while D1 doesn't say who may read (AGT-420)", async () => {
+		const space = await workspace();
+		const agent = await agentWithReceiver(space);
+		await agentHook(agent.key, newPath());
+		const sql = await world.mail.webhooksStorage(space.workspaceId);
+		await sql.exec("UPDATE webhook SET secret = 'v2.gone.AAAA.AAAA'");
+		const notes = async () =>
+			(
+				await world.mail.db
+					.prepare("SELECT step FROM alarm_failure WHERE object = ?")
+					.bind(`webhooks:${space.workspaceId}`)
+					.all<{ step: string }>()
+			).results;
+		// Each fails at once and again at its first retry, so the step fails three times in a row.
+		for (const subject of ["One", "Two"]) {
+			await arrive(space.signUps.address, { subject });
+			await pause(PAST_FIRST_RETRY);
+		}
+		await expect.poll(notes, { timeout: 10_000 }).toEqual([{ step: "deliveries" }]);
+
+		const unknown = () =>
+			world.mail.logs.filter((log) => log.message.includes("an agent's deliveries wait")).length;
+		const before = unknown();
+		await sql.exec("UPDATE delivery SET status = 'failed', next_attempt_at = NULL");
+		const [delivery] = await sql.exec("SELECT id FROM delivery LIMIT 1");
+		await world.mail.db.prepare("ALTER TABLE mailbox_access RENAME TO mailbox_access_away").run();
+		try {
+			await changed(space.slug, { action: "redeliver", deliveryId: delivery?.id });
+			await expect.poll(unknown, { timeout: 10_000 }).toBeGreaterThan(before);
+			await pause(500);
+		} finally {
+			await world.mail.db.prepare("ALTER TABLE mailbox_access_away RENAME TO mailbox_access").run();
+		}
+		expect(await notes()).toEqual([{ step: "deliveries" }]);
+	});
+
 	it("seeds only the agent's old hosts once and keeps a full allowed list intact", async () => {
 		const space = await workspace();
 		const agent = await agentWithReceiver(space);

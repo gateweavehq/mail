@@ -19,4 +19,6 @@ CREATE TABLE IF NOT EXISTS `alarm_failure` (
 	PRIMARY KEY(`object`, `step`)
 );--> statement-breakpoint
 -- Tries of a mailbox's removal, so that those that keep failing go after the others.
-ALTER TABLE `mailbox_removal` ADD `attempts` integer DEFAULT 0 NOT NULL;
+ALTER TABLE `mailbox_removal` ADD `attempts` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+-- A webhook taken out of use, until Resend has deleted it.
+ALTER TABLE `resend_inbound` ADD `dropping_webhook_id` text;

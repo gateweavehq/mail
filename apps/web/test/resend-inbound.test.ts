@@ -53,6 +53,8 @@ const accounts: Record<string, string> = {
 const webhooks = new Map<string, Webhook>();
 /** While true, Resend answers a webhook's delete with a 500. */
 let refuseDeletes = false;
+/** Runs once while Resend is deleting a webhook, before it answers. */
+let duringDelete: (() => Promise<unknown>) | null = null;
 const received = new Map<string, Received>();
 /** Raw downloads that fail before one works, by email id: with Resend's error, or no answer. */
 const failingDownloads = new Map<string, number>();
@@ -100,6 +102,9 @@ async function resend(request: Request): Promise<Response> {
 		const found = webhooks.get(webhook);
 		if (!found || found.account !== account) return notFound("Webhook");
 		if (request.method === "DELETE") {
+			const during = duringDelete;
+			duringDelete = null;
+			await during?.();
 			if (refuseDeletes) return Response.json({ message: "busy" }, { status: 500 });
 			webhooks.delete(webhook);
 		}
@@ -485,6 +490,42 @@ describe("receiving through Resend", () => {
 		await mail.runScheduled();
 		expect(webhooks.has(webhook.id)).toBe(false);
 		expect((await directory(box.slug)).body.resendReceiving).toBeNull();
+	});
+
+	it("gives a domain that chooses Resend while the unused webhook is deleted one of its own (AGT-420)", async () => {
+		for (const refused of [false, true]) {
+			const box = await workspace();
+			const webhook = await receiving(box);
+			expect((await receiveWith(box, "cloudflare")).status).toBe(200);
+			await unusedFor(box, 15 * DAY);
+			let chosen: number | undefined;
+			duringDelete = async () => {
+				chosen = (await receiveWith(box, "resend")).status;
+			};
+			refuseDeletes = refused;
+			try {
+				await mail.runScheduled();
+			} finally {
+				refuseDeletes = false;
+			}
+			expect(chosen).toBe(200);
+			expect(webhooks.has(webhook.id)).toBe(refused);
+			// The next day takes only the old one, when Resend refused that before.
+			await mail.runScheduled();
+			const left = [...webhooks.values()].filter((one) => one.endpoint === webhook.endpoint);
+			expect(left).toHaveLength(1);
+			expect(left[0]?.id).not.toBe(webhook.id);
+			const row = await mail.db
+				.prepare(
+					"SELECT webhook_id AS id, dropping_webhook_id AS dropping FROM resend_inbound WHERE organization_id = ?",
+				)
+				.bind(box.workspaceId)
+				.first<{ id: string | null; dropping: string | null }>();
+			expect(row).toEqual({ id: left[0]?.id, dropping: null });
+			const email = receivedFor(box);
+			expect((await deliver(left[0] as Webhook, eventFor(email))).status).toBe(200);
+			expect(await messages(box)).toHaveLength(1);
+		}
 	});
 
 	it("needs a key with full access, and leaves the domain as it was without one", async () => {

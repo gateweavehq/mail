@@ -138,6 +138,8 @@ const secretPlace = (id: string) => `webhook.${id}.secret`;
 export interface SecretsStatus {
 	left: number;
 	unopened: number;
+	/** Sealed again from under another key since the object woke, which seals too (AGT-420). */
+	resealed: number;
 	keys: string | null;
 	/** True when there is a current key but no sealer could be made from it (AGT-420). */
 	unsealable?: true;
@@ -233,6 +235,8 @@ function refusedTarget(url: string, targets: string[] | null): Refused | null {
  * with the agent's key; and the workspace's mailboxes.
  */
 export class Webhooks extends DurableObject<Cloudflare.Env> {
+	#resealed = 0;
+
 	constructor(ctx: DurableObjectState, env: Cloudflare.Env) {
 		super(ctx, env);
 		migrate(ctx.storage);
@@ -752,13 +756,14 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			now - DELIVERY_RETENTION_MS,
 		);
 		sql.exec("DELETE FROM seen_event WHERE at < ?", now - DELIVERY_RETENTION_MS);
-		const tally = { claimed: 0, lost: 0 };
+		const tally = { tried: 0, lost: 0 };
 		const more = await this.#deliverDue(tally);
 		await this.#countStep("alarm", "ok");
-		// A receiver that refuses is its owner's to fix; a signing secret that won't open is ours.
+		// A receiver that refuses is its owner's to fix; a signing secret that won't open is ours. A
+		// round that came to no secret, as when D1 didn't say who may read, says nothing of them.
 		await this.#countStep(
 			"deliveries",
-			tally.lost > 0 ? "failed" : tally.claimed === 0 ? "idle" : "ok",
+			tally.lost > 0 ? "failed" : tally.tried === 0 ? "idle" : "ok",
 		);
 		const next = sql
 			.exec<{ due: number | null; finished: number | null; seen: number | null }>(
@@ -779,7 +784,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	}
 
 	/** Sends the deliveries that are due. Says whether more were due than one round sends. */
-	async #deliverDue(tally = { claimed: 0, lost: 0 }): Promise<boolean> {
+	async #deliverDue(tally: { tried: number; lost: number }): Promise<boolean> {
 		const sql = this.ctx.storage.sql;
 		const claims = this.ctx.storage.transactionSync(() => {
 			const now = Date.now();
@@ -848,6 +853,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 					continue;
 				}
 				let secret: string;
+				tally.tried++;
 				try {
 					secret = await this.#opened(sending.webhookId, sending.secret);
 				} catch {
@@ -866,7 +872,6 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 				await this.#tellOwners(sending.webhookId, sending.url, claim, outcome);
 			}
 		};
-		tally.claimed = claims.length;
 		await Promise.all(Array.from({ length: Math.min(CONCURRENCY, claims.length) }, worker));
 		return claims.length === BATCH_SIZE;
 	}
@@ -1143,8 +1148,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 	async #sealSecrets(): Promise<SecretsStatus> {
 		const { current, previous } = await secretsKeys(this.env);
 		const sealer = current ? await this.#sealer() : null;
-		if (!current) return { left: 0, unopened: 0, keys: null };
-		if (!sealer) return { left: 0, unopened: 0, keys: null, unsealable: true };
+		if (!current) return { left: 0, unopened: 0, resealed: 0, keys: null };
+		if (!sealer) return { left: 0, unopened: 0, resealed: 0, keys: null, unsealable: true };
 		const sql = this.ctx.storage.sql;
 		const under = `v2.${current.id}.`;
 		const rows = sql
@@ -1181,6 +1186,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 					sql.exec("UPDATE webhook SET secret = ? WHERE id = ? AND secret = ?", now, id, was);
 				}
 			});
+			// One kept as made needs no key to open, so it says nothing of the previous one.
+			this.#resealed += sealed.filter(({ was }) => !was.startsWith(SECRET_PREFIX)).length;
 		}
 		if (unopened.size > 0) {
 			console.error("webhooks: secrets that open with neither key", { count: unopened.size });
@@ -1200,6 +1207,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 		return {
 			left,
 			unopened: unopened.size,
+			resealed: this.#resealed,
 			keys: previous ? keysDone(current.id, previous.id) : null,
 		};
 	}

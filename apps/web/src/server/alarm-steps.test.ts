@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { ALARM_FAILURES_NOTED, countAlarmStep } from "./jobs";
+import { describe, expect, it, vi } from "vitest";
+import { ALARM_FAILURES_NOTED, countAlarmStep, inboundMailKey } from "./jobs";
 
 // AGT-420: a Durable Object's alarm step that fails on our side three times in a row is noted in
 // D1 until it works again; a run with nothing to do says nothing of it.
@@ -41,6 +41,31 @@ function d1() {
 	};
 	return db as unknown as D1Database & { notes: Map<string, number> };
 }
+
+describe("the key of inbound mail without a Message-ID", () => {
+	const headers = { from: "a@example.org", to: "b@example.com", date: "today", subject: "One" };
+	const key = (changed: Partial<typeof headers> = {}, size = 100) =>
+		inboundMailKey({ headers: new Headers({ ...headers, ...changed }), rawSize: size });
+
+	it("is the same at each try, hours apart too, and another for other mail", async () => {
+		vi.useFakeTimers({ now: 0, toFake: ["Date"] });
+		try {
+			const first = await key();
+			vi.setSystemTime(2 * 60 * 60 * 1000);
+			expect(await key()).toBe(first);
+			const others = [
+				await key({ from: "c@example.org" }),
+				await key({ to: "c@example.com" }),
+				await key({ date: "yesterday" }),
+				await key({ subject: "Two" }),
+				await key({}, 101),
+			];
+			expect(new Set([first, ...others]).size).toBe(6);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});
 
 describe("an alarm step's failures", () => {
 	it("are noted after three in a row, kept through idle runs, and cleared once it works", async () => {

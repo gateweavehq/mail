@@ -8,7 +8,7 @@ import { findAddress } from "./server/directory";
 import { receiveMail } from "./server/inbound";
 import {
 	healthJobsResponse,
-	inboundKey,
+	inboundMailKey,
 	keepDeliveryEvents,
 	recordInboundFailure,
 	replayKeptEvents,
@@ -95,13 +95,7 @@ export default {
 			// full mailbox is its owners' to empty, and told to them, not a fault of the service.
 			// By a hash of the message: one that fails each time its sender tries again counts once.
 			if (env.DB && !(error instanceof Error && error.name === "MailboxFullError"))
-				await recordInboundFailure(
-					db,
-					await inboundKey(
-						message.headers.get("message-id"),
-						`${message.rawSize}:${Math.floor(Date.now() / 3_600_000)}`,
-					),
-				);
+				await recordInboundFailure(db, await inboundMailKey(message));
 			throw error;
 		}
 	},
@@ -168,7 +162,7 @@ export default {
 							`raw mail: ${JSON.stringify(shown(mail))}`,
 						);
 					if (mail && mail.failed > 0) throw new Error(`reseal mail: ${mail.failed} not asked`);
-					if (mail && nothingOpened(mail.messages + mail.unopened, mail.unopened))
+					if (mail && nothingOpened(mail.due, mail.unopened))
 						throw new Error("reseal mail: nothing due could be opened");
 				},
 			],
