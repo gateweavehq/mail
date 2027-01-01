@@ -5,6 +5,7 @@ import { db, handleAuthRequest } from "./server/auth";
 import { pruneExpired } from "./server/db/prune";
 import { directoryIn, receiveDeliveryEvents, replayEvents } from "./server/delivery-events";
 import { findAddress } from "./server/directory";
+import { finishAnswer } from "./server/finish-answer";
 import { receiveMail } from "./server/inbound";
 import {
 	healthJobsResponse,
@@ -52,7 +53,7 @@ function route(request: Request, nonce: string): Response | Promise<Response> {
 	}
 	if (!env.DB || !env.BETTER_AUTH_SECRET) return notSetUp();
 	if (OAUTH_DISCOVERY.test(new URL(request.url).pathname)) return handleAuthRequest(request);
-	return handler.fetch(request, { context: { nonce } });
+	return finishAnswer(handler.fetch(request, { context: { nonce } }));
 }
 
 /** A reseal's counts as logged: `failed` only when some did (AGT-420), so the usual line is as before. */
