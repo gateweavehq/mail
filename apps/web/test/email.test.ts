@@ -199,6 +199,48 @@ describe("invitations", () => {
 		expect((await invite("ivy@example.com")).status).toBe(200);
 	});
 
+	it("accept one of two invitations from before the index, the other told already a member (WEB-342)", async () => {
+		const at = "203.0.113.26";
+		const owner = await signUp(at, "Omar Aziz", "omar@example.com", "a-long-test-password");
+		const created = await authApi("/organization/create", {
+			client: at,
+			cookie: owner,
+			body: { name: "Initech", slug: "initech" },
+		});
+		const { id: organizationId } = (await created.json()) as { id: string };
+		const priya = await signUp(at, "Priya Nair", "priya@example.com", "a-long-test-password");
+		await mail.db
+			.prepare("UPDATE user SET email_verified = 1 WHERE email = ?")
+			.bind("priya@example.com")
+			.run();
+		const inviter = await mail.db
+			.prepare("SELECT id FROM user WHERE email = ?")
+			.bind("omar@example.com")
+			.first<{ id: string }>();
+		// Two pending invitations for one address, written before migration 0037 refused them.
+		const ids = [crypto.randomUUID(), crypto.randomUUID()];
+		for (const id of ids) {
+			await mail.db
+				.prepare(
+					"INSERT INTO invitation (id, organization_id, email, role, status, expires_at, inviter_id, created_at) VALUES (?, ?, ?, 'member', 'pending', ?, ?, 1000)",
+				)
+				.bind(id, organizationId, "priya@example.com", Date.now() + 86_400_000, inviter?.id)
+				.run();
+		}
+		const accept = (invitationId: string) =>
+			authApi("/organization/accept-invitation", { client: at, cookie: priya, body: { invitationId } });
+
+		const both = await Promise.all([accept(ids[0]!), accept(ids[1]!)]);
+		expect(both.map((r) => r.status).sort()).toEqual([200, 400]);
+		const refused = both.find((r) => r.status === 400);
+		expect(((await refused?.json()) as { message: string }).message).toMatch(/already a member/i);
+		const rows = await mail.db
+			.prepare("SELECT count(*) AS n FROM member WHERE organization_id = ? AND user_id = (SELECT id FROM user WHERE email = ?)")
+			.bind(organizationId, "priya@example.com")
+			.first<{ n: number }>();
+		expect(rows?.n).toBe(1);
+	});
+
 	it("are emailed only by people who verified their own address", async () => {
 		const cookie = await signUp(client, "Maya Chen", "maya@example.com", "a-long-test-password");
 		const created = await authApi("/organization/create", {

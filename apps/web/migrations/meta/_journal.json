@@ -267,6 +267,13 @@
       "when": 1798759200000,
       "tag": "0037_one-pending-invitation",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1798762942239,
+      "tag": "0038_one-member-per-user",
+      "breakpoints": true
     }
   ]
 }
