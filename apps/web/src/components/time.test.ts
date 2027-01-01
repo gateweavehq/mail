@@ -9,7 +9,7 @@ import { expect, it } from "vitest";
  */
 const SOURCE = join(import.meta.dirname, "..");
 const LEFT_TO_THE_READER =
-	/\bformat(Relative|DateTime|ShortDate)\(|\.toLocale(Date|Time)?String\(\s*(undefined\b|\))|\.(Number|DateTime)Format\(undefined\b/;
+	/\bformat(Relative|DateTime|ShortDate|QuotedDate)\(|\.toLocale(Date|Time)?String\(\s*(undefined\b|\))|\.(Number|DateTime)Format\(undefined\b/;
 
 /** Those that may, and why. */
 const MAY = {

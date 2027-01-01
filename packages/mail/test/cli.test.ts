@@ -220,6 +220,25 @@ describe("gateweave-mail code", () => {
 		});
 	});
 
+	it("reads --since without an offset as UTC, whatever the machine's zone (WEB-343)", async () => {
+		const ran = await cli(
+			[
+				"code",
+				"--to",
+				"a@acme.example",
+				"--from",
+				"github.com",
+				"--since",
+				"2026-11-11T09:59",
+				"--timeout",
+				"30",
+			],
+			{ answers: [code("1")] },
+		);
+		expect(ran.code).toBe(0);
+		expect(ran.asked[0]?.query).toMatchObject({ since: "2026-11-11T09:59:00.000Z" });
+	});
+
 	it("says what it takes when it is used wrong", async () => {
 		const usage = async (args: string[], words: RegExp) => {
 			const ran = await cli(args);
