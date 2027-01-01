@@ -318,12 +318,15 @@ export async function changeOutbox<T = object>(
 
 /**
  * The addresses someone typed in one box, split at commas, semicolons and spaces. A name in front
- * of an address isn't taken: the box holds addresses only.
+ * of an address isn't taken: the box holds addresses only. Invisible characters a paste brings
+ * along (zero-width spaces, a byte order mark, soft hyphens) and a dot ending the domain are left
+ * out, as agent-policy.ts `normalTarget` does.
  */
 export const typedAddresses = (typed: string) =>
 	typed
+		.replace(/\p{Cf}/gu, "")
 		.split(/[\s,;]+/)
-		.map((address) => address.trim())
+		.map((address) => address.trim().replace(/\.+$/, ""))
 		.filter(Boolean);
 
 /**

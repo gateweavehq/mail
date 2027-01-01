@@ -60,16 +60,57 @@ function plain(text: string, max: number): string {
 	return text.slice(0, max).normalize("NFKC").slice(0, max);
 }
 
+/** Letters that are not a base letter with an accent, so removing accents leaves them as they are. */
+const FOLDS: Record<string, string> = {
+	ı: "i",
+	đ: "d",
+	Đ: "d",
+	ß: "ss",
+	ẞ: "ss",
+	ø: "o",
+	Ø: "o",
+	ł: "l",
+	Ł: "l",
+};
+
+/** Scripts written without spaces between words. */
+const SPACELESS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]+/gu;
+
+let segmenter: Intl.Segmenter | null | undefined;
+
+/** A run of spaceless text as its words, one space apart; each character when words can't be told. */
+function spaced(run: string): string {
+	segmenter ??=
+		typeof Intl.Segmenter === "function"
+			? new Intl.Segmenter(undefined, { granularity: "word" })
+			: null;
+	if (!segmenter) return Array.from(run).join(" ");
+	return Array.from(segmenter.segment(run), (part) => part.segment).join(" ");
+}
+
+/**
+ * Text as the index of version 2 and its queries take it: the letters removing accents leaves alone
+ * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and Chinese, Japanese and Thai
+ * parted into words, which FTS5 otherwise takes as one word up to the next space.
+ */
+export function folded(text: string): string {
+	return text
+		.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter)
+		.replace(SPACELESS, spaced);
+}
+
 /**
  * What a stored message is found by: its subject and From always, and its text and attachments'
  * names when the start of its mail parses. A message that doesn't parse, or whose sealed mail
  * doesn't open under the server's key, is still found by its headers, so it can't hold up the
  * rest. Reading R2 may throw, as may sealed mail on a server without a key, for the alarm to try
- * again.
+ * again. With `whole`, mail that is gone or doesn't open throws too, for a message an index already
+ * finds by its text.
  */
 export async function searchable(
 	raw: RawMail,
 	message: RawRef & { subject: string | null; from: string | null },
+	whole = false,
 ): Promise<Searchable> {
 	const found = {
 		subject: plain(decoded(message.subject), MAX_SEARCHED_HEADER),
@@ -86,10 +127,13 @@ export async function searchable(
 	} catch (error) {
 		// Without a key the alarm tries again, as setting one may mend it. Mail that doesn't open
 		// under the key won't, so it is found by its headers.
-		if (error instanceof SealError && error.kind === "unopened") return found;
+		if (!whole && error instanceof SealError && error.kind === "unopened") return found;
 		throw error;
 	}
-	if (!start) return found;
+	if (!start) {
+		if (whole) throw new Error("The message's mail is gone");
+		return found;
+	}
 	try {
 		const email = await PostalMime.parse(start);
 		const text = email.text ?? (email.html ? (await textOfHtml(email.html)).text : "");
@@ -115,8 +159,9 @@ export async function searchable(
  * would look for every word that starts with `a`. A word with no letter or digit in it has nothing
  * to find, and is left out. Control characters part words: FTS5 would end a quoted word at a NUL.
  */
-export function ftsQuery(typed: string): string | null {
-	const words = plain(typed, MAX_QUERY)
+export function ftsQuery(typed: string, fold = false): string | null {
+	const text = plain(typed, MAX_QUERY);
+	const words = (fold ? folded(text) : text)
 		.replace(/\p{Cc}/gu, " ")
 		.split(/\s+/)
 		.filter((word) => /[\p{L}\p{N}]/u.test(word))

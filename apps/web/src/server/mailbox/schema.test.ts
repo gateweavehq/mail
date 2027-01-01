@@ -32,6 +32,12 @@ describe("migrate", () => {
 			"message_search_data",
 			"message_search_docsize",
 			"message_search_idx",
+			// Version 2 of it.
+			"message_search_v2",
+			"message_search_v2_config",
+			"message_search_v2_data",
+			"message_search_v2_docsize",
+			"message_search_v2_idx",
 			"outgoing",
 			"place",
 			"reader",
@@ -65,6 +71,7 @@ describe("migrate", () => {
 			{ version: 23 },
 			{ version: 24 },
 			{ version: 25 },
+			{ version: 26 },
 		]);
 	});
 
