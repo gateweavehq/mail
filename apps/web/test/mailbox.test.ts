@@ -198,6 +198,7 @@ beforeAll(async () => {
 		// The second copy has no SECRETS_KEY, as a deployment before sealing, and keeps mail as it came.
 		isolates: 2,
 		isolateSettings: [{}, { SECRETS_KEY: "" }],
+		inspectMailboxes: true,
 	});
 	owner = await signUp(mail, origin, "Owner");
 	outsider = await signUp(mail, origin, "Outsider");
@@ -362,6 +363,34 @@ describe("raw mail in R2", () => {
 			if (threads.length === 0) await new Promise((resolve) => setTimeout(resolve, 200));
 		}
 		expect(threads.map((thread) => thread.subject)).toEqual(["Notes"]);
+	});
+
+	it("finds Işık by isik, Straße by strasse and a Chinese word inside running text", async () => {
+		const box = await mailboxWithAddress();
+		await kept(
+			box.address,
+			message(box.address, {
+				subject: "Teslimat",
+				body: "Işık Hanım, Hauptstraße 5. 我们已经收到您的邮件地址了",
+				extra: ["Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: 8bit"],
+			}),
+		);
+		const search = async (q: string) => {
+			const until = Date.now() + 15_000;
+			let threads: { subject: string }[] = [];
+			while (threads.length === 0 && Date.now() < until) {
+				const response = await mail.fetch(
+					`${origin}/api/mail/${box.slug}/${box.mailboxId}/threads?q=${encodeURIComponent(q)}`,
+					{ headers: owner.headers },
+				);
+				threads = ((await response.json()) as { threads: { subject: string }[] }).threads;
+				if (threads.length === 0) await new Promise((resolve) => setTimeout(resolve, 200));
+			}
+			return threads.map((thread) => thread.subject);
+		};
+		expect(await search("isik")).toEqual(["Teslimat"]);
+		expect(await search("hauptstrasse")).toEqual(["Teslimat"]);
+		expect(await search("邮件")).toEqual(["Teslimat"]);
 	});
 
 	// The mailbox's alarm seals such mail within seconds, so this reads it at once, before then.
@@ -2322,6 +2351,45 @@ describe("search", () => {
 		const second = await find(box.slug, box.mailboxId, "pagedword", after(first));
 		expect(subjects(second)).toEqual(["Found 0"]);
 		expect(second.next).toBeNull();
+
+		// As after the upgrade to version 2 of the index, cut off midway, with the mail of some of
+		// those left gone from R2: they are found by their text, in the same order and pages.
+		const sql = await mail.mailboxStorage(box.mailboxId);
+		const left = Array.from({ length: 17 }, (_, n) => `'Found ${n * 3}'`).join(", ");
+		await sql.exec(
+			`DELETE FROM message_search_v2
+			WHERE rowid IN (SELECT search_id FROM message WHERE subject IN (${left}))`,
+		);
+		await sql.exec(`UPDATE message SET search_v2 = NULL WHERE subject IN (${left})`);
+		const gone = await sql.exec<{ object: string }>(
+			`SELECT object FROM message WHERE subject IN (${left})`,
+		);
+		expect(gone).toHaveLength(17);
+		for (const { object } of gone) await mail.bucket.delete(object);
+		const samePages = async () => {
+			expect(await find(box.slug, box.mailboxId, "pagedword")).toEqual(first);
+			expect(await find(box.slug, box.mailboxId, "pagedword", after(first))).toEqual(second);
+		};
+		await samePages();
+		// Alarms run for new mail, and for the rebuild, which reads none of them.
+		for (const word of ["erste", "zweite", "dritte", "vierte"]) {
+			await kept(box.address, message(box.address, { subject: word, body: word }));
+			expect(subjects(await eventually(box.slug, box.mailboxId, word, 1))).toEqual([word]);
+		}
+		const waits = async () =>
+			(
+				await sql.exec<{ n: number }>(
+					"SELECT count(*) AS n FROM message WHERE search_v2 IS NULL AND search_v2_retry > 0",
+				)
+			)[0]?.n;
+		await expect.poll(waits, { timeout: 15_000 }).toBe(17);
+		await samePages();
+		// Search works as before, so the health of the jobs does too.
+		const noted = await mail.db
+			.prepare("SELECT count(*) AS n FROM alarm_failure WHERE object = ?")
+			.bind(`mailbox:${box.mailboxId}`)
+			.first("n");
+		expect(noted).toBe(0);
 	});
 });
 

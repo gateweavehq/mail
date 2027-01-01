@@ -4,6 +4,7 @@ import { isPersonRole } from "../../lib/roles";
 import { bearsKey } from "../access";
 import { fileDownload } from "./download";
 import type { HistoryBundle } from "./history";
+import { matches } from "./history-search";
 import { MAX_SHOWN_TEXT, openMailbox } from "./read";
 import { textOfHtml } from "./text";
 
@@ -57,12 +58,6 @@ function summary(message: HistoricalMessage) {
 function dateOrder(message: HistoricalMessage): number {
 	const date = timeOf(message.date);
 	return Number.isFinite(date) ? date : Number.NEGATIVE_INFINITY;
-}
-
-function matches(message: HistoricalMessage, query: string): boolean {
-	return [message.subject, message.sender, message.recipient, message.body].some((value) =>
-		value?.toLowerCase().includes(query),
-	);
 }
 
 async function bodyOf(body: string | null) {

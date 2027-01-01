@@ -242,6 +242,15 @@ describe("searchable", () => {
 			});
 		});
 
+		it("throws when its text is wanted too, as does mail that is gone", async () => {
+			const raw = new RawMail(changed, { SECRETS_KEY: randomBytes(32).toString("base64") });
+			await expect(searchable(raw, sealed, true)).rejects.toBeInstanceOf(SealError);
+			const gone = new RawMail({ get: async () => null } as unknown as R2Bucket, {});
+			const plain = { ...sealed, seal: null };
+			await expect(searchable(gone, plain, true)).rejects.toThrow("gone");
+			expect((await searchable(gone, plain)).subject).toBe("Lunch");
+		});
+
 		it("throws without a key, for the mailbox to try again once one is set", async () => {
 			const found = await searchable(new RawMail(changed, {}), sealed).catch(
 				(error: unknown) => error,
