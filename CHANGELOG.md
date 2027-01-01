@@ -8,6 +8,28 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.9] - 2027-01-01
+
+The job health now tells the truth in more cases, and dates say which day and hour they mean.
+
+### Fixed
+
+- **Job health.** A daily step whose mailbox removals or deletes at Resend failed shows as failed. A mailbox step shows
+  after three failures in a row, and now also when it cannot read a broken archive. Single webhook secrets that cannot
+  be opened are still only in the log. A mail without a Message-ID is counted once.
+- **Removals.** Mailboxes whose removal failed before keep a place in each daily run, so many new ones cannot hold them
+  back.
+- **Unused Resend webhooks** are first taken out of use and then deleted at Resend. A refused delete is tried again the next
+  day.
+- **Dates.** Ends and limits name the day, the hour and, outside this year, the year. An agent's limit of messages a day now
+  explains itself: all of them can go at once, and they refill evenly over 24 hours.
+
+All in [#231](https://github.com/gateweavehq/mail/pull/231) and [#232](https://github.com/gateweavehq/mail/pull/232).
+
+### If you run your own
+
+- Migration `0040` runs with the deploy and only adds. The version before still works on it. No new setting.
+
 ## [0.13.8] - 2027-01-01
 
 Mail's background work no longer stops at the first failure, and you can watch it from outside.
