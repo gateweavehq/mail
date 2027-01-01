@@ -601,6 +601,9 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     - **Its own zone.** The Worker runs with `global_fetch_strictly_public`, so a webhook to a host
       on Mail's own zone goes in through Cloudflare, past that host's security settings and to
       whatever Worker serves it, as anyone's request would, never straight to the origin.
+    - **A deleted workspace's webhooks go**, with their addresses and secrets. The Worker empties
+      the object at once. The deletion also leaves a row (`webhooks_removal`, written by a trigger),
+      which the daily run finishes if that call failed.
   - **The `Audience` object and templates** (`server/audience/`, `lib/templates.ts`,
     `lib/template-reader.ts`). Each workspace has one `Audience` Durable Object, named by its id as
     the `Webhooks` object is, for what a workspace keeps to write mail with apart from its

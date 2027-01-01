@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { eq, isNull, ne, or, sql } from "drizzle-orm";
+import { asc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import type { Database } from "../db";
 import { schema } from "../db";
 import { ownObjects } from "../jurisdiction";
@@ -21,11 +21,49 @@ export async function removeWebhooks(workspaceId: string): Promise<void> {
 	try {
 		await webhooksStub(workspaceId).destroy();
 	} catch (error) {
-		// The object also clears itself when it finds the workspace gone.
-		console.error("webhooks: removing a deleted workspace's failed", {
+		console.error("webhooks: removing a deleted workspace's failed; the daily run will", {
 			name: error instanceof Error ? error.name : "unknown",
 		});
 	}
+}
+
+/** How many removals of a workspace's webhooks one daily run finishes. The rest wait for the next. */
+const WEBHOOKS_REMOVALS_PER_RUN = 100;
+
+/**
+ * Empties the webhook objects of workspaces that have gone, from D1's records (WEB-363). An object
+ * with nothing left to send never wakes by itself, so nothing else would. Each record is forgotten
+ * only after the object answers; a failure keeps it for the next run.
+ */
+export async function finishWebhooksRemovals(db: Database): Promise<number> {
+	const { webhooksRemoval } = schema;
+	const due = await db
+		.select()
+		.from(webhooksRemoval)
+		.orderBy(asc(webhooksRemoval.attempts), asc(webhooksRemoval.removedAt))
+		.limit(WEBHOOKS_REMOVALS_PER_RUN)
+		.all();
+	let failed = 0;
+	for (const { organizationId, attempts } of due) {
+		const row = eq(webhooksRemoval.organizationId, organizationId);
+		try {
+			await webhooksStub(organizationId).destroy();
+			await db.delete(webhooksRemoval).where(row).run();
+		} catch (error) {
+			failed++;
+			await db
+				.update(webhooksRemoval)
+				.set({ attempts: attempts + 1 })
+				.where(row)
+				.run();
+			console.error("webhooks: finishing a removal failed; the next run will", {
+				name: error instanceof Error ? error.name : "unknown",
+			});
+		}
+	}
+	// The rest went on; the step still ends as failed, so /health/jobs shows it.
+	if (failed > 0) throw new Error(`webhook removals: ${failed} of ${due.length} failed`);
+	return due.length;
 }
 
 /** Removes the webhooks an agent made with a key that was revoked, and what they had not delivered. */
