@@ -174,7 +174,9 @@ test("an Agentic Inbox archive is imported from Settings, and importing it again
 	).toBeVisible();
 
 	await page.getByRole("button", { name: "Import", exact: true }).click();
-	await expect(page.getByText("Done: every mailbox you chose holds the archive's mail.")).toBeVisible();
+	await expect(
+		page.getByText("Done: every mailbox you chose holds the archive's mail."),
+	).toBeVisible();
 	await expect(help).toContainText("Done: imported and read back.");
 	await expect(salesRow).toContainText("Done: imported and read back.");
 
@@ -186,7 +188,9 @@ test("an Agentic Inbox archive is imported from Settings, and importing it again
 	await openArchive(page, slug, files.archive, files.key);
 	await expect(help).toContainText("The mailbox already holds exactly this.");
 	await page.getByRole("button", { name: "Import", exact: true }).click();
-	await expect(page.getByText("Done: every mailbox you chose holds the archive's mail.")).toBeVisible();
+	await expect(
+		page.getByText("Done: every mailbox you chose holds the archive's mail."),
+	).toBeVisible();
 	await expect(help).toContainText("Done: it already held exactly this, read back.");
 	expect(writes).toBe(0);
 
