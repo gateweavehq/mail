@@ -20,7 +20,9 @@ export function VerifyEmailButton({
 	variant?: "default" | "outline";
 	size?: "default" | "sm";
 }) {
-	const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+	const [state, setState] = useState<"idle" | "sending">("idle");
+	// Stays true while it sends again, so the button and the sentence don't move.
+	const [sent, setSent] = useState(false);
 
 	async function send() {
 		setState("sending");
@@ -33,17 +35,11 @@ export function VerifyEmailButton({
 			toast.error("Could not send the link", { description: result.error.message });
 			return;
 		}
-		setState("sent");
+		setState("idle");
+		setSent(true);
 	}
 
-	if (state === "sent") {
-		return (
-			<p className="text-sm" aria-live="polite">
-				Sent. Open the link in the email to <span className="font-medium">{email}</span>.
-			</p>
-		);
-	}
-	return (
+	const button = (
 		<Button
 			className={className}
 			variant={variant}
@@ -51,7 +47,16 @@ export function VerifyEmailButton({
 			onClick={() => void send()}
 			disabled={state === "sending"}
 		>
-			Email me a link
+			{sent ? "Send again" : "Email me a link"}
 		</Button>
+	);
+	if (!sent) return button;
+	return (
+		<div className="space-y-2">
+			<p className="text-sm" aria-live="polite">
+				Sent. Open the link in the email to <span className="font-medium">{email}</span>.
+			</p>
+			{button}
+		</div>
 	);
 }

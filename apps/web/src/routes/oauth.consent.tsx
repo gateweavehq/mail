@@ -288,7 +288,8 @@ function AgentSetup({
 				</p>
 			) : workspaces.length === 0 ? (
 				<p className="text-sm text-muted-foreground">
-					Only a workspace owner or admin can connect an agent.
+					Only a workspace owner or admin can connect an agent. If you have no workspace yet, create
+					one in Mail first, then connect again.
 				</p>
 			) : (
 				<>

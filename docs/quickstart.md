@@ -269,7 +269,7 @@ sending are in [self-hosting.md](self-hosting.md).
 
    The workspace opens on its own address, `/acme`, with its name as the heading and a section
    titled **No mailboxes yet**, which says that a mailbox gets its mail through addresses on a domain
-   this workspace has proved. A sidebar with **Mailboxes** and **Settings** is beside it.
+   this workspace has proved. A sidebar with **Mail** and **Settings** is beside it.
 
    </details>
 
@@ -340,7 +340,7 @@ sending are in [self-hosting.md](self-hosting.md).
 
     </details>
 
-13. Choose **Mailboxes** in the sidebar. On the **Support** card, under **New address**, type
+13. Choose **Settings** in the sidebar, then the **Mailboxes** tab. On the **Support** card, under **New address**, type
     `hello`, leave **At** on your domain and **How long** on "For good", and choose **Add address**.
 
     <details>
