@@ -221,6 +221,20 @@ describe("who can reach the directory", () => {
 		expect((await list(slug, owner.headers)).mailboxes.map((m) => m.name)).toEqual(["Support"]);
 	});
 
+	it("lists mailboxes by name as people read them", async () => {
+		await newWorkspace(owner, "sorted");
+		for (const name of ["Zeytin", "Şube", "Satış", "Çay", "İade"]) {
+			await changed("sorted", owner.headers, { action: "add-mailbox", name });
+		}
+		expect((await list("sorted", owner.headers)).mailboxes.map((box) => box.name)).toEqual([
+			"Çay",
+			"İade",
+			"Satış",
+			"Şube",
+			"Zeytin",
+		]);
+	});
+
 	it("refuses a change it doesn't know", async () => {
 		await newWorkspace(owner, "bad-change");
 		const unknown = await change("bad-change", owner.headers, { action: "drop-everything" });
