@@ -8,6 +8,27 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.10] - 2027-01-01
+
+Search finds names and words in any script, and addresses keep their letters.
+
+### Fixed
+
+- **Search.** "Işık" is found by `isik`, "Straße" by `strasse` and "Łódź" by `lodz`. Chinese, Japanese and Thai mail is
+  found by any part of a word. Each mailbox prepares its older mail for this in the background, newest first. Until then
+  search finds that mail as before.
+- **Workspace addresses.** "Işık Yazılım" suggested `is-k-yaz-l-m` and "Đặng" `ang`. Turkish, Vietnamese, German and
+  Nordic letters now become Latin ones, and the form says when a name has none. Existing addresses do not change.
+- **Order by name.** Mailboxes and agents that begin with Ç, İ, Ö or Ş no longer come after Z.
+- **Initials** take a whole character, not half an emoji.
+
+All in [#234](https://github.com/gateweavehq/mail/pull/234), [#235](https://github.com/gateweavehq/mail/pull/235),
+[#236](https://github.com/gateweavehq/mail/pull/236) and [#237](https://github.com/gateweavehq/mail/pull/237).
+
+### If you run your own
+
+- No database migration and no new setting. Each mailbox builds its new search index by itself.
+
 ## [0.13.9] - 2027-01-01
 
 The job health now tells the truth in more cases, and dates say which day and hour they mean.
