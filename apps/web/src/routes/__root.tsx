@@ -21,6 +21,16 @@ export const Route = createRootRoute({
 				content:
 					"Mailboxes for people and AI agents on Cloudflare. Receive, read and send mail; agents work over MCP or an API, with webhooks.",
 			},
+			// What a shared link shows. Words only: there is no picture made for it.
+			{ property: "og:type", content: "website" },
+			{ property: "og:site_name", content: "Gateweave Mail" },
+			{ property: "og:title", content: "Gateweave Mail" },
+			{
+				property: "og:description",
+				content:
+					"Mailboxes for people and AI agents on Cloudflare. Receive, read and send mail; agents work over MCP or an API, with webhooks.",
+			},
+			{ name: "twitter:card", content: "summary" },
 		],
 		links: [
 			{ rel: "stylesheet", href: appCss },

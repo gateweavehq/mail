@@ -60,6 +60,10 @@ BETTER_AUTH_SECRET=
 # PRIVACY_POLICY_URL=
 # TERMS_URL=
 
+# Optional: set on a deployment searchers should not find at all, as staging. Every answer then
+# says noindex. Unset, the start page and signing in stay findable and everything else says noindex.
+# SEARCH_NOINDEX=1
+
 # Optional: the DNS-over-HTTPS resolver that checks a domain's records, answering in JSON.
 # Cloudflare's when unset, which is what a deployment wants.
 # DNS_RESOLVER_URL=

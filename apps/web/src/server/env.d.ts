@@ -82,6 +82,8 @@ declare namespace Cloudflare {
 		 * workspace menu. Each is left out when unset, or when it is not an http(s) address.
 		 */
 		LEGAL_NOTICE_URL?: string;
+		/** Set on a deployment searchers should not find at all, as staging: every answer says noindex. */
+		SEARCH_NOINDEX?: string;
 		PRIVACY_POLICY_URL?: string;
 		TERMS_URL?: string;
 	}

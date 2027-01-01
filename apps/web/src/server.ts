@@ -18,6 +18,7 @@ import {
 import { finishRemovals, mailboxStub, resealMailboxes, storeMail } from "./server/mailbox";
 import { resealSecrets } from "./server/reseal-secrets";
 import { checkWebhooks, dropUnusedWebhooks } from "./server/resend-inbound";
+import { searchFile } from "./server/search";
 import { newNonce, withSecurityHeaders } from "./server/security-headers";
 import { finishWebhooksRemovals, resealWebhooks } from "./server/webhooks";
 
@@ -51,6 +52,10 @@ function route(request: Request, nonce: string): Response | Promise<Response> {
 	) {
 		return healthJobsResponse(env.DB ? db : null);
 	}
+	if (request.method === "GET" || request.method === "HEAD") {
+		const file = searchFile(new URL(request.url).pathname);
+		if (file) return file;
+	}
 	if (!env.DB || !env.BETTER_AUTH_SECRET) return notSetUp();
 	if (OAUTH_DISCOVERY.test(new URL(request.url).pathname)) return handleAuthRequest(request);
 	return finishAnswer(handler.fetch(request, { context: { nonce } }));
@@ -80,7 +85,11 @@ export default {
 		const response = await route(request, nonce);
 		// Vite's dev server adds inline scripts of its own for hot reload, which have no nonce.
 		if (import.meta.env.DEV) return response;
-		return withSecurityHeaders(request, response, { nonce, oidcIssuer: env.OIDC_ISSUER });
+		return withSecurityHeaders(request, response, {
+			nonce,
+			oidcIssuer: env.OIDC_ISSUER,
+			noindexAll: Boolean(env.SEARCH_NOINDEX),
+		});
 	},
 	// With no database this throws, and the sender tries again later: not knowing an address is our
 	// trouble, not a refusal.

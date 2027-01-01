@@ -54,9 +54,7 @@ test("missing and inaccessible workspaces have the same title", async ({ browser
 	}
 });
 
-test("falls back to the product title after leaving an expired fragment invitation", async ({
-	page,
-}) => {
+test("shows the sign-in title after leaving an expired fragment invitation", async ({ page }) => {
 	await page.goto("/invite#synthetic-expired-invitation");
 	await expect(
 		page.getByRole("heading", { name: "This invitation is no longer valid" }),
@@ -66,7 +64,7 @@ test("falls back to the product title after leaving an expired fragment invitati
 	await page.getByRole("link", { name: "Go to Gateweave Mail" }).click();
 	await expect(page).toHaveURL(/\/login(?:\?|$)/);
 	expect(await page.evaluate(() => Reflect.get(window, "mailTitleProbe"))).toBe(true);
-	await expect(page).toHaveTitle("Gateweave Mail");
+	await expect(page).toHaveTitle("Sign in · Gateweave Mail");
 });
 
 test("falls back to the invitation title when its fragment becomes malformed", async ({

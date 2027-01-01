@@ -1,3 +1,5 @@
+import { robotsTag } from "./search";
+
 /** A new value for every response, so a script tag injected into a page cannot guess it. */
 export function newNonce(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -70,7 +72,11 @@ export function contentSecurityPolicy(nonce: string, { url, oidcIssuer }: PagePo
 export function withSecurityHeaders(
 	request: Request,
 	response: Response,
-	{ nonce, oidcIssuer }: { nonce: string; oidcIssuer?: string | undefined },
+	{
+		nonce,
+		oidcIssuer,
+		noindexAll = false,
+	}: { nonce: string; oidcIssuer?: string | undefined; noindexAll?: boolean },
 ): Response {
 	// A socket's upgrade. It has no headers a browser reads, and a copy would lose the socket.
 	if (response.status === 101) return response;
@@ -79,6 +85,8 @@ export function withSecurityHeaders(
 	const { headers } = secured;
 	const url = new URL(request.url);
 	headers.set("X-Content-Type-Options", "nosniff");
+	const robots = robotsTag(url.pathname, noindexAll);
+	if (robots && !headers.has("X-Robots-Tag")) headers.set("X-Robots-Tag", robots);
 	// An invitation's id and a reset's token are in their pages' addresses. This keeps paths and
 	// queries from other sites.
 	if (!headers.has("Referrer-Policy")) {

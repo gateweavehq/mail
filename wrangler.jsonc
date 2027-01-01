@@ -122,6 +122,8 @@
 		},
 		"staging": {
 			"name": "gateweave-mail-staging",
+			// Not for searchers: every answer says noindex.
+			"vars": { "SEARCH_NOINDEX": "1" },
 			"routes": [{ "pattern": "mail-staging.gateweave.com", "custom_domain": true }],
 			"d1_databases": [
 				{
