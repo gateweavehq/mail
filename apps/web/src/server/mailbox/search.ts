@@ -28,7 +28,7 @@ export const MAX_QUERY = 200;
 export const MAX_QUERY_WORDS = 10;
 
 /**
- * How long the last word must be to also find the words it starts. A shorter one starts so many
+ * How long a word must be to also find the words it starts. A shorter one starts so many
  * that a big mailbox would read most of its index for it.
  */
 export const MIN_PREFIX = 2;
@@ -146,29 +146,30 @@ export async function searchable(
 /**
  * What someone typed, as an FTS5 query, or null when it has nothing to look for. Each word is
  * quoted, so that what FTS5 would read as syntax (`OR`, `NEAR`, `*`, `column:`) is only text, and
- * a message must have them all. The last word also finds the words it starts, as it may be half
- * typed, when what it ends with is long enough: FTS5 takes the prefix from its last token, so `a.`
- * would look for every word that starts with `a`. A word with no letter or digit in it has nothing
- * to find, and is left out. With `fold`, a word of spaceless text becomes a phrase of its characters,
+ * what matches must have them all. Each word also finds the words it starts, when what it ends with
+ * is long enough: FTS5 takes the prefix from its last token, so `a.` would look for every word that
+ * starts with `a`. A word with no letter or digit in it has nothing to find, and is left out. With `fold`, a word of spaceless text becomes a phrase of its characters,
  * so it is found inside a sentence. Control characters part words: FTS5 would end a quoted word at a NUL.
  */
 export function ftsQuery(typed: string, fold = false): string | null {
+	const words = ftsWords(typed, fold);
+	return words.length === 0 ? null : words.join(" ");
+}
+
+/** The words of `ftsQuery`, each one a query of its own, in the order typed. */
+export function ftsWords(typed: string, fold = false): string[] {
 	const text = plain(typed, MAX_QUERY);
 	const words = text
 		.replace(/\p{Cc}/gu, " ")
 		.split(/\s+/)
 		.filter((word) => /[\p{L}\p{N}]/u.test(word))
 		.slice(0, MAX_QUERY_WORDS);
-	if (words.length === 0) return null;
-	return words
-		.map((typedWord, at) => {
-			const word = fold ? folded(typedWord).trim() : typedWord;
-			const quoted = `"${word.replaceAll('"', '""')}"`;
-			if (at < words.length - 1) return quoted;
-			// The letters and digits it ends with, marks such as accents aside.
-			const end = word.match(/[\p{L}\p{N}\p{M}]+$/u)?.[0] ?? "";
-			const counted = end.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
-			return counted >= MIN_PREFIX ? `${quoted}*` : quoted;
-		})
-		.join(" ");
+	return words.map((typedWord) => {
+		const word = fold ? folded(typedWord).trim() : typedWord;
+		const quoted = `"${word.replaceAll('"', '""')}"`;
+		// The letters and digits it ends with, marks such as accents aside.
+		const end = word.match(/[\p{L}\p{N}\p{M}]+$/u)?.[0] ?? "";
+		const counted = end.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+		return counted >= MIN_PREFIX ? `${quoted}*` : quoted;
+	});
 }

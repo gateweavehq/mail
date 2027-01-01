@@ -4,9 +4,8 @@ import { isPersonRole } from "../../lib/roles";
 import { bearsKey } from "../access";
 import { fileDownload } from "./download";
 import type { HistoryBundle } from "./history";
-import { matches } from "./history-search";
+import { bodyText, matches } from "./history-search";
 import { MAX_SHOWN_TEXT, openMailbox } from "./read";
-import { textOfHtml } from "./text";
 
 type HistoricalMessage = HistoryBundle["messages"][number];
 const PAGE = 50;
@@ -64,8 +63,7 @@ async function bodyOf(body: string | null) {
 	if (!body) return { text: "", cut: false };
 	const limit = body.slice(0, MAX_SHOWN_TEXT);
 	const cut = body.length > limit.length;
-	if (!/<[a-z][a-z0-9:-]*(?:\s|>)/i.test(limit)) return { text: limit, cut };
-	const plain = await textOfHtml(limit);
+	const plain = await bodyText(limit);
 	return { text: plain.text, cut: cut || plain.cut };
 }
 
@@ -82,17 +80,20 @@ export async function viewHistory(workspace: string, mailbox: string, filter: Hi
 	const snapshot = await access.box.stub.historyBundle(access.place);
 	if (!snapshot) return null;
 	const folders = snapshot.folders;
-	const query = filter.query?.trim().toLowerCase() || undefined;
+	const query = filter.query?.trim() || undefined;
 	const page = filter.page ?? 1;
 	const ordered = [...snapshot.messages].sort(
 		(a, b) => dateOrder(b) - dateOrder(a) || a.id.localeCompare(b.id),
 	);
 	const selection = filter.message ? ordered.find(({ id }) => id === filter.message) : undefined;
-	const filtered = ordered.filter(
-		(item) =>
-			(!filter.folder || filter.folder === item.folder_id) && (!query || matches(item, query)),
-	);
 	const offset = (page - 1) * PAGE;
+	const filtered: HistoricalMessage[] = [];
+	for (const item of ordered) {
+		// One past the page tells whether there is another.
+		if (filtered.length > offset + PAGE) break;
+		if (filter.folder && filter.folder !== item.folder_id) continue;
+		if (!query || (await matches(item, query))) filtered.push(item);
+	}
 	let selected = null;
 	if (selection) {
 		selected = {

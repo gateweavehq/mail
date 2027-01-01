@@ -230,6 +230,28 @@ function MailboxPage() {
 					)}
 				</form>
 			</search>
+			{query && (
+				<p className="text-sm text-muted-foreground">
+					Search leaves out mail in the{" "}
+					<Link
+						to="/$workspace/mailboxes/$mailbox/trash"
+						params={{ workspace: slug, mailbox }}
+						className="font-medium text-foreground underline underline-offset-4"
+					>
+						Trash
+					</Link>{" "}
+					and{" "}
+					<Link
+						to="/$workspace/mailboxes/$mailbox/history"
+						params={{ workspace: slug, mailbox }}
+						search={{ query }}
+						className="font-medium text-foreground underline underline-offset-4"
+					>
+						imported mail
+					</Link>
+					.
+				</p>
+			)}
 			{/* Said once a search's page is shown, as the focus stays in the box. */}
 			<p role="status" className="sr-only">
 				{query ? searchSaid(query, page.threads.length, Boolean(page.next), older) : ""}

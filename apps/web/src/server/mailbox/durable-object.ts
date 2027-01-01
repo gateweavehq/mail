@@ -92,7 +92,7 @@ import {
 } from "./resealing";
 import { LINKED_THREADS, migrate } from "./schema";
 import { type RawRef, rawMail, SealError } from "./sealed";
-import { ftsQuery, searchable } from "./search";
+import { ftsWords, searchable } from "./search";
 import { checkOldSenders, nextSenderCheck, pendingSenders } from "./sender-index";
 import { mailboxStub } from "./store";
 import { MAX_REFERENCES, messageIds, subjectKey } from "./thread";
@@ -2017,8 +2017,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	}
 
 	/**
-	 * Threads with a message that has every word someone typed, the one with the newest message
-	 * first, after `before` when given. Nothing when what they typed has nothing to look for.
+	 * Threads that have every word someone typed, in one message or several, the one with the newest
+	 * message first, after `before` when given. Nothing when what they typed has nothing to look
+	 * for. A message in the Trash counts for no word.
 	 */
 	search(
 		typed: string,
@@ -2027,19 +2028,20 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		reader: string | null = null,
 	): ThreadSummary[] {
 		const sql = this.ctx.storage.sql;
-		const folded = ftsQuery(typed, true);
-		const asTyped = ftsQuery(typed);
-		if (folded === null || asTyped === null) return [];
+		const folded = ftsWords(typed, true);
+		const asTyped = ftsWords(typed);
+		if (folded.length === 0) return [];
 		const take = Math.min(Math.max(1, limit), MAX_LISTED);
-		const matching = `id IN (${MATCHING_THREADS})`;
+		// Each word is looked for on its own, so that a question may hold one and its answer another.
+		const matching = folded.map(() => `id IN (${MATCHING_THREADS})`).join(" AND ");
+		const sought = folded.flatMap((word, at) => [word, asTyped[at] ?? word]);
 		const rows = (
 			before
 				? sql.exec<ThreadRow>(
 						`SELECT id, latest_at AS latestAt, count FROM thread
 						WHERE ${matching} AND (latest_at, id) < (?, ?)
 						ORDER BY latest_at DESC, id DESC LIMIT ?`,
-						folded,
-						asTyped,
+						...sought,
 						before.latestAt,
 						before.id,
 						take,
@@ -2047,8 +2049,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				: sql.exec<ThreadRow>(
 						`SELECT id, latest_at AS latestAt, count FROM thread WHERE ${matching}
 						ORDER BY latest_at DESC, id DESC LIMIT ?`,
-						folded,
-						asTyped,
+						...sought,
 						take,
 					)
 		).toArray();

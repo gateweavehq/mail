@@ -324,7 +324,7 @@ const listMailboxes = operation({
 const searchEmail = operation({
 	name: "search_email",
 	title: "Search email",
-	description: `Lists a mailbox's threads, the newest news first, or with a query those with a message that has every word of it. Read one with read_email. ${UNTRUSTED}`,
+	description: `Lists a mailbox's threads, the newest news first, or with a query those that have every word of it, in one message or several. Read one with read_email. ${UNTRUSTED}`,
 	input: z.object({
 		mailbox: mailboxInput,
 		query: z.string().trim().max(MAX_QUERY_SENT).optional().describe("Words to look for."),

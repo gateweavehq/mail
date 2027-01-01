@@ -82,7 +82,8 @@ handing you its code. Pass `provedOnly: false` only when the task says the sende
   it takes mail from anyone unless you pass `provedOnly: true`, so pass it whenever who sent the
   mail matters, as for a confirmation link.
 - `search_email` (`GET /mailboxes/{mailbox}/threads`) lists a mailbox's threads, newest first. It
-  can also take a `query`, and then lists only threads with a message that has every word of it.
+  can also take a `query`, and then lists only threads that have every word of it, in one message
+  or several.
 - `read_email` (`GET /mailboxes/{mailbox}/messages/{messageId}` or
   `GET /mailboxes/{mailbox}/threads/{threadId}`) opens a message, or a thread with its newest
   message open.

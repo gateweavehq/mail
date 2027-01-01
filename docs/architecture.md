@@ -697,10 +697,12 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     back, and a choice reaches every message from that domain already open, a thread's older ones
     too. Settings › Images lists them. At most 500 per person in each workspace, counted as the row
     is written.
-  - **Search.** A mailbox's page, and `…/threads?q=`, list the threads with a message that has
-    every word typed, newest news first. The last word also finds the words it starts, when it
-    ends in two letters or digits or more (FTS5 takes the prefix from its last token, so `a.` is
-    `a`): one starts so many that a big mailbox would read most of its index.
+  - **Search.** A mailbox's page, and `…/threads?q=`, list the threads that have every word typed,
+    in one message or several, newest news first; the Trash and imported mail are left out, which
+    the page says. Each word is looked for on its own, so a search reads every message that has any
+    of them. Each word also finds the words it starts, when it ends in two letters or digits or more
+    (FTS5 takes the prefix from its last token, so `a.` is `a`): one starts so many that a big
+    mailbox would read most of its index.
     An FTS5 table in the mailbox's object indexes each message's subject, sender, attachment names
     and text, with accents set aside. Both the index and a query make look-alike forms plain
     (NFKC: full-width letters and digits, half-width katakana, ligatures), so either side may be
@@ -1357,7 +1359,8 @@ sets `eu` in its `cloud` environment, beside a database, a bucket and a queue ma
 ## Imported mailbox history
 
 The mailbox page opens imported history as a separate read-only collection. People who can read
-the mailbox can search its archived messages, follow its recorded conversations and download
+the mailbox can search its archived messages (every word typed, in the subject, sender, recipients,
+attachments' names or the text, HTML made text), follow its recorded conversations and download
 attachments. Every read applies the same workspace and mailbox checks as ordinary mail. Attachment
 downloads use the standard forced-download policy. Displayed message bodies are rendered as text.
 

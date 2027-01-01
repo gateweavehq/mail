@@ -54,7 +54,7 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
   message to its Trash and back; only owners and admins delete it for good, and the Trash is
   emptied after 30 days.
 - **Search.** Find a mailbox's threads by the words in their messages: subject, sender, text and
-  attachment names.
+  attachment names. The words may stand in different messages of a thread.
 - **Replying and writing.** Whoever reads a mailbox replies to its mail and writes new mail from
   its addresses, through Cloudflare Email Service. Bold, italic, links, lists and quotes are
   marked in the text, with buttons and a preview, and a message that uses them goes as HTML
