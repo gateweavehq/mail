@@ -54,9 +54,9 @@ const LETTERS: Record<string, string> = {
 /** The Latin letters of a name without their marks, for an address. */
 export function latinLetters(name: string): string {
 	return name
-		.replace(/[ıđĐðÐßẞøØłŁæÆœŒþÞ]/g, (letter) => LETTERS[letter] ?? letter)
 		.normalize("NFKD")
-		.replace(/\p{M}/gu, "");
+		.replace(/\p{M}/gu, "")
+		.replace(/[ıđĐðÐßẞøØłŁæÆœŒþÞ]/g, (letter) => LETTERS[letter] ?? letter);
 }
 
 /** A name's first character as written, not half of an emoji or of a surrogate pair. */
