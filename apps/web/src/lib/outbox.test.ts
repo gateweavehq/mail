@@ -12,6 +12,7 @@ import {
 	quoted,
 	sendableType,
 	sentContext,
+	typedAddresses,
 } from "./outbox";
 
 const file = (name: string, size = 100) => ({ name, size });
@@ -179,5 +180,16 @@ describe("what a message was written for", () => {
 		expect(keptContext('{"url":"javascript:alert(1)"}')).toBeNull();
 		expect(keptContext("not json")).toBeNull();
 		expect(keptContext(null)).toBeNull();
+	});
+});
+
+describe("typed addresses", () => {
+	it("leave out invisible characters a paste brings and a dot ending the domain", () => {
+		expect(typedAddresses("ada@example.com.")).toEqual(["ada@example.com"]);
+		expect(typedAddresses("ada\u200b@example.com, \ufeffbo@example.org")).toEqual([
+			"ada@example.com",
+			"bo@example.org",
+		]);
+		expect(typedAddresses("cem\u00ad@example.com; ")).toEqual(["cem@example.com"]);
 	});
 });

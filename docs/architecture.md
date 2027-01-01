@@ -696,8 +696,13 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     written in them. Each word is quoted, so what FTS5 would read as syntax (`OR`, `NEAR`,
     `column:`, `*`) is only text, and control characters part words, as FTS5 would end a quoted
     word at a NUL. At most 10 words of the first 200 characters count. The tokenizer
-    (`unicode61`) takes a run of Chinese or Japanese characters as one word, so a search finds such
-    text by the start of a run only; a trigram index would find any part, at a larger size.
+    (`unicode61`) takes a run of Chinese, Japanese or Thai characters as one word and leaves
+    letters such as `ı`, `ß` and `ł` as they are, so version 2 of the table takes text with such
+    runs parted into words and those letters folded, in its entries and in the query alike. The
+    alarm brings mail from before version 2 into it, 20 messages at a time once no new mail waits.
+    Until a message is in it, search finds it through the first table. One whose mail can't be read
+    any more stays there and is tried again after an hour and then once a day; that doesn't show as
+    a failing step at `/health/jobs`, while failing to index new mail does.
     The object's alarm indexes messages a second after they are stored, 20 at a time and the
     newest first, so a delivery never waits for its mail to be parsed and new mail is found soon
     even while older mail waits, as after an upgrade. It reads a message's first 2 MiB from R2 and

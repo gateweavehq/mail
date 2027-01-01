@@ -74,7 +74,7 @@ import {
 	historyInfo as readArchiveInfo,
 	rekeyHistory,
 } from "./history-pointer";
-import { indexBatch } from "./indexing";
+import { indexBatch, MATCHING_THREADS, nextRebuild, rebuildBatch } from "./indexing";
 import { receivedFromKeptHeader } from "./people";
 import {
 	dropStale,
@@ -491,6 +491,9 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			.exec("SELECT 1 FROM message WHERE state = 'stored' AND search_id IS NULL LIMIT 1")
 			.toArray();
 		if (waiting.length > 0) void ctx.blockConcurrencyWhile(() => this.#indexSoon());
+		// So does the rebuild of search version 2, after the upgrade or one cut off.
+		const rebuildAt = nextRebuild(ctx.storage, Date.now() + INDEX_DELAY_MS);
+		if (rebuildAt !== null) void ctx.blockConcurrencyWhile(() => this.#alarmBy(rebuildAt));
 		const senderAt = nextSenderCheck(ctx.storage.sql);
 		if (senderAt !== null)
 			void ctx.blockConcurrencyWhile(() => this.#alarmBy(Math.max(Date.now(), senderAt)));
@@ -1991,22 +1994,20 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		limit: number,
 		reader: string | null = null,
 	): ThreadSummary[] {
-		const query = ftsQuery(typed);
-		if (query === null) return [];
-		const take = Math.min(Math.max(1, limit), MAX_LISTED);
 		const sql = this.ctx.storage.sql;
-		const matching = `id IN (
-			SELECT message.thread_id FROM message_search
-			JOIN message ON message.search_id = message_search.rowid
-			WHERE message_search MATCH ? AND message.state = 'stored' AND message.trashed_at IS NULL
-		)`;
+		const folded = ftsQuery(typed, true);
+		const asTyped = ftsQuery(typed);
+		if (folded === null || asTyped === null) return [];
+		const take = Math.min(Math.max(1, limit), MAX_LISTED);
+		const matching = `id IN (${MATCHING_THREADS})`;
 		const rows = (
 			before
 				? sql.exec<ThreadRow>(
 						`SELECT id, latest_at AS latestAt, count FROM thread
 						WHERE ${matching} AND (latest_at, id) < (?, ?)
 						ORDER BY latest_at DESC, id DESC LIMIT ?`,
-						query,
+						folded,
+						asTyped,
 						before.latestAt,
 						before.id,
 						take,
@@ -2014,7 +2015,8 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				: sql.exec<ThreadRow>(
 						`SELECT id, latest_at AS latestAt, count FROM thread WHERE ${matching}
 						ORDER BY latest_at DESC, id DESC LIMIT ?`,
-						query,
+						folded,
+						asTyped,
 						take,
 					)
 		).toArray();
@@ -2633,6 +2635,13 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		await this.#checkOldSenders();
 		const indexed = await indexBatch(this.ctx.storage, (message) => searchable(raw, message));
 		await this.#countStep("index", indexed === "failed" ? "failed" : "ok");
+		// New mail comes first. What the rebuild can't read isn't counted: search finds it as before.
+		const rebuildAt =
+			indexed === "more"
+				? null
+				: await rebuildBatch(this.ctx.storage, (message) => searchable(raw, message, true));
+		// New mail that failed is tried again after its wait, not with each batch of the rebuild.
+		const rebuildFrom = indexed === "failed" ? Date.now() + INDEX_RETRY_MS : 0;
 		const { sealed, staleAt, archiveFailed } = await this.#sealSome();
 		await this.#countStep("reseal", sealed === "failed" || archiveFailed ? "failed" : "ok");
 		const next = sql
@@ -2653,6 +2662,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			sends.waiting,
 			sends.sending === null ? null : sends.sending + STALE_SENDING_MS,
 			indexed === "more" ? Date.now() : indexed === "failed" ? Date.now() + INDEX_RETRY_MS : null,
+			rebuildAt === null ? null : Math.max(rebuildAt, rebuildFrom),
 			told === "more" ? Date.now() : told === "failed" ? Date.now() + EVENT_RETRY_MS : null,
 			purged === "more" ? Date.now() : this.#nextPurge(),
 			sealed === "more"

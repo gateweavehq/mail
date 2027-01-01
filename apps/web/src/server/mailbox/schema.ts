@@ -298,6 +298,25 @@ const VERSION_17 = `
 ALTER TABLE message ADD COLUMN addressed INTEGER NOT NULL DEFAULT 0;
 `;
 
+// Search, version 2: the same entries with the letters removing accents leaves alone
+// folded and Chinese, Japanese and Thai parted into words (search.ts `folded`). The alarm fills it,
+// new mail first and then what the first index holds, a few messages at a time; search reads the
+// first index for the messages this one doesn't hold. An entry keeps its message's search_id.
+// `search_v2_retry` is when to try again a message whose mail couldn't be read for it.
+const VERSION_SEARCH_2 = `
+ALTER TABLE message ADD COLUMN search_v2 INTEGER;
+ALTER TABLE message ADD COLUMN search_v2_retry INTEGER;
+CREATE INDEX message_unsearched_v2 ON message (search_v2_retry, arrived_at, id)
+	WHERE state = 'stored' AND search_id IS NOT NULL AND search_v2 IS NULL;
+CREATE VIRTUAL TABLE message_search_v2 USING fts5(
+	subject, sender, attachments, body,
+	content = '', contentless_delete = 1, tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER message_search_v2_gone AFTER DELETE ON message WHEN old.search_v2 IS NOT NULL BEGIN
+	DELETE FROM message_search_v2 WHERE rowid = old.search_id;
+END;
+`;
+
 /** Each brings the schema from the version before it. Append only: objects keep what they ran. */
 export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	(sql) => sql.exec(VERSION_1),
@@ -422,6 +441,8 @@ export const MIGRATIONS: ((sql: SqlStorage) => void)[] = [
 	// WEB-342: what a draft asked to send, so the same draft with other content is told apart from
 	// a send again of the same one. Messages sent before have none and are taken as the same.
 	(sql) => sql.exec("ALTER TABLE outgoing ADD COLUMN draft_sum TEXT;"),
+	// Search, version 2.
+	(sql) => sql.exec(VERSION_SEARCH_2),
 ];
 
 /** What migrating needs of a Durable Object's storage. */
