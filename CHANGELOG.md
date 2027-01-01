@@ -8,6 +8,13 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.20] - 2027-01-01
+
+- Search finds a thread by all its words, also when they stand in different messages, and each word finds the words it starts. The page says that the Trash and imported mail are left out and links to both.
+- Imported mail is searched by the text people read, and by Cc, Bcc and attachment names.
+- `/health/jobs` shows when the email provider refuses mail, when signed deliveries are refused, and delivery events that could not be saved.
+- Search engines may list only the start page and the sign-in pages. Set `SEARCH_NOINDEX` to keep a whole deployment out.
+
 ## [0.13.19] - 2027-01-01
 
 Somebody who is stuck finds the people who run the server, and a refused account mail is seen.
