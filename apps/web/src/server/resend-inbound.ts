@@ -660,7 +660,22 @@ export async function receiveFromResend(
 		console.error("resend-inbound: the webhook's secret can't be opened");
 		return answer(503);
 	}
-	if (!(await verifySvix(secret, svixHeaders(request.headers), body, now))) return answer(401);
+	const signed = svixHeaders(request.headers);
+	if (!(await verifySvix(secret, signed, body, now))) {
+		// Only when the delivery carries the signed shape at all: one whose signature is wrong or
+		// stale means the endpoint's secret and Resend's are out of step, and every inbound mail to
+		// this workspace quietly stops at the door. One line with the workspace id, and inbound's
+		// hour count, keyed by the delivery's own id so retries count once (AGT-420). The body
+		// never enters either.
+		if (signed.id && signed.timestamp && signed.signature) {
+			console.error(`resend-inbound: refused a signed delivery: workspace ${row.organizationId}`);
+			await recordInboundFailure(
+				db,
+				await inboundKey(signed.id, `resend-401-${row.organizationId}`),
+			);
+		}
+		return answer(401);
+	}
 
 	let json: unknown;
 	let type: string;

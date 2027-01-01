@@ -19,7 +19,7 @@ import { heldWriters } from "../auth/agents";
 import { type BackupRow, readForBackup } from "../backup-read";
 import { createDb, schema } from "../db";
 import { DEFAULT_DNS_RESOLVER, dnsLookup } from "../directory/dns";
-import { countAlarmStep } from "../jobs";
+import { clearTrouble, countAlarmStep, MAIL_SEND, noteTrouble } from "../jobs";
 import { ownObjects } from "../jurisdiction";
 import { openProviderKey } from "../providers/keys";
 import { RESEND_API, type ResendFailure, sendWithResend } from "../providers/resend";
@@ -43,6 +43,7 @@ import {
 	notStored,
 	type Outcome,
 	outcomeOf,
+	providerTrouble,
 	resendOutcome,
 	STALE_SENDING_MS,
 	sendAttemptStateOf,
@@ -1187,6 +1188,19 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 		// The gateway asked the suppression list before every other try; one that waited asks again.
 		const result =
 			(from === "due" ? await this.#suppressed(row) : null) ?? (await this.#deliver(id, row));
+		// The provider refusing mail is the server's trouble, whoever the message is from: one line
+		// with the code, and a note /health/jobs shows until a send leaves again. A recipient's own
+		// refusal, or Mail's own stop before the provider, is neither (AGT-420).
+		if (result.ok) {
+			this.ctx.waitUntil(clearTrouble(createDb(this.env.DB), MAIL_SEND, "send"));
+		} else if (
+			result.outcome.state === "refused" &&
+			result.outcome.code &&
+			providerTrouble(result.outcome.code)
+		) {
+			console.error(`mail-send: the provider refused: ${result.outcome.code}`);
+			this.ctx.waitUntil(noteTrouble(createDb(this.env.DB), MAIL_SEND, "send"));
+		}
 		if (result.ok) {
 			const told = this.ctx.storage.transactionSync(() => {
 				const sent = sql

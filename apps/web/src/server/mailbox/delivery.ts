@@ -42,6 +42,17 @@ export const notStored = (left: { recipient: string; state: "full" | "unavailabl
 			state === "full" ? "Their mailbox is full." : "Mail couldn't store it in their mailbox.",
 	}));
 
+/**
+ * Whether a refusal's code is the provider's own trouble rather than the message's or the
+ * recipient's. Mail's own codes (`mail:suppressed` for one on the workspace's list, an unreadable
+ * copy, an unchecked sender) are not the provider refusing, and a recipient's refusal is that
+ * address's, not the server's: neither is trouble of ours to note.
+ */
+export function providerTrouble(code: string): boolean {
+	if (/recipient/i.test(code)) return false;
+	return /^E_[A-Z_]+$/.test(code) || code.startsWith("resend:");
+}
+
 /** What became of a try. */
 export type Outcome =
 	| { state: "waiting"; code: string; nextAt: number }

@@ -157,6 +157,20 @@ describe("delivery events the queue would drop", () => {
 		).toBe(first);
 	});
 
+	it("keeps what fails in the dead-letter queue at once: its tries count from one again there", async () => {
+		await run("ALTER TABLE mail_domain RENAME TO mail_domain_away");
+		const outcome = await mail.runQueue(`${QUEUE}-dlq`, [
+			{ ...bounce(), id: "dead-letter-1", attempts: 1 },
+		]);
+		await run("ALTER TABLE mail_domain_away RENAME TO mail_domain");
+		expect(outcome.explicitAcks).toEqual(["dead-letter-1"]);
+		expect(outcome.retryMessages).toEqual([]);
+		const kept = await mail.db
+			.prepare("SELECT id, reason FROM kept_delivery_event WHERE id = 'dead-letter-1'")
+			.all<{ id: string; reason: string }>();
+		expect(kept.results).toEqual([{ id: "dead-letter-1", reason: "gave_up" }]);
+	});
+
 	it("one broken row stops no other, and what is older than 30 days goes", async () => {
 		await run("DELETE FROM kept_delivery_event");
 		const now = Date.now();

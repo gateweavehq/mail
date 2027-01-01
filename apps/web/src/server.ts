@@ -103,6 +103,9 @@ export default {
 	// Email Service's delivery events, from the queue each sending domain's subscription publishes to.
 	// The log has counts, and what failed without addresses: the events name people's addresses.
 	async queue(batch) {
+		// The events queue and its dead-letter one both land here: a batch from the dead-letter
+		// queue is the same events after their last try, run through the same keeping. Its name
+		// goes into the line so the two can be told apart.
 		if (!env.DB) {
 			batch.retryAll();
 			return;
@@ -113,8 +116,10 @@ export default {
 			mailboxStub,
 			Date.now(),
 			(events) => keepDeliveryEvents(db, events),
+			batch.queue.endsWith("-dlq"),
 		);
-		(handled.failed ? console.error : console.log)(`delivery events: ${JSON.stringify(handled)}`);
+		const line = { queue: batch.queue, ...handled };
+		(handled.failed ? console.error : console.log)(`delivery events: ${JSON.stringify(line)}`);
 	},
 	// Clears what is past its time, once a day, finishes the removal of mailboxes' mail, and, after
 	// SECRETS_KEY changed, seals workspaces' secrets again under it and wakes mailboxes and webhooks
