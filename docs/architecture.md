@@ -235,7 +235,8 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
     unread counts leave it out, opening, answering or downloading it is the same 404 as for mail
     that is gone, and it confirms no From. A thread holding mail in the Trash keeps its row, so a
     restored message goes back into it, and a draft waiting for approval in it is shown but not
-    sent until the mail is restored or the draft rejected. Mail not sent yet never goes in the
+    sent until the mail is restored or the draft rejected. An agent's reply that needs no approval
+    is refused there too, with a 409. Mail not sent yet never goes in the
     Trash: an owner or admin deletes it for good, as before, so that it can't go out from there.
     The alarm deletes for good what has been in the Trash 30 days (`TRASH_MS`), except what came
     in already trashed with an import (`trashed_from_import`), which only an owner empties.
@@ -850,11 +851,12 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
       address, an allowed address or domain, or the From address of mail still held in a mailbox the
       agent can read, whether or not DMARC passed. A stranger who writes to that mailbox becomes
       someone the agent may answer. Under `never`, a restricted agent keeps the original To and Cc
-      only when the mailbox records the original as `sent` and its writer is this agent or a person
-      in the workspace. Every other send state, including a missing status, uses the usual target check. Even after the
-      policy tightens, the agent can reply to recipients it previously sent to. A person or the
-      policy allowed that send, and a reply continues the thread. For mail another agent sent,
-      each recipient must pass the usual target check. A mailbox indexes each incoming From. For older
+      only when the mailbox records the original as `sent` and a person chose its recipients: a
+      person in the workspace wrote it, or this agent did and a person approved it. Every other
+      send state, including a missing status, uses the usual target check. So does a reply to mail
+      this agent sent on its own, as its policy may have tightened since, and one to mail another
+      agent sent: an unknown Cc is dropped and an unknown To refuses the reply.
+      A mailbox indexes each incoming From. For older
       mail it checks a matching entry against the original header, since the old listing could
       shorten an address or omit a second From. After three checks that find the original missing
       or unreadable, including a seal naming an unknown key when keys are configured, the mailbox
@@ -1072,9 +1074,9 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
       can't be, those events come again, and recording them twice changes nothing.
 
       The outbox checks the list before it stores anything: on a send, after the draft's id is
-      looked up, so a send already made still answers; on an approval; and on Send again. A
-      person's send is checked before anything is counted; an agent's after its own day counts it,
-      so a key can't learn who is on the list for free. It refuses with 409, naming the addresses,
+      looked up, so a send already made still answers; on an approval; and on Send again. A send is
+      checked once it is counted, a person's by the workspace's day and an agent's by its own, so
+      nobody learns who is on the list for free. It refuses with 409, naming the addresses,
       with the reasons only for owners and admins, and the page keeps the draft as it was. A
       message that waits to be tried again (`waiting`) is checked again by its object, which stops
       it as `refused` with `mail:suppressed`. Only owners and admins see the list, in Settings ›
@@ -1129,7 +1131,13 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
 Workspaces are Better Auth organizations. Members have a role: `owner`, `admin` or `member`.
 What only owners and admins may do is decided with `isAdminRole` (`apps/web/src/lib/roles.ts`),
 never by comparing a role with `member`. Every server function that touches a workspace starts at
-`currentMember`, and a non-member gets the same "not found" as a missing workspace.
+`currentMember`, and a non-member gets the same "not found" as a missing workspace. So does a
+request with an agent's key, whatever cookies come with it.
+
+A workspace can have 1,000 people (`MAX_PEOPLE_PER_WORKSPACE` in `auth/people.ts`) beside its
+50 agents. Inviting someone past that, counting pending invitations, is refused before any email
+goes, and so is accepting. Better Auth's own limits count agents too and read 100 rows at a time,
+so they are set above both, and `databaseAdapter` splits a list longer than D1 binds.
 
 Two triggers on `member` (`apps/web/migrations/0001_owner_triggers.sql`) make sure a workspace
 keeps an owner however a row comes to change, because the plugin and the account deletion endpoint

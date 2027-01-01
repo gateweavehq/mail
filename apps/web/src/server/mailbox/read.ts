@@ -213,6 +213,19 @@ export async function senderNames(
 }
 
 /**
+ * Who sent or approved these messages, as the caller is told: a person by name, an agent's key by
+ * the membership's id only, as the agent API and webhooks name members.
+ */
+async function namedTo(
+	caller: Caller,
+	rows: { sentBy: string | null; approvedBy?: string | null }[],
+): Promise<Map<string, string>> {
+	if (!caller.keyed) return senderNames(caller.membership.workspaceId, rows);
+	const ids = rows.flatMap((row) => [row.sentBy, row.approvedBy ?? null]);
+	return new Map(ids.filter((id) => id !== null).map((id) => [id, id]));
+}
+
+/**
  * For a message the mailbox sent, who sent it and what became of it, and whether the caller, `me`,
  * wrote it.
  */
@@ -242,7 +255,7 @@ export async function listMessages(
 	const rows = await box.stub.list(before, PAGE_SIZE + 1);
 	const shown = rows.slice(0, PAGE_SIZE);
 	const last = shown.at(-1);
-	const names = await senderNames(box.member.membership.workspaceId, shown);
+	const names = await namedTo(box.member, shown);
 	return {
 		name: box.name,
 		messages: shown.map((row) => listed(row, names, box.member.membership.memberId)),
@@ -325,7 +338,7 @@ export async function listThreads(
 	]);
 	const shown = rows.slice(0, PAGE_SIZE);
 	const last = shown.at(-1);
-	const names = held ? await senderNames(box.member.membership.workspaceId, held.messages) : null;
+	const names = held ? await namedTo(box.member, held.messages) : null;
 	return {
 		name: box.name,
 		from,
@@ -379,7 +392,7 @@ export async function openThread(
 	const oldest = shown.at(-1);
 	const { workspaceId } = box.member.membership;
 	const [names, from] = await Promise.all([
-		senderNames(workspaceId, shown),
+		namedTo(box.member, shown),
 		senderAddresses(workspaceId, box.id),
 	]);
 	return {
@@ -472,7 +485,7 @@ export async function readMessage(
 	const fromHtml = email.text === undefined && email.html ? await textOfHtml(email.html) : null;
 	const text = fromHtml?.text ?? email.text ?? "";
 	const { workspaceId, memberId } = box.member.membership;
-	const sent = sentOf(row, await senderNames(workspaceId, [row]), memberId);
+	const sent = sentOf(row, await namedTo(box.member, [row]), memberId);
 	const to = people(email.to);
 	const cc = people(email.cc);
 	// A reply goes where the message asks, or to whoever wrote it. One to a message the mailbox

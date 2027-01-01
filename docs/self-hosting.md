@@ -330,7 +330,8 @@ have its mail wait for a person instead: all of it, or what goes to anyone a lis
 Mail whose every recipient is an address of the agent's own workspace never waits. After upgrading,
 an agent set to send on its own (`never`) is refused if any To or Cc is outside the workspace,
 its allowed list and the senders of mail still in mailboxes it can read. A reply can follow the
-Reply-To of proved mail. A pending check of an older sender or a failed DNS lookup for a
+Reply-To of proved mail, and goes to all the recipients of sent mail that a person wrote, or
+approved for that agent. A pending check of an older sender or a failed DNS lookup for a
 workspace recipient returns a temporary 503. Retry the same draft. After three failed reads of
 an original, that message can no longer establish a sender. Target refusals appear in the
 agent's activity and use none of its daily budget.

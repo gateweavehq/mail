@@ -60,17 +60,14 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 		const { getAuth, db, emailEnabled } = await import("#/server/auth");
 		const auth = getAuth();
 		const { findMembership, toPersonRole, toRole } = await import("#/server/workspaces");
-		const { isAgentMember } = await import("#/server/auth/agents");
+		const { listPeople } = await import("#/server/auth/people");
 		const headers = getRequestHeaders();
 		const session = await auth.api.getSession({ headers });
 		const membership = session && (await findMembership(db, slug, session.user.id));
 		if (!membership) return null;
 
 		const organizationId = membership.workspaceId;
-		const { members } = await auth.api.listMembers({
-			query: { organizationId, limit: 1000 },
-			headers,
-		});
+		const members = await listPeople(db, organizationId);
 		const canInvite = isAdminRole(membership.role);
 		const invitations = canInvite
 			? await auth.api.listInvitations({ query: { organizationId }, headers })
@@ -87,16 +84,11 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 			invitationEmailsSpent: spent,
 			// Agents are listed on their own page.
 			members: members
-				.filter((member) => !isAgentMember({ role: member.role, email: member.user.email }))
 				.map(
 					(member): WorkspaceMember => ({
-						memberId: member.id,
-						userId: member.userId,
-						name: member.user.name,
-						email: member.user.email,
-						image: member.user.image ?? null,
+						...member,
 						role: toRole(member.role),
-						joinedAt: new Date(member.createdAt).getTime(),
+						joinedAt: member.joinedAt.getTime(),
 					}),
 				)
 				.sort((a, b) => a.name.localeCompare(b.name)),
@@ -109,7 +101,7 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 						role: toPersonRole(invitation.role ?? "member"),
 						expiresAt: new Date(invitation.expiresAt).getTime(),
 						invitedBy:
-							members.find((member) => member.userId === invitation.inviterId)?.user.name ?? null,
+							members.find((member) => member.userId === invitation.inviterId)?.name ?? null,
 					}),
 				)
 				.filter((invitation) => invitation.expiresAt > now)

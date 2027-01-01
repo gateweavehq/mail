@@ -99,7 +99,8 @@ minutes. For mail that may take a long time to come, a webhook (below) tells you
   of the mailbox's addresses, whenever it matters which one the mail comes from.
 - `reply` (`POST /mailboxes/{mailbox}/messages/{messageId}/reply`) answers a message in its
   thread, from the address it came to. For proved mail it follows Reply-To. For unproved mail it
-  replies to From and keeps only permitted Cc addresses. A reply to sent mail uses its recipients.
+  replies to From and keeps only permitted Cc addresses. A reply to sent mail uses its recipients,
+  checked as for a new message unless a person wrote that mail, or approved it for you.
 
 Give each message a `draftId`, a UUID you make for it. If an answer is lost, for example to a
 timeout, send again with the same `draftId`, and the message won't be sent twice.

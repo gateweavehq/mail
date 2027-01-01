@@ -171,9 +171,11 @@ test("one workspace is preselected and independent sending is explicit before ap
 	await page.getByLabel("Send from Support").check();
 	await expect(page.getByLabel("Messages per day")).toHaveValue("20");
 	await expect(page.getByLabel("Require approval")).not.toBeChecked();
+	await expect(page.getByText(/people who wrote to a mailbox it can read/)).toBeVisible();
 	await page.getByRole("button", { name: "Review access" }).click();
 	await expect(page.getByText("No approval required.", { exact: true })).toBeVisible();
 	await expect(page.getByText(/up to 20 messages a day/)).toBeVisible();
+	await expect(page.getByText(/Allowed addresses and domains/)).toBeVisible();
 	await accessible(page, "review agent access");
 	await expect(page.getByRole("heading", { name: workspace.name })).toBeVisible();
 	await page.getByRole("button", { name: "Create agent and allow" }).click();

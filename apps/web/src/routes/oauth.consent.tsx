@@ -17,7 +17,7 @@ import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY } from "#/lib/agent-policy";
+import { MAX_AGENT_NAME, MAX_AGENT_SEND_PER_DAY, NEW_AGENT_REACH } from "#/lib/agent-policy";
 import { authClient } from "#/lib/auth-client";
 import { getConsentRequest, redirectHost } from "#/lib/oauth";
 import { signedOAuthQuery } from "#/lib/oauth-query";
@@ -412,7 +412,7 @@ function AgentSetup({
 											? `Sending is off at 0. Enter 1–${MAX_AGENT_SEND_PER_DAY} to allow sending.`
 											: approvalRequired
 												? "Mail to external addresses waits for a person to approve it."
-												: "This agent can send without anyone reviewing its messages."}
+												: `This agent can send without anyone reviewing its messages. ${NEW_AGENT_REACH}`}
 									</p>
 								</section>
 							)}
@@ -602,7 +602,7 @@ function Approval({ viewerEmail, ...connection }: Connection & { viewerEmail: st
 						<p className="rounded-lg bg-amber-50 p-3 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100">
 							<strong>No approval required.</strong> This agent can send up to {setup.sendPerDay}{" "}
 							{setup.sendPerDay === 1 ? "message" : "messages"} a day without a person reviewing
-							them.
+							them. {NEW_AGENT_REACH}
 						</p>
 					)}
 				</div>

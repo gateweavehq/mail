@@ -638,7 +638,13 @@ async function changeMailboxAccess(
 		const inWorkspace = await db
 			.select({ id: member.id, role: member.role })
 			.from(member)
-			.where(and(eq(member.organizationId, workspaceId), inArray(member.id, granted)))
+			.where(
+				and(
+					eq(member.organizationId, workspaceId),
+					// As one value, since D1 binds at most 100 to a query.
+					sql`${member.id} IN (SELECT value FROM json_each(${JSON.stringify(granted)}))`,
+				),
+			)
 			.all();
 		if (inWorkspace.length !== granted.length) {
 			return refuse(

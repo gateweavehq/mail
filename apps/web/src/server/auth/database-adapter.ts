@@ -32,6 +32,9 @@ function says(error: unknown, text: string): boolean {
 
 type Made = ReturnType<ReturnType<typeof drizzleAdapter>>;
 
+/** How many of a list's values go into one query, with room for the query's others. */
+const IN_ONE_QUERY = 90;
+
 /**
  * Better Auth's Drizzle adapter. It reads and then writes, so of two requests at once both find
  * nothing. The database refuses the second, and this says what that means, in place of a fault of
@@ -57,7 +60,22 @@ function answering(made: Made): Made {
 			throw new APIError("BAD_REQUEST", { code, message });
 		}
 	};
+	// The library names every member's account in one query, and D1 binds at most 100 values to one.
+	const findMany: Made["findMany"] = async <T>(data: Parameters<Made["findMany"]>[0]) => {
+		const long = data.where?.find(
+			(one) => one.operator === "in" && Array.isArray(one.value) && one.value.length > IN_ONE_QUERY,
+		);
+		if (!long) return made.findMany<T>(data);
+		const values = long.value as string[];
+		const found: T[] = [];
+		for (let at = 0; at < values.length; at += IN_ONE_QUERY) {
+			const value = values.slice(at, at + IN_ONE_QUERY);
+			const where = data.where?.map((one) => (one === long ? { ...one, value } : one));
+			found.push(...(await made.findMany<T>({ ...data, where })));
+		}
+		return found;
+	};
 	const transaction: Made["transaction"] = (work) =>
 		made.transaction((inside) => work(answering(inside as Made)));
-	return { ...made, create, transaction };
+	return { ...made, create, findMany, transaction };
 }

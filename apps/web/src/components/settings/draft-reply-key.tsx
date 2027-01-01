@@ -47,7 +47,7 @@ export function DraftReplyKey({
 				setError(
 					result.error?.code === "SESSION_NOT_FRESH"
 						? "Sign in again before creating a key."
-						: "Could not create the draft-replies key.",
+						: (result.error?.message ?? "Could not create the draft-replies key."),
 				);
 				return;
 			}

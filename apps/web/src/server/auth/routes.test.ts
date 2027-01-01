@@ -51,7 +51,6 @@ const SERVED = [
 	"GET /organization/get-organization",
 	"GET /organization/list",
 	"GET /organization/list-invitations",
-	"GET /organization/list-members",
 	"GET /organization/list-user-invitations",
 	"POST /organization/accept-invitation",
 	"POST /organization/cancel-invitation",
