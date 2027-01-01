@@ -16,7 +16,7 @@ afterAll(async () => {
 });
 
 it("describes what Mail does today, on every page", async () => {
-	for (const path of ["/login", "/forgot-password", "/reset-password"]) {
+	for (const path of ["/login", "/forgot-password", "/reset-password", "/verify-email"]) {
 		const response = await mail.fetch(`${origin}${path}`);
 		expect(response.status).toBe(200);
 		const html = await response.text();

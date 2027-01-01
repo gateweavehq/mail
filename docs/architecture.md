@@ -1268,6 +1268,26 @@ someone with a password through without it.
 When mailboxes exist, they will need their own rule here for what happens to a deleted person's
 mail. That is not decided yet.
 
+### Confirming an address
+
+With email on, a new account is sent a link that confirms its address
+(`apps/web/src/server/auth/confirm-address.ts`). Accepting an invitation asks for a confirmed
+address, so what confirms one is kept narrow.
+
+- **Opening the link changes nothing.** It leads to `/verify-email`, with the token after the `#`,
+  which no request carries. Mail scanners open links too, so only a press counts. Better Auth's own
+  `GET /api/auth/verify-email` would confirm and sign in, so a hook sends it to the same page, which
+  is also where links sent before the page existed end up.
+- **The button confirms, with a second proof.** `POST /api/auth/confirm-address` takes the token
+  from someone signed in to that very account, or with its password, at the sign-in form's three
+  tries per 10 seconds. It makes no session: someone who was signed out goes on to sign in.
+- **Changing addresses is off** (`user.changeEmail`). Better Auth uses the same endpoint for it, and
+  the page takes no such link. Turning it on needs a page for it first.
+- **A reset by mail takes the account over.** It replaces the password and ends every session. When
+  the address was never confirmed, it also removes sign-ins through a provider and what apps were
+  granted (`reset-unconfirmed.ts`). Workspaces stay as they are, with their members and agents. On a
+  confirmed account a reset leaves the provider and the apps in place.
+
 ### Changing a name or password
 
 People change both on `/settings/account`, through Better Auth's `/update-user` and

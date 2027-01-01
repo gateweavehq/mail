@@ -24,10 +24,10 @@ export function verificationEmail({ url }: { url: string }): Message {
 		subject: `Verify your email for ${PRODUCT}`,
 		heading: "Verify your email",
 		body: [
-			`Confirm that this address is yours to finish setting up your ${PRODUCT} account. Workspaces you are invited to need it before you can join. The link works for 24 hours.`,
+			`Confirm that this address is yours to finish setting up your ${PRODUCT} account. Workspaces you are invited to need it before you can join. The link opens a page with a button that confirms it, and works for 24 hours.`,
 		],
 		action: { label: "Verify email", url },
-		footer: `If you did not create a ${PRODUCT} account, ignore this email.`,
+		footer: `If you did not create a ${PRODUCT} account, do not confirm it. You can ignore this email.`,
 	});
 }
 

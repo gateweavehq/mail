@@ -23,9 +23,7 @@ import { optionalOrDropped } from "#/lib/zod-words";
 const DEFAULT_TITLE = "Invitation";
 
 export const Route = createFileRoute("/invite/")({
-	// A verification link that failed sends the browser back here with an error code.
 	validateSearch: v.object({
-		error: optionalOrDropped(v.string()),
 		flow: optionalOrDropped(v.pipe(v.string(), v.maxCodePoints(128))),
 	}),
 	loader: () => getLegalLinks(),
@@ -52,7 +50,7 @@ type State =
  */
 function FragmentInvitePage() {
 	const legal = Route.useLoaderData();
-	const { error, flow: returnedFlow } = Route.useSearch();
+	const { flow: returnedFlow } = Route.useSearch();
 	const [state, setState] = useState<State>({ status: "loading" });
 	const [retryCount, setRetryCount] = useState(0);
 	const retryInvitation = useRef<{
@@ -187,7 +185,6 @@ function FragmentInvitePage() {
 			invitationId={state.invitationId}
 			preview={state.preview}
 			legal={legal}
-			linkError={error}
 			returnTo={state.flow ? `/invite?flow=${encodeURIComponent(state.flow)}` : "/invite"}
 			handoffFailed={state.handoffFailed}
 			onFinished={() => clearPendingInvitation(state.invitationId)}

@@ -31,6 +31,8 @@ const SERVED = [
 	// Someone's own account and sessions.
 	"POST /account/delete",
 	"POST /change-password",
+	"POST /confirm-address",
+	"POST /confirm-address/link",
 	"POST /revoke-other-sessions",
 	"POST /revoke-session",
 	"POST /revoke-sessions",

@@ -14,6 +14,7 @@ import type { Mailer } from "../email/mailer";
 import { invitationEmail, passwordResetEmail, verificationEmail } from "../email/templates";
 import { tellOfChangedPassword, validName, validRename } from "./account-changes";
 import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, agentMembers } from "./agents";
+import { confirmAddress, confirmationLink } from "./confirm-address";
 import { databaseAdapter } from "./database-adapter";
 import { deleteAccount } from "./delete-account";
 import { approverStillAdmin, findConsentId } from "./grants";
@@ -23,6 +24,7 @@ import { type OidcProvider, oidcDatabaseHooks, oidcSignIn } from "./oidc-sign-in
 import { passwordTries, tellOfSpentTries } from "./password-tries";
 import { type ProviderSettings, providerKeys } from "./provider-keys";
 import { passwordResetLink } from "./reset-link";
+import { endOtherWaysIn } from "./reset-unconfirmed";
 import { MCP_GRANT_SCOPES, MCP_SCOPE } from "./scopes";
 import { mayMakeAccount, SIGN_UP_CLOSED } from "./sign-up";
 
@@ -148,6 +150,10 @@ export function createAuth(config: AuthConfig) {
 						...passwordResetEmail({ url: passwordResetLink(url) }),
 					});
 				},
+				// Without email no address is ever confirmed, so there this would say nothing.
+				onPasswordReset: async ({ user }) => {
+					if (!user.emailVerified) await endOtherWaysIn(config.db, user.id);
+				},
 			}),
 		},
 		socialProviders: config.github ? { github: config.github } : {},
@@ -222,10 +228,12 @@ export function createAuth(config: AuthConfig) {
 		],
 		emailVerification: mailer && {
 			sendVerificationEmail: async ({ user, url }) => {
-				await mailer.send({ to: user.email, ...verificationEmail({ url }) });
+				await mailer.send({
+					to: user.email,
+					...verificationEmail({ url: confirmationLink(url) }),
+				});
 			},
 			sendOnSignUp: true,
-			autoSignInAfterVerification: true,
 			expiresIn: VERIFICATION_LIFETIME_SECONDS,
 		},
 		hooks: {
@@ -387,6 +395,7 @@ export function createAuth(config: AuthConfig) {
 				db: config.db,
 				mailer,
 			}),
+			confirmAddress(),
 			...(config.oidc ? oidcSignIn(config.db, config.oidc) : []),
 			agentMembers({ db: config.db }),
 			...(config.mcpResource
