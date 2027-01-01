@@ -74,7 +74,7 @@ async function change<T extends object = object>(
 export function WebhooksSettings({ data }: { data: WorkspaceWebhooks }) {
 	const [creating, setCreating] = useState(false);
 	const [newSecret, setNewSecret] = useState<NewSecret | null>(null);
-	const { webhooks, deliveries, mailboxes, agents } = data;
+	const { webhooks, deliveries, mailboxes, agents, adders } = data;
 
 	return (
 		<section aria-labelledby="webhooks-heading" className="space-y-4">
@@ -123,6 +123,11 @@ export function WebhooksSettings({ data }: { data: WorkspaceWebhooks }) {
 									? null
 									: (agents.find((agent) => agent.memberId === webhook.agentMemberId)?.name ??
 										"an agent")
+							}
+							addedBy={
+								webhook.addedBy === undefined
+									? null
+									: (adders.find((adder) => adder.userId === webhook.addedBy) ?? "gone")
 							}
 							onSecret={setNewSecret}
 						/>
@@ -187,11 +192,29 @@ function mailboxesHeard(webhook: Webhook, mailboxes: WorkspaceWebhooks["mailboxe
 	return names.join(", ");
 }
 
+function AddedBy({ adder }: { adder: WorkspaceWebhooks["adders"][number] | "gone" }) {
+	const lapsed = adder === "gone" || !adder.admin;
+	return (
+		<p
+			className={
+				lapsed ? "text-xs text-amber-700 dark:text-amber-400" : "text-xs text-muted-foreground"
+			}
+		>
+			{adder === "gone"
+				? "Added by someone whose account is deleted. Check that it should still hear of your mail."
+				: adder.admin
+					? `Added by ${adder.name}`
+					: `Added by ${adder.name}, who is no longer an admin. Check that it should still hear of your mail.`}
+		</p>
+	);
+}
+
 function WebhookRow({
 	webhook,
 	deliveries,
 	mailboxes,
 	madeBy,
+	addedBy,
 	onSecret,
 }: {
 	webhook: Webhook;
@@ -199,6 +222,8 @@ function WebhookRow({
 	mailboxes: WorkspaceWebhooks["mailboxes"];
 	/** The agent that made it for itself; null for the workspace's own. */
 	madeBy: string | null;
+	/** Who added the workspace's own: "gone" once their account is, null where not recorded. */
+	addedBy: WorkspaceWebhooks["adders"][number] | "gone" | null;
 	onSecret: (secret: NewSecret) => void;
 }) {
 	const { slug } = useWorkspace();
@@ -272,6 +297,7 @@ function WebhookRow({
 						{madeBy !== null && <>Made by {madeBy}, for itself · </>}
 						Secret <span className="font-mono">{webhook.secretStart}…</span>
 					</p>
+					{addedBy !== null && <AddedBy adder={addedBy} />}
 				</div>
 				{webhook.active && (
 					<Button variant="outline" size="sm" onClick={() => void sendTest()}>

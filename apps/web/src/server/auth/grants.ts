@@ -1,6 +1,8 @@
 import { and, eq } from "drizzle-orm";
+import { isAdminRole } from "../../lib/roles";
 import type { Database } from "../db";
 import { schema } from "../db";
+import { toRole } from "../workspaces";
 
 /** A list stored as JSON text. Better Auth may hand back either the array or its text. */
 export function strings(value: unknown): string[] {
@@ -47,4 +49,29 @@ export async function findConsentId(
 	);
 	allowing.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 	return allowing[0]?.id ?? null;
+}
+
+/**
+ * Whether whoever approved a client is still an owner or admin of the workspace the agent is in.
+ * An approval counts only while they are.
+ */
+export async function approverStillAdmin(
+	db: Database,
+	approverId: string,
+	agentMemberId: string,
+): Promise<boolean> {
+	const { member } = schema;
+	const agent = await db
+		.select({ workspaceId: member.organizationId })
+		.from(member)
+		.where(eq(member.id, agentMemberId))
+		.get();
+	// No agent, so nothing to approve: what asks says so itself.
+	if (!agent) return true;
+	const approver = await db
+		.select({ role: member.role })
+		.from(member)
+		.where(and(eq(member.organizationId, agent.workspaceId), eq(member.userId, approverId)))
+		.get();
+	return approver !== undefined && isAdminRole(toRole(approver.role));
 }

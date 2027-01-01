@@ -1,7 +1,7 @@
 import { and, eq, like } from "drizzle-orm";
 import type { JWTPayload } from "jose";
 import { AGENT_EMAIL_DOMAIN, AGENT_ROLE } from "../auth/agents";
-import { strings } from "../auth/grants";
+import { approverStillAdmin, strings } from "../auth/grants";
 import { MCP_SCOPE } from "../auth/scopes";
 import type { Database } from "../db";
 import { schema } from "../db";
@@ -58,8 +58,10 @@ export async function oauthAgentStanding(
 		consent.referenceId !== memberId ||
 		!strings(consent.scopes).includes(MCP_SCOPE) ||
 		strings(consent.resources).length !== 1 ||
-		strings(consent.resources)[0] !== resource
+		strings(consent.resources)[0] !== resource ||
+		!(await approverStillAdmin(db, sub, memberId))
 	) {
+		// As for a consent taken back, so that someone who is an admin now can approve the client.
 		return { ok: false, forbidden: false };
 	}
 

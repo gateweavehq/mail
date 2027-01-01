@@ -270,6 +270,7 @@ function InvitationRow({
 			<span className="min-w-0 flex-1 truncate">{invitation.email}</span>
 			<span className="text-muted-foreground">{ROLE_LABELS[invitation.role]}</span>
 			<span className="text-xs text-muted-foreground">
+				{invitation.invitedBy !== null && <>Invited by {invitation.invitedBy} · </>}
 				Expires <RelativeTime at={invitation.expiresAt} />
 			</span>
 			<div className="flex gap-1">

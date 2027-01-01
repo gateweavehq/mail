@@ -621,10 +621,13 @@ function AgentRow({
 								returns to {targetOf(grant.redirectUri)}
 							</span>
 							<ShortDate
-								className="flex-1 text-muted-foreground"
-								before="Allowed "
+								className="text-muted-foreground"
+								before={`Approved by ${grant.approvedBy} `}
 								at={grant.allowedAt}
 							/>
+							<span className="flex-1 text-amber-700 dark:text-amber-400">
+								{grant.ended && `Ended: ${grant.approvedBy} is no longer an admin`}
+							</span>
 							<Button
 								variant="ghost"
 								size="sm"

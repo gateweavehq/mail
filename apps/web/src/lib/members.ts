@@ -46,6 +46,8 @@ export interface PendingInvitation {
 	email: string;
 	role: PersonRole;
 	expiresAt: number;
+	/** Who sent it, by name, when they are still in the workspace. */
+	invitedBy: string | null;
 }
 
 /**
@@ -106,6 +108,8 @@ export const getWorkspaceMembers = createServerFn({ method: "GET" })
 						email: invitation.email,
 						role: toPersonRole(invitation.role ?? "member"),
 						expiresAt: new Date(invitation.expiresAt).getTime(),
+						invitedBy:
+							members.find((member) => member.userId === invitation.inviterId)?.user.name ?? null,
 					}),
 				)
 				.filter((invitation) => invitation.expiresAt > now)

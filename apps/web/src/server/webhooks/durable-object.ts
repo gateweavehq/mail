@@ -94,7 +94,7 @@ export type Refused = {
  * Who asks: an owner or admin, for every webhook of the workspace, or an agent, for its own, with
  * the key it asks with.
  */
-export type Asker = { admin: true } | { agent: string; key: string };
+export type Asker = { admin: true; userId?: string } | { agent: string; key: string };
 
 const agentOf = (asker: Asker): string | null => ("agent" in asker ? asker.agent : null);
 
@@ -157,6 +157,7 @@ type WebhookRow = {
 	secretStart: string;
 	agentMemberId: string | null;
 	agentKeyId: string | null;
+	addedBy: string | null;
 	pausedByAdmin: number;
 	createdAt: number;
 	updatedAt: number;
@@ -202,7 +203,7 @@ type Claim = {
 const WEBHOOK_COLUMNS = `id, url, events, mailbox_ids AS mailboxIds, active, secret,
 	secret_start AS secretStart,
 	agent_member_id AS agentMemberId, agent_key_id AS agentKeyId, paused_by_admin AS pausedByAdmin,
-	created_at AS createdAt, updated_at AS updatedAt`;
+	added_by AS addedBy, created_at AS createdAt, updated_at AS updatedAt`;
 const DELIVERY_COLUMNS = `id, webhook_id AS webhookId, event, status, attempts,
 	response_status AS responseStatus, error, next_attempt_at AS nextAttemptAt,
 	created_at AS createdAt, updated_at AS updatedAt`;
@@ -347,8 +348,8 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			this.#remember(link, asker);
 			sql.exec(
 				`INSERT INTO webhook (id, url, events, mailbox_ids, active, secret, secret_start,
-					agent_member_id, agent_key_id, created_at, updated_at)
-				VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`,
+					agent_member_id, agent_key_id, added_by, created_at, updated_at)
+				VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)`,
 				id,
 				fields.url,
 				JSON.stringify(fields.events),
@@ -357,6 +358,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 				secretStart(secret),
 				agent,
 				key,
+				"userId" in asker ? (asker.userId ?? null) : null,
 				now,
 				now,
 			);
@@ -1493,6 +1495,7 @@ function toWebhook(row: WebhookRow): Webhook {
 		active: row.active === 1,
 		secretStart: row.secretStart,
 		agentMemberId: row.agentMemberId,
+		...(row.addedBy !== null && { addedBy: row.addedBy }),
 		pausedByAdmin: row.pausedByAdmin === 1,
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt,

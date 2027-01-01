@@ -16,7 +16,8 @@ import { tellOfChangedPassword, validName, validRename } from "./account-changes
 import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, agentMembers } from "./agents";
 import { databaseAdapter } from "./database-adapter";
 import { deleteAccount } from "./delete-account";
-import { findConsentId } from "./grants";
+import { approverStillAdmin, findConsentId } from "./grants";
+import { endLapsedInvitations, invitationStands } from "./invitation-sender";
 import { mcpAgentConsent, mcpAgentReferenceOf } from "./mcp-agent-consent";
 import { type OidcProvider, oidcDatabaseHooks, oidcSignIn } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
@@ -242,6 +243,17 @@ export function createAuth(config: AuthConfig) {
 				if (ctx.path === "/change-password") {
 					return { context: { body: { revokeOtherSessions: true } } };
 				}
+				// Before it looks for a pending one to this address, so that a lapsed one is not in the
+				// way of someone who may invite. It ends only what can no longer be accepted.
+				if (ctx.path === "/organization/invite-member") {
+					const session = await getSessionFromCtx(ctx);
+					const organizationId: unknown =
+						ctx.body?.organizationId ?? session?.session.activeOrganizationId;
+					if (session && typeof organizationId === "string") {
+						await endLapsedInvitations(config.db, organizationId);
+					}
+					return;
+				}
 				if (ctx.path !== "/organization/list-invitations") return;
 				// Better Auth lets every member list invitations. Where accounts cannot verify their
 				// email (a server without email), an invitation's id is enough to accept it with a
@@ -265,6 +277,16 @@ export function createAuth(config: AuthConfig) {
 				}
 			}),
 			after: createAuthMiddleware(async (ctx) => {
+				// Whoever was removed, left or lost the role sent invitations that no longer count.
+				if (MEMBERSHIP_CHANGES.has(ctx.path)) {
+					const organizationId: unknown =
+						ctx.body?.organizationId ??
+						(await getSessionFromCtx(ctx))?.session.activeOrganizationId;
+					if (typeof organizationId === "string") {
+						await endLapsedInvitations(config.db, organizationId);
+					}
+					return;
+				}
 				if (ctx.path !== "/change-password") return;
 				await ctx.context.runInBackgroundOrAwait(
 					tellOfChangedPassword(ctx.context.returned, mailer),
@@ -318,6 +340,11 @@ export function createAuth(config: AuthConfig) {
 				organizationHooks: {
 					beforeCreateOrganization: async ({ organization }) => {
 						assertSlug(organization.slug ?? "");
+					},
+					beforeAcceptInvitation: async ({ invitation }) => {
+						if (!(await invitationStands(config.db, invitation.id))) {
+							throw APIError.from("BAD_REQUEST", INVITATION_LAPSED);
+						}
 					},
 					beforeUpdateOrganization: async ({ organization }) => {
 						if (organization.slug) assertSlug(organization.slug);
@@ -418,6 +445,8 @@ export function createAuth(config: AuthConfig) {
 	});
 }
 
+const APPROVAL_ENDED = "Whoever approved this client is no longer an admin of the workspace.";
+
 /**
  * Claims an MCP access token carries. The resource server checks the exact approval and agent the
  * token was issued under, never merely the user or client named in it. If that approval cannot be
@@ -457,6 +486,13 @@ export async function mcpAccessTokenClaims({
 			message: "Mail access requires an approved agent",
 		});
 	}
+	if (!(await approverStillAdmin(db, user.id, referenceId))) {
+		throw new APIError("BAD_REQUEST", {
+			error: "invalid_grant",
+			error_description: APPROVAL_ENDED,
+			message: APPROVAL_ENDED,
+		});
+	}
 	const { agentPause, member, user: userTable } = schema;
 	const agent = await db
 		.select({ paused: agentPause.memberId })
@@ -493,6 +529,18 @@ export const VERIFICATION_LIFETIME_SECONDS = 24 * 60 * 60;
 
 /** How many invitation emails one person can send in a day. More invitations still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
+
+const INVITATION_LAPSED = {
+	code: "INVITATION_LAPSED",
+	message: "This invitation is no longer valid. Ask a workspace admin for a new one.",
+};
+
+/** The routes that can take someone's right to invite. An account's deletion takes its invitations. */
+const MEMBERSHIP_CHANGES = new Set([
+	"/organization/remove-member",
+	"/organization/update-member-role",
+	"/organization/leave",
+]);
 
 /** Owners and admins can invite, matching Better Auth's default access control. */
 function canInvite(role: string) {
