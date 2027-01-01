@@ -17,7 +17,7 @@ import { VerifyEmailButton } from "#/components/verify-email";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { authClient } from "#/lib/auth-client";
-import { fieldError } from "#/lib/field-error";
+import { formError } from "#/lib/field-error";
 import { inviteWithRole } from "#/lib/invite";
 import {
 	invitationUrl,
@@ -175,7 +175,7 @@ function InviteSection({
 					onChange={(event) => setEmail(event.target.value)}
 					placeholder="name@company.com"
 					aria-label="Email address"
-					{...fieldError("invite-error", error !== null)}
+					{...formError("invite-error", error !== null)}
 					autoFocus={focus}
 					required
 					className="sm:flex-1"

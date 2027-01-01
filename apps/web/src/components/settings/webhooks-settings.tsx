@@ -25,7 +25,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { ConfirmDialog } from "#/components/workspace/confirm-dialog";
 import { useWorkspace } from "#/components/workspace/context";
-import { fieldError } from "#/lib/field-error";
+import { formError } from "#/lib/field-error";
 import { toastError } from "#/lib/toast-error";
 import { cn } from "#/lib/utils";
 import {
@@ -544,7 +544,7 @@ function WebhookDialog({
 						<Label htmlFor={`${formId}-url`}>URL</Label>
 						<Input
 							id={`${formId}-url`}
-							{...fieldError(`${formId}-error`, error !== null)}
+							{...formError(`${formId}-error`, error !== null)}
 							type="url"
 							value={url}
 							onChange={(event) => setUrl(event.target.value)}

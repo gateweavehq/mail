@@ -41,7 +41,7 @@ import {
 } from "#/lib/agent-policy";
 import type { AgentInfo, AgentKeyInfo, AgentOAuthGrantInfo } from "#/lib/agents";
 import { authClient } from "#/lib/auth-client";
-import { fieldError } from "#/lib/field-error";
+import { fieldError, formError } from "#/lib/field-error";
 import { toastError } from "#/lib/toast-error";
 
 /** What to say about a refusal, where the server's own words are not for people. */
@@ -1153,7 +1153,7 @@ function RenameAgentDialog({ agent, onClose }: { agent: AgentInfo; onClose: () =
 						<Label htmlFor="rename-agent">Name</Label>
 						<Input
 							id="rename-agent"
-							{...fieldError("rename-agent-error", error !== null)}
+							{...formError("rename-agent-error", error !== null)}
 							value={name}
 							onChange={(event) => setName(event.target.value)}
 							maxLength={80}

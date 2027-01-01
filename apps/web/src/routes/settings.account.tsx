@@ -6,7 +6,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
-import { fieldError } from "#/lib/field-error";
+import { fieldError, formError } from "#/lib/field-error";
 import { focusHeading } from "#/lib/page-focus";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
@@ -154,7 +154,7 @@ function ChangeName({ name }: { name: string }) {
 					<Label htmlFor="account-name">Your name</Label>
 					<Input
 						id="account-name"
-						{...fieldError("account-name-error", error !== null)}
+						{...formError("account-name-error", error !== null)}
 						name="name"
 						value={value}
 						onChange={(event) => {
@@ -450,7 +450,7 @@ function DeleteAccount({
 								<Label htmlFor="delete-password">Your password</Label>
 								<Input
 									id="delete-password"
-									{...fieldError("delete-error", error !== null)}
+									{...formError("delete-error", error !== null)}
 									name="password"
 									type="password"
 									autoComplete="current-password"
@@ -467,7 +467,7 @@ function DeleteAccount({
 								type="email"
 								autoComplete="off"
 								required
-								{...fieldError("delete-error", error !== null)}
+								{...formError("delete-error", error !== null)}
 							/>
 						</div>
 					)}

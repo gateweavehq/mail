@@ -14,7 +14,7 @@ import {
 import { Label } from "#/components/ui/label";
 import { accessSummary } from "#/components/workspace/mailbox-access";
 import { changeDirectory, type DirectoryDomain, type DirectoryMailbox } from "#/lib/directory";
-import { fieldError } from "#/lib/field-error";
+import { formError } from "#/lib/field-error";
 
 const addressNotes = {
 	postmaster: "Mail delivery problems",
@@ -447,7 +447,7 @@ function AddPlannedAddress({
 						<Label htmlFor={mailboxField}>Mailbox</Label>
 						<select
 							id={mailboxField}
-							{...fieldError(`${mailboxField}-error`, error !== null)}
+							{...formError(`${mailboxField}-error`, error !== null)}
 							className={selectClass}
 							value={mailboxId}
 							disabled={pending}

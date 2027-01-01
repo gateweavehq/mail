@@ -18,7 +18,7 @@ import {
 	type MailRoute,
 	type ResendReceiving,
 } from "#/lib/directory";
-import { fieldError } from "#/lib/field-error";
+import { formError } from "#/lib/field-error";
 import { goneMail } from "#/lib/gone-mail";
 import { type ReceivesWith, receivingTrouble, type SendsWith } from "#/lib/providers";
 import { SELECT_CLASS } from "#/lib/select-class";
@@ -213,7 +213,7 @@ function AddDomain() {
 				<Label htmlFor="domain-name">Domain name</Label>
 				<Input
 					id="domain-name"
-					{...fieldError("domain-name-error", error !== null)}
+					{...formError("domain-name-error", error !== null)}
 					autoComplete="off"
 					spellCheck={false}
 					placeholder="mail.example.com"

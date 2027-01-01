@@ -74,7 +74,7 @@ test("a dialog gives the focus back to the menu it was opened from, and to a hea
 	await expect(page.locator(":focus")).toHaveRole("heading");
 });
 
-test("what is wrong with a field is said on the field", async ({ page }) => {
+test("what a form was refused for is said with its field", async ({ page }) => {
 	const { slug } = await startWorkspace(page);
 	await page.goto(`/${slug}/settings/domains`);
 	await waitForHydration(page);
@@ -84,6 +84,7 @@ test("what is wrong with a field is said on the field", async ({ page }) => {
 	await name.press("Enter");
 	const alert = page.getByRole("alert");
 	await expect(alert).toBeVisible();
-	await expect(name).toHaveAttribute("aria-invalid", "true");
+	// The server can also refuse for a limit or not answer, so the field is not called wrong.
+	await expect(name).not.toHaveAttribute("aria-invalid");
 	await expect(name).toHaveAccessibleDescription(await alert.innerText());
 });

@@ -19,7 +19,7 @@ import {
 	type DirectoryMailbox,
 	getDirectory,
 } from "#/lib/directory";
-import { fieldError } from "#/lib/field-error";
+import { formError } from "#/lib/field-error";
 import { goneMail } from "#/lib/gone-mail";
 import { SELECT_CLASS } from "#/lib/select-class";
 
@@ -138,7 +138,7 @@ function AddMailbox() {
 				<Label htmlFor="mailbox-name">New mailbox</Label>
 				<Input
 					id="mailbox-name"
-					{...fieldError("mailbox-name-error", error !== null)}
+					{...formError("mailbox-name-error", error !== null)}
 					autoComplete="off"
 					placeholder="Support"
 					value={name}
@@ -378,7 +378,7 @@ function AddAddress({ box, domains }: { box: DirectoryMailbox; domains: Director
 					<Label htmlFor={`local-part-${box.id}`}>New address</Label>
 					<Input
 						id={`local-part-${box.id}`}
-						{...fieldError(`local-part-${box.id}-error`, error !== null)}
+						{...formError(`local-part-${box.id}-error`, error !== null)}
 						autoComplete="off"
 						spellCheck={false}
 						placeholder="support"

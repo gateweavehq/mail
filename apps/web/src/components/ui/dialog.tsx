@@ -85,28 +85,37 @@ function NoteOpener({ opener }: { opener: React.RefObject<Opener | null> }) {
  */
 function returnFocus(opener: Opener | null): void {
 	// A page that moved it itself, such as to a search field after a row was removed, keeps it there.
-	if (document.activeElement && document.activeElement !== document.body) return;
-	if (opener && isThere(opener)) {
-		(opener.element as HTMLElement).focus();
-		if (document.activeElement === opener.element) {
-			followIfItGoes(opener);
-			return;
-		}
+	if (!document.activeElement || document.activeElement === document.body) {
+		if (opener && isThere(opener)) (opener.element as HTMLElement).focus();
+		if (!opener || document.activeElement !== opener.element) focusHeading(opener);
 	}
-	focusHeading(opener);
+	const now = openerAt(document.activeElement);
+	// In another dialog that is still open, that dialog gives the focus back when it closes.
+	if (isThere(now) && !now.element?.closest('[role="dialog"], [role="alertdialog"]')) {
+		followIfItGoes(now);
+	}
 }
 
 /**
  * A list is often read again only once its dialog has closed, so the row with the button goes a
  * moment after the focus went back to it. Watched until the focus goes elsewhere, or for a while.
+ * A menu that was still closing gives the focus to its button after the dialog did: then that
+ * button is watched.
  */
-function followIfItGoes(opener: Opener): void {
+function followIfItGoes(first: Opener): void {
+	let opener = first;
 	// Kept, as the wait can outlive the page: a test's page is gone once its file ends.
 	const page = document;
 	const stop = () => {
 		observer.disconnect();
 		clearTimeout(timer);
-		page.removeEventListener("focusin", stop);
+		page.removeEventListener("focusin", onFocusIn);
+	};
+	const onFocusIn = ({ target }: FocusEvent) => {
+		if (target === opener.element) return;
+		if (target instanceof Element && target.matches('[aria-haspopup="menu"]')) {
+			opener = openerAt(target);
+		} else stop();
 	};
 	const observer = new MutationObserver(() => {
 		if (opener.element?.isConnected) return;
@@ -114,7 +123,7 @@ function followIfItGoes(opener: Opener): void {
 		if (!document.activeElement || document.activeElement === document.body) focusHeading(opener);
 	});
 	const timer = setTimeout(stop, 10_000);
-	page.addEventListener("focusin", stop);
+	page.addEventListener("focusin", onFocusIn);
 	observer.observe(page.body, { childList: true, subtree: true });
 }
 

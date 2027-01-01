@@ -15,7 +15,7 @@
 			"sha256": "e6500c64c3f70d470ff8f567bf684fec936d494b8c086192be8c89b20dd29c36"
 		},
 		"apps/web/src/components/ui/dialog.tsx": {
-			"sha256": "1447f6db63852a266881264441a53dfe049d1d496558ee4d8c6e85e96bae014c"
+			"sha256": "64e22eeb614c7f6c751fa1fbf4881f9a03ef62fd950f3175ec8fa3f00216790e"
 		},
 		"apps/web/src/components/ui/dropdown-menu.tsx": {
 			"sha256": "c7e313614ca9eed85e2e92fe6436a6fb612f819021c647005f8ebfded8024d9a"

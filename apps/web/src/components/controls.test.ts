@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { SELECT_CLASS } from "#/lib/select-class";
 
 // What every field and link in the app's source keeps to. Each is read where it is written, so a
 // new one that forgets it is named here.
@@ -47,6 +48,8 @@ it("no field has text under 16px on a phone, which an iPhone zooms the page into
 			(/^<(select|textarea)/.test(tag) && !/SELECT_CLASS|selectClass|text-base/.test(tag)),
 	);
 	expect(small).toEqual([]);
+	// The selects that take their look from here are left out above.
+	expect(SELECT_CLASS.split(" ")).toContain("text-base");
 });
 
 it("a link or a field that hides the browser's focus ring draws one of its own", () => {
