@@ -477,7 +477,7 @@ function DomainRow({
 			{keyed === false && domain.receivesWith === "resend" && (
 				<p role="status" className="text-sm text-destructive">
 					There is no Resend key, so mail Resend passes on for this domain is refused. Resend tries
-					again for about a day, then gives up: add the key above.
+					again for about a day, then gives up: add the key below.
 				</p>
 			)}
 			{domain.proof &&

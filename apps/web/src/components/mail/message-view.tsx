@@ -122,6 +122,7 @@ export function MessageView({
 					</a>
 				</Button>
 				<DeleteMessage
+					key={message.id}
 					workspace={workspace}
 					mailbox={mailbox}
 					id={message.id}

@@ -183,7 +183,7 @@ export function SentNotice({
 					onClose={() => setAsking(false)}
 				>
 					{status?.state === "uncertain"
-						? "It may already have reached its recipients: the provider didn't say. It isn't tried again, and its copy, the only record of it here, goes from the mailbox for everyone."
+						? "It may already have reached its recipients: no clear answer came back. It isn't tried again, and its copy, the only record of it here, goes from the mailbox for everyone."
 						: "It won't be sent, and its copy goes from the mailbox for everyone."}
 				</ConfirmDialog>
 			)}

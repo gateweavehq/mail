@@ -896,9 +896,7 @@ export async function trashAnswer(slug: string, mailboxId: string): Promise<Resp
 export async function trashPage(slug: string, mailboxId: string) {
 	const box = await openPeopleMailbox(slug, mailboxId);
 	if (!box) return null;
-	// Read before the list, so "Empty trash" leaves mail trashed after the page showed it.
-	const listedAt = Date.now();
-	const { messages, count, bytes } = await box.stub.trashed(TRASH_SHOWN);
+	const { messages, count, bytes, listedAt } = await box.stub.trashed(TRASH_SHOWN);
 	return {
 		name: box.name,
 		listedAt,
