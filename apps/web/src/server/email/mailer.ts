@@ -13,6 +13,8 @@ export interface Email {
 	 * can ask for, and over its limit the send throws, so a claim on it is given back.
 	 */
 	notice?: true;
+	/** A password reset, which has an allowance of its own. */
+	reset?: true;
 }
 
 export interface Mailer {
