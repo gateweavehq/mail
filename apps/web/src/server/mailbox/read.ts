@@ -835,16 +835,44 @@ export async function deleteMessageAnswer(
 	if (!box) return notFoundJson();
 	const { memberId, role } = box.member.membership;
 	if (await box.stub.trash(messageId, memberId)) return answer({ ok: true });
-	// Missing, in the Trash already, or not sent yet. One not sent yet goes for good, as before the
-	// Trash, by an owner or admin: restored, nobody could say whether it should go on being tried.
-	if (!(await box.stub.get(messageId))) return notFoundJson();
-	if (!isAdminRole(role)) {
-		return answer(
-			{ ok: false, error: "It isn't sent yet. Only an owner or admin can delete it, for good." },
-			403,
-		);
+	// Missing, in the Trash already, or not sent yet. Mail not sent yet never goes in the Trash, and
+	// Move to Trash never deletes it: Discard or Reject ends it. An owner or admin may still delete it
+	// for good, when asked so in so many words, as a message some recipients have already received
+	// can't be discarded; one being sent can't be removed at all.
+	const message = await box.stub.get(messageId);
+	if (!message) return notFoundJson();
+	const sending = stateOf(message.sending) === "sending";
+	const forGood = new URL(request.url).searchParams.get("forGood") === "1";
+	if (forGood && !sending && isAdminRole(role)) {
+		return (await box.stub.remove(messageId, memberId)) ? answer({ ok: true }) : notFoundJson();
 	}
-	return (await box.stub.remove(messageId, memberId)) ? answer({ ok: true }) : notFoundJson();
+	return answer(
+		{
+			ok: false,
+			error: unsentRefusal(message.sending),
+			canDeleteForGood: !sending && isAdminRole(role),
+		},
+		409,
+	);
+}
+
+/** The state of a message's sending, as its summary holds it. */
+function stateOf(sending: string | null): unknown {
+	try {
+		return sending ? (JSON.parse(sending) as { state?: unknown }).state : null;
+	} catch {
+		return null;
+	}
+}
+
+/** Why mail not sent yet can't go in the Trash, and what ends it instead. */
+export function unsentRefusal(sending: string | null): string {
+	const state = stateOf(sending);
+	if (state === "sending") return "It is being sent right now, so it can't be removed.";
+	if (state === "held") {
+		return "It isn't sent yet, so it can't go to the Trash. It waits for approval: Reject it instead.";
+	}
+	return "It isn't sent yet, so it can't go to the Trash. Discard it instead.";
 }
 
 /** A mailbox as a person who may read it opens it, never with an agent's key. */
@@ -868,9 +896,10 @@ export async function trashAnswer(slug: string, mailboxId: string): Promise<Resp
 export async function trashPage(slug: string, mailboxId: string) {
 	const box = await openPeopleMailbox(slug, mailboxId);
 	if (!box) return null;
-	const { messages, count, bytes } = await box.stub.trashed(TRASH_SHOWN);
+	const { messages, count, bytes, listedAt } = await box.stub.trashed(TRASH_SHOWN);
 	return {
 		name: box.name,
+		listedAt,
 		count,
 		bytes,
 		keptDays: TRASH_MS / (24 * 60 * 60 * 1000),
@@ -893,7 +922,11 @@ const trashId = () => v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(100
 export const trashAction = oneOfShapes("action", {
 	restore: zodStrictObject({ action: v.literal("restore"), id: trashId() }),
 	"delete-forever": zodStrictObject({ action: v.literal("delete-forever"), id: trashId() }),
-	empty: zodStrictObject({ action: v.literal("empty") }),
+	// `listedAt`: when the page showing the Trash was listed; only what was there then goes.
+	empty: zodStrictObject({
+		action: v.literal("empty"),
+		listedAt: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
+	}),
 });
 
 /**
@@ -927,6 +960,6 @@ export async function changeTrashAnswer(
 			? answer({ ok: true })
 			: notFoundJson();
 	}
-	const left = await box.stub.purgeTrash(true, memberId);
+	const left = await box.stub.purgeTrash(true, memberId, action.listedAt ?? null);
 	return answer({ ok: true, more: left === "more" });
 }

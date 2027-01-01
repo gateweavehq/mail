@@ -1837,7 +1837,13 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	}
 
 	/** What the Trash holds, the most recently trashed first, and how many bytes it takes. */
-	trashed(limit: number): { messages: TrashedSummary[]; count: number; bytes: number } {
+	trashed(limit: number): {
+		messages: TrashedSummary[];
+		count: number;
+		bytes: number;
+		/** When this was read: emptying what it shows leaves what came later. */
+		listedAt: number;
+	} {
 		const take = Math.min(Math.max(1, limit), MAX_LISTED);
 		const sql = this.ctx.storage.sql;
 		const total = sql
@@ -1855,7 +1861,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				take,
 			)
 			.toArray();
-		return { messages, count: total.count, bytes: total.bytes ?? 0 };
+		return { messages, count: total.count, bytes: total.bytes ?? 0, listedAt: Date.now() };
 	}
 
 	/** Deletes one message in the Trash for good. False when it isn't in the Trash. */
@@ -1875,18 +1881,27 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * been there `TRASH_MS` and didn't come with an import, for the alarm. At most `PURGE_BATCH` at a
 	 * time; "more" when some are left.
 	 */
-	async purgeTrash(everything: boolean, by: string | null = null): Promise<"done" | "more"> {
+	async purgeTrash(
+		everything: boolean,
+		by: string | null = null,
+		listedAt: number | null = null,
+	): Promise<"done" | "more"> {
+		// An owner empties what the Trash held when its page was listed: mail put there since stays.
+		const before = everything ? (listedAt ?? Number.MAX_SAFE_INTEGER) : Date.now() - TRASH_MS;
 		const rows = this.ctx.storage.sql
 			.exec<{ id: string }>(
 				everything
 					? `SELECT id FROM message WHERE state = 'stored' AND trashed_at IS NOT NULL
-						ORDER BY trashed_at LIMIT ?`
+						AND trashed_at <= ? ORDER BY trashed_at LIMIT ?`
 					: `SELECT id FROM message WHERE state = 'stored' AND trashed_at <= ?
 						AND trashed_from_import = 0 ORDER BY trashed_at LIMIT ?`,
-				...(everything ? [PURGE_BATCH + 1] : [Date.now() - TRASH_MS, PURGE_BATCH + 1]),
+				before,
+				PURGE_BATCH + 1,
 			)
 			.toArray();
-		for (const { id } of rows.slice(0, PURGE_BATCH)) await this.remove(id, by);
+		for (const { id } of rows.slice(0, PURGE_BATCH)) {
+			await this.remove(id, by, before);
+		}
 		return rows.length > PURGE_BATCH ? "more" : "done";
 	}
 
@@ -2209,12 +2224,18 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * message as it was. False when there is no such message. `by` is the membership that deletes
 	 * it: one held for approval is rejected by them, which the workspace's webhooks are told.
 	 */
-	async remove(id: string, by: string | null = null): Promise<boolean> {
+	async remove(
+		id: string,
+		by: string | null = null,
+		trashedBefore: number | null = null,
+	): Promise<boolean> {
 		const sql = this.ctx.storage.sql;
 		const row = sql
 			.exec<{ object: string; stale: string | null }>(
-				"SELECT object, stale_object AS stale FROM message WHERE id = ? AND state = 'stored'",
+				`SELECT object, stale_object AS stale FROM message WHERE id = ?1 AND state = 'stored'
+					AND (?2 IS NULL OR trashed_at <= ?2)`,
 				id,
+				trashedBefore,
 			)
 			.toArray()[0];
 		if (!row) return false;

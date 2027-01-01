@@ -415,6 +415,8 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onClose={() => setConfirming(null)}
 				>
 					They lose access to {workspaceName} right away. Mail they wrote stays, without their name.
+					Agent keys they made and webhooks they added keep working: end them under Settings, Agents
+					and Settings, Webhooks.
 				</ConfirmDialog>
 			)}
 			{confirming === "leave" && (

@@ -235,10 +235,11 @@ async function fill(box: Box) {
 }
 
 async function deleteMessage(box: Box, id: string, unsent = false) {
-	// One not sent yet goes for good at once; other mail goes through the Trash.
+	// One not sent yet can't go in the Trash: an owner or admin deletes it for good when asked so in so
+	// many words. Other mail goes through the Trash.
 	const remove = unsent
 		? (app: Box["app"], mailbox: string, message: string, headers: Record<string, string>) =>
-				app.fetch(`${mailbox}/${message}`, { method: "DELETE", headers })
+				app.fetch(`${mailbox}/${message}?forGood=1`, { method: "DELETE", headers })
 		: deleteForGood;
 	const removed = await remove(box.app, `${origin}/api/mail/${box.slug}/${box.mailboxId}`, id, {
 		...box.person.headers,

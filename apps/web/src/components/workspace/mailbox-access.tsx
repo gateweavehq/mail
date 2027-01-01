@@ -66,6 +66,30 @@ function readersSummary(access: Access): string {
 }
 
 /**
+ * For each agent that may send from the mailbox now and would not after saving, how many addresses
+ * it made there still take mail: they end at once when it is saved (migration 0016's triggers).
+ */
+export function endingAddresses(
+	agents: { memberId: string; name: string }[],
+	senderIds: string[],
+	chosen: ReadonlySet<string>,
+	senders: ReadonlySet<string>,
+	addresses: { madeById: string | null; expiresAt: number | null }[],
+	now: number,
+): { name: string; count: number }[] {
+	return agents.flatMap((agent) => {
+		if (!senderIds.includes(agent.memberId)) return [];
+		if (chosen.has(agent.memberId) && senders.has(agent.memberId)) return [];
+		const count = addresses.filter(
+			(address) =>
+				address.madeById === agent.memberId &&
+				(address.expiresAt === null || address.expiresAt > now),
+		).length;
+		return count > 0 ? [{ name: agent.name, count }] : [];
+	});
+}
+
+/**
  * Chooses who may read a mailbox. Owners and admins read every one, so only the others are listed.
  * Agents are apart: "everyone" means people, so an agent reads a mailbox only when it is ticked
  * here, and sends from it only when let. What is saved is what the dialog shows: with everyone
@@ -195,6 +219,17 @@ export function MailboxAccessDialog({
 		}
 	}
 
+	// Addresses an agent made here end at once when it may no longer send from here (database
+	// triggers), and ticking it again doesn't bring them back: said before Save.
+	const ending = endingAddresses(
+		readers?.agents ?? [],
+		access.senderIds,
+		chosen,
+		senders,
+		box.addresses,
+		Date.now(),
+	);
+
 	const list = (
 		kind: string,
 		rows: Reader[],
@@ -289,6 +324,20 @@ export function MailboxAccessDialog({
 								</fieldset>
 							)}
 						</>
+					)}
+
+					{ending.length > 0 && (
+						<p role="status" className="text-sm text-muted-foreground">
+							Saving ends{" "}
+							{ending
+								.map(
+									(one) =>
+										`${one.count === 1 ? "the address" : `the ${one.count} addresses`} ${one.name} made here`,
+								)
+								.join(" and ")}
+							: {ending.reduce((sum, one) => sum + one.count, 0) === 1 ? "it stops" : "they stop"}{" "}
+							taking mail at once, and letting the agent send again doesn't bring them back.
+						</p>
 					)}
 
 					{error && (

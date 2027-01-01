@@ -137,7 +137,8 @@ export function ResendKey({
 					onClose={() => setRemoving(false)}
 				>
 					Mail from domains that send through Resend isn't sent until a key is added again, and mail
-					waiting to be tried again is refused.
+					waiting to be tried again is refused. Domains that receive through Resend stop getting
+					mail too: Resend tries again for about a day, then gives up on it.
 				</ConfirmDialog>
 			)}
 		</div>

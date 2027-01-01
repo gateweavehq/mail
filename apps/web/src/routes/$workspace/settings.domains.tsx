@@ -474,6 +474,12 @@ function DomainRow({
 					{domain.verifiedAt ? "Proved" : "Waiting for proof"}
 				</p>
 			</div>
+			{keyed === false && domain.receivesWith === "resend" && (
+				<p role="status" className="text-sm text-destructive">
+					There is no Resend key, so mail Resend passes on for this domain is refused. Resend tries
+					again for about a day, then gives up: add the key below.
+				</p>
+			)}
 			{domain.proof &&
 				(domain.verifiedAt ? (
 					<details className="text-sm">
