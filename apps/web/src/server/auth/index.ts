@@ -12,6 +12,7 @@ import {
 } from "../rate-limit";
 import { removeWebhooks } from "../webhooks";
 import { countedByWhoSentIt } from "../workers-address";
+import { withinBodyLimit } from "./body-limit";
 import { createAuth } from "./config";
 
 export const db = createDb(env.DB);
@@ -66,7 +67,11 @@ export function getAuth() {
  * first of all, before anything in it can step in.
  */
 export async function handleAuthRequest(request: Request): Promise<Response> {
-	return getAuth().handler(await countedByWhoSentIt(request));
+	const small = await withinBodyLimit(request);
+	if (!small) {
+		return Response.json({ message: "That request is too big." }, { status: 413 });
+	}
+	return getAuth().handler(await countedByWhoSentIt(small));
 }
 
 const PROVIDER_LOGOUT = "/api/auth/backchannel-logout/";

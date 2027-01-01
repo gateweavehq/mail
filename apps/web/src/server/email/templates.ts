@@ -7,7 +7,7 @@ const PRODUCT = "Gateweave Mail";
 const DAY = 24 * 60 * 60 * 1000;
 
 export function passwordResetEmail({ url }: { url: string }): Message {
-	return compose({
+	const message = compose({
 		subject: `Reset your ${PRODUCT} password`,
 		heading: "Reset your password",
 		body: [
@@ -17,6 +17,7 @@ export function passwordResetEmail({ url }: { url: string }): Message {
 		action: { label: "Choose a new password", url },
 		footer: "If you did not ask for this, ignore this email. Your password stays as it is.",
 	});
+	return { ...message, reset: true };
 }
 
 export function verificationEmail({ url }: { url: string }): Message {

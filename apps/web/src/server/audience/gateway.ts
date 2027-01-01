@@ -7,6 +7,7 @@ import { currentMember } from "../access";
 import { db } from "../auth";
 import { schema } from "../db";
 import { appOrigin } from "../origin";
+import { allowTemplateSave } from "../rate-limit";
 import { audienceStub } from "./index";
 
 export const Action = oneOfShapes("action", {
@@ -105,6 +106,13 @@ export async function changeTemplates(request: Request, slug: string): Promise<R
 		return removed.ok
 			? answer({ ok: true })
 			: answer({ ok: false, error: removed.error }, removed.status);
+	}
+	const { allowed, retryAfter } = await allowTemplateSave(member.membership.workspaceId);
+	if (!allowed) {
+		const minutes = Math.max(1, Math.ceil((retryAfter ?? 60) / 60));
+		const wait = `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+		const error = `This workspace has saved templates too many times lately. Try again in ${wait}.`;
+		return answer({ ok: false, error }, 429);
 	}
 	const saved = await audience.save(change.id, change.input, member.membership.memberId);
 	if (!saved.ok) return answer({ ok: false, error: saved.error }, saved.status);
