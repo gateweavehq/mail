@@ -8,6 +8,26 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.19] - 2027-01-01
+
+Somebody who is stuck finds the people who run the server, and a refused account mail is seen.
+
+### Added
+
+- **Where to ask for help.** Where the server names its legal notice, sign-in, error pages, refusals and account mail point
+  to it. Without it every page and mail reads as before.
+
+### Fixed
+
+- **A refused account mail**, such as a password reset to an address that takes nothing, is noted in `/health/jobs` for a
+  day, by name only and without the address.
+
+All in [#267](https://github.com/gateweavehq/mail/pull/267).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.13.18] - 2027-01-01
 
 A page that is open while Mail is updated brings your text back. Attached files must be added again.
