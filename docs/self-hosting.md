@@ -281,6 +281,7 @@ because `wrangler.jsonc` sets `keep_vars`.
 | `LEGAL_NOTICE_URL`         | The address of your legal notice. See [below](#your-legal-pages).                                                                                   |
 | `PRIVACY_POLICY_URL`       | The address of your privacy policy.                                                                                                                 |
 | `TERMS_URL`                | The address of your terms.                                                                                                                          |
+| `SEARCH_NOINDEX`           | Set on a deployment searchers should not find, as staging: every answer says `noindex`. Unset, the start page and signing in stay findable and the rest says `noindex`. |
 
 One more, `DURABLE_OBJECT_JURISDICTION`, keeps mailboxes, webhooks, templates and rate limits in a
 jurisdiction such as `eu`. It belongs in `wrangler.jsonc` before the first deploy: see

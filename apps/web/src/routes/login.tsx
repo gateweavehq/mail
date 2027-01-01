@@ -28,6 +28,7 @@ const loginSearch = v.looseObject({
 
 export const Route = createFileRoute("/login")({
 	validateSearch: loginSearch,
+	head: () => ({ meta: [{ title: "Sign in · Gateweave Mail" }] }),
 	beforeLoad: async ({ search, location }) => {
 		// An authorization request can ask a signed-in user to sign in again (`prompt=login`).
 		if (inAuthorizationFlow(location.searchStr)) return;
