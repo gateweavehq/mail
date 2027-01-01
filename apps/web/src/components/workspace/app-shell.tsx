@@ -1,4 +1,4 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
 	ArrowLeftRight,
 	ChevronDown,
@@ -28,6 +28,7 @@ import { authClient } from "#/lib/auth-client";
 import { legalEntries } from "#/lib/legal";
 import { type Inbox as InboxEntry, UNREAD_SHOWN } from "#/lib/mailbox";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
+import { loadAfresh } from "#/lib/session-end";
 import { firstCharacter } from "#/lib/slug";
 import { cn } from "#/lib/utils";
 import { isAdminRole, useMyRole, useWorkspace } from "./context";
@@ -151,8 +152,6 @@ function WorkspaceMenu() {
 	const { name, slug, legal } = useWorkspace();
 	const legalPages = legalEntries(legal);
 	const admin = isAdminRole(useMyRole());
-	const navigate = useNavigate();
-
 	async function signOut() {
 		// A sign-out that failed leaves the session open: say so, and clear nothing.
 		const result = await authClient.signOut();
@@ -162,7 +161,8 @@ function WorkspaceMenu() {
 		}
 		// Workspace copies and invitation handoffs are per person; leave neither on a shared browser.
 		clearPendingInvitations();
-		await navigate({ to: "/login" });
+		// A full load: the pages this person opened are not kept for whoever signs in next.
+		loadAfresh("/login");
 	}
 
 	return (

@@ -8,6 +8,7 @@ import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getAccount } from "#/lib/session";
+import { forgetLoadedPages } from "#/lib/session-end";
 import { useDocumentTitle } from "#/lib/title";
 
 // Under /settings because no workspace can be called that, so this takes no workspace's address.
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/settings/account")({
 
 function AccountPage() {
 	const { account, legal } = Route.useRouteContext();
+	const router = useRouter();
 	const [deleted, setDeleted] = useState(false);
 	const [signedOut, setSignedOut] = useState(false);
 	useDocumentTitle(deleted ? "Account deleted" : signedOut ? "Signed out" : "Your account");
@@ -35,7 +37,8 @@ function AccountPage() {
 					Every session of this account has ended, here and anywhere else.
 				</p>
 				<Button variant="outline" size="sm" asChild>
-					<Link to="/login">Back to sign-in</Link>
+					{/* A full load: this browser keeps nothing of the account for whoever signs in next. */}
+					<a href="/login">Back to sign-in</a>
 				</Button>
 				<LegalLinks links={legal} />
 			</main>
@@ -50,7 +53,7 @@ function AccountPage() {
 					Your account and your place in every workspace are gone.
 				</p>
 				<Button variant="outline" size="sm" asChild>
-					<Link to="/login">Back to sign-in</Link>
+					<a href="/login">Back to sign-in</a>
 				</Button>
 				<LegalLinks links={legal} />
 			</main>
@@ -74,8 +77,9 @@ function AccountPage() {
 			<ChangePassword email={account.email} hasPassword={account.hasPassword} />
 			<SignOutEverywhere
 				onSignedOut={() => {
-					// Leave no invitation handoffs on this browser.
+					// Leave no invitation handoffs on this browser, and no page this account opened.
 					clearPendingInvitations();
+					forgetLoadedPages(router);
 					setSignedOut(true);
 				}}
 			/>
@@ -83,8 +87,9 @@ function AccountPage() {
 				email={account.email}
 				hasPassword={account.hasPassword}
 				onDeleted={() => {
-					// The account is gone; leave no invitation handoffs behind.
+					// The account is gone; leave no invitation handoffs behind, and no page it opened.
 					clearPendingInvitations();
+					forgetLoadedPages(router);
 					setDeleted(true);
 				}}
 			/>
