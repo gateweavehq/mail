@@ -290,3 +290,21 @@ describe("importMailbox", () => {
 		);
 	});
 });
+
+describe("a history the server won't take", () => {
+	it("is refused in the server's words, and not as a changed history", async () => {
+		const opened = await openArchive(sealed, keys.privateKey);
+		const [first] = opened.mailboxes;
+		if (!first) throw new Error("mailbox");
+		const projection = await projectMailbox(first, "w", "m");
+		if (!projection.ok) throw new Error("projection");
+		const refusing = (async () =>
+			Response.json(
+				{ error: "Source address does not match the target mailbox" },
+				{ status: 409 },
+			)) as typeof fetch;
+		await expect(importMailbox("team", "m", projection, null, refusing)).rejects.toThrow(
+			"Source address does not match the target mailbox",
+		);
+	});
+});

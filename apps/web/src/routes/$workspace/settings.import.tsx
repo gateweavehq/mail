@@ -8,9 +8,9 @@ import { Notice } from "#/components/workspace/notice";
 import {
 	type Archive,
 	type ArchiveMailbox,
-	type HISTORY_LIMITS,
 	ImportProblem,
 	type ImportProblemCode,
+	ImportRefused,
 	importMailbox,
 	type LiveHistory,
 	matchingMailbox,
@@ -20,10 +20,18 @@ import {
 	readHistory,
 } from "#/lib/agentic-inbox";
 import { type Directory, getDirectory } from "#/lib/directory";
+import { canKeepHistory } from "#/lib/history-keeping";
+import { LIMIT_WORDS, planState, SKIP } from "#/lib/import-plan";
 
 export const Route = createFileRoute("/$workspace/settings/import")({
 	head: () => ({ meta: [{ title: "Import mail · Gateweave Mail" }] }),
-	loader: ({ params }) => getDirectory({ data: params.workspace }),
+	loader: async ({ params }) => {
+		const [directory, keeps] = await Promise.all([
+			getDirectory({ data: params.workspace }),
+			canKeepHistory({ data: params.workspace }),
+		]);
+		return { directory, keeps };
+	},
 	component: ImportSettings,
 });
 
@@ -35,13 +43,6 @@ const PROBLEM_WORDS: Record<ImportProblemCode, string> = {
 	KEY_TOO_SMALL: "The key is shorter than 3072 bits, which the export never uses.",
 	DECRYPT_FAILED: "The key does not open this archive, or the archive was changed after export.",
 	ARCHIVE_INVALID: "The archive opened, but what it holds is not in the expected shape.",
-};
-
-const LIMIT_WORDS: Record<keyof typeof HISTORY_LIMITS, string> = {
-	bytes: "8 MiB",
-	messages: "500 messages",
-	folders: "500 folders",
-	attachments: "1,000 files",
 };
 
 const MiB = 1024 * 1024;
@@ -57,11 +58,13 @@ interface Row {
 	live: LiveHistory | null | undefined;
 	replace: boolean;
 	outcome?: Outcome;
+	/** Why the server would not take it. */
+	refusal?: string;
 }
 
 function ImportSettings() {
 	const admin = isAdminRole(useMyRole());
-	const directory = Route.useLoaderData();
+	const { directory, keeps } = Route.useLoaderData();
 	return (
 		<section aria-labelledby="import-heading" className="space-y-4">
 			<div className="space-y-1">
@@ -77,6 +80,11 @@ function ImportSettings() {
 			</div>
 			{!directory ? (
 				<Notice title="Import unavailable">You are no longer a member of this workspace.</Notice>
+			) : admin && !keeps ? (
+				<Notice title="Import unavailable">
+					This server has no SECRETS_KEY of 32 bytes or more, and imported mail is only kept sealed.
+					Ask whoever runs the server to set one, then import.
+				</Notice>
 			) : admin ? (
 				<Importer directory={directory} />
 			) : (
@@ -194,7 +202,7 @@ function Plan({
 			const built = await Promise.all(
 				archive.mailboxes.map(async (mailbox, index) => {
 					const target = chosen[index] ?? "";
-					if (!target) return { projection: null, live: undefined };
+					if (!target || target === SKIP) return { projection: null, live: undefined };
 					const [projection, live] = await Promise.all([
 						projectMailbox(mailbox, workspaceId, target),
 						readHistory(slug, target),
@@ -204,7 +212,12 @@ function Plan({
 			);
 			if (!current) return;
 			setRows((previous) =>
-				previous.map((row, index) => ({ ...row, ...built[index], outcome: undefined })),
+				previous.map((row, index) => ({
+					...row,
+					...built[index],
+					outcome: undefined,
+					refusal: undefined,
+				})),
 			);
 		})();
 		return () => {
@@ -212,10 +225,9 @@ function Plan({
 		};
 	}, [archive, targets, slug, workspaceId]);
 
-	const chosen = rows.map((row) => row.target).filter(Boolean);
-	const repeated = new Set(chosen.filter((id, index) => chosen.indexOf(id) !== index));
-	const ready = rows.map((row) => readiness(row, repeated));
-	const canImport = running === null && ready.every((state) => state.ok);
+	const plan = planState(rows);
+	const { ready, wanted } = plan;
+	const canImport = running === null && plan.canImport;
 	const totals = rows.reduce(
 		(n, row) => ({
 			messages: n.messages + (row.projection?.counts.messages ?? 0),
@@ -228,17 +240,19 @@ function Plan({
 	async function run() {
 		for (const [index, row] of rows.entries()) {
 			const projection = row.projection;
-			if (!projection?.ok || row.live === undefined) continue;
+			if (row.target === SKIP || !projection?.ok || row.live === undefined) continue;
 			setRunning(index);
 			let outcome: Outcome;
+			let refusal: string | undefined;
 			try {
 				outcome = await importMailbox(slug, row.target, projection, row.live);
 			} catch (error) {
 				outcome = error instanceof Error && error.message === "conflict" ? "conflict" : "failed";
+				refusal = error instanceof ImportRefused ? error.message : undefined;
 			}
 			const live = await readHistory(slug, row.target);
 			setRows((previous) =>
-				previous.map((item, i) => (i === index ? { ...item, outcome, live } : item)),
+				previous.map((item, i) => (i === index ? { ...item, outcome, refusal, live } : item)),
 			);
 			// Stop at the first mailbox that went wrong; the ones before it are kept.
 			if (outcome === "conflict" || outcome === "failed") break;
@@ -291,9 +305,10 @@ function Plan({
 						Importing {running + 1} of {rows.length}…
 					</p>
 				)}
-				{running === null && done === rows.length && (
+				{running === null && done > 0 && done === wanted && (
 					<p>
-						Done: every mailbox holds the archive's mail. Running the import again changes nothing.
+						Done: every mailbox you chose holds the archive's mail. Running the import again changes
+						nothing.
 					</p>
 				)}
 				{running === null && stopped && (
@@ -313,27 +328,6 @@ function Plan({
 			</div>
 		</div>
 	);
-}
-
-function readiness(row: Row, repeated: Set<string>): { ok: boolean; words: string } {
-	if (!row.target) return { ok: false, words: "Choose a mailbox." };
-	if (repeated.has(row.target))
-		return { ok: false, words: "Another address goes to this mailbox too." };
-	const projection = row.projection;
-	if (!projection || row.live === undefined) return { ok: false, words: "Checking…" };
-	if (!projection.ok) {
-		const over = projection.over.map((key) => LIMIT_WORDS[key]).join(", ");
-		return {
-			ok: false,
-			words: `Over the limit of ${over}. Export this address in parts, by folder, or ask the operator of this server about a larger import.`,
-		};
-	}
-	if (row.live && row.live.sha256 !== projection.sha256 && !row.replace)
-		return {
-			ok: false,
-			words: "This mailbox holds another imported history. Tick the box to replace it.",
-		};
-	return { ok: true, words: "" };
 }
 
 function MailboxRow({
@@ -374,6 +368,7 @@ function MailboxRow({
 						className="h-9 min-w-0 rounded-md border bg-transparent px-2 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 					>
 						<option value="">Choose a mailbox</option>
+						<option value={SKIP}>Don't import this address</option>
 						{directory.mailboxes.map((mailbox) => (
 							<option key={mailbox.id} value={mailbox.id}>
 								{mailbox.name}
@@ -406,9 +401,13 @@ function MailboxRow({
 					<Label htmlFor={`import-replace-${index}`}>Replace the history this mailbox holds</Label>
 				</div>
 			)}
-			{!state.ok && state.words && <p className="text-muted-foreground">{state.words}</p>}
+			{state.words && <p className="text-muted-foreground">{state.words}</p>}
 			{importing && <p>Importing…</p>}
-			{row.outcome && <p className={outcomeClass(row.outcome)}>{OUTCOME_WORDS[row.outcome]}</p>}
+			{row.outcome && (
+				<p className={outcomeClass(row.outcome)}>
+					{row.refusal ? `Stopped: ${row.refusal}.` : OUTCOME_WORDS[row.outcome]}
+				</p>
+			)}
 		</li>
 	);
 }

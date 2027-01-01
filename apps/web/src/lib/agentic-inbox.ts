@@ -361,6 +361,11 @@ export async function readHistory(
 
 export type MailboxImport = "written" | "matched";
 
+/** The server would not take a history, in its own words. */
+export class ImportRefused extends Error {
+	override name = "ImportRefused";
+}
+
 /**
  * Writes one mailbox's history and reads it back. A mailbox that already holds exactly this
  * history is only read back, so running the whole import again after a fault is safe. The
@@ -399,8 +404,14 @@ export async function importMailbox(
 		!object(answer) ||
 		!["published", "unchanged"].includes(answer.status as string) ||
 		answer.sha256 !== projection.sha256
-	)
-		throw new Error(response.status === 409 ? "conflict" : "write");
+	) {
+		// Only a history that changed in the meantime is a conflict; any other refusal says why.
+		if (object(answer) && answer.status === "conflict") throw new Error("conflict");
+		if (response.status !== 200 && object(answer) && text(answer.error)) {
+			throw new ImportRefused(answer.error);
+		}
+		throw new Error("write");
+	}
 	if (!matches(await readHistory(slug, mailboxId, request))) throw new Error("readback");
 	return answer.status === "published" ? "written" : "matched";
 }

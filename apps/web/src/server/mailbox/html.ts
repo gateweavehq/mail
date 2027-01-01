@@ -268,6 +268,9 @@ function contentId(src: string): string {
 	}
 }
 
+const TOO_LARGE_NOTE =
+	'<p style="border:1px solid #999;padding:6px 8px;font:14px sans-serif">Some pictures are too large to show here. Download them from the attachments.</p>';
+
 /**
  * The cleaned HTML of a message, at most `MAX_SHOWN_HTML` characters of it. Remote images keep their
  * addresses only when `images` is true.
@@ -285,11 +288,15 @@ export async function cleanHtml(
 	const made = new Map<string, string>();
 	// Counted at every image that uses one, since each puts the whole address in the page.
 	let inlineLeft = MAX_INLINE_IMAGES;
+	let tooLarge = false;
 	const inlineImage = (id: string): string | null => {
 		const part = parts.get(id);
 		if (!part) return null;
 		const length = `data:${part.type};base64,`.length + Math.ceil(part.bytes.length / 3) * 4;
-		if (length > inlineLeft) return null;
+		if (length > inlineLeft) {
+			tooLarge = true;
+			return null;
+		}
 		inlineLeft -= length;
 		let address = made.get(id);
 		if (!address) {
@@ -309,7 +316,9 @@ export async function cleanHtml(
 			}),
 		)
 		.text();
-	return `<!doctype html><meta charset="utf-8"><style>${FRAME_STYLE}</style>${cleaned}`;
+	// Before the message's HTML, as nothing may come after it.
+	const note = tooLarge ? TOO_LARGE_NOTE : "";
+	return `<!doctype html><meta charset="utf-8"><style>${FRAME_STYLE}</style>${note}${cleaned}`;
 }
 
 /**

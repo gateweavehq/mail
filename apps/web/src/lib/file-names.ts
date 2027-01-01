@@ -31,5 +31,16 @@ export function fileName(name: string | null): string {
 		// Spaces and dots together, so that ". .env" doesn't come out hidden either.
 		.replace(/^[\s.]+/u, "")
 		.trimEnd();
-	return Array.from(cleaned).slice(0, MAX_FILE_NAME).join("").trimEnd() || UNNAMED_FILE;
+	return shortened(cleaned) || UNNAMED_FILE;
+}
+
+/** A name cut to the longest a file's may be, before its extension, which says what opens it. */
+function shortened(name: string): string {
+	if (Array.from(name).length <= MAX_FILE_NAME) return name;
+	const extension = /\.[^.\s]{1,16}$/u.exec(name)?.[0] ?? "";
+	const stem = Array.from(name.slice(0, name.length - extension.length))
+		.slice(0, MAX_FILE_NAME - Array.from(extension).length)
+		.join("")
+		.trimEnd();
+	return stem + extension;
 }
