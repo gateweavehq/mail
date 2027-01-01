@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { parseDomainName, parseLocalPart, splitRecipient } from "../../lib/addresses";
+import { byName } from "../../lib/by-name";
 import type { Directory, MailRoute, ResendReceiving } from "../../lib/directory";
 import type { SendsWith } from "../../lib/providers";
 import { canReadMailbox, isAdminRole, type MemberRole } from "../../lib/roles";
@@ -185,9 +186,11 @@ export async function listDirectory(
 		: [];
 	const byMailbox = Map.groupBy(addresses, (address) => address.mailboxId);
 	const readers = Map.groupBy(grants, (grant) => grant.mailboxId);
-	const readable = mailboxes.filter((box) =>
-		canReadMailbox(viewer.role, { everyone: box.everyone, granted: box.granted !== null }),
-	);
+	const readable = mailboxes
+		.filter((box) =>
+			canReadMailbox(viewer.role, { everyone: box.everyone, granted: box.granted !== null }),
+		)
+		.sort(byName);
 	return {
 		domains: domains.map((domain) => ({
 			id: domain.id,

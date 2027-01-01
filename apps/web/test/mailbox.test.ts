@@ -1156,6 +1156,20 @@ async function agentsOf(workspaceId: string) {
 }
 
 describe("an agent", () => {
+	it("is listed among the others by name as people read them", async () => {
+		const box = await mailboxWithAddress();
+		for (const name of ["Zeytin", "Şube", "Satış", "Çay", "İade"]) {
+			await makeAgent(box.workspaceId, name);
+		}
+		expect((await agentsOf(box.workspaceId)).map((agent) => agent.name)).toEqual([
+			"Çay",
+			"İade",
+			"Satış",
+			"Şube",
+			"Zeytin",
+		]);
+	});
+
 	it("reads with its key only the mailboxes it is given, never through everyone", async () => {
 		const box = await mailboxWithAddress();
 		await kept(box.address, message(box.address, { extra: ["Content-Type: text/html"] }));
