@@ -615,6 +615,28 @@ describe("an agent's own addresses", () => {
 });
 
 describe("an agent's address limits", () => {
+	it("are never loosened again by a page opened before they were tightened", async () => {
+		const space = await workspace();
+		const agent = await makeAgent(space);
+		const loaded = { maxLive: 5, maxDays: 30, domains: [space.domain] };
+		expect((await limit(agent, loaded)).status).toBe(200);
+		expect(
+			(await limit(agent, { ...loaded, maxLive: 1, before: loaded } as typeof loaded)).status,
+		).toBe(200);
+		// The other page changes only how long they last; the lower count stays.
+		const other = await limit(agent, { ...loaded, maxDays: 10, before: loaded } as typeof loaded);
+		expect(other.status).toBe(200);
+		expect(((await other.json()) as { addressPolicy: unknown }).addressPolicy).toEqual({
+			maxLive: 1,
+			maxDays: 10,
+			domains: [space.domain],
+		});
+		// Raising the count someone lowered since the page was opened is refused.
+		const raised = await limit(agent, { ...loaded, maxLive: 9, before: loaded } as typeof loaded);
+		expect(raised.status).toBe(409);
+		expect(((await raised.json()) as { message: string }).message).toMatch(/since you opened/);
+	});
+
 	it("need a recent sign-in, as letting an agent take mail is a grant", async () => {
 		const space = await workspace();
 		const agent = await makeAgent(space);

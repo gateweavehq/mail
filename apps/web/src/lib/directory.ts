@@ -97,6 +97,10 @@ export const getDirectory = createServerFn({ method: "GET" })
 		return listDirectory(db, workspaceId, { memberId, role });
 	});
 
+/** The refusal of a mailbox's access saved from a page opened before someone else changed it. */
+export const ACCESS_CHANGED_MESSAGE =
+	"Someone changed who may use this mailbox since you opened it, so nothing was saved. The list now shows their changes, and yours are still ticked. Check them and save again.";
+
 export type DirectoryAnswer<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 /** Sends a change to the directory. What goes wrong comes back in words to show. */

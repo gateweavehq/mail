@@ -1,7 +1,13 @@
 import { and, asc, count, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import { parseDomainName, parseLocalPart, splitRecipient } from "../../lib/addresses";
 import { byName } from "../../lib/by-name";
-import type { Directory, MailRoute, ResendReceiving } from "../../lib/directory";
+import {
+	ACCESS_CHANGED_MESSAGE,
+	type Directory,
+	type MailRoute,
+	type ResendReceiving,
+} from "../../lib/directory";
 import type { SendsWith } from "../../lib/providers";
 import { canReadMailbox, isAdminRole, type MemberRole } from "../../lib/roles";
 import { type AgentLogNote, noteAgent } from "../agent-log";
@@ -452,6 +458,20 @@ export interface MailboxAccessChange {
 	memberIds: string[];
 	/** Those of them that may send from it too: agents, as people who read a mailbox send anyway. */
 	senderIds: string[];
+	/**
+	 * What the page was opened on. With it only what differs from it is changed, and a change to
+	 * something someone else has changed since is refused (409), so an older page never gives back
+	 * access that was taken away. Without it, the whole list is written, as before.
+	 */
+	before?: { everyone: boolean; memberIds: string[]; senderIds: string[] } | undefined;
+}
+
+type Reach = "none" | "read" | "send";
+
+/** What a membership may do with a mailbox in a list: not read it, read it, or read and send. */
+function reachIn(list: { memberIds: string[]; senderIds: string[] }, id: string): Reach {
+	if (!list.memberIds.includes(id)) return "none";
+	return list.senderIds.includes(id) ? "send" : "read";
 }
 
 /**
@@ -465,6 +485,7 @@ export async function setMailboxAccess(
 	grantedBy: string,
 	change: MailboxAccessChange,
 ): Promise<Result> {
+	if (change.before) return changeMailboxAccess(db, workspaceId, grantedBy, change, change.before);
 	const ids = [...new Set(change.memberIds)];
 	if (ids.length > MAX_MAILBOX_READERS) {
 		return refuse(`A mailbox can be given to ${MAX_MAILBOX_READERS} people at most.`);
@@ -549,6 +570,126 @@ export async function setMailboxAccess(
 	});
 	const [first, ...rest] = notes;
 	if (first) await noteAgent(db, first, ...rest);
+	return { ok: true };
+}
+
+/**
+ * Changes only what differs from what the page was opened on: "everyone", and each membership
+ * added, taken away or let send. Each of those must still be as the page saw it; if someone else
+ * changed one, nothing is saved (409). What the page left alone stays as it is now.
+ */
+async function changeMailboxAccess(
+	db: Database,
+	workspaceId: string,
+	grantedBy: string,
+	change: MailboxAccessChange,
+	before: NonNullable<MailboxAccessChange["before"]>,
+): Promise<Result> {
+	const wanted = {
+		memberIds: [...new Set(change.memberIds)],
+		senderIds: [...new Set(change.senderIds)],
+	};
+	if (wanted.senderIds.some((id) => !wanted.memberIds.includes(id))) {
+		return refuse("Only someone given the mailbox can be let send from it.");
+	}
+	const box = await db
+		.select({ id: mailbox.id, everyone: mailbox.everyone })
+		.from(mailbox)
+		.where(and(eq(mailbox.id, change.mailboxId), eq(mailbox.organizationId, workspaceId)))
+		.get();
+	if (!box) return notFound();
+	const rows = await db
+		.select({ memberId: mailboxAccess.memberId, send: mailboxAccess.send, role: member.role })
+		.from(mailboxAccess)
+		.innerJoin(member, eq(member.id, mailboxAccess.memberId))
+		.where(eq(mailboxAccess.mailboxId, box.id))
+		.all();
+	const now = new Map(
+		rows.map((row): [string, Reach] => [row.memberId, row.send ? "send" : "read"]),
+	);
+	const touched = [...new Set([...before.memberIds, ...wanted.memberIds])].flatMap((id) => {
+		const was = reachIn(before, id);
+		const next = reachIn(wanted, id);
+		return was === next ? [] : [{ id, was, next }];
+	});
+	const everyoneChanged = before.everyone !== change.everyone;
+	// Someone else got there first: a change already made the same way is no conflict.
+	const moved =
+		(everyoneChanged && box.everyone !== before.everyone && box.everyone !== change.everyone) ||
+		touched.some(({ id, was, next }) => {
+			const current = now.get(id) ?? "none";
+			return current !== was && current !== next;
+		});
+	if (moved) return refuse(ACCESS_CHANGED_MESSAGE, 409);
+
+	const granted = touched.filter(({ next }) => next !== "none").map(({ id }) => id);
+	if (granted.length > 0) {
+		const inWorkspace = await db
+			.select({ id: member.id, role: member.role })
+			.from(member)
+			.where(and(eq(member.organizationId, workspaceId), inArray(member.id, granted)))
+			.all();
+		if (inWorkspace.length !== granted.length) {
+			return refuse(
+				"Someone you chose isn't in this workspace any more. Reload and try again.",
+				409,
+			);
+		}
+		for (const row of inWorkspace)
+			if (row.role === AGENT_ROLE) rows.push({ memberId: row.id, send: false, role: row.role });
+	}
+	const after = new Map(now);
+	for (const { id, next } of touched) {
+		if (next === "none") after.delete(id);
+		else after.set(id, next);
+	}
+	if (after.size > MAX_MAILBOX_READERS) {
+		return refuse(`A mailbox can be given to ${MAX_MAILBOX_READERS} people at most.`);
+	}
+	const agents = new Set(rows.filter((row) => row.role === AGENT_ROLE).map((row) => row.memberId));
+	const statements: BatchItem<"sqlite">[] = touched.map(({ id, next }) =>
+		next === "none"
+			? db
+					.delete(mailboxAccess)
+					.where(and(eq(mailboxAccess.mailboxId, box.id), eq(mailboxAccess.memberId, id)))
+			: db
+					.insert(mailboxAccess)
+					// Only an agent may be let send: a person who reads a mailbox sends from it anyway.
+					.values({
+						mailboxId: box.id,
+						memberId: id,
+						grantedBy,
+						send: next === "send" && agents.has(id),
+					})
+					.onConflictDoUpdate({
+						target: [mailboxAccess.mailboxId, mailboxAccess.memberId],
+						set: { send: next === "send" && agents.has(id) },
+					}),
+	);
+	if (everyoneChanged) {
+		statements.push(
+			db.update(mailbox).set({ everyone: change.everyone }).where(eq(mailbox.id, box.id)),
+		);
+	}
+	const [first, ...rest] = statements;
+	if (first) await db.batch([first, ...rest]);
+	const notes = touched.flatMap(({ id, next }): AgentLogNote[] => {
+		const was = now.get(id) ?? "none";
+		if (!agents.has(id) || was === next) return [];
+		const detail = { none: "can't read it", read: "may read it", send: "may read and send" }[next];
+		return [
+			{
+				workspaceId,
+				agentMemberId: id,
+				by: { userId: grantedBy },
+				action: "access.changed",
+				mailboxId: box.id,
+				detail,
+			},
+		];
+	});
+	const [note, ...others] = notes;
+	if (note) await noteAgent(db, note, ...others);
 	return { ok: true };
 }
 

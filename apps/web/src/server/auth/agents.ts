@@ -10,7 +10,10 @@ import {
 import { and, asc, count, eq, inArray, isNotNull, like, notExists, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import * as v from "valibot";
-import { agentAddressPolicyEntries } from "../../lib/agent-address-policy-input";
+import {
+	agentAddressPolicyBefore,
+	agentAddressPolicyEntries,
+} from "../../lib/agent-address-policy-input";
 import {
 	type AgentAddressPolicy,
 	addressPolicySummary,
@@ -23,10 +26,11 @@ import {
 	DEFAULT_AGENT_POLICY,
 	MAX_AGENT_NAME,
 	NEW_AGENT_POLICY,
+	POLICY_CHANGED_MESSAGE,
 	policySummary,
 	readPolicy,
 } from "../../lib/agent-policy";
-import { agentPolicyEntries } from "../../lib/agent-policy-input";
+import { agentPolicyBefore, agentPolicyEntries } from "../../lib/agent-policy-input";
 import { byName } from "../../lib/by-name";
 import { isAdminRole } from "../../lib/roles";
 import { integer, list, oneOf, record, text, zodEmail } from "../../lib/zod-words";
@@ -34,7 +38,7 @@ import type { KeyGrantInfo } from "../agent-api/key-grant";
 import { type AgentLogNote, dropAgentLog, noteAgent } from "../agent-log";
 import type { Database } from "../db";
 import { schema } from "../db";
-import { liveAddressCounts } from "../directory/agent-address-store";
+import { addressPolicyOf, liveAddressCounts } from "../directory/agent-address-store";
 import { toRole } from "../workspaces";
 import { strings } from "./grants";
 import { MCP_SCOPE } from "./scopes";
@@ -348,6 +352,158 @@ export async function agentPolicyOf(db: Database, memberId: string): Promise<Age
 	return row ? readPolicy(row) : DEFAULT_AGENT_POLICY;
 }
 
+type PolicyFields = Pick<
+	AgentPolicy,
+	"sendPerDay" | "approval" | "anyRecipient" | "allowed" | "webhookHosts"
+>;
+
+const sorted = (list: readonly string[]) => [...new Set(list)].sort();
+
+/**
+ * Saves only the fields of an agent's sending policy that the page changed from what it loaded
+ * (changedFields), and only if nobody saved the policy in between. Resolves to the policy now
+ * stored, or to null when nothing was changed.
+ */
+async function changePolicy(
+	db: Database,
+	memberId: string,
+	body: {
+		sendPerDay: number;
+		allowed: string[];
+		approval?: AgentPolicy["approval"] | undefined;
+		anyRecipient?: boolean | undefined;
+		webhookHosts?: string[] | undefined;
+	},
+	loaded:
+		| PolicyFields
+		| (Omit<PolicyFields, "webhookHosts"> & { webhookHosts?: string[] | undefined }),
+	by: string,
+): Promise<AgentPolicy | null> {
+	const { agentPolicy } = schema;
+	const row = await db.select().from(agentPolicy).where(eq(agentPolicy.memberId, memberId)).get();
+	const current = row ? readPolicy(row) : DEFAULT_AGENT_POLICY;
+	const entries = sorted(body.allowed);
+	const changed = changedFields<PolicyFields>(
+		{
+			sendPerDay: body.sendPerDay,
+			approval: body.approval ?? approvalOfList(entries),
+			anyRecipient: body.anyRecipient,
+			allowed: entries,
+			webhookHosts: body.webhookHosts && sorted(body.webhookHosts),
+		},
+		{
+			...loaded,
+			allowed: sorted(loaded.allowed),
+			webhookHosts: loaded.webhookHosts && sorted(loaded.webhookHosts),
+		},
+		{ ...current, allowed: sorted(current.allowed), webhookHosts: sorted(current.webhookHosts) },
+	);
+	if (Object.keys(changed).length === 0) return null;
+	const merged = { ...current, ...changed };
+	if (merged.approval === "unlisted" && merged.allowed.length === 0) {
+		throw new APIError("BAD_REQUEST", {
+			message:
+				"List at least one address or domain its mail goes to on its own, or choose that all of it waits.",
+		});
+	}
+	if (changed.webhookHosts && !row?.webhookHostsSeeded) {
+		throw new APIError("CONFLICT", {
+			message: "Load the existing webhook hosts before changing them.",
+		});
+	}
+	const values = {
+		...(changed.sendPerDay !== undefined && { sendPerDay: changed.sendPerDay }),
+		...(changed.approval !== undefined && { approval: changed.approval }),
+		...(changed.anyRecipient !== undefined && { anyRecipient: changed.anyRecipient }),
+		...(changed.allowed && { allowed: JSON.stringify(changed.allowed) }),
+		...(changed.webhookHosts && {
+			webhookHosts: JSON.stringify(changed.webhookHosts),
+			webhookHostsSeeded: true,
+		}),
+		updatedBy: by,
+		updatedAt: new Date(),
+	};
+	// Written only over the row that was read, so a save in between is not undone either.
+	const stored = row
+		? await db
+				.update(agentPolicy)
+				.set(values)
+				.where(and(eq(agentPolicy.memberId, memberId), eq(agentPolicy.updatedAt, row.updatedAt)))
+				.returning()
+				.get()
+		: await db
+				.insert(agentPolicy)
+				.values({
+					memberId,
+					sendPerDay: merged.sendPerDay,
+					approval: merged.approval,
+					anyRecipient: merged.anyRecipient,
+					allowed: JSON.stringify(merged.allowed),
+					...values,
+				})
+				.onConflictDoNothing()
+				.returning()
+				.get();
+	if (!stored) throw new APIError("CONFLICT", { message: POLICY_CHANGED_MESSAGE });
+	return readPolicy(stored);
+}
+
+/** As changePolicy, for the addresses an agent may make for itself. */
+async function changeAddressPolicy(
+	db: Database,
+	memberId: string,
+	wanted: AgentAddressPolicy,
+	loaded: AgentAddressPolicy,
+	by: string,
+): Promise<AgentAddressPolicy | null> {
+	const { agentAddressPolicy } = schema;
+	const row = await db
+		.select()
+		.from(agentAddressPolicy)
+		.where(eq(agentAddressPolicy.memberId, memberId))
+		.get();
+	const current = await addressPolicyOf(db, memberId);
+	const changed = changedFields<AgentAddressPolicy>(wanted, loaded, {
+		...current,
+		domains: sorted(current.domains),
+	});
+	if (Object.keys(changed).length === 0) return null;
+	const merged = { ...current, ...changed };
+	const values = {
+		...(changed.maxLive !== undefined && { maxLive: changed.maxLive }),
+		...(changed.maxDays !== undefined && { maxDays: changed.maxDays }),
+		...(changed.domains && { domains: JSON.stringify(changed.domains) }),
+		updatedBy: by,
+		updatedAt: new Date(),
+	};
+	const stored = row
+		? await db
+				.update(agentAddressPolicy)
+				.set(values)
+				.where(
+					and(
+						eq(agentAddressPolicy.memberId, memberId),
+						eq(agentAddressPolicy.updatedAt, row.updatedAt),
+					),
+				)
+				.returning({ memberId: agentAddressPolicy.memberId })
+				.get()
+		: await db
+				.insert(agentAddressPolicy)
+				.values({
+					memberId,
+					maxLive: merged.maxLive,
+					maxDays: merged.maxDays,
+					domains: JSON.stringify(merged.domains),
+					...values,
+				})
+				.onConflictDoNothing()
+				.returning({ memberId: agentAddressPolicy.memberId })
+				.get();
+	if (!stored) throw new APIError("CONFLICT", { message: POLICY_CHANGED_MESSAGE });
+	return merged;
+}
+
 /** Open one agent's settings even if the workspace object cannot supply its old URLs yet. */
 export async function settingsPolicy(db: Database, workspaceId: string, memberId: string) {
 	const { agentPolicy } = schema;
@@ -394,8 +550,40 @@ export const NewAgent = record({
 });
 export const AgentRenamed = record({ agentId: id, name: agentName });
 export const OneAgent = record({ agentId: id });
-export const PolicyGiven = record({ agentId: id, ...agentPolicyEntries });
-export const AddressPolicyGiven = record({ agentId: id, ...agentAddressPolicyEntries });
+export const PolicyGiven = record({
+	agentId: id,
+	...agentPolicyEntries,
+	before: agentPolicyBefore,
+});
+export const AddressPolicyGiven = record({
+	agentId: id,
+	...agentAddressPolicyEntries,
+	before: agentAddressPolicyBefore,
+});
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Of the fields a page sent, those it changed from what it loaded. Each of them must still be as
+ * the page loaded it, or already as it asks; otherwise the save is refused, so a limit someone
+ * tightened in the meantime is never put back. The fields it left alone keep their current value.
+ */
+function changedFields<T extends object>(
+	wanted: Partial<T>,
+	before: Partial<T>,
+	current: T,
+): Partial<T> {
+	const changed: Partial<T> = {};
+	for (const key of Object.keys(wanted) as (keyof T)[]) {
+		const next = wanted[key];
+		if (next === undefined || same(next, before[key])) continue;
+		if (!same(current[key], before[key]) && !same(current[key], next)) {
+			throw new APIError("CONFLICT", { message: POLICY_CHANGED_MESSAGE });
+		}
+		changed[key] = next;
+	}
+	return changed;
+}
 export const NewKey = record({
 	agentId: id,
 	expiresAt: v.optional(keyExpiry),
@@ -856,6 +1044,24 @@ export function agentMembers({ db }: { db: Database }) {
 				},
 				async (ctx) => {
 					const agent = await agentForAdmin(ctx.body.agentId, ctx.context.session.user.id);
+					if (ctx.body.before) {
+						const policy = await changePolicy(
+							db,
+							agent.memberId,
+							ctx.body,
+							ctx.body.before,
+							ctx.context.session.user.id,
+						);
+						if (policy) {
+							await noteChange(agent, ctx.context.session.user.id, "policy.changed", {
+								detail: `${policy.anyRecipient ? "Any recipient and webhook host allowed." : "Target restrictions on."} ${policySummary(policy)} Webhook hosts: ${policy.webhookHosts.join(", ") || "none"}.`,
+							});
+						}
+						return ctx.json({
+							id: agent.id,
+							policy: policy ?? (await agentPolicyOf(db, agent.memberId)),
+						});
+					}
 					const entries = [...new Set(ctx.body.allowed)].sort();
 					// Always one of the three from here on, so the row no longer reads as one from
 					// before the choice: a person has now said what this agent may do.
@@ -915,6 +1121,7 @@ export function agentMembers({ db }: { db: Database }) {
 				async (ctx) => {
 					const agent = await agentForAdmin(ctx.body.agentId, ctx.context.session.user.id);
 					const domains = [...new Set(ctx.body.domains)].sort();
+					const loaded = ctx.body.before;
 					// Only domains the workspace has proved now. One proved later is given then.
 					const proved =
 						domains.length === 0
@@ -933,6 +1140,24 @@ export function agentMembers({ db }: { db: Database }) {
 					if (proved.length !== domains.length) {
 						throw new APIError("BAD_REQUEST", {
 							message: "Choose among the domains this workspace has proved.",
+						});
+					}
+					if (loaded) {
+						const addressPolicy = await changeAddressPolicy(
+							db,
+							agent.memberId,
+							{ maxLive: ctx.body.maxLive, maxDays: ctx.body.maxDays, domains },
+							{ ...loaded, domains: [...new Set(loaded.domains)].sort() },
+							ctx.context.session.user.id,
+						);
+						if (addressPolicy) {
+							await noteChange(agent, ctx.context.session.user.id, "address-policy.changed", {
+								detail: addressPolicySummary(addressPolicy),
+							});
+						}
+						return ctx.json({
+							id: agent.id,
+							addressPolicy: addressPolicy ?? (await addressPolicyOf(db, agent.memberId)),
 						});
 					}
 					const values = {

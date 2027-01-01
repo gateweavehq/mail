@@ -1,7 +1,7 @@
 // Ported from Gateweave Track's agent settings (apps/web/src/components/settings/agents-settings.tsx).
 import { Link, useRouter } from "@tanstack/react-router";
 import { AtSign, Bot, Copy, Ellipsis, KeyRound, Pause, Play, Plus, Send } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { RelativeTime, ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
@@ -35,6 +35,7 @@ import {
 	type Approval,
 	MAX_AGENT_SEND_PER_DAY,
 	MAX_ALLOWED_ENTRIES,
+	POLICY_CHANGED_MESSAGE,
 	policySummary,
 	typedAllowed,
 } from "#/lib/agent-policy";
@@ -707,6 +708,26 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 	const [allowed, setAllowed] = useState(agent.policy.allowed.join("\n"));
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	// Saved with the form, so only the fields changed here are saved, and a limit someone else
+	// tightened since is not put back.
+	const [loaded, setLoaded] = useState(agent.policy);
+	const [reloading, setReloading] = useState(false);
+
+	// After a refusal the policy reloads: a field left alone here takes the new value, one changed
+	// here keeps what was typed.
+	useEffect(() => {
+		if (!reloading) return;
+		setReloading(false);
+		const fresh = agent.policy;
+		setPerDay((typed) => (typed === String(loaded.sendPerDay) ? String(fresh.sendPerDay) : typed));
+		setApproval((typed) => (typed === loaded.approval ? fresh.approval : typed));
+		setAnyRecipient((typed) => (typed === loaded.anyRecipient ? fresh.anyRecipient : typed));
+		setHosts((typed) =>
+			typed === loaded.webhookHosts.join("\n") ? fresh.webhookHosts.join("\n") : typed,
+		);
+		setAllowed((typed) => (typed === loaded.allowed.join("\n") ? fresh.allowed.join("\n") : typed));
+		setLoaded(fresh);
+	}, [reloading, agent.policy, loaded]);
 
 	async function onSubmit(event: FormEvent) {
 		event.preventDefault();
@@ -732,10 +753,23 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 			approval,
 			anyRecipient,
 			allowed: entries,
-			...(!agent.policy.webhookHostsPending &&
-				hosts !== agent.policy.webhookHosts.join("\n") && { webhookHosts: typedAllowed(hosts) }),
+			...(!loaded.webhookHostsPending &&
+				hosts !== loaded.webhookHosts.join("\n") && { webhookHosts: typedAllowed(hosts) }),
+			before: {
+				sendPerDay: loaded.sendPerDay,
+				approval: loaded.approval,
+				anyRecipient: loaded.anyRecipient,
+				allowed: loaded.allowed,
+				...(!loaded.webhookHostsPending && { webhookHosts: loaded.webhookHosts }),
+			},
 		});
 		setPending(false);
+		if (result.error?.message === POLICY_CHANGED_MESSAGE) {
+			setError(POLICY_CHANGED_MESSAGE);
+			await router.invalidate();
+			setReloading(true);
+			return;
+		}
 		if (result.error) {
 			setError(
 				failure(
@@ -898,6 +932,28 @@ function AddressPolicyDialog({
 	);
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	// As in PolicyDialog: only what was changed here is saved, and never over a newer value.
+	const [loaded, setLoaded] = useState(agent.addressPolicy);
+	const [reloading, setReloading] = useState(false);
+
+	useEffect(() => {
+		if (!reloading) return;
+		setReloading(false);
+		const fresh = agent.addressPolicy;
+		setMaxLive((typed) => (typed === String(loaded.maxLive) ? String(fresh.maxLive) : typed));
+		setMaxDays((typed) => (typed === String(loaded.maxDays) ? String(fresh.maxDays) : typed));
+		const proved = (list: string[]) =>
+			list
+				.filter((name) => domains.includes(name))
+				.sort()
+				.join(",");
+		setChosen((typed) =>
+			[...typed].sort().join(",") === proved(loaded.domains)
+				? new Set(fresh.domains.filter((name) => domains.includes(name)))
+				: typed,
+		);
+		setLoaded(fresh);
+	}, [reloading, agent.addressPolicy, loaded, domains]);
 
 	function toggle(name: string, on: boolean) {
 		setChosen((before) => {
@@ -929,8 +985,15 @@ function AddressPolicyDialog({
 			maxLive: live,
 			maxDays: days,
 			domains: [...chosen],
+			before: loaded,
 		});
 		setPending(false);
+		if (result.error?.message === POLICY_CHANGED_MESSAGE) {
+			setError(POLICY_CHANGED_MESSAGE);
+			await router.invalidate();
+			setReloading(true);
+			return;
+		}
 		if (result.error) {
 			setError(failure(result.error, "Those weren't saved. Try again."));
 			return;

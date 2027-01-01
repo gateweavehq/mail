@@ -1090,6 +1090,89 @@ describe("who can read a mailbox", () => {
 		).rejects.toThrow(/one workspace/);
 	});
 
+	it("keeps a grant another admin made while an older page was open", async () => {
+		const box = await mailboxWithAddress();
+		const first = await join(box.workspaceId);
+		const second = await join(box.workspaceId);
+		const opened = { everyone: false, memberIds: [], senderIds: [] };
+		const save = (memberIds: string[]) =>
+			changeDirectory(box.slug, owner.headers, {
+				action: "set-mailbox-access",
+				mailboxId: box.mailboxId,
+				everyone: false,
+				memberIds,
+				before: opened,
+			});
+		expect((await save([first.memberId])).status).toBe(200);
+		// The second page was opened before the first grant and knows nothing of it.
+		expect((await save([second.memberId])).status).toBe(200);
+		const [seen] = (await directory(box.slug, owner.headers)).mailboxes;
+		expect([...(seen?.access?.memberIds ?? [])].sort()).toEqual(
+			[first.memberId, second.memberId].sort(),
+		);
+	});
+
+	it("never gives back access that was taken away since a page was opened", async () => {
+		const box = await mailboxWithAddress();
+		const person = await join(box.workspaceId);
+		const other = await join(box.workspaceId);
+		const agent = await join(box.workspaceId, "agent");
+		await changeDirectory(box.slug, owner.headers, {
+			action: "set-mailbox-access",
+			mailboxId: box.mailboxId,
+			everyone: false,
+			memberIds: [person.memberId, agent.memberId],
+			senderIds: [agent.memberId],
+		});
+		const opened = {
+			everyone: false,
+			memberIds: [person.memberId, agent.memberId],
+			senderIds: [agent.memberId],
+		};
+		// One admin takes the person's access away and lets the agent only read.
+		const taken = await changeDirectory(box.slug, owner.headers, {
+			action: "set-mailbox-access",
+			mailboxId: box.mailboxId,
+			everyone: false,
+			memberIds: [agent.memberId],
+			senderIds: [],
+			before: opened,
+		});
+		expect(taken.status).toBe(200);
+		// Another, from the page opened before, adds someone and leaves the rest as it saw it.
+		const added = await changeDirectory(box.slug, owner.headers, {
+			action: "set-mailbox-access",
+			mailboxId: box.mailboxId,
+			everyone: false,
+			memberIds: [person.memberId, agent.memberId, other.memberId],
+			senderIds: [agent.memberId],
+			before: opened,
+		});
+		expect(added.status).toBe(200);
+		let [seen] = (await directory(box.slug, owner.headers)).mailboxes;
+		expect(seen?.access?.memberIds).toEqual([other.memberId]);
+		expect(seen?.access?.agentIds).toEqual([agent.memberId]);
+
+		// A change to what the other admin changed is refused, and nothing of it is saved.
+		const refused = await changeDirectory(box.slug, owner.headers, {
+			action: "set-mailbox-access",
+			mailboxId: box.mailboxId,
+			everyone: true,
+			memberIds: [person.memberId, other.memberId],
+			senderIds: [],
+			before: opened,
+		});
+		expect(refused.status).toBe(409);
+		expect(((await refused.json()) as { error: string }).error).toMatch(/since you opened it/);
+		[seen] = (await directory(box.slug, owner.headers)).mailboxes;
+		expect(seen?.access).toEqual({
+			everyone: false,
+			memberIds: [other.memberId],
+			agentIds: [agent.memberId],
+			senderIds: [],
+		});
+	});
+
 	it("is changed only by an owner or admin, and only in their workspace", async () => {
 		const box = await mailboxWithAddress();
 		const reader = await join(box.workspaceId);
