@@ -13,11 +13,24 @@ import {
 import { Label } from "#/components/ui/label";
 import { useWorkspace } from "#/components/workspace/context";
 import { getWorkspaceAgents } from "#/lib/agents";
-import { changeDirectory, type DirectoryMailbox } from "#/lib/directory";
+import { ACCESS_CHANGED_MESSAGE, changeDirectory, type DirectoryMailbox } from "#/lib/directory";
 import { getWorkspaceMembers } from "#/lib/members";
 import { isAdminRole, isPersonRole } from "#/lib/roles";
 
 type Access = NonNullable<DirectoryMailbox["access"]>;
+
+/** What a dialog was opened on, as the server compares it. */
+interface Opened {
+	everyone: boolean;
+	memberIds: string[];
+	senderIds: string[];
+}
+
+const openedOn = (access: Access): Opened => ({
+	everyone: access.everyone,
+	memberIds: [...access.memberIds, ...access.agentIds],
+	senderIds: [...access.senderIds],
+});
 
 /** Someone the dialog can give the mailbox to. */
 interface Reader {
@@ -76,6 +89,33 @@ export function MailboxAccessDialog({
 	const [senders, setSenders] = useState(() => new Set(access.senderIds));
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
+	// Saved with the choices, so only what was changed here is changed, and a change someone else
+	// made since is not undone.
+	const [opened, setOpened] = useState(() => openedOn(access));
+	const [reloading, setReloading] = useState(false);
+
+	// After a refusal, the list reloads: what was left alone here takes the new state, and what was
+	// changed here stays as chosen.
+	useEffect(() => {
+		if (!reloading) return;
+		setReloading(false);
+		const fresh = openedOn(access);
+		const was = (set: { memberIds: string[]; senderIds: string[] }, id: string) =>
+			!set.memberIds.includes(id) ? "none" : set.senderIds.includes(id) ? "send" : "read";
+		setEveryone((current) => (current === opened.everyone ? fresh.everyone : current));
+		const ids = new Set([...opened.memberIds, ...fresh.memberIds, ...chosen]);
+		const nextChosen = new Set<string>();
+		const nextSenders = new Set<string>();
+		for (const id of ids) {
+			const mine = !chosen.has(id) ? "none" : senders.has(id) ? "send" : "read";
+			const reach = mine === was(opened, id) ? was(fresh, id) : mine;
+			if (reach !== "none") nextChosen.add(id);
+			if (reach === "send") nextSenders.add(id);
+		}
+		setChosen(nextChosen);
+		setSenders(nextSenders);
+		setOpened(fresh);
+	}, [reloading, access, opened, chosen, senders]);
 
 	useEffect(() => {
 		let live = true;
@@ -139,6 +179,7 @@ export function MailboxAccessDialog({
 			everyone,
 			memberIds,
 			senderIds: memberIds.filter((memberId) => senders.has(memberId)),
+			before: opened,
 		});
 		if (result.ok) {
 			await router.invalidate();
@@ -146,6 +187,10 @@ export function MailboxAccessDialog({
 			onClose();
 		} else {
 			setError(result.error);
+			if (result.error === ACCESS_CHANGED_MESSAGE) {
+				await router.invalidate();
+				setReloading(true);
+			}
 			setPending(false);
 		}
 	}

@@ -1033,6 +1033,50 @@ describe("an agent's policy, changed by an owner or admin", () => {
 		});
 	});
 
+	it("is never loosened again by a page opened before it was tightened", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space);
+		const loaded = await saved(agent, {
+			sendPerDay: 50,
+			approval: "unlisted",
+			allowed: ["@a.test", "@b.test"],
+		});
+		const before = {
+			sendPerDay: loaded.sendPerDay,
+			approval: loaded.approval,
+			anyRecipient: loaded.anyRecipient,
+			allowed: loaded.allowed,
+		};
+		// One admin lowers the day's count and narrows the list.
+		await saved(agent, {
+			sendPerDay: 5,
+			approval: "unlisted",
+			allowed: ["@a.test"],
+			before,
+		} as Partial<Policy>);
+		// Another, from the page opened before, changes only which mail waits.
+		const other = await saved(agent, {
+			sendPerDay: 50,
+			approval: "always",
+			allowed: ["@a.test", "@b.test"],
+			before,
+		} as Partial<Policy>);
+		expect(other).toMatchObject({ sendPerDay: 5, approval: "always", allowed: ["@a.test"] });
+		// Raising the count someone lowered since the page was opened is refused, and nothing changes.
+		const raised = await setPolicy(agent, {
+			sendPerDay: 80,
+			approval: "unlisted",
+			allowed: ["@a.test", "@b.test"],
+			before,
+		} as Partial<Policy>);
+		expect(raised.status).toBe(409);
+		expect(await listedPolicy(space, agent)).toMatchObject({
+			sendPerDay: 5,
+			approval: "always",
+			allowed: ["@a.test"],
+		});
+	});
+
 	it("refuses a list of nobody, and a word it doesn't know", async () => {
 		const space = await workspace();
 		const agent = await agentOf(space);

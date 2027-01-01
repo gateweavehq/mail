@@ -51,3 +51,17 @@ export const agentPolicyEntries = {
 };
 
 export const AgentPolicyInput = record(agentPolicyEntries);
+
+/**
+ * The policy as the page loaded it. With it only the fields that differ from it are saved, and a
+ * field someone else changed since is not written over (409). Without it, as before.
+ */
+export const agentPolicyBefore = v.optional(
+	record({
+		sendPerDay: integer({ min: 0, max: MAX_AGENT_SEND_PER_DAY }),
+		approval: oneOf(APPROVALS),
+		anyRecipient: yesNo(),
+		allowed: list(AllowedEntry, { max: MAX_ALLOWED_ENTRIES }),
+		webhookHosts: v.optional(list(WebhookHost, { max: MAX_ALLOWED_ENTRIES })),
+	}),
+);

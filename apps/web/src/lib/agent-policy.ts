@@ -194,3 +194,7 @@ export function policySummary(policy: AgentPolicy): string {
 /** The addresses and domains typed into the dialog, one a line or apart by commas. */
 export const typedAllowed = (typed: string) =>
 	[...new Set(typed.split(/[\s,;]+/).map((entry) => entry.trim().toLowerCase()))].filter(Boolean);
+
+/** The refusal of a policy saved from a page opened before someone else changed it. */
+export const POLICY_CHANGED_MESSAGE =
+	"Someone changed this agent's limits since you opened them, so nothing was saved. The form now shows their values where you changed nothing; check yours and save again.";

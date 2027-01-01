@@ -30,3 +30,6 @@ export const agentAddressPolicyEntries = {
 };
 
 export const AgentAddressPolicyInput = record(agentAddressPolicyEntries);
+
+/** The address policy as the page loaded it: only fields that differ from it are saved. */
+export const agentAddressPolicyBefore = v.optional(record(agentAddressPolicyEntries));

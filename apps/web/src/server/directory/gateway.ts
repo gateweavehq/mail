@@ -57,6 +57,14 @@ export const Action = oneOfShapes("action", {
 		memberIds: list(Id, { max: MAX_MAILBOX_READERS }),
 		/** Those of them, agents, that may send from it too. */
 		senderIds: v.optional(list(Id, { max: MAX_MAILBOX_READERS }), () => []),
+		/** What the page was opened on: only what differs from it is changed. */
+		before: v.optional(
+			record({
+				everyone: yesNo(),
+				memberIds: list(Id, { max: MAX_MAILBOX_READERS }),
+				senderIds: list(Id, { max: MAX_MAILBOX_READERS }),
+			}),
+		),
 	}),
 	"remove-mailbox": record({ action: v.literal("remove-mailbox"), id: Id }),
 	"add-address": record({
