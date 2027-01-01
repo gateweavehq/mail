@@ -1,6 +1,7 @@
 import { APIError } from "better-auth/api";
 import * as v from "valibot";
 import type { Mailer } from "../email/mailer";
+import { operatorReach } from "../email/reach";
 import { passwordChangedEmail } from "../email/templates";
 
 // The account page changes a name and a password through Better Auth's own routes, and what stands
@@ -44,8 +45,9 @@ export async function tellOfChangedPassword(returned: unknown, mailer: Mailer | 
 	const changed = v.safeParse(passwordChanged, returned);
 	if (!changed.success || !mailer) return;
 	const { email } = changed.output.user;
+	const reach = await operatorReach();
 	await mailer
-		.send({ to: email, notice: true, ...passwordChangedEmail({ email }) })
+		.send({ to: email, notice: true, ...passwordChangedEmail({ email, reach }) })
 		.catch((error: unknown) => {
 			const kind = error instanceof Error ? error.name : "unknown";
 			console.warn(`could not send the email about a changed password: ${kind}`);

@@ -181,7 +181,13 @@ export async function countAlarmStep(
  */
 export const MAIL_SEND = "mail-send";
 export const GIVEN_UP = "resend-given-up";
-const NAMED_NOTES: string[] = [MAIL_SEND, GIVEN_UP];
+/**
+ * Account mail (a reset link, a sign-in code) that Email Service refused for its recipient, as for
+ * an address on its suppression list: the person was told it was sent, and it never arrives. Noted
+ * by name only, never the address, so whoever runs the server can look.
+ */
+export const ACCOUNT_MAIL_REFUSED = "account-mail-refused";
+const NAMED_NOTES: string[] = [MAIL_SEND, GIVEN_UP, ACCOUNT_MAIL_REFUSED];
 
 /** Notes a trouble under one of the names above. Never throws. */
 export async function noteTrouble(

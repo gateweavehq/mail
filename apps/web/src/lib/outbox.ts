@@ -248,7 +248,15 @@ export const canSendAgain = (status: SendStatus | null) =>
 export const isResendCode = (code: string | null) => code?.startsWith(RESEND_CODE) ?? false;
 
 /** Why a message isn't sent, in words, from Email Service's code or Resend's answer. */
-export function refusalReason(code: string | null, detail: string | null = null): string {
+/**
+ * Why a message was not sent. `operator`: this deployment names whoever runs it (its legal notice),
+ * who is the one to turn on sending for a domain; without it the words stay as they were.
+ */
+export function refusalReason(
+	code: string | null,
+	detail: string | null = null,
+	operator = false,
+): string {
 	if (code !== null && isResendCode(code)) return resendReason(code, detail);
 	switch (code) {
 		case SUPPRESSED_CODE:
@@ -265,7 +273,9 @@ export function refusalReason(code: string | null, detail: string | null = null)
 			return "An address it goes to bounced before or asked not to get mail, so Email Service won't send to it.";
 		case "E_SENDER_DOMAIN_NOT_AVAILABLE":
 		case "E_SENDER_NOT_VERIFIED":
-			return "This mailbox's domain isn't set up to send mail yet. An admin can turn on Email Sending for it.";
+			return operator
+				? "This mailbox's domain isn't set up to send mail yet. Whoever runs this server turns on Email Sending for it."
+				: "This mailbox's domain isn't set up to send mail yet. An admin can turn on Email Sending for it.";
 		case "E_DELIVERY_FAILED":
 			return "The receiving mail server refused it.";
 		case "E_ACCOUNT_SUSPENDED":

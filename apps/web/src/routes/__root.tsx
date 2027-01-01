@@ -2,9 +2,11 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Link, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
+import { OperatorContact } from "#/components/operator-contact";
 import { Button } from "#/components/ui/button";
 import { Toaster } from "#/components/ui/sonner";
 import { Notice } from "#/components/workspace/notice";
+import { getLegalLinks } from "#/lib/session";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -26,6 +28,10 @@ export const Route = createRootRoute({
 			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 		],
 	}),
+	// The deployment's legal links, once: screens with no page data of their own (not found, a
+	// failed page) name whoever runs the server from them.
+	loader: () => getLegalLinks(),
+	staleTime: Number.POSITIVE_INFINITY,
 	shellComponent: RootDocument,
 	notFoundComponent: NotFound,
 });
@@ -52,6 +58,7 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+	const legal = Route.useLoaderData();
 	return (
 		<main className="grid min-h-svh place-items-center">
 			<Notice
@@ -64,6 +71,7 @@ function NotFound() {
 			>
 				Check the address, or start from your workspaces.
 			</Notice>
+			<OperatorContact links={legal} />
 		</main>
 	);
 }

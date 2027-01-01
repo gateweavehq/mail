@@ -1,5 +1,6 @@
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { OperatorContact, useRootLegal } from "#/components/operator-contact";
 import { Button } from "#/components/ui/button";
 import { Notice } from "#/components/workspace/notice";
 import { isMissingCode, reloadOncePerBuild } from "#/lib/new-build";
@@ -8,6 +9,7 @@ import { isMissingCode, reloadOncePerBuild } from "#/lib/new-build";
 export function RouteError({ error }: ErrorComponentProps) {
 	const router = useRouter();
 	const missingCode = isMissingCode(error);
+	const legal = useRootLegal();
 	// A newer version was released while this page was open: load it, once for this build.
 	useEffect(() => {
 		if (missingCode) reloadOncePerBuild();
@@ -35,7 +37,14 @@ export function RouteError({ error }: ErrorComponentProps) {
 				</Button>
 			}
 		>
-			{error instanceof Error && error.message ? error.message : "This page could not be loaded."}
+			<div className="space-y-2">
+				<p>
+					{error instanceof Error && error.message
+						? error.message
+						: "This page could not be loaded."}
+				</p>
+				<OperatorContact links={legal} />
+			</div>
 		</Notice>
 	);
 }
