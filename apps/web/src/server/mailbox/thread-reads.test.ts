@@ -27,9 +27,9 @@ function twoThreads() {
 		db
 			.prepare("INSERT INTO thread_read (member, thread_id, read_upto) VALUES ('ada', ?, ?)")
 			.run(thread, upto);
-	const merge = () =>
+	const merge = (arriving: number | null = null) =>
 		storage.transactionSync(() => {
-			mergeReads(storage.sql, "a", ["b"]);
+			mergeReads(storage.sql, "a", ["b"], arriving);
 			db.exec("UPDATE message SET thread_id = 'a' WHERE thread_id = 'b'");
 			db.exec("DELETE FROM thread WHERE id = 'b'");
 		});
@@ -53,5 +53,13 @@ describe("threads that become one", () => {
 		merge();
 		// a's message at 10 is still new to ada.
 		expect(rows()).toEqual([{ thread: "a", upto: 9 }]);
+	});
+
+	it("leave the message that joins them unread, even when it waited while later mail was read", () => {
+		const { read, merge, rows } = twoThreads();
+		read("a", 10);
+		read("b", 20);
+		merge(15);
+		expect(rows()).toEqual([{ thread: "a", upto: 14 }]);
 	});
 });

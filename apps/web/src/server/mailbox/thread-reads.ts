@@ -5,8 +5,17 @@ import type { MigratedStorage } from "./schema";
  * caller's transaction (WEB-363): read up to just before the first message still unread in any of
  * them, and no further than the furthest they read, so a thread read in both parts stays read and
  * one unread in either stays unread. The parts' own rows go.
+ *
+ * `arriving` is when the received message that joins them came, which is not in a thread yet: one
+ * that waited while later mail was read has not been read either. A message in the Trash does not
+ * hold the mark back: that would show mail as unread that was read, for one that may never return.
  */
-export function mergeReads(sql: MigratedStorage["sql"], into: string, others: string[]): void {
+export function mergeReads(
+	sql: MigratedStorage["sql"],
+	into: string,
+	others: string[],
+	arriving: number | null,
+): void {
 	const all = [into, ...others];
 	const marks = `(${all.map(() => "?").join(", ")})`;
 	const readers = sql
@@ -20,7 +29,7 @@ export function mergeReads(sql: MigratedStorage["sql"], into: string, others: st
 			sql.exec<{ since: number }>("SELECT since FROM reader WHERE member = ?", member).toArray()[0]
 				?.since ?? 0;
 		// The same test as a listing's unread one, per part.
-		const firstUnread = sql
+		const unread = sql
 			.exec<{ at: number | null }>(
 				`SELECT min(message.arrived_at) AS at FROM message
 				WHERE message.thread_id IN ${marks} AND message.state = 'stored'
@@ -33,6 +42,8 @@ export function mergeReads(sql: MigratedStorage["sql"], into: string, others: st
 				member,
 			)
 			.one().at;
+		const waits = arriving !== null && arriving >= since ? arriving : null;
+		const firstUnread = unread === null ? waits : waits === null ? unread : Math.min(unread, waits);
 		const furthest = sql
 			.exec<{ at: number }>(
 				`SELECT max(read_upto) AS at FROM thread_read WHERE member = ? AND thread_id IN ${marks}`,

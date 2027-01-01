@@ -465,6 +465,7 @@ export async function replayKeptEvents(
 	const claimed: typeof waiting = [];
 	let done = new Set<string>();
 	let failed = 0;
+	let stuck = 0;
 	// Claimed inside the try: a claim that throws part-way still hands back those before it.
 	try {
 		for (const row of waiting) {
@@ -497,11 +498,13 @@ export async function replayKeptEvents(
 						),
 					);
 			} catch (error) {
+				stuck++;
 				console.error("kept delivery event not handed back", {
 					name: error instanceof Error ? error.name : "unknown",
 				});
 			}
 		}
 	}
-	return { replayed: done.size, failed };
+	// One that could not be handed back is not taken again, so the run counts as failed for it.
+	return { replayed: done.size, failed: Math.max(failed, stuck) };
 }

@@ -397,11 +397,17 @@ export async function receiveDeliveryEvents(
 	let mailboxes: Map<string, Sender>;
 	try {
 		// When they came to the queue, not when this run reads them: a replay of kept events is old
-		// news, and says so (WEB-363).
-		const came = Math.min(now, Math.max(...read.map(({ message }) => message.timestamp.getTime())));
-		await directory.eventsCame([...new Set(read.map(({ event }) => event.domain))], came, {
-			provider: "cloudflare",
-		});
+		// news, and says so (WEB-363). Each domain has its own time: another's newer event is no news
+		// of it.
+		const came = new Map<string, number>();
+		for (const { message, event } of read) {
+			const at = Math.min(now, message.timestamp.getTime());
+			came.set(event.domain, Math.max(at, came.get(event.domain) ?? 0));
+		}
+		for (const at of new Set(came.values())) {
+			const domains = [...came].filter(([, time]) => time === at).map(([domain]) => domain);
+			await directory.eventsCame(domains, at, { provider: "cloudflare" });
+		}
 		mailboxes = await directory.mailboxesOf(new Set(read.map(({ event }) => event.sender)));
 	} catch (error) {
 		fail(

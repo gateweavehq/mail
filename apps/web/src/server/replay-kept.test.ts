@@ -71,4 +71,11 @@ describe("replaying kept delivery events", () => {
 		expect(replayed()).toHaveLength(2);
 		expect(replayed()).toContain("c");
 	});
+
+	it("counts as failed when a row could not be handed back, though nothing else failed", async () => {
+		const { db, add } = standIn(handBack);
+		add("a", 1);
+		const outcome = await replayKeptEvents(db, async () => ({ done: new Set(), failed: 0 }));
+		expect(outcome).toEqual({ replayed: 0, failed: 1 });
+	});
 });

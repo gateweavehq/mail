@@ -638,4 +638,23 @@ describe("events the queue would drop (AGT-420)", () => {
 		expect(list.cameAt).toEqual([kept]);
 		expect(list.suppressed.map((entry) => entry.at)).toEqual([kept]);
 	});
+	it("gives each domain the time of its own newest event, not another domain's", async () => {
+		const list = directory();
+		const from = (domain: string) => ({
+			...sent("delivered", { sender: `help@${domain}` }),
+			source: { type: "email.sending", zoneId: "z", domain },
+		});
+		await replayEvents(
+			[
+				{ id: "a", body: from("example.com"), keptAt: 10 },
+				{ id: "b", body: from("example.org"), keptAt: 100 },
+				{ id: "c", body: from("example.com"), keptAt: 5 },
+			],
+			list,
+			recorder,
+			200,
+		);
+		expect(list.came).toEqual([["example.com"], ["example.org"]]);
+		expect(list.cameAt).toEqual([10, 100]);
+	});
 });

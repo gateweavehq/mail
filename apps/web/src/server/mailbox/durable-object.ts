@@ -923,7 +923,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			}
 			for (const other of others) {
 				// One part at a time, as a reply may link more threads than a statement takes values.
-				mergeReads(sql, threadId, [other]);
+				mergeReads(sql, threadId, [other], me.sentBy === null ? me.arrivedAt : null);
 				sql.exec("UPDATE message SET thread_id = ? WHERE thread_id = ?", threadId, other);
 				sql.exec("DELETE FROM thread WHERE id = ?", other);
 			}
