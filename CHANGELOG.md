@@ -8,6 +8,30 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.14] - 2027-01-01
+
+Notices reach owners and admins once, and while they are true.
+
+### Added
+
+- **The sidebar shows how many messages wait for approval** in each mailbox.
+
+### Fixed
+
+- **Notices about your own account or workspace** have a sending allowance of their own. One that could go to
+  nobody does not count as told.
+- **A failing webhook** is told again at most once a day, and at once after its address or secret changed. One whose secret
+  can no longer be read says so, with what to do.
+- **Mail through Resend that stopped.** When Resend switched the receiving webhook off or deleted it, owners and admins
+  are told once.
+- **A domain that another workspace proved** is told once to the owners and admins of the workspace that had it.
+
+All in [#253](https://github.com/gateweavehq/mail/pull/253).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.13.13] - 2027-01-01
 
 Deleting and removing say what goes before the press, and the Trash keeps what came back.
