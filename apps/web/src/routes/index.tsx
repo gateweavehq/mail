@@ -78,7 +78,9 @@ function WorkspacesPage() {
 						))}
 					</ul>
 				) : (
-					<p className="text-sm text-muted-foreground">You are not in any workspace yet.</p>
+					<p className="text-sm text-muted-foreground">
+						You are not in any workspace yet. If someone invited you, open the link they sent.
+					</p>
 				)}
 			</section>
 

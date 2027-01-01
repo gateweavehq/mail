@@ -19,6 +19,9 @@ Gateweave Cloud takes new accounts by invitation, so its addresses answer 401 to
 account there; ask for one on the [waitlist](https://gateweave.com/waitlist). For a copy you host
 yourself, use the address of your Worker in place of `mail.example.com`.
 
+On your own Mail, browser sign-in needs `BETTER_AUTH_URL` set to that address; until then `/mcp`
+takes only an agent's key ([self-hosting](self-hosting.md)).
+
 The one-command way needs no copied secret. An OAuth-capable MCP client uses only the MCP address:
 
 ```sh

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Clock, PenLine, Search as SearchIcon, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import * as v from "valibot";
@@ -14,7 +14,7 @@ import {
 	DialogTitle,
 } from "#/components/ui/dialog";
 import { Input } from "#/components/ui/input";
-import { useWorkspace } from "#/components/workspace/context";
+import { isAdminRole, useMyRole, useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
 import {
 	type AwaitingMessage,
@@ -67,6 +67,38 @@ function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingM
 				</p>
 			)}
 		</section>
+	);
+}
+
+/** The first, empty page: whether mail can arrive at all, and how to look for it. */
+function NoMailYet({ hasAddress }: { hasAddress: boolean }) {
+	const { slug } = useWorkspace();
+	const admin = isAdminRole(useMyRole());
+	const router = useRouter();
+	return (
+		<div className="space-y-3 rounded-lg border p-6 text-sm text-muted-foreground">
+			{hasAddress ? (
+				<p>No mail yet. What arrives at its addresses shows here.</p>
+			) : (
+				<p>
+					This mailbox has no working address yet, so no mail can arrive.{" "}
+					{admin ? (
+						<Link
+							to="/$workspace/settings/mailboxes"
+							params={{ workspace: slug }}
+							className="font-medium text-foreground underline underline-offset-4"
+						>
+							Settings, Mailboxes
+						</Link>
+					) : (
+						"An owner or admin can add one under Settings, Mailboxes."
+					)}
+				</p>
+			)}
+			<Button size="sm" variant="outline" onClick={() => void router.invalidate()}>
+				Check for new mail
+			</Button>
+		</div>
 	);
 }
 
@@ -206,15 +238,17 @@ function MailboxPage() {
 			{page.awaiting && page.awaiting.count > 0 && <Awaiting awaiting={page.awaiting} />}
 
 			{page.threads.length === 0 ? (
-				<p className="rounded-lg border p-6 text-sm text-muted-foreground">
-					{query
-						? older
-							? "No older threads match."
-							: "No thread has all of those words. Mail that has just arrived can take a moment to be found."
-						: older
-							? "No older threads."
-							: "No mail yet. What arrives at its addresses shows here."}
-				</p>
+				!query && !older ? (
+					<NoMailYet hasAddress={page.from.length > 0} />
+				) : (
+					<p className="rounded-lg border p-6 text-sm text-muted-foreground">
+						{query
+							? older
+								? "No older threads match."
+								: "No thread has all of those words. Mail that has just arrived can take a moment to be found."
+							: "No older threads."}
+					</p>
+				)
 			) : (
 				<ul
 					aria-label={query ? `Threads in ${page.name} that match` : `Threads in ${page.name}`}

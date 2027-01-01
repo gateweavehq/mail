@@ -262,8 +262,14 @@ function SignInForm() {
 							type="password"
 							minLength={8}
 							autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+							aria-describedby={mode === "sign-up" ? "password-rule" : undefined}
 							required
 						/>
+						{mode === "sign-up" && (
+							<p id="password-rule" className="text-xs text-muted-foreground">
+								At least 8 characters
+							</p>
+						)}
 					</div>
 					{error && (
 						<p role="alert" className="text-sm text-destructive">

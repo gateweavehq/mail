@@ -120,6 +120,9 @@ client's name is what it says about itself, so the page also shows where it retu
 makes the agent; its sign-in has exactly those limits, appears under Settings → Agents, and can be
 paused or revoked there.
 
+Browser sign-in needs `BETTER_AUTH_URL` set to your Mail's address; until then `/mcp` takes only an agent's key. See
+[self-hosting](docs/self-hosting.md).
+
 For scripts, CI and clients without OAuth, an admin makes an agent under Settings → Agents in a
 workspace and copies its key, which is shown once. Then:
 
