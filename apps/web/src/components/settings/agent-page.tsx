@@ -91,8 +91,8 @@ export function AgentPage({ activity, log }: { activity: AgentActivity; log: Age
 					<ul className="list-disc space-y-1 pl-5">
 						<li>
 							Its {agent.policy.sendPerDay} {agent.policy.sendPerDay === 1 ? "message" : "messages"}{" "}
-							a day, counted as it writes them, waiting or not. A new agent gets{" "}
-							{DEFAULT_SEND_PER_DAY}.
+							a day, counted as it writes them, waiting or not: all of them can go at once, and they
+							refill evenly over 24 hours. A new agent gets {DEFAULT_SEND_PER_DAY}.
 						</li>
 						<li>The workspace's own limit of messages a day, which its mail counts against.</li>
 						<li>

@@ -16,11 +16,29 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 const relative = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
 
-/** "3 days ago", "yesterday", "just now". */
-export function formatRelative(time: number, now = Date.now()): string {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Calendar days from `now` to `time` as a clock in `timeZone` (the reader's unless given) has them. */
+function calendarDays(time: number, now: number, timeZone?: string): number {
+	const day = new Intl.DateTimeFormat("en-CA", {
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+		timeZone,
+	});
+	return Math.round((Date.parse(day.format(time)) - Date.parse(day.format(now))) / DAY_MS);
+}
+
+/**
+ * "3 days ago", "yesterday", "tomorrow", "just now". Within a week the days are calendar days in
+ * the reader's time zone, unless another one is given: 36 hours from the evening is "tomorrow".
+ */
+export function formatRelative(time: number, now = Date.now(), timeZone?: string): string {
 	const elapsed = time - now;
 	for (const [unit, size] of UNITS) {
-		if (Math.abs(elapsed) >= size) return relative.format(Math.round(elapsed / size), unit);
+		if (Math.abs(elapsed) < size) continue;
+		if (unit === "day") return relative.format(calendarDays(time, now, timeZone), "day");
+		return relative.format(Math.round(elapsed / size), unit);
 	}
 	return "just now";
 }
@@ -44,6 +62,24 @@ export function formatShortDate(time: number, timeZone?: string, now = Date.now(
 /** "Oct 27, 2026, 5:31 PM", for tooltips. */
 export function formatDateTime(time: number): string {
 	return long.format(time);
+}
+
+// dateStyle and timeStyle don't go with timeZoneName, so the parts are spelled out.
+const quotedDate = new Intl.DateTimeFormat(LOCALE, {
+	year: "numeric",
+	month: "short",
+	day: "numeric",
+	hour: "numeric",
+	minute: "2-digit",
+	timeZoneName: "short",
+});
+
+/**
+ * "Oct 27, 2026, 5:31 PM PDT", for the line above a quoted reply or a forwarded message: it goes to
+ * people in other zones, so it names the writer's (WEB-343).
+ */
+export function formatQuotedDate(time: number): string {
+	return quotedDate.format(time);
 }
 
 /** "Fri, Oct 30, 9:00 AM Europe/Istanbul": the time as a clock in that time zone reads it. */

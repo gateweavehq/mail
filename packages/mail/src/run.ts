@@ -64,9 +64,10 @@ code and wait:
   --to <address>       Only mail that came to this address. Give it, --mailbox, or both.
   --mailbox <mailbox>  The mailbox, by its id, its name or one of its addresses.
   --subject <words>    Only mail whose subject has these words.
-  --since <time>       Only mail that arrived at or after this ISO 8601 time. Without it, only
-                       mail that arrives once the command has started: take the time before
-                       you set off the mail, and pass it here.
+  --since <time>       Only mail that arrived at or after this ISO 8601 time. A date or a time
+                       without an offset is UTC: 2026-11-11T09:59 is 09:59 UTC. Without it,
+                       only mail that arrives once the command has started: take the time
+                       before you set off the mail, and pass it here.
   --timeout <seconds>  How long to wait in all; ${TIMEOUT_SECONDS} unless you say.
   --unproved           Take mail whose sender DMARC didn't prove too.
 
@@ -495,8 +496,12 @@ function secondsOf(value: string): number {
 	return Number(value);
 }
 
+/** A date and time with no offset, such as 2026-11-11T09:59: read as UTC, as a date alone is. */
+const NO_OFFSET = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+
 function isoOf(value: string): string {
-	const at = Date.parse(value);
+	// JavaScript would read a time with no offset by the machine's own clock; the help says UTC.
+	const at = Date.parse(NO_OFFSET.test(value) ? `${value.replace(" ", "T")}Z` : value);
 	if (Number.isNaN(at)) {
 		throw new Usage("--since takes an ISO 8601 time, such as 2026-11-11T09:59:00Z.");
 	}

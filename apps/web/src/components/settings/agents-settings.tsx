@@ -775,8 +775,8 @@ export function PolicyDialog({ agent, onClose }: { agent: AgentInfo; onClose: ()
 							required
 						/>
 						<p id="agent-per-day-help" className="text-xs text-muted-foreground">
-							Counted as it writes them, waiting or not. Changing it doesn't start its day again,
-							and 0 stops it sending.
+							Counted as it writes them, waiting or not. All of them can go at once, and they refill
+							evenly over 24 hours. Changing it doesn't start its day again, and 0 stops it sending.
 						</p>
 					</div>
 					<fieldset className="space-y-2">

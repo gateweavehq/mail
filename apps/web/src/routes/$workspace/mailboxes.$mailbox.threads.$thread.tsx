@@ -14,7 +14,7 @@ import { ShortDate } from "#/components/time";
 import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { Notice } from "#/components/workspace/notice";
-import { formatDateTime } from "#/lib/dates";
+import { formatQuotedDate } from "#/lib/dates";
 import { fileName } from "#/lib/file-names";
 import {
 	attachmentUrl,
@@ -270,7 +270,7 @@ function ReplyToLatest({ latest, senders }: { latest: OpenedMessage; senders: st
 							subject: answering.reply.subject,
 							text: quoted(
 								answering.text,
-								`On ${formatDateTime(answering.arrivedAt)}, ${answering.from ? person(answering.from) : "Someone"} wrote:`,
+								`On ${formatQuotedDate(answering.arrivedAt)}, ${answering.from ? person(answering.from) : "Someone"} wrote:`,
 							),
 							from: answering.reply.from ?? senders[0] ?? "",
 						}}
@@ -518,7 +518,7 @@ function ForwardMessage({
 						subject: forwardedSubject(message.subject),
 						text: forwardedText(message.text, {
 							from: message.from ? person(message.from) : "(none)",
-							date: formatDateTime(message.arrivedAt),
+							date: formatQuotedDate(message.arrivedAt),
 							subject: message.subject,
 							to: message.to.map(person),
 							cc: message.cc.map(person),
