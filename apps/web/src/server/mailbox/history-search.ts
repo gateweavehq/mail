@@ -1,4 +1,4 @@
-import { folded } from "./search";
+import { foldedLetters } from "./search";
 
 /** What search reads of an imported message. */
 export interface Seekable {
@@ -10,7 +10,7 @@ export interface Seekable {
 
 /** Text as imported history is searched: accents and case aside, and folded as the index is. */
 function seekable(text: string): string {
-	return folded(text.normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
+	return foldedLetters(text.normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
 }
 
 /** Whether an imported message has what was typed, in its subject, sender, recipient or text. */
