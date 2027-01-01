@@ -5278,7 +5278,11 @@
 			"ok": false
 		},
 		"extra key": {
-			"ok": false
+			"ok": true,
+			"output": {
+				"action": "restore",
+				"id": "m1"
+			}
 		},
 		"keys reversed": {
 			"ok": true,
@@ -5315,7 +5319,10 @@
 			}
 		},
 		"action empty": {
-			"ok": false
+			"ok": true,
+			"output": {
+				"action": "empty"
+			}
 		},
 		"action unknown": {
 			"ok": false
@@ -5477,7 +5484,11 @@
 			"ok": false
 		},
 		"extra key (2)": {
-			"ok": false
+			"ok": true,
+			"output": {
+				"action": "delete-forever",
+				"id": "m1"
+			}
 		},
 		"keys reversed (2)": {
 			"ok": true,
@@ -5659,7 +5670,10 @@
 			"ok": false
 		},
 		"extra key (3)": {
-			"ok": false
+			"ok": true,
+			"output": {
+				"action": "empty"
+			}
 		},
 		"keys reversed (3)": {
 			"ok": true,
@@ -5668,7 +5682,10 @@
 			}
 		},
 		"as class instance (3)": {
-			"ok": false
+			"ok": true,
+			"output": {
+				"action": "empty"
+			}
 		},
 		"as null prototype (3)": {
 			"ok": true,

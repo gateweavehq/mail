@@ -242,21 +242,42 @@ describe("bounded sealed history", () => {
 		).rejects.toThrow();
 	});
 
-	it("refuses noncanonical bytes and unknown fields even with matching ref hashes", async () => {
+	it("refuses bytes outside the format and, on import, unknown fields", async () => {
 		const f = fake();
 		const input = await fixture();
 		const ref = await f.write(input);
-		for (const data of [
-			JSON.stringify(input, null, 2),
-			JSON.stringify({ ...input, extra: true }),
-			`\uFEFF${JSON.stringify(input)}`,
-		]) {
-			const changed = new TextEncoder().encode(data);
-			f.objects.set(ref.object, changed);
-			await expect(
-				readHistory(f.raw, place, { ...ref, size: changed.length, sha256: await sha256(changed) }),
-			).rejects.toThrow("Invalid history snapshot");
-		}
+		const changed = new TextEncoder().encode(`\uFEFF${JSON.stringify(input)}`);
+		f.objects.set(ref.object, changed);
+		await expect(
+			readHistory(f.raw, place, { ...ref, size: changed.length, sha256: await sha256(changed) }),
+		).rejects.toThrow("Invalid history snapshot");
 		await expect(f.write({ ...input, extra: true })).rejects.toThrow();
+	});
+
+	it("reads a stored snapshot another release wrote: its hash is the proof, not its byte layout (WEB-366)", async () => {
+		const f = fake();
+		const input = await fixture();
+		const ref = await f.write(input);
+		const message = first(input);
+		for (const stored of [
+			// Fields in another order, as a reordered schema writes them.
+			{ ...input, messages: [Object.fromEntries(Object.entries(message).reverse())] },
+			// A field a later release added, at the top and inside a message.
+			{ ...input, note: "added later", messages: [{ ...message, label: "added later" }] },
+			// Spacing another serializer chose.
+			JSON.stringify(input, null, 2),
+		]) {
+			const changed = new TextEncoder().encode(
+				typeof stored === "string" ? stored : JSON.stringify(stored),
+			);
+			f.objects.set(ref.object, changed);
+			expect(
+				await readHistory(f.raw, place, {
+					...ref,
+					size: changed.length,
+					sha256: await sha256(changed),
+				}),
+			).toEqual(input);
+		}
 	});
 });

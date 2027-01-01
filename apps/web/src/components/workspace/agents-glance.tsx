@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { RelativeTime } from "#/components/time";
+import { Button } from "#/components/ui/button";
 import { useWorkspace } from "#/components/workspace/context";
 import { agentLogVerb } from "#/lib/agent-log";
 import { type AgentGlance, GLANCE_HOURS, getAgentsAtAGlance } from "#/lib/agents";
@@ -9,6 +10,25 @@ import { formatRelative } from "#/lib/dates";
 
 /** How often the home looks at the agents again while it is in sight, as an agent's page does. */
 const REFRESH_MS = 15_000;
+
+/**
+ * Looks that failed in a row before the home says its figures may be old: after a release renames
+ * what the page asks, every look fails and the figures would freeze without a word (WEB-366).
+ */
+export const MISSED_LOOKS = 3;
+
+/** Said once the looks keep failing, with the way out. */
+export function StaleFigures({ missed }: { missed: number }) {
+	if (missed < MISSED_LOOKS) return null;
+	return (
+		<div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+			<span>These figures may be out of date. Reload the page for the latest.</span>
+			<Button size="sm" variant="outline" onClick={() => window.location.reload()}>
+				Reload
+			</Button>
+		</div>
+	);
+}
 
 // A key used this much after the last thing logged was used for something the log doesn't note.
 const UNLOGGED_USE_MS = 60_000;
@@ -39,6 +59,7 @@ export function AgentsAtAGlance({ initial }: { initial: AgentGlance[] }) {
 	// Each answer counts only if nothing newer came since it was asked for: a look that set out
 	// before the page's own reload, or before a later look, is left.
 	const latest = useRef(0);
+	const [missed, setMissed] = useState(0);
 	// The page's own reload, as after a change to a mailbox, brings them too.
 	useEffect(() => {
 		latest.current += 1;
@@ -52,8 +73,11 @@ export function AgentsAtAGlance({ initial }: { initial: AgentGlance[] }) {
 			try {
 				const fresh = await getAgentsAtAGlance({ data: slug });
 				if (!gone && asked === latest.current) setAgents(fresh);
+				if (!gone) setMissed(0);
 			} catch {
-				// Offline or a deploy: the next look tries again, and what is shown stays.
+				// Offline or a deploy: the next look tries again, and what is shown stays. Several in a
+				// row are said, as the page may be from before a release.
+				if (!gone) setMissed((count) => count + 1);
 			}
 		};
 		// Each look catches what goes wrong, so nothing waits for it.
@@ -84,6 +108,7 @@ export function AgentsAtAGlance({ initial }: { initial: AgentGlance[] }) {
 					{agents.length > 0 ? "Manage agents" : "Make an agent"}
 				</Link>
 			</div>
+			<StaleFigures missed={missed} />
 			{agents.length > 0 ? (
 				<ul aria-label="Agents" className="divide-y rounded-lg border">
 					{agents.map((agent) => (

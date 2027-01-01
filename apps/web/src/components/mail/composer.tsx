@@ -37,6 +37,7 @@ import {
 	toggleLines,
 	withoutPicture,
 } from "#/lib/formatting";
+import { draftKey, dropKeptDraft, keepDraft, readKeptDraft } from "#/lib/kept-draft";
 import {
 	addedFilesRefusal,
 	changeOutbox,
@@ -53,6 +54,13 @@ import {
 } from "#/lib/outbox";
 import { dataUrl, type Picture, readPictures, shownPicturesRefusal } from "#/lib/pictures";
 import { formatSize } from "./message-view";
+
+const LOST_ANSWER =
+	"No answer came back, so it may have gone. Press Send again to find out: it won't go twice. Until then it can't be changed.";
+
+/** After a reload the text is back, the files are not: it says which to add again. */
+const filesNotKept = (names: string[]) =>
+	`The page was loaded again and these files were not kept: ${names.join(", ")}. Add them again before sending.`;
 
 /** What a message starts with. */
 export interface Draft {
@@ -94,21 +102,25 @@ export function Composer({
 	onPendingChange?: (pending: boolean) => void;
 }) {
 	const id = useId();
+	// What was typed here before the page was loaded again (a release, or a reload after a lost
+	// answer): the same message under the same id, so that it still goes once.
+	const keptKey = draftKey(workspace, mailbox, replyTo);
+	const [kept] = useState(() => readKeptDraft(keptKey));
 	// The draft's own id: sending it again, as after a lost answer, never sends it twice. A changed
 	// text under the same id is refused (WEB-342); the composer then makes it a new message, keeping
 	// what was typed.
-	const [draftId, setDraftId] = useState(() => crypto.randomUUID());
+	const [draftId, setDraftId] = useState(() => kept?.draftId ?? crypto.randomUUID());
 	const toField = useRef<HTMLInputElement>(null);
 	const textField = useRef<HTMLTextAreaElement>(null);
 	const fileField = useRef<HTMLInputElement>(null);
 	const pictureField = useRef<HTMLInputElement>(null);
 	const attachButton = useRef<HTMLButtonElement>(null);
 	const closeButton = useRef<HTMLButtonElement>(null);
-	const [from, setFrom] = useState(draft.from);
-	const [to, setTo] = useState(draft.to.join(", "));
-	const [cc, setCc] = useState(draft.cc.join(", "));
-	const [subject, setSubject] = useState(draft.subject);
-	const [text, setText] = useState(draft.text);
+	const [from, setFrom] = useState(kept && senders.includes(kept.from) ? kept.from : draft.from);
+	const [to, setTo] = useState(kept?.to ?? draft.to.join(", "));
+	const [cc, setCc] = useState(kept?.cc ?? draft.cc.join(", "));
+	const [subject, setSubject] = useState(kept?.subject ?? draft.subject);
+	const [text, setText] = useState(kept?.text ?? draft.text);
 	const [added, setAdded] = useState<File[]>(draft.files ?? []);
 	// The files among them that were put into the text. Each goes only while the text names it, and
 	// is kept all the same, so that undoing brings it back.
@@ -117,13 +129,52 @@ export function Composer({
 	const [reading, setReading] = useState(false);
 	const [preview, setPreview] = useState(false);
 	// Files it starts with are checked as any added ones are, so one Mail won't send says so at once.
-	const [error, setError] = useState<string | null>(() =>
-		draft.files?.length ? addedFilesRefusal([], draft.files) : null,
-	);
+	const [error, setError] = useState<string | null>(() => {
+		if (kept?.locked) return LOST_ANSWER;
+		if (kept?.files.length) return filesNotKept(kept.files);
+		return draft.files?.length ? addedFilesRefusal([], draft.files) : null;
+	});
 	const [pending, setPending] = useState(false);
 	// Once an answer is lost the message may have gone as it was, and sending it again only says
 	// what became of it, so a change made then would be dropped without a word: it can't be made.
-	const [locked, setLocked] = useState(false);
+	const [locked, setLocked] = useState(kept?.locked ?? false);
+
+	// Kept in this tab while it differs from what the composer opened with, or may have gone.
+	const changed =
+		locked ||
+		to !== draft.to.join(", ") ||
+		cc !== draft.cc.join(", ") ||
+		subject !== draft.subject ||
+		text !== draft.text ||
+		added.length > (draft.files?.length ?? 0);
+	useEffect(() => {
+		if (!changed) {
+			// Put back to how it opened: nothing of it comes again.
+			dropKeptDraft(keptKey);
+			return;
+		}
+		keepDraft(keptKey, {
+			draftId,
+			from,
+			to,
+			cc,
+			subject,
+			text,
+			files: added.map((file) => file.name),
+			locked,
+		});
+	}, [changed, keptKey, draftId, from, to, cc, subject, text, added, locked]);
+	// Leaving the page with a changed or unanswered message asks first.
+	useEffect(() => {
+		if (!changed) return;
+		const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+		window.addEventListener("beforeunload", ask);
+		return () => window.removeEventListener("beforeunload", ask);
+	}, [changed]);
+	const close = () => {
+		dropKeptDraft(keptKey);
+		onCancel();
+	};
 
 	// Where writing starts: a reply's text, above the quote, or a new message's first address, or
 	// Close when there is nothing to write.
@@ -209,12 +260,12 @@ export function Composer({
 			// Whatever happens, it can be written on or closed again.
 			busy(false);
 		}
-		if (result.ok) await onSent(result);
-		else if (result.lost) {
+		if (result.ok) {
+			dropKeptDraft(keptKey);
+			await onSent(result);
+		} else if (result.lost) {
 			setLocked(true);
-			setError(
-				"No answer came back, so it may have gone. Press Send again to find out: it won't go twice. Until then it can't be changed.",
-			);
+			setError(LOST_ANSWER);
 		} else {
 			if (result.code === "draft_changed") {
 				setDraftId(crypto.randomUUID());
@@ -358,7 +409,7 @@ export function Composer({
 					This mailbox can't send yet: none of its addresses is on a domain the workspace has
 					proved. An owner or admin can add one on the Mailboxes page.
 				</p>
-				<Button ref={closeButton} type="button" size="sm" variant="outline" onClick={onCancel}>
+				<Button ref={closeButton} type="button" size="sm" variant="outline" onClick={close}>
 					Close
 				</Button>
 			</div>
@@ -588,7 +639,7 @@ export function Composer({
 				<LiveButton type="submit" size="sm" disabled={pending || reading}>
 					{pending ? "Sending…" : reading ? "Adding a picture…" : "Send"}
 				</LiveButton>
-				<Button type="button" size="sm" variant="ghost" onClick={onCancel} disabled={pending}>
+				<Button type="button" size="sm" variant="ghost" onClick={close} disabled={pending}>
 					Cancel
 				</Button>
 				<span className="text-xs text-muted-foreground">Ctrl+Enter sends.</span>

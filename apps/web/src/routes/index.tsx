@@ -5,6 +5,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { authClient } from "#/lib/auth-client";
+import { dropAllKeptDrafts } from "#/lib/kept-draft";
 import { clearPendingInvitations } from "#/lib/pending-invitation";
 import { getLegalLinks, getSession } from "#/lib/session";
 import { loadAfresh } from "#/lib/session-end";
@@ -49,6 +50,7 @@ function WorkspacesPage() {
 									return;
 								}
 								clearPendingInvitations();
+								dropAllKeptDrafts();
 								// A full load: the pages this person opened are not kept for whoever signs in next.
 								loadAfresh("/login");
 							})()
