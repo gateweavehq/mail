@@ -246,6 +246,7 @@ describe("search version 2", () => {
 			"Spotkanie w Łodzi, Đà Nẵng i Ørsted.",
 			"我们已经收到您的邮件地址了",
 			"ขอบคุณสำหรับการสั่งซื้อของคุณ",
+			"账户在中国人民银行abc",
 		]);
 		await indexBatch(box.storage, box.text);
 		expect(box.found("message_search_v2", "isik")).toEqual(["m0"]);
@@ -254,6 +255,10 @@ describe("search version 2", () => {
 		expect(box.found("message_search_v2", "da nang orsted")).toEqual(["m2"]);
 		expect(box.found("message_search_v2", "邮件")).toEqual(["m3"]);
 		expect(box.found("message_search_v2", "การสั่งซื้อ")).toEqual(["m4"]);
+		// Half typed, where the words of the whole text part elsewhere.
+		expect(box.found("message_search_v2", "中国人")).toEqual(["m5"]);
+		expect(box.found("message_search_v2", "银行abc 账户")).toEqual(["m5"]);
+		expect(box.found("message_search_v2", "人中")).toEqual([]);
 		// The first index, as before, finds none of these.
 		expect(box.found("message_search", "isik")).toEqual([]);
 		expect(box.found("message_search", "邮件")).toEqual([]);

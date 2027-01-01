@@ -76,27 +76,19 @@ const FOLDS: Record<string, string> = {
 /** Scripts written without spaces between words. */
 const SPACELESS = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]+/gu;
 
-let segmenter: Intl.Segmenter | null | undefined;
-
-/** A run of spaceless text as its words, one space apart; each character when words can't be told. */
-function spaced(run: string): string {
-	segmenter ??=
-		typeof Intl.Segmenter === "function"
-			? new Intl.Segmenter(undefined, { granularity: "word" })
-			: null;
-	if (!segmenter) return Array.from(run).join(" ");
-	return Array.from(segmenter.segment(run), (part) => part.segment).join(" ");
+/** The letters removing accents leaves alone, folded: "Işık" as "Isik", "Straße" as "Strasse". */
+export function foldedLetters(text: string): string {
+	return text.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter);
 }
 
 /**
  * Text as the index of version 2 and its queries take it: the letters removing accents leaves alone
- * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and Chinese, Japanese and Thai
- * parted into words, which FTS5 otherwise takes as one word up to the next space.
+ * folded, so that "isik" finds "Işık" and "strasse" finds "Straße", and each character of Chinese,
+ * Japanese and Thai on its own, as FTS5 otherwise takes a sentence as one word. Not its words: where
+ * they part depends on what follows, so "中国人" would miss "中国人民".
  */
 export function folded(text: string): string {
-	return text
-		.replace(/[ıđĐßẞøØłŁ]/g, (letter) => FOLDS[letter] ?? letter)
-		.replace(SPACELESS, spaced);
+	return foldedLetters(text).replace(SPACELESS, (run) => ` ${Array.from(run).join(" ")} `);
 }
 
 /**
@@ -157,18 +149,20 @@ export async function searchable(
  * a message must have them all. The last word also finds the words it starts, as it may be half
  * typed, when what it ends with is long enough: FTS5 takes the prefix from its last token, so `a.`
  * would look for every word that starts with `a`. A word with no letter or digit in it has nothing
- * to find, and is left out. Control characters part words: FTS5 would end a quoted word at a NUL.
+ * to find, and is left out. With `fold`, a word of spaceless text becomes a phrase of its characters,
+ * so it is found inside a sentence. Control characters part words: FTS5 would end a quoted word at a NUL.
  */
 export function ftsQuery(typed: string, fold = false): string | null {
 	const text = plain(typed, MAX_QUERY);
-	const words = (fold ? folded(text) : text)
+	const words = text
 		.replace(/\p{Cc}/gu, " ")
 		.split(/\s+/)
 		.filter((word) => /[\p{L}\p{N}]/u.test(word))
 		.slice(0, MAX_QUERY_WORDS);
 	if (words.length === 0) return null;
 	return words
-		.map((word, at) => {
+		.map((typedWord, at) => {
+			const word = fold ? folded(typedWord).trim() : typedWord;
 			const quoted = `"${word.replaceAll('"', '""')}"`;
 			if (at < words.length - 1) return quoted;
 			// The letters and digits it ends with, marks such as accents aside.
