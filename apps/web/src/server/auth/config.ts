@@ -58,10 +58,10 @@ export interface AuthConfig {
 	allowSpentTriesEmail?: ((userId: string) => Promise<boolean>) | undefined;
 	/**
 	 * Whether this person may send one more invitation by email, counting it if so: at most
-	 * `INVITATION_EMAILS_PER_DAY`, kept outside the invitation rows, which a resend and a deleted
+	 * `INVITATION_EMAILS_PER_DAY`, or `NEW_ACCOUNT_INVITATION_EMAILS` from a new account, kept outside the invitation rows, which a resend and a deleted
 	 * workspace do not add to.
 	 */
-	allowInvitationEmail?: ((userId: string) => Promise<boolean>) | undefined;
+	allowInvitationEmail?: ((userId: string, accountMadeAt: Date) => Promise<boolean>) | undefined;
 	/** Removes the mail of a deleted workspace's mailboxes. Left for the daily run without it. */
 	removeMailboxes?: ((workspaceId: string, mailboxIds: string[]) => Promise<void>) | undefined;
 	/** Removes a deleted workspace's webhooks. Each clears itself when it finds the workspace gone. */
@@ -313,6 +313,11 @@ export function createAuth(config: AuthConfig) {
 					]
 				: []),
 			organization({
+				// Asked before one more is made. Being a member of others' workspaces does not count.
+				organizationLimit: async (user) => {
+					if ((await ownedWorkspaces(config.db, user.id)) < MAX_OWNED_WORKSPACES) return false;
+					throw APIError.from("FORBIDDEN", TOO_MANY_WORKSPACES);
+				},
 				invitationExpiresIn: INVITATION_LIFETIME_SECONDS,
 				// The plugin's limit, 100 unless set, counts agents as well, so people are counted apart
 				// from them, when one is invited and when one joins (`people.ts`).
@@ -335,7 +340,10 @@ export function createAuth(config: AuthConfig) {
 						// Counted here, as one goes out, so that nothing that skips it uses the allowance.
 						if (
 							config.allowInvitationEmail &&
-							!(await config.allowInvitationEmail(inviter.user.id))
+							!(await config.allowInvitationEmail(
+								inviter.user.id,
+								new Date(inviter.user.createdAt),
+							))
 						) {
 							console.warn("auth: invitation email skipped, daily limit reached");
 							return;
@@ -353,6 +361,7 @@ export function createAuth(config: AuthConfig) {
 				}),
 				organizationHooks: {
 					beforeCreateOrganization: async ({ organization }) => {
+						assertDetails(organization);
 						assertSlug(organization.slug ?? "");
 					},
 					beforeAcceptInvitation: async ({ invitation }) => {
@@ -362,6 +371,7 @@ export function createAuth(config: AuthConfig) {
 						await roomToJoin(config.db, invitation.organizationId);
 					},
 					beforeUpdateOrganization: async ({ organization }) => {
+						assertDetails(organization);
 						if (organization.slug) assertSlug(organization.slug);
 					},
 					// The plugin deletes the members first, which the owner trigger would refuse. With the
@@ -546,6 +556,15 @@ export const VERIFICATION_LIFETIME_SECONDS = 24 * 60 * 60;
 /** How many invitation emails one person can send in a day. More invitations still work as links. */
 export const INVITATION_EMAILS_PER_DAY = 100;
 
+/** The same in an account's first day: enough to bring in a small team. */
+export const NEW_ACCOUNT_INVITATION_EMAILS = 10;
+
+/** Workspaces one person can own, far past what anybody runs. Those they have stay. */
+export const MAX_OWNED_WORKSPACES = 20;
+
+/** The longest workspace name, in characters: what a person's name takes. */
+export const MAX_WORKSPACE_NAME = 100;
+
 const INVITATION_LAPSED = {
 	code: "INVITATION_LAPSED",
 	message: "This invitation is no longer valid. Ask a workspace admin for a new one.",
@@ -585,6 +604,42 @@ function canInvite(role: string) {
 function appOrigin(baseURL: string | undefined, request: Request | undefined) {
 	if (baseURL) return new URL(baseURL).origin;
 	return request ? new URL(request.url).origin : undefined;
+}
+
+const TOO_MANY_WORKSPACES = {
+	code: "TOO_MANY_WORKSPACES",
+	message: `You own ${MAX_OWNED_WORKSPACES} workspaces, the most one person can. Delete one to make another.`,
+};
+
+/** How many workspaces this person owns. */
+async function ownedWorkspaces(db: Database, userId: string): Promise<number> {
+	const { member } = schema;
+	const roles = await db
+		.select({ role: member.role })
+		.from(member)
+		.where(eq(member.userId, userId))
+		.all();
+	return roles.filter(({ role }) => role.split(",").some((r) => r.trim() === "owner")).length;
+}
+
+/** A workspace has a short name and nothing else to fill: Mail shows no logo and keeps no metadata. */
+function assertDetails({
+	name,
+	logo,
+	metadata,
+}: {
+	name?: string | undefined;
+	logo?: string | null | undefined;
+	metadata?: unknown;
+}) {
+	if (name !== undefined && [...name].length > MAX_WORKSPACE_NAME) {
+		throw new APIError("BAD_REQUEST", {
+			message: `A workspace name takes ${MAX_WORKSPACE_NAME} characters at most.`,
+		});
+	}
+	if (logo || (metadata && Object.keys(metadata).length > 0)) {
+		throw new APIError("BAD_REQUEST", { message: "A workspace takes no logo or metadata." });
+	}
 }
 
 /** Workspace slugs are URL segments, so they must not collide with app routes. */

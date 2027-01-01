@@ -1,8 +1,13 @@
 import { env } from "cloudflare:workers";
 import type { BetterAuthRateLimitOptions } from "better-auth";
-import { DEFAULT_AUTH_LIMIT, INVITATION_EMAILS_PER_DAY } from "../auth/config";
+import {
+	DEFAULT_AUTH_LIMIT,
+	INVITATION_EMAILS_PER_DAY,
+	NEW_ACCOUNT_INVITATION_EMAILS,
+} from "../auth/config";
 import type { Mailer } from "../email/mailer";
 import { ownObjects } from "../jurisdiction";
+import { plainAddress } from "./address";
 import { type Decision, LocalLimiter, type Rule } from "./gcra";
 
 export { RateLimiter } from "./durable-object";
@@ -15,10 +20,19 @@ export { RateLimiter } from "./durable-object";
 export const HOURLY_MULTIPLE = 20;
 
 /**
- * Emails one address can be sent, whatever they are: 5 at once, refilling over an hour, within
- * 10 that refill over a day.
+ * Emails one address can be sent, apart from password resets and notices: 5 at once, refilling over
+ * an hour, within 10 that refill over a day.
  */
 export const EMAILS_PER_RECIPIENT: Rule[] = [
+	{ window: 60 * 60, max: 5 },
+	{ window: 24 * 60 * 60, max: 10 },
+];
+
+/**
+ * Password resets one address can be sent, counted apart from `EMAILS_PER_RECIPIENT`: neither uses up
+ * what the other needs.
+ */
+export const RESETS_PER_RECIPIENT: Rule[] = [
 	{ window: 60 * 60, max: 5 },
 	{ window: 24 * 60 * 60, max: 10 },
 ];
@@ -76,16 +90,22 @@ export async function allowSpentTriesEmail(userId: string): Promise<boolean> {
 	return allowed;
 }
 
-/** Invitation emails one person can send: `INVITATION_EMAILS_PER_DAY`, refilling over a day. */
-export const INVITATION_EMAILS_PER_PERSON: Rule[] = [
-	{ window: 24 * 60 * 60, max: INVITATION_EMAILS_PER_DAY },
-];
+/** How long an account counts as new: long enough for a person's own first invitations. */
+const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
+
+/** Invitation emails one person can send, refilling over a day: fewer while their account is new. */
+export function invitationEmailRules(accountMadeAt: Date, now = Date.now()): Rule[] {
+	const isNew = now - accountMadeAt.getTime() < NEW_ACCOUNT_MS;
+	const max = isNew ? NEW_ACCOUNT_INVITATION_EMAILS : INVITATION_EMAILS_PER_DAY;
+	return [{ window: 24 * 60 * 60, max, name: "day" }];
+}
 
 const invitationKey = (userId: string) => `invitation-email:${userId}`;
 
 /** Whether this person may send another invitation by email. Counts this one if so. */
-export async function allowInvitationEmail(userId: string): Promise<boolean> {
-	const { allowed } = await consumeDurably(invitationKey(userId), INVITATION_EMAILS_PER_PERSON);
+export async function allowInvitationEmail(userId: string, accountMadeAt: Date): Promise<boolean> {
+	const rules = invitationEmailRules(accountMadeAt);
+	const { allowed } = await consumeDurably(invitationKey(userId), rules);
 	return allowed;
 }
 
@@ -93,14 +113,28 @@ export async function allowInvitationEmail(userId: string): Promise<boolean> {
  * Whether this person has used up the day's invitation emails, using none, so that the members page
  * offers the link rather than saying an email is on its way. When that can't be asked, it says no.
  */
-export async function invitationEmailsSpent(userId: string): Promise<boolean> {
+export async function invitationEmailsSpent(userId: string, accountMadeAt: Date): Promise<boolean> {
 	try {
 		const limiter = await limiterFor(invitationKey(userId));
-		return !(await limiter.peek(INVITATION_EMAILS_PER_PERSON)).allowed;
+		return !(await limiter.peek(invitationEmailRules(accountMadeAt))).allowed;
 	} catch (error) {
 		console.error("rate limit: couldn't say what invitation emails are left", error);
 		return false;
 	}
+}
+
+/**
+ * Template saves one workspace can make: 300 an hour within 1,000 a day, which is past filling all its
+ * templates at once and far past writing by hand. Each save keeps another version.
+ */
+export const TEMPLATE_SAVES_PER_WORKSPACE: Rule[] = [
+	{ window: 60 * 60, max: 300 },
+	{ window: 24 * 60 * 60, max: 1000 },
+];
+
+/** Whether this workspace may save a template, counting it if so. */
+export function allowTemplateSave(workspaceId: string): Promise<Decision> {
+	return consumeDurably(`template-save:${workspaceId}`, TEMPLATE_SAVES_PER_WORKSPACE);
 }
 
 /** Messages one workspace sends a day unless `SEND_PER_DAY` says otherwise; 0 there stops sending. */
@@ -172,11 +206,13 @@ export const authRateLimits: NonNullable<BetterAuthRateLimitOptions["customStora
 export function limitRecipients(mailer: Mailer | undefined): Mailer | undefined {
 	if (!mailer) return undefined;
 	return {
-		async send({ notice, ...email }) {
-			const address = email.to.trim().toLowerCase();
+		async send({ notice, reset, ...email }) {
+			const address = plainAddress(email.to);
 			const { allowed } = notice
 				? await consumeDurably(`email-notice:${address}`, NOTICES_PER_RECIPIENT)
-				: await consumeDurably(`email:${address}`, EMAILS_PER_RECIPIENT);
+				: reset
+					? await consumeDurably(`email-reset:${address}`, RESETS_PER_RECIPIENT)
+					: await consumeDurably(`email:${address}`, EMAILS_PER_RECIPIENT);
 			if (!allowed) {
 				console.warn("email: not sent, this address got too many emails recently");
 				if (notice) throw new NoticeLimitError("This address got too many notices recently.");
