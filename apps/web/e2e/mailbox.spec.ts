@@ -1549,7 +1549,7 @@ test("an agent sends on its own until an owner chooses, on its page, that its ma
 	const sending = page.getByRole("region", { name: "Sending" });
 	await expect(sending).toContainText("Writes up to 20 messages a day, each going on its own.");
 	await expect(sending.getByRole("listitem")).toHaveText([
-		/^Its 20 messages a day, counted as it writes them, waiting or not\. A new agent gets 20\.$/,
+		/^Its 20 messages a day, counted as it writes them, waiting or not: all of them can go at once, and they refill evenly over 24 hours\. A new agent gets 20\.$/,
 		/^The workspace's own limit of messages a day/,
 		/^The workspace's suppression list/,
 		/^Pause, above: its keys stop at once/,

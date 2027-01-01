@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatInZone, formatRelative, formatShortDate } from "./dates";
+import {
+	formatDateTime,
+	formatInZone,
+	formatQuotedDate,
+	formatRelative,
+	formatShortDate,
+} from "./dates";
 
 /**
  * The outputs are pinned to English whatever language the machine or browser prefers, so these
@@ -69,5 +75,29 @@ describe("dates", () => {
 		const text = formatInZone(Date.UTC(2026, 9, 30, 6, 0, 0), "Europe/Istanbul");
 		expect(text).toContain("Europe/Istanbul");
 		expect(text).toMatch(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M /);
+	});
+});
+
+// WEB-343. Run with TZ=UTC, TZ=America/Los_Angeles and TZ=Pacific/Auckland.
+describe("days and zones as the reader sees them", () => {
+	const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	const hour = 60 * 60 * 1000;
+
+	it("counts an expiry 36 hours away as the calendar day it falls on in the reader's zone", () => {
+		const now = Date.parse("2027-01-01T18:00:00Z"); // 10:00 in Los Angeles, 07:00 on 2 Jan in Auckland
+		const expires = now + 36 * hour; // 22:00 on 2 Jan in Los Angeles, 19:00 on 3 Jan in Auckland
+		const expected =
+			zone === "America/Los_Angeles" || zone === "Pacific/Auckland" ? "tomorrow" : "in 2 days";
+		expect(formatRelative(expires, now)).toBe(expected);
+		// Before hydration the page says it in UTC, and the server's words are the same.
+		expect(formatRelative(expires, now, "UTC")).toBe("in 2 days");
+		expect(formatRelative(now - 36 * hour, now, "UTC")).toBe("yesterday"); // 06:00 UTC on 31 Dec
+	});
+
+	it("names the zone of a quoted date", () => {
+		const text = formatQuotedDate(Date.parse("2027-01-15T18:30:00Z"));
+		if (zone === "America/Los_Angeles") expect(text).toBe("Jan 15, 2027, 10:30 AM PST");
+		else if (zone === "Pacific/Auckland") expect(text).toBe("Jan 16, 2027, 7:30 AM GMT+13");
+		else expect(text).toBe("Jan 15, 2027, 6:30 PM UTC");
 	});
 });

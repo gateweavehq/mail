@@ -172,6 +172,9 @@ since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 code=$(gateweave-mail code --to signups@acme.example --from github.com --since "$since")
 ```
 
+`--since` takes an ISO 8601 time. A date, or a time without an offset, is UTC: `2026-11-11T09:59`
+is 09:59 UTC, whatever the machine's own zone. Give the offset, or `Z` as above, to be sure.
+
 | Command          | What it does                                                                       |
 | ---------------- | ---------------------------------------------------------------------------------- |
 | `code`           | Waits for a verification code, and prints only the code.                           |

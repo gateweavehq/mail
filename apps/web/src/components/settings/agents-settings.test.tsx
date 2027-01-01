@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -31,5 +33,16 @@ describe("agent key details", () => {
 		const html = renderToStaticMarkup(createElement(AgentKeyDetails, { keyItem }));
 		expect(html).toContain("Draft replies only");
 		expect(html).not.toContain("Full access");
+	});
+});
+
+describe("an agent's messages a day (WEB-343)", () => {
+	it("say that all can go at once and refill over 24 hours, where the limit is set and shown", () => {
+		for (const file of ["agents-settings.tsx", "agent-page.tsx"]) {
+			const text = readFileSync(join(import.meta.dirname, file), "utf8").replace(/\s+/g, " ");
+			expect(text, file).toMatch(
+				/all of them can go at once, and they refill evenly over 24 hours/i,
+			);
+		}
 	});
 });

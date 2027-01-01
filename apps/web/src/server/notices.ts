@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, lte } from "drizzle-orm";
 import { db } from "./auth";
 import { schema } from "./db";
 import { mailer } from "./email";
@@ -10,6 +10,9 @@ import { claimNotice, releaseNotice } from "./jobs";
 // only when it should be. Nothing here throws: a notice is never why mail or a delivery fails.
 
 type Database = typeof db;
+
+/** A full mailbox's notice goes at most once in this long. */
+const NOTICE_EVERY_MS = 24 * 60 * 60 * 1000;
 
 async function ownersAndAdmins(database: Database, workspaceId: string) {
 	const rows = await database
@@ -59,8 +62,6 @@ async function tell(
 	}
 }
 
-const day = (at: Date) => at.toISOString().slice(0, 10);
-
 /** A mailbox turned mail away because it is full: once a day at most, per mailbox. */
 export async function noticeMailboxFull(
 	found: { workspaceId: string; mailboxId: string },
@@ -77,11 +78,23 @@ export async function noticeMailboxFull(
 	} catch {
 		// The name is only for the mail's words.
 	}
-	return tell(
-		database,
-		`mailbox-full:${found.mailboxId}:${day(at)}`,
-		found.workspaceId,
-		(workspace) => mailboxFullEmail({ mailbox, workspace }),
+	// Once in 24 hours, not once a UTC date: two a few minutes apart either side of midnight is one
+	// too many (WEB-343). The notice of 24 hours ago makes way first.
+	const key = `mailbox-full:${found.mailboxId}`;
+	try {
+		await database
+			.delete(schema.notice)
+			.where(
+				and(
+					eq(schema.notice.key, key),
+					lte(schema.notice.at, new Date(at.getTime() - NOTICE_EVERY_MS)),
+				),
+			);
+	} catch {
+		// Then no mail this time, rather than two.
+	}
+	return tell(database, key, found.workspaceId, (workspace) =>
+		mailboxFullEmail({ mailbox, workspace }),
 	);
 }
 

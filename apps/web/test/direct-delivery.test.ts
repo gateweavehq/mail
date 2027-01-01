@@ -348,6 +348,24 @@ describe("a mailbox's storage", () => {
 			(await box.app.deliver("ada@example.org", box.address, more.join("\r\n"))).status,
 		).not.toBe(200);
 		expect(await notices()).toHaveLength(1);
+		// Once in 24 hours, whatever the UTC date (WEB-343): 23 hours on, still none; 25 hours on, one.
+		const turnedAway = async () => {
+			more[4] = `Message-ID: <more-${++counter}@example.org>`;
+			expect(
+				(await box.app.deliver("ada@example.org", box.address, more.join("\r\n"))).status,
+			).not.toBe(200);
+		};
+		const age = (hours: number) =>
+			box.app.db
+				.prepare("UPDATE notice SET at = ?1 WHERE key LIKE 'mailbox-full:%'")
+				.bind(Date.now() - hours * 60 * 60 * 1000)
+				.run();
+		await age(23);
+		await turnedAway();
+		expect(await notices()).toHaveLength(1);
+		await age(25);
+		await turnedAway();
+		expect(await notices()).toHaveLength(2);
 
 		// Once there is room again it no longer says so, though no new mail has come.
 		const mailbox = `${origin}/api/mail/${box.slug}/${box.mailboxId}`;
