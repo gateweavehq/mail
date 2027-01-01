@@ -8,6 +8,28 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.7] - 2027-01-01
+
+One press makes one: invitations, messages and webhooks.
+
+### Fixed
+
+- **Invitations.** Two sent at once to one address made two invitations and two mails. There is now one open invitation
+  for an address, and one that ran out makes way for a new one.
+- **A message sent again after a lost answer.** The same message under the same draft id is still sent once. If its
+  content changed in between, the answer is now a clear `409` instead of the result of the first message. After an unclear
+  answer the `mail` command names the draft id, so that the same message can be sent again safely.
+- **Webhooks.** Adding the webhook that is already there, with the same URL, events and mailboxes, is now refused with
+  `409` and names the one you have. Its secret can be renewed there.
+
+All in [#226](https://github.com/gateweavehq/mail/pull/226).
+
+### If you run your own
+
+- Migration `0037_one-pending-invitation.sql` runs with the deploy. If your database holds two open invitations for one
+  address, the one that lasts longest stays and the others are marked canceled.
+- No new setting.
+
 ## [0.13.6] - 2026-12-31
 
 Buttons say so when the connection drops, and an AI tool's expired access is deleted.
