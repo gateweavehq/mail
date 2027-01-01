@@ -8,6 +8,26 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.18] - 2027-01-01
+
+A page that is open while Mail is updated loses nothing.
+
+### Fixed
+
+- **A message being written** is there again after the page loads anew: recipients, subject and text. Attached files are not
+  kept, and the composer names the ones to add again. What is kept goes away after sending, on Close and at sign-out.
+- **Leaving a changed message** asks first.
+- **A page whose files are gone** loads the new version by itself once, and after that offers a reload.
+- **Empty Trash** from a page that does not say when its list was made is refused, and nothing is deleted.
+- **The home says** when its agent figures stopped refreshing.
+- **On a phone**, a menu that closes late no longer takes the focus out of sight.
+
+All in [#263](https://github.com/gateweavehq/mail/pull/263).
+
+### If you run your own
+
+- No database migration and no new setting.
+
 ## [0.13.17] - 2027-01-01
 
 Mail works from a phone, with the keyboard alone and with a screen reader.
