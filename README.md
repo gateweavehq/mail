@@ -50,8 +50,9 @@ tools that run on Cloudflare, next to [Gateweave Track](https://github.com/gatew
   sender the reader allowed by its proved domain. Replies join
   the thread of the message they answer, or of other replies to it, when their subject matches.
   A sender's domain shows as proved only when the message passed DMARC for it, or came from a
-  mailbox on the same deployment. Owners and admins
-  can delete a message.
+  mailbox on the same deployment. Anyone who may read a mailbox can move a
+  message to its Trash and back; only owners and admins delete it for good, and the Trash is
+  emptied after 30 days.
 - **Search.** Find a mailbox's threads by the words in their messages: subject, sender, text and
   attachment names.
 - **Replying and writing.** Whoever reads a mailbox replies to its mail and writes new mail from

@@ -39,8 +39,7 @@ function Awaiting({ awaiting }: { awaiting: { count: number; messages: AwaitingM
 					: `${awaiting.count} messages wait for approval`}
 			</h2>
 			<p className="text-sm text-muted-foreground">
-				An agent wrote {awaiting.count === 1 ? "it" : "them"} to someone it may not mail on its own.
-				Open one to approve or reject it.
+				Open one to see why it waits, then approve or reject it.
 			</p>
 			<ul className="space-y-1 text-sm">
 				{awaiting.messages.map((message) => (
@@ -411,8 +410,9 @@ function Storage({
 					{refusedAt !== null
 						? `Mail sent to it has been turned away since ${clock(refusedAt)}. `
 						: "New mail will be turned away. "}
-					Senders are told to try again later, and give up after a few days. Delete messages to make
-					room. ({usage})
+					Senders are told to try again later, and give up after a few days. Mail in the Trash still
+					counts: to make room, move messages to the Trash, then an owner or admin deletes them for
+					good. ({usage})
 				</p>
 			</div>
 		);

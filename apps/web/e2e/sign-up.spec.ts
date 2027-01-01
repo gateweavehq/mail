@@ -8,7 +8,7 @@ test("someone signs up, starts a workspace and sees that it has no mailboxes", a
 	const { name } = await startWorkspace(page);
 	await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
 	await expect(page.getByRole("heading", { name: "No mailboxes yet" })).toBeVisible();
-	await expect(page.getByText("write new mail in plain text", { exact: false })).toBeVisible();
+	await expect(page.getByText("answer it and write new mail.", { exact: false })).toBeVisible();
 });
 
 test("a changed invitation fragment replaces the invitation on the page", async ({

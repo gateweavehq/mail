@@ -414,8 +414,7 @@ function MemberRow({ member, lastOwner }: { member: WorkspaceMember; lastOwner: 
 					onConfirm={remove}
 					onClose={() => setConfirming(null)}
 				>
-					They lose access to {workspaceName} right away. Issues they created or were assigned keep
-					their name.
+					They lose access to {workspaceName} right away. Mail they wrote stays, without their name.
 				</ConfirmDialog>
 			)}
 			{confirming === "leave" && (
