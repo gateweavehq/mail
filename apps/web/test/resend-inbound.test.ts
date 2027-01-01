@@ -913,6 +913,17 @@ describe("receiving through Resend", () => {
 		expect((await deliver(webhook, eventFor(garbled))).status).toBe(200);
 		expect((await directory(box.slug)).body.resendReceiving?.trouble).toBe("resend:unreadable");
 		expect(await messages(box)).toHaveLength(0);
+		// Given up for good, so it is reported, and its id at Resend kept.
+		const health = (await (await mail.fetch(`${origin}/health/jobs`)).json()) as {
+			jobs: { name: string; state: string }[];
+		};
+		expect(health.jobs.find((job) => job.name === "resend-given-up")?.state).toBe("failed");
+		expect(
+			await mail.db
+				.prepare("SELECT step FROM alarm_failure WHERE object = 'resend-given-up' AND step = ?")
+				.bind(garbled.id)
+				.first("step"),
+		).toBe(garbled.id);
 
 		// A page that isn't JSON came from something in the way, which passes.
 		const blocked = receivedFor(box, { subject: "Blocked" }, { notJson: 1 });
@@ -961,5 +972,26 @@ describe("receiving through Resend", () => {
 		expect((await deliver(first, eventFor(email))).status).toBe(401);
 		expect((await deliver(second as Webhook, eventFor(email))).status).toBe(200);
 		expect(await messages(box)).toHaveLength(1);
+	});
+
+	it("checks the webhook daily: one Resend turned off is noted and fails the run", async () => {
+		const box = await workspace();
+		const webhook = await receiving(box);
+		const trouble = async () => (await directory(box.slug)).body.resendReceiving?.trouble;
+		const failedSteps = async () => {
+			await mail.runScheduled();
+			const run = await mail.db
+				.prepare("SELECT failed_steps AS steps FROM job_run WHERE name = 'daily'")
+				.first<{ steps: string }>();
+			return JSON.parse(run?.steps ?? "[]") as string[];
+		};
+
+		webhook.status = "disabled";
+		expect(await failedSteps()).toContain("resend-webhooks");
+		expect(await trouble()).toBe("webhook_off");
+
+		webhook.status = "enabled";
+		await failedSteps();
+		expect(await trouble()).toBeNull();
 	});
 });
