@@ -88,7 +88,7 @@ file unless you want them, and close what it opened.
 
 ## Deploy from the command line
 
-Requirements: [Node.js](https://nodejs.org) 24 (22+ works) and
+Requirements: [Node.js](https://nodejs.org) 26, the version in `.node-version` (22+ works) and
 [Bun](https://bun.com/docs/installation) 1.5. The [quickstart](quickstart.md) takes these
 steps one at a time, up to a first address.
 
@@ -163,8 +163,9 @@ so the queries a request makes one after another don't each cross an ocean: set
 
 Each message goes into the R2 bucket as it arrived, one object per message, and each mailbox's
 Durable Object holds the index of its messages. A mailbox holds up to 1 GiB, which
-`MAILBOX_BYTES` changes; past that, a sender is told to try again later, and an owner or admin can
-delete messages to make room. Removing a mailbox, or deleting its workspace, removes its mail at
+`MAILBOX_BYTES` changes; past that, a sender is told to try again later. Mail in the Trash still
+counts, so to make room, messages are moved to the Trash and an owner or admin deletes them for
+good; the Trash is also emptied of mail older than 30 days. Removing a mailbox, or deleting its workspace, removes its mail at
 once. The database keeps a record of each removal, and a daily run removes the mail again an hour
 or more later, for a removal that stopped part way, then forgets the record. Mail only touches its
 own mailboxes' objects, so the bucket can hold other things too. Deleting an account leaves mail
