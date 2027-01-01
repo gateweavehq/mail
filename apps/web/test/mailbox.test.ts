@@ -1767,6 +1767,7 @@ describe("the Trash", () => {
 	}
 	interface TrashBody {
 		count: number;
+		listedAt: number;
 		keptDays: number;
 		messages: { id: string; subject: string; trashedAt: number; purgedAt: number | null }[];
 	}
@@ -1831,7 +1832,8 @@ describe("the Trash", () => {
 		expect((await trash(box, owner, first)).status).toBe(200);
 		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toHaveLength(1);
 		expect((await trash(box, owner, first)).status).toBe(404);
-		expect((await trash(box, owner, { action: "empty" })).status).toBe(200);
+		const { listedAt } = (await (await trash(box, owner)).json()) as TrashBody;
+		expect((await trash(box, owner, { action: "empty", listedAt })).status).toBe(200);
 		expect(await objects(`${box.workspaceId}/${box.mailboxId}/`)).toEqual([]);
 		expect(((await (await trash(box, owner)).json()) as TrashBody).count).toBe(0);
 	});
