@@ -95,6 +95,7 @@ import { ftsQuery, searchable } from "./search";
 import { checkOldSenders, nextSenderCheck, pendingSenders } from "./sender-index";
 import { mailboxStub } from "./store";
 import { MAX_REFERENCES, messageIds, subjectKey } from "./thread";
+import { mergeReads } from "./thread-reads";
 
 /** When the mailbox last refused mail for want of space, in its key-value storage. */
 /** When a step of the alarm failed, how soon it comes again (AGT-420). */
@@ -921,6 +922,8 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 				);
 			}
 			for (const other of others) {
+				// One part at a time, as a reply may link more threads than a statement takes values.
+				mergeReads(sql, threadId, [other]);
 				sql.exec("UPDATE message SET thread_id = ? WHERE thread_id = ?", threadId, other);
 				sql.exec("DELETE FROM thread WHERE id = ?", other);
 			}

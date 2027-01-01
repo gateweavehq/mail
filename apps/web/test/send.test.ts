@@ -1446,6 +1446,27 @@ describe("an agent", () => {
 		expect(sub.state).toBe("held");
 	});
 
+	it("logs an agent's send as sent only when it went, and a refused one as not sent (WEB-363)", async () => {
+		const box = await mailboxWithAddress();
+		const agent = await makeAgent(box);
+		await letSend(box, [agent.memberId], [agent.memberId]);
+		const recipient = "refuse-E_RECIPIENT_SUPPRESSED@example.org";
+		const set = await auth("/agents/set-policy", {
+			agentId: agent.id,
+			sendPerDay: 20,
+			allowed: [recipient],
+			approval: "never",
+		});
+		expect(set.status).toBe(200);
+		const refused = (await (await agentSends(box, agent, [recipient])).json()) as Sent;
+		expect(refused.state).toBe("refused");
+		const logged = await mail.db
+			.prepare("SELECT action FROM agent_log WHERE agent_member_id = ? AND target_id = ?")
+			.bind(agent.memberId, refused.id)
+			.all<{ action: string }>();
+		expect(logged.results.map((row) => row.action)).toEqual(["message.not-sent"]);
+	});
+
 	it("has what waits rejected by anyone who reads the mailbox, and nothing else of theirs", async () => {
 		const box = await mailboxWithAddress();
 		const agent = await makeAgent(box);

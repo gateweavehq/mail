@@ -593,7 +593,8 @@ export async function outboxAnswer(
 			workspaceId,
 			agentMemberId: memberId,
 			by: "agent",
-			action: sent.state === "held" ? "message.held" : "message.sent",
+			// "Sent" only for mail that went: refused or not yet gone, the entry says so (WEB-363).
+			action: agentSendAction(sent.state),
 			mailboxId: box.id,
 			targetId: sent.id,
 			threadId: sent.threadId,
@@ -605,6 +606,16 @@ export async function outboxAnswer(
 		});
 	}
 	return sentAnswer(sent);
+}
+
+/** What the agent log says of a message an agent wrote, by what became of it at once. */
+export function agentSendAction(
+	state: SendState,
+): "message.sent" | "message.held" | "message.not-sent" | "message.pending" {
+	if (state === "sent") return "message.sent";
+	if (state === "held") return "message.held";
+	if (state === "refused" || state === "discarded") return "message.not-sent";
+	return "message.pending";
 }
 
 /** Only mail retained in a mailbox the agent may still read can establish a correspondent. */

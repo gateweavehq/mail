@@ -451,7 +451,7 @@ export async function keptEventCount(db: Database): Promise<number> {
 export async function replayKeptEvents(
 	db: Database,
 	replay: (
-		events: { id: string; body: unknown }[],
+		events: { id: string; body: unknown; keptAt: number }[],
 	) => Promise<{ done: Set<string>; failed: number }>,
 	at = new Date(),
 ): Promise<{ replayed: number; failed: number }> {
@@ -463,29 +463,44 @@ export async function replayKeptEvents(
 		.orderBy(asc(schema.keptDeliveryEvent.reason), desc(schema.keptDeliveryEvent.keptAt))
 		.limit(100);
 	const claimed: typeof waiting = [];
-	for (const row of waiting) {
-		const taken = await db
-			.update(schema.keptDeliveryEvent)
-			.set({ replayedAt: at })
-			.where(
-				and(eq(schema.keptDeliveryEvent.id, row.id), isNull(schema.keptDeliveryEvent.replayedAt)),
-			)
-			.returning({ id: schema.keptDeliveryEvent.id });
-		if (taken.length > 0) claimed.push(row);
-	}
 	let done = new Set<string>();
 	let failed = 0;
+	// Claimed inside the try: a claim that throws part-way still hands back those before it.
 	try {
-		const result = await replay(claimed.map((row) => ({ id: row.id, body: parsed(row.body) })));
+		for (const row of waiting) {
+			const taken = await db
+				.update(schema.keptDeliveryEvent)
+				.set({ replayedAt: at })
+				.where(
+					and(eq(schema.keptDeliveryEvent.id, row.id), isNull(schema.keptDeliveryEvent.replayedAt)),
+				)
+				.returning({ id: schema.keptDeliveryEvent.id });
+			if (taken.length > 0) claimed.push(row);
+		}
+		const result = await replay(
+			claimed.map((row) => ({ id: row.id, body: parsed(row.body), keptAt: row.keptAt.getTime() })),
+		);
 		done = result.done;
 		failed = result.failed;
 	} finally {
-		// What did not go through this time waits for the next run, unclaimed.
+		// What did not go through this time waits for the next run, unclaimed. Each is handed back on
+		// its own: one that fails to be written keeps none of the others claimed.
 		for (const row of claimed.filter((one) => !done.has(one.id))) {
-			await db
-				.update(schema.keptDeliveryEvent)
-				.set({ replayedAt: null })
-				.where(eq(schema.keptDeliveryEvent.id, row.id));
+			try {
+				await db
+					.update(schema.keptDeliveryEvent)
+					.set({ replayedAt: null })
+					.where(
+						and(
+							eq(schema.keptDeliveryEvent.id, row.id),
+							eq(schema.keptDeliveryEvent.replayedAt, at),
+						),
+					);
+			} catch (error) {
+				console.error("kept delivery event not handed back", {
+					name: error instanceof Error ? error.name : "unknown",
+				});
+			}
 		}
 	}
 	return { replayed: done.size, failed };

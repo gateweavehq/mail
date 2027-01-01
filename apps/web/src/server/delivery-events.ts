@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, or } from "drizzle-orm";
 import * as v from "valibot";
 import { DELIVERY_STATES, type DeliveryState, MAX_DELIVERY_DETAIL } from "../lib/delivery";
 import type { SendsWith } from "../lib/providers";
@@ -231,6 +231,8 @@ export function directoryIn(db: Database): EventDirectory {
 						isNotNull(mailDomain.verifiedAt),
 						eq(mailDomain.sendsWith, provider),
 						workspaceId ? eq(mailDomain.organizationId, workspaceId) : undefined,
+						// Only forwards: a replay of older events doesn't move "last came" back.
+						or(isNull(mailDomain.eventsAt), lt(mailDomain.eventsAt, new Date(at))),
 					),
 				);
 		},
@@ -394,7 +396,10 @@ export async function receiveDeliveryEvents(
 
 	let mailboxes: Map<string, Sender>;
 	try {
-		await directory.eventsCame([...new Set(read.map(({ event }) => event.domain))], now, {
+		// When they came to the queue, not when this run reads them: a replay of kept events is old
+		// news, and says so (WEB-363).
+		const came = Math.min(now, Math.max(...read.map(({ message }) => message.timestamp.getTime())));
+		await directory.eventsCame([...new Set(read.map(({ event }) => event.domain))], came, {
 			provider: "cloudflare",
 		});
 		mailboxes = await directory.mailboxesOf(new Set(read.map(({ event }) => event.sender)));
@@ -498,7 +503,7 @@ export async function receiveDeliveryEvents(
  * would be tried again, is not done and waits for the next run.
  */
 export async function replayEvents(
-	events: { id: string; body: unknown }[],
+	events: { id: string; body: unknown; keptAt?: number }[],
 	directory: EventDirectory,
 	mailbox: (id: string) => DeliveryRecorder,
 	now = Date.now(),
@@ -506,12 +511,14 @@ export async function replayEvents(
 	const done = new Set<string>();
 	// A readable event tried again instead of acked failed this time, and fails the step.
 	let failed = 0;
+	// An event stands at the time it was kept, not this run's: one without its own time is dated
+	// then, so a later removal from the suppression list still wins over it (WEB-363).
 	const messages = events
-		.filter(({ body }) => readEvent(body, now) !== null)
-		.map(({ id, body }) => ({
+		.filter(({ body, keptAt }) => readEvent(body, keptAt ?? now) !== null)
+		.map(({ id, body, keptAt }) => ({
 			id,
 			body,
-			timestamp: new Date(now),
+			timestamp: new Date(keptAt ?? now),
 			attempts: 1,
 			ack: () => done.add(id),
 			retry: () => {

@@ -223,22 +223,41 @@ export async function ensureWebhook(
 	if (!made.ok) {
 		return refuse(`Resend didn't make the webhook (${made.failure.code}). Try again.`, 502);
 	}
-	const { meta } = await db
-		.update(resendInbound)
-		.set({
-			webhookId: made.value.id,
-			sealedSecret: await sealer.seal(SECRET_PLACE, made.value.secret),
-		})
-		// The row it was made for: one made anew after receiving was turned off and on meanwhile has
-		// another channel, which this webhook doesn't point at.
-		.where(
-			and(
-				eq(resendInbound.organizationId, workspaceId),
-				eq(resendInbound.channel, row.channel),
-				isNull(resendInbound.webhookId),
-			),
-		)
-		.run();
+	let meta: { changes?: number };
+	try {
+		({ meta } = await db
+			.update(resendInbound)
+			.set({
+				webhookId: made.value.id,
+				sealedSecret: await sealer.seal(SECRET_PLACE, made.value.secret),
+			})
+			// The row it was made for: one made anew after receiving was turned off and on meanwhile has
+			// another channel, which this webhook doesn't point at.
+			.where(
+				and(
+					eq(resendInbound.organizationId, workspaceId),
+					eq(resendInbound.channel, row.channel),
+					isNull(resendInbound.webhookId),
+				),
+			)
+			.run());
+	} catch (error) {
+		// Nothing here would reach one that isn't stored: it goes from the customer's Resend account,
+		// and the next try makes one anew (WEB-363). The write may have landed though its answer was
+		// lost, so only one the row is seen not to hold is deleted.
+		await db
+			.select({ webhookId: resendInbound.webhookId })
+			.from(resendInbound)
+			.where(eq(resendInbound.organizationId, workspaceId))
+			.get()
+			.then((kept) =>
+				kept?.webhookId === made.value.id
+					? undefined
+					: deleteWebhook(api(), opened.key, made.value.id),
+			)
+			.catch(() => undefined);
+		throw error;
+	}
 	if (!meta.changes) {
 		// Another admin's webhook came first, or the row went meanwhile: this one goes.
 		await deleteWebhook(api(), opened.key, made.value.id);
