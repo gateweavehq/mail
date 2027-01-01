@@ -1355,6 +1355,100 @@ describe("an agent", () => {
 		);
 	});
 
+	it("decides alone for what only people may do, whatever cookies come with it", async () => {
+		const box = await mailboxWithAddress();
+		const agent = await makeAgent(box.workspaceId);
+		await giveAccess(box, { memberIds: [agent.memberId] });
+		const asks = {
+			directory: { action: "add-mailbox", name: "Added" },
+			webhooks: { action: "create", input: { url: "https://hooks.example/a", events: [] } },
+			templates: { action: "remove", id: "missing" },
+			suppressions: { action: "remove", id: "missing" },
+		};
+		const post = (path: string, body: object, headers: Record<string, string>) =>
+			mail.fetch(`${origin}/api/${path}/${box.slug}`, {
+				method: "POST",
+				headers: { ...headers, origin, "content-type": "application/json" },
+				body: JSON.stringify(body),
+			});
+		const both = { ...owner.headers, ...agent.headers };
+		const hiddenFrom = async (response: Response) => {
+			expect(response.status).toBe(404);
+			expect(await response.json()).toEqual({ ok: false, error: "Not found" });
+		};
+		for (const [path, body] of Object.entries(asks)) await hiddenFrom(await post(path, body, both));
+		const read = (headers: Record<string, string>) =>
+			mail.fetch(`${origin}/api/suppressions/${box.slug}`, { headers });
+		await hiddenFrom(await read(both));
+
+		// The same owner, without the key.
+		expect((await post("directory", asks.directory, owner.headers)).status).toBe(200);
+		expect((await read(owner.headers)).status).toBe(200);
+		const names = (await directory(box.slug, owner.headers)).mailboxes.map((one) => one.name);
+		expect(names.filter((name) => name === "Added")).toHaveLength(1);
+	});
+
+	it("is told who sent, approved and wrote mail by id, and a person by name", async () => {
+		const box = await mailboxWithAddress();
+		await kept(box.address, message(box.address));
+		await kept(box.address, message(box.address));
+		const agent = await makeAgent(box.workspaceId, "Writer");
+		await giveAccess(box, { memberIds: [agent.memberId] });
+		const me = await mail.db
+			.prepare("SELECT id FROM member WHERE organization_id = ? AND user_id = ?")
+			.bind(box.workspaceId, owner.userId)
+			.first<{ id: string }>();
+		if (!me) throw new Error("Expected the owner's membership");
+		const sql = await mail.mailboxStorage(box.mailboxId);
+		const [first, second] = await sql.exec<{ id: string; threadId: string }>(
+			"SELECT id, thread_id AS threadId FROM message WHERE state = 'stored' ORDER BY arrived_at, id",
+		);
+		if (!first || !second) throw new Error("Expected two messages");
+		for (const [row, state, approver] of [
+			[first, "sent", me.id],
+			[second, "held", null],
+		] as const) {
+			await sql.exec("UPDATE message SET sent_by = ? WHERE id = ?", agent.memberId, row.id);
+			await sql.exec(
+				"INSERT INTO outgoing (message, state, request, approved_by) VALUES (?, ?, '{}', ?)",
+				row.id,
+				state,
+				approver,
+			);
+		}
+		interface Said {
+			id: string;
+			sent?: { by: string | null; approval: { by: string | null } | null };
+		}
+		const base = `${origin}/api/mail/${box.slug}/${box.mailboxId}`;
+		const told = async (headers: Record<string, string>) => {
+			const get = async (path: string) => {
+				const response = await mail.fetch(`${base}${path}`, { headers });
+				expect(response.status, path).toBe(200);
+				return response.json();
+			};
+			const list = (await get("")) as { messages: Said[] };
+			const thread = (await get(`/threads/${first.threadId}`)) as { messages: Said[] };
+			const opened = (await get(`/${first.id}`)) as Said;
+			const threads = (await get("/threads")) as { awaiting: { messages: { by: string }[] } };
+			const sent = [list.messages, thread.messages, [opened]].map(
+				(all) => all.find((one) => one.id === first.id)?.sent,
+			);
+			return {
+				sent: sent.map((one) => [one?.by, one?.approval?.by]),
+				awaiting: threads.awaiting.messages.map((one) => one.by),
+			};
+		};
+		expect(await told(agent.headers)).toEqual({
+			sent: Array(3).fill([agent.memberId, me.id]),
+			awaiting: [agent.memberId],
+		});
+		expect(await told(owner.headers)).toEqual({
+			sent: Array(3).fill(["Writer", "Owner"]),
+			awaiting: ["Writer"],
+		});
+	});
+
 	it("loses access when its key is revoked or it is deleted", async () => {
 		const box = await mailboxWithAddress();
 		await kept(box.address, message(box.address));

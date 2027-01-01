@@ -73,6 +73,7 @@ async function newest(
 	let before: MessageCursor | null = null;
 	for (let page = 0; page < PAGES_PER_LOOK; page++) {
 		const listed: MailboxPage = gone(
+			access,
 			await (verification
 				? access.verificationMessages(mailboxId, before)
 				: access.messages(mailboxId, before)),

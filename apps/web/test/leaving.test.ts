@@ -345,6 +345,156 @@ describe("an invitation whose sender", () => {
 	});
 });
 
+describe("the people of a workspace", () => {
+	const MOST = 1_000;
+
+	/** People of the workspace, written straight to the database, `count` of them. */
+	async function fill(space: Space, count: number) {
+		const numbers = JSON.stringify(Array.from({ length: count }, (_, n) => n));
+		const name = `crowd-${space.slug}-`;
+		await world.mail.db
+			.prepare(
+				`INSERT INTO user (id, name, email, email_verified, created_at, updated_at)
+				SELECT ?1 || value, ?1 || value, ?1 || value || '@example.com', 1, 1, 1 FROM json_each(?2)`,
+			)
+			.bind(name, numbers)
+			.run();
+		await world.mail.db
+			.prepare(
+				`INSERT INTO member (id, organization_id, user_id, role, created_at)
+				SELECT 'm-' || ?1 || value, ?3, ?1 || value, 'member', 1 FROM json_each(?2)`,
+			)
+			.bind(name, numbers, space.workspaceId)
+			.run();
+		return Array.from({ length: count }, (_, n) => `m-${name}${n}`);
+	}
+
+	const invite = (space: Space, email: string, more = {}, sender = world.owner) =>
+		post("/organization/invite-member", sender, {
+			organizationId: space.workspaceId,
+			email,
+			role: "member",
+			...more,
+		});
+	const join = (person: Person, invitationId: string) =>
+		post("/organization/accept-invitation", person, { invitationId });
+
+	it("can be more than a hundred, beside its agents, and are all listed and given mailboxes", async () => {
+		const space = await world.workspace();
+		await verify(world.owner);
+		await world.agentOf(space);
+		const ids = await fill(space, 119);
+		const { id } = await ok<{ id: string }>(invite(space, "joins-many@example.com"));
+		const person = await signUp(world.mail, origin, "joins-many");
+		await verify(person);
+		await ok(join(person, id));
+
+		const members = await page(`/${space.slug}/settings/members`, person);
+		for (const name of ["joins-many@example.com", `crowd-${space.slug}-118@example.com`]) {
+			expect(members).toContain(name);
+		}
+		const given = await world.directory(space.slug, {
+			action: "set-mailbox-access",
+			mailboxId: space.billing.id,
+			everyone: false,
+			memberIds: ids,
+			senderIds: [],
+			before: { everyone: false, memberIds: [], senderIds: [] },
+		});
+		expect(given.ok).toBe(true);
+	});
+
+	it("can be more than a hundred, and an owner among them still leaves or is removed", async () => {
+		const space = await world.workspace();
+		await verify(world.owner);
+		await fill(space, 119);
+		// Written after the others, so they are past the first hundred.
+		const leaver = await adminOf(space, "leaving-owner");
+		const removed = await adminOf(space, "removed-owner");
+		await setRole(leaver, space, "owner");
+		await setRole(removed, space, "owner");
+		const organizationId = space.workspaceId;
+		await ok(post("/organization/leave", leaver, { organizationId }));
+		await ok(
+			post("/organization/remove-member", world.owner, {
+				organizationId,
+				memberIdOrEmail: "m-removed-owner",
+			}),
+		);
+		// The one left is the last, and stays.
+		expect((await post("/organization/leave", world.owner, { organizationId })).status).toBe(400);
+	});
+
+	it("are refused past the most there can be, when one is invited and when one accepts", async () => {
+		const space = await world.workspace();
+		await verify(world.owner);
+		await world.agentOf(space);
+		// With the owner, one short of full: its agents take no place.
+		await fill(space, MOST - 2);
+		const { id } = await ok<{ id: string }>(invite(space, "last-place@example.com"));
+		const full = await invite(space, "no-place@example.com");
+		expect(full.status).toBe(403);
+		expect(await full.json()).toMatchObject({
+			code: "WORKSPACE_FULL",
+			message: expect.stringMatching(/^A workspace can have 1,000 people/),
+		});
+		// Whoever holds the last place can be sent their invitation again, and takes it.
+		await ok(invite(space, "Last-Place@example.com", { resend: true }));
+		const last = await signUp(world.mail, origin, "last-place");
+		await verify(last);
+		await ok(join(last, id));
+
+		// An invitation from before the workspace was full is refused in words, and kept.
+		const late = await signUp(world.mail, origin, "late-place");
+		await verify(late);
+		await world.mail.db
+			.prepare(
+				"INSERT INTO invitation (id, organization_id, email, role, status, expires_at, inviter_id) VALUES ('late', ?, 'late-place@example.com', 'member', 'pending', 4102444800000, ?)",
+			)
+			.bind(space.workspaceId, world.owner.userId)
+			.run();
+		const refused = await join(late, "late");
+		expect(refused.status).toBe(403);
+		expect(await refused.json()).toMatchObject({
+			code: "WORKSPACE_FULL",
+			message: expect.stringMatching(/^This workspace has 1,000 people/),
+		});
+		// Someone who may not invite isn't told.
+		expect(
+			await (await invite(space, "not-theirs@example.com", {}, last)).json(),
+		).not.toMatchObject({ code: "WORKSPACE_FULL" });
+		await world.mail.db
+			.prepare("DELETE FROM member WHERE id = ?")
+			.bind(`m-crowd-${space.slug}-0`)
+			.run();
+		await ok(join(late, "late"));
+	});
+
+	it("see one another, and only owners and admins its agents", async () => {
+		const space = await world.workspace();
+		const agent = await world.agentOf(space);
+		const [listed] = await ok<{ id: string; name: string }[]>(
+			world.mail.fetch(`${origin}/api/auth/agents/list?organizationId=${space.workspaceId}`, {
+				headers: world.owner.headers,
+			}),
+		);
+		if (!listed) throw new Error("Expected the agent");
+		const member = await adminOf(space, "plain-member");
+		await setRole(member, space, "member");
+		const response = await world.mail.fetch(
+			`${origin}/api/auth/organization/list-members?organizationId=${space.workspaceId}`,
+			{ headers: member.headers },
+		);
+		expect(response.status).toBe(404);
+		expect(await response.text()).not.toContain(agent.memberId);
+		const members = await page(`/${space.slug}/settings/members`, member);
+		expect(members).toContain("plain-member@example.com");
+		expect(members).toContain("owner@example.com");
+		expect(members).not.toContain(listed.name);
+		expect(await page(`/${space.slug}/settings/agents`, world.owner)).toContain(listed.name);
+	});
+});
+
 describe("a webhook", () => {
 	it("says who added it, and that they are no longer an admin, and keeps sending", async () => {
 		const space = await world.workspace();

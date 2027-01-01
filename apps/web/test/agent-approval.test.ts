@@ -629,7 +629,10 @@ describe("where an agent may send on its own", () => {
 		);
 		const sql = await mail.mailboxStorage(space.desk.id);
 		await sql.exec("UPDATE message SET sent_by = ? WHERE id = ?", agent.memberId, id);
-		await sql.exec("INSERT INTO outgoing (message, state, request) VALUES (?, 'sent', '{}')", id);
+		await sql.exec(
+			"INSERT INTO outgoing (message, state, request, approved_by) VALUES (?, 'sent', '{}', 'a-person')",
+			id,
+		);
 		const reply = await api(agent, "POST", `/mailboxes/${space.desk.id}/messages/${id}/reply`, {
 			text: "Received.",
 		});
@@ -648,7 +651,10 @@ describe("where an agent may send on its own", () => {
 		]);
 		const sql = await mail.mailboxStorage(space.desk.id);
 		await sql.exec("UPDATE message SET sent_by = ? WHERE id = ?", agent.memberId, id);
-		await sql.exec("INSERT INTO outgoing (message, state, request) VALUES (?, 'sent', '{}')", id);
+		await sql.exec(
+			"INSERT INTO outgoing (message, state, request, approved_by) VALUES (?, 'sent', '{}', 'a-person')",
+			id,
+		);
 		const reply = await api(agent, "POST", `/mailboxes/${space.desk.id}/messages/${id}/reply`, {
 			text: "Received.",
 		});
@@ -696,24 +702,88 @@ describe("where an agent may send on its own", () => {
 		).toBe(200);
 	});
 
-	it("keeps this agent's original To and Cc after its allowed list narrows", async () => {
-		const space = await workspace();
-		const agent = await agentOf(space);
-		const to = "first@example.net",
-			cc = "copied@example.net";
-		await saved(agent, { approval: "never", allowed: [to, cc] });
-		const first = (await (await agentSends(space, agent, [to], [cc])).json()) as Sent;
-		expect(first.state).toBe("sent");
-		await saved(agent, { approval: "never", allowed: [] });
-		const reply = await api(
-			agent,
-			"POST",
-			`/mailboxes/${space.desk.id}/messages/${first.id}/reply`,
-			{ text: "Another update." },
-		);
-		expect(await reply.json()).toMatchObject({ state: "sent" });
-		expect((await sentTo(to)).at(-1)).toMatchObject({ cc: [cc] });
-		expect(await sentTo(cc)).toHaveLength(2);
+	describe("replying to mail this agent sent", () => {
+		const to = "first@example.net";
+		const cc = "copied@example.net";
+		const replyTo = (space: Space, agent: Agent, id: string) =>
+			api(agent, "POST", `/mailboxes/${space.desk.id}/messages/${id}/reply`, {
+				text: "Another update.",
+			});
+
+		it("checks the recipients of mail it sent on its own as they are allowed now", async () => {
+			const space = await workspace();
+			const agent = await agentOf(space);
+			await saved(agent, { approval: "never", allowed: [to, cc] });
+			const first = (await (await agentSends(space, agent, [to], [cc])).json()) as Sent;
+			expect(first.state).toBe("sent");
+			const before = { to: (await sentTo(to)).length, cc: (await sentTo(cc)).length };
+
+			// Both still allowed: the reply goes to both.
+			const second = (await (await replyTo(space, agent, first.id)).json()) as Sent;
+			expect(second.state).toBe("sent");
+			expect((await sentTo(to)).at(-1)).toMatchObject({ to: [to], cc: [cc] });
+
+			// The Cc isn't any more: it is left out, as on any reply.
+			await saved(agent, { approval: "never", allowed: [to] });
+			expect(await (await replyTo(space, agent, second.id)).json()).toMatchObject({
+				state: "sent",
+			});
+			expect(await sentTo(to)).toHaveLength(before.to + 2);
+			expect(await sentTo(cc)).toHaveLength(before.cc + 1);
+
+			// Nor is the To: nothing goes, whichever of its own it answers.
+			await saved(agent, { approval: "never", allowed: [] });
+			for (const id of [first.id, second.id]) {
+				const refused = await replyTo(space, agent, id);
+				expect(refused.status).toBe(403);
+				expect(await refused.json()).toMatchObject({ error: expect.stringContaining(to) });
+			}
+			expect(await sentTo(to)).toHaveLength(before.to + 2);
+			const log = await logOf(agent);
+			expect(log.filter((one) => one.action === "message.refused")).toHaveLength(2);
+		});
+
+		it("checks them once any recipient is turned off", async () => {
+			const space = await workspace();
+			const agent = await agentOf(space);
+			await saved(agent, { approval: "never", anyRecipient: true });
+			const first = (await (await agentSends(space, agent, [to])).json()) as Sent;
+			expect(await (await replyTo(space, agent, first.id)).json()).toMatchObject({ state: "sent" });
+			await saved(agent, { approval: "never", anyRecipient: false });
+			expect((await replyTo(space, agent, first.id)).status).toBe(403);
+		});
+
+		it("keeps the recipients of mail a person approved, and checks the reply's own", async () => {
+			const space = await workspace();
+			const agent = await agentOf(space);
+			await saved(agent, { approval: "always" });
+			const first = (await (await agentSends(space, agent, [to], [cc])).json()) as Sent;
+			expect(first.state).toBe("held");
+			const approved = await mail.fetch(
+				`${origin}/api/mail/${space.slug}/${space.desk.id}/outbox`,
+				{
+					method: "POST",
+					headers: { ...owner.headers, origin, "content-type": "application/json" },
+					body: JSON.stringify({ action: "approve", message: first.id }),
+				},
+			);
+			expect(await approved.json()).toMatchObject({ state: "sent" });
+			await saved(agent, { approval: "never", allowed: [] });
+			const second = (await (await replyTo(space, agent, first.id)).json()) as Sent;
+			expect(second.state).toBe("sent");
+			expect((await sentTo(to)).at(-1)).toMatchObject({ to: [to], cc: [cc] });
+			// Nobody approved that reply, so one to it is checked.
+			expect((await replyTo(space, agent, second.id)).status).toBe(403);
+		});
+
+		it("holds the reply for a person when all of its mail waits", async () => {
+			const space = await workspace();
+			const agent = await agentOf(space);
+			await saved(agent, { approval: "never", allowed: [to] });
+			const first = (await (await agentSends(space, agent, [to])).json()) as Sent;
+			await saved(agent, { approval: "always" });
+			expect(await (await replyTo(space, agent, first.id)).json()).toMatchObject({ state: "held" });
+		});
 	});
 
 	it("refuses unknown To and Cc before storing mail or spending the agent's last send", async () => {
@@ -1557,6 +1627,50 @@ describe("the workspace's day", () => {
 		expect(((await over.json()) as { error: string }).error).toMatch(/^This workspace has sent/);
 		expect(await messages(billing)).toHaveLength(SEND_PER_DAY);
 	});
+
+	it("counts a person's message refused for an address the workspace no longer sends to", async () => {
+		const space = await workspace();
+		const blocked = `blocked.${space.slug}@example.org`;
+		await mail.db
+			.prepare(
+				"INSERT INTO mail_suppression (id, organization_id, address, reason, provider, first_at, last_at) VALUES (?, ?, ?, 'bounced', 'cloudflare', ?, ?)",
+			)
+			.bind(crypto.randomUUID(), space.workspaceId, blocked, Date.now(), Date.now())
+			.run();
+		const member = await signUp(mail, origin, `Writer${++counter}`);
+		await mail.db
+			.prepare(
+				"INSERT INTO member (id, organization_id, user_id, role, created_at) VALUES (?, ?, ?, 'member', ?)",
+			)
+			.bind(crypto.randomUUID(), space.workspaceId, member.userId, Date.now())
+			.run();
+		await directory(space.slug, {
+			action: "set-mailbox-access",
+			mailboxId: space.desk.id,
+			everyone: true,
+			memberIds: [],
+			senderIds: [],
+		});
+		const write = (to: string) =>
+			mail.fetch(`${origin}/api/mail/${space.slug}/${space.desk.id}/outbox`, {
+				method: "POST",
+				headers: { ...member.headers, origin, "content-type": "application/json" },
+				body: JSON.stringify({
+					action: "send",
+					draft: crypto.randomUUID(),
+					to: [to],
+					subject: "Hello",
+					text: "Hello.",
+				}),
+			});
+		const fine = `fine.${space.slug}@example.org`;
+		expect(await (await write(fine)).json()).toMatchObject({ state: "sent" });
+		for (let n = 1; n < SEND_PER_DAY; n++) expect((await write(blocked)).status).toBe(409);
+		// The day is used up, so neither address is answered about any more.
+		expect((await write(blocked)).status).toBe(429);
+		expect((await write(fine)).status).toBe(429);
+		expect(await sentTo(fine)).toHaveLength(1);
+	});
 });
 
 describe("an agent, of its own policy", () => {
@@ -1868,6 +1982,39 @@ describe("mail in the Trash", () => {
 		expect((await trashAction(space, { action: "restore", id })).status).toBe(200);
 		expect((await approve()).status).toBe(200);
 		expect(await sentTo(customer)).toHaveLength(1);
+	});
+
+	it("holds back a reply that needs no approval, until the thread's mail is restored", async () => {
+		const space = await workspace();
+		const agent = await agentOf(space);
+		await saved(agent, { approval: "never" });
+		const customer = `thread-${++counter}@example.com`;
+		const first = await receive(space.desk, customer, [], "pass");
+		const second = await receive(space.desk, customer, [], "pass");
+		const sql = await mail.mailboxStorage(space.desk.id);
+		await sql.exec(
+			"UPDATE message SET thread_id = (SELECT thread_id FROM message WHERE id = ?) WHERE id = ?",
+			first,
+			second,
+		);
+		const other = await receive(space.desk, customer, [], "pass");
+		const reply = (id: string) =>
+			api(agent, "POST", `/mailboxes/${space.desk.id}/messages/${id}/reply`, {
+				text: "It is on its way.",
+			});
+
+		expect((await toTrash(space, first)).status).toBe(200);
+		const refused = await reply(second);
+		expect(refused.status).toBe(409);
+		expect(await refused.json()).toMatchObject({
+			error: "Its thread has mail in the Trash. A person has to restore it first.",
+		});
+		expect(await sentTo(customer)).toHaveLength(0);
+		// Another thread of the same mailbox is answered as before, and so is this one once restored.
+		expect(await (await reply(other)).json()).toMatchObject({ state: "sent" });
+		expect((await trashAction(space, { action: "restore", id: first })).status).toBe(200);
+		expect(await (await reply(second)).json()).toMatchObject({ state: "sent" });
+		expect(await sentTo(customer)).toHaveLength(2);
 	});
 
 	it("is emptied by the alarm after 30 days, except what came with an import", async () => {

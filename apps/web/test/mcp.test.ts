@@ -555,6 +555,24 @@ describe("an agent's MCP server", () => {
 		const grant = { agentId: agent.id, scope: "draft-replies" };
 		expect((await auth("/agents/create-key", grant)).status).toBe(400);
 		expect((await auth("/agents/create-key", { ...grant, mailboxId: "missing" })).status).toBe(404);
+		// An agent that wasn't given the mailbox gets no key for it, which could do nothing.
+		const ungiven = await agentOf(space);
+		const unreadable = await auth("/agents/create-key", {
+			...grant,
+			agentId: ungiven.id,
+			mailboxId: space.billing.id,
+		});
+		expect(unreadable.status).toBe(400);
+		expect(await unreadable.json()).toMatchObject({
+			message: expect.stringContaining("Give it the mailbox first"),
+		});
+		await directory(space.slug, {
+			action: "set-mailbox-access",
+			mailboxId: space.signUps.id,
+			everyone: false,
+			memberIds: [agent.memberId],
+			senderIds: [agent.memberId],
+		});
 		const issued = await auth("/agents/create-key", { ...grant, mailboxId: space.signUps.id });
 		expect(issued.status).toBe(200);
 		const { secret, key: info } = (await issued.json()) as { secret: string; key: unknown };
@@ -594,7 +612,10 @@ describe("an agent's MCP server", () => {
 		expect((await rest(otherPath)).status).toBe(404);
 		expect(
 			await refused(drafts, "read_email", { mailbox: space.billing.id, messageId: other.id }),
-		).toMatch(/mailbox/i);
+		).toMatch(/^No mailbox .*ask an owner or admin/);
+		expect(await refused(full, "read_email", { mailbox: "missing", messageId: other.id })).toMatch(
+			/See list_mailboxes\.$/,
+		);
 		const text = "Yes, we can do that.";
 		const draftId = crypto.randomUUID();
 		expect((await rest(`${path}/reply`, { text })).status).toBe(400);

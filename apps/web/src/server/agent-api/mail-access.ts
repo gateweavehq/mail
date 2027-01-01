@@ -49,6 +49,8 @@ export interface Answer {
 export interface MailAccess {
 	/** The recipient addresses a codes-only key is bound to; null when it has no list. */
 	keyRecipients(): string[] | null;
+	/** Whether its key may list them, with `list_mailboxes`. A key limited to one job may not. */
+	listsMailboxes: boolean;
 	/** The mailboxes it may read. */
 	mailboxes(): Promise<AgentMailbox[]>;
 	/** Its limits: what it may send without a person, and what addresses it may make. */
@@ -172,11 +174,17 @@ export function logFailure(operation: string, error: unknown): void {
  * for one that doesn't exist, so ids can't be probed.
  */
 export async function findMailbox(access: MailAccess, wanted: string): Promise<AgentMailbox> {
-	return pickMailbox(await access.mailboxes(), wanted);
+	return pickMailbox(access, await access.mailboxes(), wanted);
 }
 
+/** Where an agent finds the mailboxes it may use: in its list, or from whoever gave it its key. */
+const whereToLook = (access: MailAccess) =>
+	access.listsMailboxes
+		? "See list_mailboxes."
+		: "This key can't list mailboxes: ask an owner or admin of the workspace which one it is for.";
+
 /** As `findMailbox`, among the mailboxes the agent may read, as it gave them. */
-export function pickMailbox(all: AgentMailbox[], wanted: string): AgentMailbox {
+export function pickMailbox(access: MailAccess, all: AgentMailbox[], wanted: string): AgentMailbox {
 	const lower = wanted.toLowerCase();
 	const byId = all.find((box) => box.id === wanted);
 	if (byId) return byId;
@@ -188,13 +196,15 @@ export function pickMailbox(all: AgentMailbox[], wanted: string): AgentMailbox {
 	}
 	const [named] = byName;
 	if (!named) {
-		throw new ApiError(`No mailbox "${wanted}" that you may read. See list_mailboxes.`, 404);
+		throw new ApiError(`No mailbox "${wanted}" that you may read. ${whereToLook(access)}`, 404);
 	}
 	return named;
 }
 
 /** A listing, or the agent's word that it may no longer read the mailbox. */
-export function gone<T>(page: T | null): T {
-	if (!page) throw new ApiError("You may no longer read this mailbox. See list_mailboxes.", 404);
+export function gone<T>(access: MailAccess, page: T | null): T {
+	if (!page) {
+		throw new ApiError(`You may no longer read this mailbox. ${whereToLook(access)}`, 404);
+	}
 	return page;
 }

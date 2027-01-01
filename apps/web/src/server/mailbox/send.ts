@@ -352,7 +352,13 @@ export async function outboxAnswer(
 	if (!text.trim()) return refuse("There is nothing to send: write some text or HTML.", 400);
 
 	const from = await senderAddresses(workspaceId, box.id);
-	let answering: Answering = { sentAuthor: null, inReplyTo: null, references: [], addresses: [] };
+	let answering: Answering = {
+		sentAuthor: null,
+		approved: false,
+		inReplyTo: null,
+		references: [],
+		addresses: [],
+	};
 	if (action.replyTo) {
 		const found = await answered(box.stub, action.replyTo);
 		if (!found) return refuse("The message you are answering is gone.", 404);
@@ -387,17 +393,13 @@ export async function outboxAnswer(
 	if (earlier) return sentAnswer(earlier);
 	// Made before anything is counted, so that should it fail, nothing is used up.
 	const ownMessageId = await newOwnId(env.BETTER_AUTH_SECRET, box.id, sender);
-	// Before anything is stored, so the draft stays as it is to be put right. A person's is asked
-	// before anything is counted; an agent's once its own day has counted it, below, so that a key
-	// can't learn who is on the list for free.
+	// Before anything is stored, so the draft stays as it is to be put right. Asked once the send is
+	// counted, a person's by the workspace's day and an agent's by its own: only owners and admins
+	// see the list, so nobody else may ask about addresses for free.
 	const checkList = async () => {
 		const suppressed = await suppressedAmong(db, workspaceId, lower, Date.now());
 		return suppressed.length > 0 ? refuseSuppressed(suppressed, isAdminRole(role)) : null;
 	};
-	if (!agent) {
-		const refused = await checkList();
-		if (refused) return refused;
-	}
 	// Its domain says how it goes. Asked before anything is counted, as a mistake shouldn't use up
 	// the day's allowance.
 	const way = await sendingWith(db, workspaceId, sender);
@@ -407,6 +409,12 @@ export async function outboxAnswer(
 			"This address's domain sends through Resend, and this workspace has no Resend key. An owner or admin can add one in Settings, under Domains.",
 			409,
 		);
+	}
+	if (!agent) {
+		const allowed = await allowSend(workspaceId);
+		if (!allowed.allowed) return tooMany(allowed.retryAfter);
+		const refused = await checkList();
+		if (refused) return refused;
 	}
 	// An agent's mail goes on its own or waits for a person as its policy says, and counts against
 	// its own day either way.
@@ -440,12 +448,14 @@ export async function outboxAnswer(
 			lower = recipients.map((address) => address.toLowerCase());
 		}
 		const sentReply = reply === "sent" && answering.sentAuthor !== null;
+		// A reply goes on to all its original's recipients only when a person chose them: by writing
+		// the original, or by approving this agent's.
 		let keepSentTargets = sentReply;
 		if (
 			keepSentTargets &&
 			!policy.anyRecipient &&
 			approval === "never" &&
-			answering.sentAuthor !== memberId
+			!(answering.sentAuthor === memberId && answering.approved)
 		) {
 			const author =
 				answering.sentAuthor &&
@@ -531,9 +541,13 @@ export async function outboxAnswer(
 			}
 		}
 	}
-	// Counted once the message could go, so a mistake doesn't use up the day's allowance. One that
-	// waits is counted when it is approved.
-	if (!hold) {
+	// An agent's is counted by the workspace once it could go. One that waits is counted when it is
+	// approved.
+	if (agent && !hold) {
+		// As on approval: someone put mail of the thread in the Trash, so no answer goes into it.
+		if (action.replyTo && (await box.stub.threadHasTrash(action.replyTo))) {
+			return refuse("Its thread has mail in the Trash. A person has to restore it first.", 409);
+		}
 		const allowed = await allowSend(workspaceId);
 		if (!allowed.allowed) return tooMany(allowed.retryAfter);
 	}
@@ -700,7 +714,10 @@ function tooMany(retryAfter: number | null | undefined, who = "This workspace ha
 
 /** What a reply takes from the message it answers. */
 interface Answering {
+	/** For a message that was sent from here, the membership of whoever wrote it. */
 	sentAuthor: string | null;
+	/** Whether a person approved it before it was sent. */
+	approved: boolean;
 	inReplyTo: string | null;
 	/** The ids it follows, oldest first, ending with the answered message's own. */
 	references: string[];
@@ -720,6 +737,7 @@ async function answered(
 	const row = await stub.get(messageId);
 	if (!row) return null;
 	const sentAuthor = statusOf(row)?.state === "sent" ? row.sentBy : null;
+	const approved = row.approvedBy !== null;
 	let headers: Header[];
 	try {
 		const object = await rawMail(env).get(row);
@@ -731,6 +749,7 @@ async function answered(
 		const own = messageIds(row.messageId)[0] ?? null;
 		return {
 			sentAuthor,
+			approved,
 			inReplyTo: own,
 			references: own ? [own] : [],
 			addresses: envelopeAddresses(row),
@@ -742,7 +761,7 @@ async function answered(
 	const followed =
 		before.length > 0 ? before : messageIds(firstHeader(headers, "in-reply-to")).slice(0, 1);
 	const references = [...new Set([...followed, ...(own ? [own] : [])])];
-	return { sentAuthor, inReplyTo: own, references, addresses: envelopeAddresses(row) };
+	return { sentAuthor, approved, inReplyTo: own, references, addresses: envelopeAddresses(row) };
 }
 
 /**

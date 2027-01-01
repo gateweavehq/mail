@@ -631,6 +631,7 @@ export function agentMembers({ db }: { db: Database }) {
 		agentPause,
 		agentPolicy,
 		mailbox,
+		mailboxAccess,
 		mailDomain,
 		member,
 		user,
@@ -658,15 +659,31 @@ export function agentMembers({ db }: { db: Database }) {
 		}
 	}
 
-	async function checkedGrant(organizationId: string, body: Parameters<typeof keyGrant>[0]) {
+	/** What a new key may do, for the agent with this membership, or null for one being made. */
+	async function checkedGrant(
+		organizationId: string,
+		memberId: string | null,
+		body: Parameters<typeof keyGrant>[0],
+	) {
 		const grant = keyGrant(body);
 		if (grant.scope === "draft-replies") {
 			const found = await db
-				.select({ id: mailbox.id })
+				.select({ reader: mailboxAccess.memberId })
 				.from(mailbox)
+				.leftJoin(
+					mailboxAccess,
+					and(eq(mailboxAccess.mailboxId, mailbox.id), eq(mailboxAccess.memberId, memberId ?? "")),
+				)
 				.where(and(eq(mailbox.id, grant.mailboxId), eq(mailbox.organizationId, organizationId)))
 				.get();
 			if (!found) throw new APIError("NOT_FOUND", { message: "Mailbox not found" });
+			// The key reads only what its agent was given, so without that it could do nothing.
+			if (found.reader === null) {
+				throw new APIError("BAD_REQUEST", {
+					message:
+						"This agent can't read that mailbox. Give it the mailbox first, then make the key.",
+				});
+			}
 		}
 		return grant;
 	}
@@ -948,7 +965,7 @@ export function agentMembers({ db }: { db: Database }) {
 				async (ctx) => {
 					const { organizationId, name } = ctx.body;
 					await requireAdmin(organizationId, ctx.context.session.user.id);
-					const grant = await checkedGrant(organizationId, ctx.body);
+					const grant = await checkedGrant(organizationId, null, ctx.body);
 					const existing = await db
 						.select({ n: count() })
 						.from(member)
@@ -1268,7 +1285,7 @@ export function agentMembers({ db }: { db: Database }) {
 							message: `An agent can have ${MAX_KEYS_PER_AGENT} keys. Revoke one first.`,
 						});
 					}
-					const grant = await checkedGrant(agent.organizationId, ctx.body);
+					const grant = await checkedGrant(agent.organizationId, agent.memberId, ctx.body);
 					const key = await insertKey(agent.id, agent.organizationId, grant);
 					await noteChange(agent, ctx.context.session.user.id, "key.made", {
 						targetId: key.info.id,

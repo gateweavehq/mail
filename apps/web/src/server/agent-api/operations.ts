@@ -336,7 +336,10 @@ const searchEmail = operation({
 	refusals: [],
 	async run(access, { mailbox, query, cursor }) {
 		const box = await findMailbox(access, mailbox);
-		const page = gone(await access.threads(box.id, threadCursor(cursor), query ? query : null));
+		const page = gone(
+			access,
+			await access.threads(box.id, threadCursor(cursor), query ? query : null),
+		);
 		return {
 			threads: page.threads.map((thread) => ({
 				id: thread.id,
@@ -951,7 +954,7 @@ function addressOf(address: AgentMailbox["addresses"][number]) {
 async function mailboxIdsOf(access: MailAccess, wanted: string[] | null): Promise<string[] | null> {
 	if (wanted === null) return null;
 	const all = await access.mailboxes();
-	return [...new Set(wanted.map((one) => pickMailbox(all, one).id))].sort();
+	return [...new Set(wanted.map((one) => pickMailbox(access, all, one).id))].sort();
 }
 
 function webhookOf(hook: Webhook) {

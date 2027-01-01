@@ -59,6 +59,13 @@ export const NEW_AGENT_POLICY: AgentPolicy = {
 	insideWaits: false,
 };
 
+/**
+ * Whom an agent with a new agent's policy can write to, for the page that connects one, which
+ * doesn't ask for a list: its policy names nobody yet.
+ */
+export const NEW_AGENT_REACH =
+	"It can write to this workspace's own addresses and to people who wrote to a mailbox it can read. To let it write to anyone else, add them under Allowed addresses and domains, in Settings → Agents.";
+
 /** The most messages an agent may be let write a day. */
 export const MAX_AGENT_SEND_PER_DAY = 1000;
 

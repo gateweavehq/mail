@@ -13,7 +13,7 @@ import { schema } from "../db";
 import type { Mailer } from "../email/mailer";
 import { invitationEmail, passwordResetEmail, verificationEmail } from "../email/templates";
 import { tellOfChangedPassword, validName, validRename } from "./account-changes";
-import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, agentMembers } from "./agents";
+import { AGENT_EMAIL_DOMAIN, AGENT_ROLE, agentMembers, MAX_AGENTS_PER_WORKSPACE } from "./agents";
 import { confirmAddress, confirmationLink } from "./confirm-address";
 import { databaseAdapter } from "./database-adapter";
 import { deleteAccount } from "./delete-account";
@@ -22,6 +22,7 @@ import { endLapsedInvitations, invitationStands } from "./invitation-sender";
 import { mcpAgentConsent, mcpAgentReferenceOf } from "./mcp-agent-consent";
 import { type OidcProvider, oidcDatabaseHooks, oidcSignIn } from "./oidc-sign-in";
 import { passwordTries, tellOfSpentTries } from "./password-tries";
+import { MAX_PEOPLE_PER_WORKSPACE, roomToInvite, roomToJoin } from "./people";
 import { type ProviderSettings, providerKeys } from "./provider-keys";
 import { passwordResetLink } from "./reset-link";
 import { endOtherWaysIn } from "./reset-unconfirmed";
@@ -123,7 +124,9 @@ export function createAuth(config: AuthConfig) {
 		advanced: {
 			// Each query is a trip to the database's one primary from wherever the Worker runs, about
 			// 240 ms from Tokyo. This reads a session and its person in one.
-			database: { joins: true },
+			// A workspace's members in one look, past the library's 100: it counts the owners among them
+			// when one leaves, is removed or changes their role.
+			database: { joins: true, defaultFindManyLimit: MOST_MEMBERS },
 			ipAddress: {
 				// Cloudflare sets this to the address it saw. Clients can add to X-Forwarded-For,
 				// and Better Auth puts every request whose address it cannot trust in one bucket.
@@ -192,6 +195,9 @@ export function createAuth(config: AuthConfig) {
 			// Returns every pending invitation to any member, ids included (see the hook below).
 			// The app does not use it.
 			"/organization/get-full-organization",
+			// Names every agent to any member, and only owners and admins see those. The Members page
+			// reads the people itself (`listPeople`).
+			"/organization/list-members",
 			// The JWT plugin's session-to-token exchange. Agents get tokens through OAuth instead.
 			"/token",
 			// The rest are offered to any session, and the app does not use them. A cookie may be stolen.
@@ -259,6 +265,12 @@ export function createAuth(config: AuthConfig) {
 						ctx.body?.organizationId ?? session?.session.activeOrganizationId;
 					if (session && typeof organizationId === "string") {
 						await endLapsedInvitations(config.db, organizationId);
+						// Here, as the plugin's own hook is passed by when an invitation is sent again. Only
+						// for those who may invite: the plugin refuses the others, who learn nothing else.
+						const role = await roleIn(config.db, organizationId, session.user.id);
+						if (role !== null && canInvite(role)) {
+							await roomToInvite(config.db, organizationId, String(ctx.body?.email ?? ""));
+						}
 					}
 					return;
 				}
@@ -270,17 +282,8 @@ export function createAuth(config: AuthConfig) {
 				const organizationId: unknown =
 					ctx.query?.organizationId ?? session?.session.activeOrganizationId;
 				if (!session || typeof organizationId !== "string") return;
-				const membership = await config.db
-					.select({ role: schema.member.role })
-					.from(schema.member)
-					.where(
-						and(
-							eq(schema.member.organizationId, organizationId),
-							eq(schema.member.userId, session.user.id),
-						),
-					)
-					.get();
-				if (membership && !canInvite(membership.role)) {
+				const role = await roleIn(config.db, organizationId, session.user.id);
+				if (role !== null && !canInvite(role)) {
 					throw new APIError("FORBIDDEN", { message: "Only admins can see invitations" });
 				}
 			}),
@@ -311,6 +314,9 @@ export function createAuth(config: AuthConfig) {
 				: []),
 			organization({
 				invitationExpiresIn: INVITATION_LIFETIME_SECONDS,
+				// The plugin's limit, 100 unless set, counts agents as well, so people are counted apart
+				// from them, when one is invited and when one joins (`people.ts`).
+				membershipLimit: MOST_MEMBERS,
 				// Proving the invited address is what makes an invitation safe to hold: without it,
 				// anyone with the link can sign up under that address and join. Servers without
 				// email cannot verify anyone, so there the list-invitations hook above guards the ids.
@@ -353,6 +359,7 @@ export function createAuth(config: AuthConfig) {
 						if (!(await invitationStands(config.db, invitation.id))) {
 							throw APIError.from("BAD_REQUEST", INVITATION_LAPSED);
 						}
+						await roomToJoin(config.db, invitation.organizationId);
 					},
 					beforeUpdateOrganization: async ({ organization }) => {
 						if (organization.slug) assertSlug(organization.slug);
@@ -550,6 +557,24 @@ const MEMBERSHIP_CHANGES = new Set([
 	"/organization/update-member-role",
 	"/organization/leave",
 ]);
+
+/** More members than a workspace can have, by one, so `roomToJoin` refuses before the plugin does. */
+const MOST_MEMBERS = MAX_PEOPLE_PER_WORKSPACE + MAX_AGENTS_PER_WORKSPACE + 1;
+
+/** Someone's role in a workspace, as stored, or null when they aren't in it. */
+async function roleIn(
+	db: Database,
+	organizationId: string,
+	userId: string,
+): Promise<string | null> {
+	const { member } = schema;
+	const row = await db
+		.select({ role: member.role })
+		.from(member)
+		.where(and(eq(member.organizationId, organizationId), eq(member.userId, userId)))
+		.get();
+	return row?.role ?? null;
+}
 
 /** Owners and admins can invite, matching Better Auth's default access control. */
 function canInvite(role: string) {

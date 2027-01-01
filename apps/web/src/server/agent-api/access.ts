@@ -176,6 +176,7 @@ export function accessFor(
 	};
 
 	const access: MailAccess = {
+		listsMailboxes: grant.scope === "full",
 		keyRecipients() {
 			return grant.recipients;
 		},

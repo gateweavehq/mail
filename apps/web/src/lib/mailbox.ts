@@ -41,12 +41,12 @@ export interface ListedMessage {
 
 /** Who sent a message from the mailbox, and what became of it. */
 export interface SentInfo {
-	/** Their name, while they are in the workspace. */
+	/** Their name, while they are in the workspace. To an agent's key, their membership's id. */
 	by: string | null;
 	/** Whether whoever reads it wrote it. */
 	mine: boolean;
 	status: SendStatus | null;
-	/** For one that waited for approval, who approved it, named while they are in the workspace. */
+	/** For one that waited for approval, who approved it, named as `by` is. */
 	approval: { by: string | null } | null;
 	/**
 	 * What its recipients' mail servers did with it, by address, as the provider's delivery events
@@ -64,7 +64,7 @@ export interface AwaitingMessage {
 	id: string;
 	threadId: string;
 	subject: string;
-	/** The agent's name, while it is in the workspace. */
+	/** The agent's name, while it is in the workspace. To an agent's key, its membership's id. */
 	by: string | null;
 	arrivedAt: number;
 }
