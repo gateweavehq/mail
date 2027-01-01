@@ -836,6 +836,7 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 					url: sending.url,
 				});
 				this.ctx.storage.transactionSync(() => this.#record(claim, outcome, Date.now()));
+				await this.#tellOwners(sending.webhookId, sending.url, claim, outcome);
 			}
 		};
 		await Promise.all(Array.from({ length: Math.min(CONCURRENCY, claims.length) }, worker));
@@ -895,6 +896,19 @@ export class Webhooks extends DurableObject<Cloudflare.Env> {
 			});
 			return null;
 		}
+	}
+
+	/**
+	 * Owners and admins hear once when a delivery has failed all its tries, and again only after the
+	 * webhook took one (AGT-420). Claimed in D1 by the webhook's id; never throws.
+	 */
+	async #tellOwners(webhookId: string, url: string, claim: Claim, outcome: Outcome): Promise<void> {
+		const workspaceId = this.#meta("workspace");
+		if (!workspaceId) return;
+		const { noticeWebhookFailing, noticeWebhookWorked } = await import("../notices");
+		if (outcome.ok) await noticeWebhookWorked(webhookId);
+		else if (RETRY_DELAYS_MS[claim.attempts - 1] === undefined)
+			await noticeWebhookFailing({ workspaceId, webhookId, url });
 	}
 
 	#record(claim: Claim, outcome: Outcome, now: number): void {

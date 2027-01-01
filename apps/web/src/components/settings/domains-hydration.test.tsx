@@ -52,6 +52,7 @@ const directory: Directory = {
 	],
 	mailboxes: [],
 	resendReceiving: { ready: true, receivedAt: time, trouble: "store_failed", troubleAt: time },
+	keptDeliveryEvents: 0,
 };
 
 type DomainsData = typeof Route.types.loaderData;

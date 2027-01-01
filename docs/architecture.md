@@ -30,6 +30,18 @@ One Worker (`apps/web`), the same shape as Gateweave Track and Gateweave Agents:
   stay, with the address and browser a session holds, and invitations with the address they were
   sent to. Suppressions that have ended go then too, and removed ones after 15 days, and an
   agent's log after 90 days.
+- **What runs on its own keeps a record.** Each step of the daily run, and each table of its
+  prune, runs on its own: one that fails stops none after it, and the run then ends as failed.
+  The last run of each job, with the names of the steps that failed, and the last time inbound
+  mail could not be stored are kept in `job_run`. `GET /health/jobs` answers from it, public, read
+  only and cached a minute: `{"ok":…,"jobs":[{"name","ageMinutes","state"}]}` with `ok`, `late`
+  (past twice the job's interval plus 15 minutes) or `failed`, 200 when all are ok and 503
+  otherwise, 503 with no jobs when the database can't be read. Names and ages only, so a monitor
+  outside can watch it. A delivery event the queue gives up on, or can't read, is kept without the
+  mail's content (`kept_delivery_event`), counted for owners and admins on the Domains page, and
+  run again each night; running one twice changes nothing twice. Owners and admins are mailed
+  once a day while a mailbox turns mail away because it is full, and once when a webhook fails
+  all its tries, not again until it has taken a delivery (`notice`).
 - **Headers** go on every answer (`apps/web/src/server/security-headers.ts`): `nosniff`, a referrer
   rule and, over HTTPS, `Strict-Transport-Security`. A page also gets `X-Frame-Options`,
   `Cache-Control: private, no-store` and a Content-Security-Policy with a nonce made for that

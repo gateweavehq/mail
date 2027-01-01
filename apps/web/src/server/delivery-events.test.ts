@@ -6,9 +6,11 @@ import {
 	FIND_WINDOW_MS,
 	failureDelay,
 	MAX_FAILURE_DELAY_SECONDS,
+	MAX_RETRIES,
 	RETRY_DELAY_SECONDS,
 	readEvent,
 	receiveDeliveryEvents,
+	replayEvents,
 	type Sender,
 } from "./delivery-events";
 import type { NewSuppression } from "./suppressions";
@@ -540,5 +542,85 @@ describe("adding to suppression lists from a batch", () => {
 			failed: 1,
 			failures: ["suppressions: Error: D1_ERROR: database is locked"],
 		});
+	});
+});
+
+describe("events the queue would drop (AGT-420)", () => {
+	const recorder = () => ({
+		async recordDeliveries(events: unknown[]) {
+			return events.map(() => true);
+		},
+	});
+	it("keeps an unreadable event, without the mail's content, and acks it only once kept", async () => {
+		const unreadable = queued({ type: "nope", subject: "Secret plans" });
+		const kept: { id: string; body: unknown; reason: string }[] = [];
+		await receiveDeliveryEvents(
+			batchOf(unreadable.message),
+			directory(),
+			recorder,
+			at,
+			async (events) => {
+				kept.push(...events);
+			},
+		);
+		expect(kept).toEqual([
+			{
+				id: unreadable.message.id,
+				body: { type: "nope", subject: "Secret plans" },
+				reason: "unreadable",
+			},
+		]);
+		expect(unreadable.done).toEqual({ acked: true, delay: null });
+	});
+
+	it("keeps an event at its last try instead of dropping it, and tries earlier ones again", async () => {
+		const last = queued(event("bounced"), MAX_RETRIES + 1);
+		const earlier = queued(event("bounced"), 3);
+		const kept: { id: string; reason: string }[] = [];
+		await receiveDeliveryEvents(
+			batchOf(last.message, earlier.message),
+			directory(new Error("D1 down")),
+			recorder,
+			at,
+			async (events) => {
+				kept.push(...events);
+			},
+		);
+		expect(kept.map(({ id, reason }) => ({ id, reason }))).toEqual([
+			{ id: last.message.id, reason: "gave_up" },
+		]);
+		expect(last.done.acked).toBe(true);
+		expect(earlier.done).toEqual({ acked: false, delay: failureDelay(3) });
+	});
+
+	it("tries an event again when it cannot be kept either", async () => {
+		const last = queued(event("bounced"), MAX_RETRIES + 1);
+		await receiveDeliveryEvents(
+			batchOf(last.message),
+			directory(new Error("D1 down")),
+			recorder,
+			at,
+			async () => {
+				throw new Error("D1 still down");
+			},
+		);
+		expect(last.done.acked).toBe(false);
+		expect(last.done.delay).not.toBeNull();
+	});
+
+	it("replays kept events: readable ones are done, one still unreadable waits", async () => {
+		const list = directory();
+		const done = await replayEvents(
+			[
+				{ id: "a", body: event("bounced", { bounce: { type: "hard", reason: "550 no" } }) },
+				{ id: "b", body: { type: "nope" } },
+			],
+			list,
+			recorder,
+			at,
+		);
+		expect([...done.done]).toEqual(["a"]);
+		expect(done.failed).toBe(0);
+		expect(list.suppressed).toHaveLength(1);
 	});
 });

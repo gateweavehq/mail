@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { signUp } from "./accounts";
 import { agentWorld } from "./agent-world";
 import { SENDING_EVENTS, sendingEvent } from "./sending-events";
@@ -529,6 +529,31 @@ describe("webhooks", () => {
 		expect(second.body).toBe(first.body);
 		expect(signedWith(first, secret)).toBe(true);
 		expect(signedWith(second, secret)).toBe(true);
+	});
+
+	it("tell owners and admins once when a delivery failed all its tries, and not again until it worked (AGT-420)", async () => {
+		const space = await workspace();
+		const path = newPath();
+		answers.set(path, [500, 500, 500, 500]);
+		await hook(space.slug, path);
+		const sql = await world.mail.webhooksStorage(space.workspaceId);
+		const failing = async (subject: string, count: number) => {
+			await arrive(space.signUps.address, { subject });
+			await deliveredTo(path, count, 20_000);
+			// The next try is its last: as after about 18 hours of retries.
+			await sql.exec(
+				"UPDATE delivery SET attempts = 6, next_attempt_at = ? WHERE status = 'pending'",
+				Date.now(),
+			);
+			await deliveredTo(path, count + 1, 20_000);
+		};
+		const notices = async () =>
+			(await world.mail.emails()).filter((email) => email.subject.includes("is failing"));
+		await failing("Lost one", 1);
+		await vi.waitFor(async () => expect(await notices()).toHaveLength(1), { timeout: 10_000 });
+		await failing("Lost two", 3);
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(await notices()).toHaveLength(1);
 	});
 
 	it("send a failed delivery again when an admin asks, from its first try and under the same id", async () => {

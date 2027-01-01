@@ -97,6 +97,8 @@ import { mailboxStub } from "./store";
 import { MAX_REFERENCES, messageIds, subjectKey } from "./thread";
 
 /** When the mailbox last refused mail for want of space, in its key-value storage. */
+/** When a step of the alarm failed, how soon it comes again (AGT-420). */
+const ALARM_RETRY_MS = 60 * 1000;
 const REFUSED_FULL_AT = "refused-full-at";
 
 /** What a mailbox holds, as its page shows it. */
@@ -2496,7 +2498,23 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 	 * Removes deliveries that never said they arrived, with whatever part of them reached R2, and
 	 * indexes stored messages for search.
 	 */
+	/**
+	 * The alarm's work, and in every case a next alarm (AGT-420): should any step throw, the next one
+	 * is set a minute on before the error goes up, so the platform's few retries are not all this
+	 * mailbox has.
+	 */
 	override async alarm(): Promise<void> {
+		try {
+			await this.#alarmWork();
+		} catch (error) {
+			const set = await this.ctx.storage.getAlarm();
+			const retryAt = Date.now() + ALARM_RETRY_MS;
+			await this.ctx.storage.setAlarm(set === null ? retryAt : Math.min(set, retryAt));
+			throw error;
+		}
+	}
+
+	async #alarmWork(): Promise<void> {
 		const sql = this.ctx.storage.sql;
 		// Marked before anything is awaited. A delivery that finishes from here on finds its row gone
 		// and is tried again, rather than being stored with its mail deleted below.
@@ -2510,11 +2528,20 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 			)
 			.toArray();
 		// R2 deletes at most a thousand keys at once. A row goes once its mail has, so what fails
-		// here is still expired when the alarm is tried again.
-		for (let at = 0; at < expired.length; at += 1000) {
-			const chunk = expired.slice(at, at + 1000);
-			await this.env.RAW_MAIL.delete(chunk.map((row) => row.object));
-			for (const row of chunk) sql.exec("DELETE FROM message WHERE id = ?", row.id);
+		// here is still expired when the alarm is tried again. A delete that fails stops none of the
+		// sends below; it is tried again in a minute (AGT-420).
+		let cleanupFailed = false;
+		try {
+			for (let at = 0; at < expired.length; at += 1000) {
+				const chunk = expired.slice(at, at + 1000);
+				await this.env.RAW_MAIL.delete(chunk.map((row) => row.object));
+				for (const row of chunk) sql.exec("DELETE FROM message WHERE id = ?", row.id);
+			}
+		} catch (error) {
+			cleanupFailed = true;
+			console.error("mailbox: expired mail not deleted yet", {
+				name: error instanceof Error ? error.name : "unknown",
+			});
 		}
 		const told = await this.#tellWebhooks();
 		const stale = Date.now() - STALE_SENDING_MS;
@@ -2601,6 +2628,7 @@ export class Mailbox extends DurableObject<Cloudflare.Env> {
 					? Date.now() + RESEAL_RETRY_MS
 					: null,
 			staleAt,
+			cleanupFailed ? Date.now() + ALARM_RETRY_MS : null,
 			historyDue(this.ctx.storage, this.#archiveWrites.inFlight),
 			await this.ctx.storage.getAlarm(),
 		].filter((at): at is number => at !== null);

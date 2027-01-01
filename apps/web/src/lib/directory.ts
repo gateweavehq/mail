@@ -77,6 +77,11 @@ export interface Directory {
 	mailboxes: DirectoryMailbox[];
 	/** Null for those who can't change it, and while no domain has received with Resend. */
 	resendReceiving: ResendReceiving | null;
+	/**
+	 * For owners and admins: how many delivery reports the server could not handle and keeps to run
+	 * again (AGT-420), server-wide, as a count only. Null for others, or when it can't be read.
+	 */
+	keptDeliveryEvents: number | null;
 }
 
 /** The workspace's domains and mailboxes, or null if the caller isn't in it. */

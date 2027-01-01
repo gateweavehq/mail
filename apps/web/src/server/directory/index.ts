@@ -7,6 +7,7 @@ import { type AgentLogNote, noteAgent } from "../agent-log";
 import { AGENT_ROLE, isAgentMembership } from "../auth/agents";
 import type { Database } from "../db";
 import { schema } from "../db";
+import { keptEventCount } from "../jobs";
 import { toRole } from "../workspaces";
 import { type LookUpDomain, proofName } from "./dns";
 
@@ -217,6 +218,7 @@ export async function listDirectory(
 			access: admin ? accessOf(box.everyone, readers.get(box.id) ?? []) : null,
 		})),
 		resendReceiving: admin ? await receivingState(db, workspaceId) : null,
+		keptDeliveryEvents: admin ? await keptEventCount(db).catch(() => null) : null,
 	};
 }
 

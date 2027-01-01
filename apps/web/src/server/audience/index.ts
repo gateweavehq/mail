@@ -41,6 +41,7 @@ export async function finishAudienceRemovals(db: Database): Promise<number> {
 		.limit(AUDIENCE_REMOVALS_PER_RUN)
 		.all();
 	let finished = 0;
+	let failed = 0;
 	for (const removal of due) {
 		try {
 			await destroyAudience(removal.organizationId);
@@ -50,6 +51,7 @@ export async function finishAudienceRemovals(db: Database): Promise<number> {
 				.run();
 			finished++;
 		} catch (error) {
+			failed++;
 			await db
 				.update(schema.audienceRemoval)
 				.set({ attempts: removal.attempts + 1 })
@@ -60,5 +62,7 @@ export async function finishAudienceRemovals(db: Database): Promise<number> {
 			});
 		}
 	}
+	// The rest went on; the step still ends as failed, so /health/jobs shows it (AGT-420).
+	if (failed > 0) throw new Error(`audience removals: ${failed} of ${due.length} failed`);
 	return finished;
 }

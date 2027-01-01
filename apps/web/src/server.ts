@@ -3,9 +3,16 @@ import handler from "@tanstack/react-start/server-entry";
 import { finishAudienceRemovals } from "./server/audience";
 import { db, handleAuthRequest } from "./server/auth";
 import { pruneExpired } from "./server/db/prune";
-import { directoryIn, receiveDeliveryEvents } from "./server/delivery-events";
+import { directoryIn, receiveDeliveryEvents, replayEvents } from "./server/delivery-events";
 import { findAddress } from "./server/directory";
 import { receiveMail } from "./server/inbound";
+import {
+	healthJobsResponse,
+	keepDeliveryEvents,
+	recordInboundFailure,
+	replayKeptEvents,
+	runSteps,
+} from "./server/jobs";
 import { finishRemovals, mailboxStub, resealMailboxes, storeMail } from "./server/mailbox";
 import { resealSecrets } from "./server/reseal-secrets";
 import { dropUnusedWebhooks } from "./server/resend-inbound";
@@ -34,9 +41,23 @@ function notSetUp() {
 }
 
 function route(request: Request, nonce: string): Response | Promise<Response> {
+	// Public and read only, before anything else, so our Status can watch the jobs from outside
+	// (AGT-420). Without a database it answers 503 with no jobs.
+	if (
+		new URL(request.url).pathname === "/health/jobs" &&
+		(request.method === "GET" || request.method === "HEAD")
+	) {
+		return healthJobsResponse(env.DB ? db : null);
+	}
 	if (!env.DB || !env.BETTER_AUTH_SECRET) return notSetUp();
 	if (OAUTH_DISCOVERY.test(new URL(request.url).pathname)) return handleAuthRequest(request);
 	return handler.fetch(request, { context: { nonce } });
+}
+
+/** A reseal's counts as logged: `failed` only when some did (AGT-420), so the usual line is as before. */
+function shown<T extends { failed: number }>(counts: T): Omit<T, "failed"> | T {
+	const { failed, ...rest } = counts;
+	return failed > 0 ? counts : rest;
 }
 
 export default {
@@ -50,11 +71,19 @@ export default {
 	// With no database this throws, and the sender tries again later: not knowing an address is our
 	// trouble, not a refusal.
 	async email(message) {
-		await receiveMail(
-			message,
-			(recipient) => findAddress(db, recipient, new Date()),
-			(found) => storeMail(found, message),
-		);
+		try {
+			await receiveMail(
+				message,
+				(recipient) => findAddress(db, recipient, new Date()),
+				(found) => storeMail(found, message),
+			);
+		} catch (error) {
+			// The sender tries again later, then bounces: noted, so /health/jobs shows it (AGT-420). A
+			// full mailbox is its owners' to empty, and told to them, not a fault of the service.
+			if (env.DB && !(error instanceof Error && error.name === "MailboxFullError"))
+				await recordInboundFailure(db);
+			throw error;
+		}
 	},
 	// Email Service's delivery events, from the queue each sending domain's subscription publishes to.
 	// The log has counts, and what failed without addresses: the events name people's addresses.
@@ -63,27 +92,71 @@ export default {
 			batch.retryAll();
 			return;
 		}
-		const handled = await receiveDeliveryEvents(batch, directoryIn(db), mailboxStub);
+		const handled = await receiveDeliveryEvents(
+			batch,
+			directoryIn(db),
+			mailboxStub,
+			Date.now(),
+			(events) => keepDeliveryEvents(db, events),
+		);
 		(handled.failed ? console.error : console.log)(`delivery events: ${JSON.stringify(handled)}`);
 	},
 	// Clears what is past its time, once a day, finishes the removal of mailboxes' mail, and, after
 	// SECRETS_KEY changed, seals workspaces' secrets again under it and wakes mailboxes and webhooks
 	// objects to do the same with their mail and signing secrets.
+	// Each step on its own (AGT-420): one that fails stops none after it, and the run is recorded
+	// with the names of the steps that failed, then ends as failed.
 	async scheduled() {
-		await pruneExpired(db);
-		await finishRemovals(db);
-		await finishAudienceRemovals(db);
-		await dropUnusedWebhooks(db);
-		const secrets = await resealSecrets(db, env);
-		// Counts only. While any of the three `left`s isn't 0, SECRETS_KEY_PREVIOUS is still needed.
-		if (secrets && (secrets.resealed > 0 || secrets.left > 0)) {
-			(secrets.unopened > 0 ? console.error : console.log)(`secrets: ${JSON.stringify(secrets)}`);
-		}
-		const mail = await resealMailboxes(db, env);
-		if (mail)
-			(mail.unopened > 0 ? console.error : console.log)(`raw mail: ${JSON.stringify(mail)}`);
-		const hooks = await resealWebhooks(db, env);
-		if (hooks)
-			(hooks.unopened > 0 ? console.error : console.log)(`webhooks: ${JSON.stringify(hooks)}`);
+		await runSteps(db, "daily", [
+			["prune", () => pruneExpired(db)],
+			["mailbox-removals", () => finishRemovals(db)],
+			["audience-removals", () => finishAudienceRemovals(db)],
+			["unused-webhooks", () => dropUnusedWebhooks(db)],
+			// Delivery events the queue gave up on, or could not read, run again once a day (AGT-420).
+			[
+				"kept-delivery-events",
+				async () => {
+					const { failed } = await replayKeptEvents(db, (events) =>
+						replayEvents(events, directoryIn(db), mailboxStub),
+					);
+					if (failed > 0) throw new Error(`kept delivery events: ${failed} failed again`);
+				},
+			],
+			[
+				"reseal-secrets",
+				async () => {
+					const secrets = await resealSecrets(db, env);
+					// Counts only. While any of the three `left`s isn't 0, SECRETS_KEY_PREVIOUS is still needed.
+					if (secrets && (secrets.resealed > 0 || secrets.left > 0)) {
+						(secrets.unopened > 0 ? console.error : console.log)(
+							`secrets: ${JSON.stringify(secrets)}`,
+						);
+					}
+				},
+			],
+			[
+				"reseal-mail",
+				async () => {
+					const mail = await resealMailboxes(db, env);
+					if (mail)
+						(mail.unopened > 0 || mail.failed > 0 ? console.error : console.log)(
+							`raw mail: ${JSON.stringify(shown(mail))}`,
+						);
+					if (mail && mail.failed > 0) throw new Error(`reseal mail: ${mail.failed} not asked`);
+				},
+			],
+			[
+				"reseal-webhooks",
+				async () => {
+					const hooks = await resealWebhooks(db, env);
+					if (hooks)
+						(hooks.unopened > 0 || hooks.failed > 0 ? console.error : console.log)(
+							`webhooks: ${JSON.stringify(shown(hooks))}`,
+						);
+					if (hooks && hooks.failed > 0)
+						throw new Error(`reseal webhooks: ${hooks.failed} not asked`);
+				},
+			],
+		]);
 	},
 } satisfies ExportedHandler<Cloudflare.Env>;

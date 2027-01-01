@@ -40,6 +40,8 @@ export async function receiveMail<Found>(
 	try {
 		await store(found);
 	} catch (error) {
+		// A full mailbox is the mailbox's state, not a fault, and its error quotes nothing (AGT-420).
+		if (error instanceof Error && error.name === "MailboxFullError") throw error;
 		// Like a failed lookup, a failed write can quote what it was given.
 		console.error("email: storing the message failed", {
 			name: error instanceof Error ? error.name : "unknown",

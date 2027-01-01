@@ -236,6 +236,13 @@ describe("the daily cron", () => {
 
 		await mail.runScheduled();
 		expect(await later()).toBe(1);
+		// Removals that failed inside the step fail the step, though the rest of the run went on (AGT-420).
+		const run = await mail.db
+			.prepare("SELECT ok, failed_steps AS steps FROM job_run WHERE name = 'daily'")
+			.first<{ ok: number; steps: string }>();
+		expect(run?.ok).toBe(0);
+		expect(JSON.parse(run?.steps ?? "[]")).toContain("audience-removals");
+		expect((await mail.fetch(`${origin}/health/jobs`)).status).toBe(503);
 		await mail.runScheduled();
 		expect(await later()).toBe(0);
 		await mail.db

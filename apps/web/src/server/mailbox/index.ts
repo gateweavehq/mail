@@ -64,6 +64,8 @@ export interface MailboxesResealed {
 	unopened: number;
 	/** Mailboxes that may still hold mail under the previous key, after this run. */
 	left: number;
+	/** Objects that could not be asked; each fails the step (AGT-420). */
+	failed: number;
 }
 
 /**
@@ -90,7 +92,7 @@ export async function resealMailboxes(
 		.orderBy(sql`random()`)
 		.limit(RESEAL_MAILBOXES_PER_RUN)
 		.all();
-	const done: MailboxesResealed = { asked: 0, messages: 0, unopened: 0, left: 0 };
+	const done: MailboxesResealed = { asked: 0, messages: 0, unopened: 0, left: 0, failed: 0 };
 	// A few at once: each is a call to its mailbox's object.
 	for (let at = 0; at < due.length; at += 10) {
 		await Promise.all(
@@ -105,6 +107,7 @@ export async function resealMailboxes(
 						await db.update(mailbox).set({ sealedUnder: doneWith }).where(eq(mailbox.id, id)).run();
 					}
 				} catch (error) {
+					done.failed++;
 					console.error("mailbox: asking about mail under the previous key failed", {
 						name: error instanceof Error ? error.name : "unknown",
 					});
@@ -130,6 +133,7 @@ export async function finishRemovals(db: Database, now = Date.now()): Promise<nu
 		.limit(REMOVALS_PER_RUN)
 		.all();
 	let finished = 0;
+	let failed = 0;
 	// A few at once: each is a call to its mailbox's object and a listing of R2.
 	for (let at = 0; at < due.length; at += 10) {
 		await Promise.all(
@@ -142,6 +146,7 @@ export async function finishRemovals(db: Database, now = Date.now()): Promise<nu
 						.run();
 					finished++;
 				} catch (error) {
+					failed++;
 					console.error("mailbox: finishing a removal failed; the next run will", {
 						name: error instanceof Error ? error.name : "unknown",
 					});
@@ -149,5 +154,7 @@ export async function finishRemovals(db: Database, now = Date.now()): Promise<nu
 			}),
 		);
 	}
+	// The rest went on; the step still ends as failed, so /health/jobs shows it (AGT-420).
+	if (failed > 0) throw new Error(`mailbox removals: ${failed} of ${due.length} failed`);
 	return finished;
 }

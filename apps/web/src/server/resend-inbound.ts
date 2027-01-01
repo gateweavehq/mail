@@ -310,11 +310,20 @@ export async function dropUnusedWebhooks(db: Database, now = Date.now()): Promis
 		)
 		.returning({ workspaceId: resendInbound.organizationId, webhookId: resendInbound.webhookId })
 		.all();
+	// Each is tried though one fails; a failure then fails the step, so /health/jobs shows it (AGT-420).
+	// A webhook left in Resend points at a workspace that no longer takes mail through it, and Resend
+	// turns it off once its deliveries keep failing.
+	let failed = 0;
 	for (const { workspaceId, webhookId } of dropped) {
 		if (!webhookId) continue;
-		const opened = await openProviderKey(db, env, workspaceId, "resend");
-		if (opened.ok) await deleteWebhook(api(), opened.key, webhookId);
+		try {
+			const opened = await openProviderKey(db, env, workspaceId, "resend");
+			if (opened.ok && !(await deleteWebhook(api(), opened.key, webhookId)).ok) failed++;
+		} catch {
+			failed++;
+		}
 	}
+	if (failed > 0) throw new Error(`unused webhooks: ${failed} not deleted in Resend`);
 	return dropped.length;
 }
 

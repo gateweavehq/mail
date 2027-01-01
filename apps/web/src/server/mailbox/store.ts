@@ -123,6 +123,9 @@ export async function storeMail(
 	});
 	if (!begun.ok) {
 		await forStoring.cancel();
+		// Owners and admins hear of it once a day while it lasts (AGT-420); the notice never throws.
+		const { noticeMailboxFull } = await import("../notices");
+		await noticeMailboxFull(found);
 		// Temporary on purpose: the mailbox may have room again by the time the sender retries.
 		throw new MailboxFullError();
 	}

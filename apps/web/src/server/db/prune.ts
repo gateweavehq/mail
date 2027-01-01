@@ -1,6 +1,7 @@
 import { type Column, inArray, lt, sql } from "drizzle-orm";
 import { AGENT_LOG_DAYS } from "../../lib/agent-log";
 import { ENDED_ADDRESS_KEPT_DAYS } from "../directory";
+import { KEPT_DAYS } from "../jobs";
 import { pruneSuppressions } from "../suppressions";
 import type { Database } from "./index";
 import { schema } from "./index";
@@ -18,7 +19,8 @@ async function pruneOlder(
 		| typeof schema.oauthAccessToken
 		| typeof schema.oauthClientAssertion
 		| typeof schema.mailAddress
-		| typeof schema.agentLog,
+		| typeof schema.agentLog
+		| typeof schema.keptDeliveryEvent,
 	column: Column,
 	before: Date,
 ) {
@@ -62,24 +64,59 @@ async function pruneRemovedAddresses(db: Database, before: Date) {
  */
 export async function pruneExpired(db: Database): Promise<void> {
 	const now = new Date();
-	await pruneOlder(db, schema.session, schema.session.expiresAt, now);
-	await pruneOlder(db, schema.verification, schema.verification.expiresAt, now);
-	await pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now);
-	// Refresh tokens first, because deleting one takes the access tokens made from it along.
-	await pruneOlder(db, schema.oauthRefreshToken, schema.oauthRefreshToken.expiresAt, now);
-	await pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now);
-	// A minute later than its end: the verifier counts in whole seconds, so it takes an assertion a
-	// little longer, and a row deleted at once would leave a moment to use the assertion again.
-	await pruneOlder(
-		db,
-		schema.oauthClientAssertion,
-		schema.oauthClientAssertion.expiresAt,
-		new Date(now.getTime() - 60_000),
-	);
 	const keptSince = new Date(now.getTime() - ENDED_ADDRESS_KEPT_DAYS * 24 * 60 * 60 * 1000);
-	await pruneOlder(db, schema.mailAddress, schema.mailAddress.expiresAt, keptSince);
-	await pruneRemovedAddresses(db, keptSince);
-	await pruneSuppressions(db, now.getTime(), BATCH);
+	const opsSince = new Date(now.getTime() - KEPT_DAYS * 24 * 60 * 60 * 1000);
 	const logSince = new Date(now.getTime() - AGENT_LOG_DAYS * 24 * 60 * 60 * 1000);
-	await pruneOlder(db, schema.agentLog, schema.agentLog.at, logSince);
+	// Each table on its own (AGT-420): one that fails stops none after it, and the prune then
+	// throws, naming the tables that failed, so the daily run ends as failed.
+	const tables: [name: string, run: () => Promise<unknown>][] = [
+		["session", () => pruneOlder(db, schema.session, schema.session.expiresAt, now)],
+		["verification", () => pruneOlder(db, schema.verification, schema.verification.expiresAt, now)],
+		["invitation", () => pruneOlder(db, schema.invitation, schema.invitation.expiresAt, now)],
+		// Refresh tokens first, because deleting one takes the access tokens made from it along.
+		[
+			"oauth_refresh_token",
+			() => pruneOlder(db, schema.oauthRefreshToken, schema.oauthRefreshToken.expiresAt, now),
+		],
+		[
+			"oauth_access_token",
+			() => pruneOlder(db, schema.oauthAccessToken, schema.oauthAccessToken.expiresAt, now),
+		],
+		// A minute later than its end: the verifier counts in whole seconds, so it takes an assertion a
+		// little longer, and a row deleted at once would leave a moment to use the assertion again.
+		[
+			"oauth_client_assertion",
+			() =>
+				pruneOlder(
+					db,
+					schema.oauthClientAssertion,
+					schema.oauthClientAssertion.expiresAt,
+					new Date(now.getTime() - 60_000),
+				),
+		],
+		[
+			"mail_address",
+			() => pruneOlder(db, schema.mailAddress, schema.mailAddress.expiresAt, keptSince),
+		],
+		["removed_addresses", () => pruneRemovedAddresses(db, keptSince)],
+		["suppression", () => pruneSuppressions(db, now.getTime(), BATCH)],
+		["agent_log", () => pruneOlder(db, schema.agentLog, schema.agentLog.at, logSince)],
+		[
+			"kept_delivery_event",
+			() => pruneOlder(db, schema.keptDeliveryEvent, schema.keptDeliveryEvent.keptAt, opsSince),
+		],
+		["notice", () => db.delete(schema.notice).where(lt(schema.notice.at, opsSince)).run()],
+	];
+	const failed: string[] = [];
+	for (const [name, run] of tables) {
+		try {
+			await run();
+		} catch (error) {
+			failed.push(name);
+			console.error(`prune: ${name} failed`, {
+				name: error instanceof Error ? error.name : "unknown",
+			});
+		}
+	}
+	if (failed.length > 0) throw new Error(`prune: ${failed.join(", ")} failed`);
 }
