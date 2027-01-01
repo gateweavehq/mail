@@ -8,6 +8,36 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.8] - 2027-01-01
+
+Mail's background work no longer stops at the first failure, and you can watch it from outside.
+
+### Added
+
+- **`GET /health/jobs`** says when the daily run last ended and whether it worked, and shows for an hour when incoming mail
+  could not be stored: names, ages and states, nothing else. It answers 200 when all is well and 503 otherwise, so any
+  monitor can watch it.
+- **Notices to owners and admins.** One mail a day while a mailbox turns mail away because it is full, and one when a
+  webhook has failed every try of a delivery.
+
+### Fixed
+
+- **The daily run.** One step that failed stopped the ones after it. Now every step has its turn, and the run is shown as
+  failed.
+- **Delivery reports.** A report that could not be handled was lost after its last try, so an address that bounced could be
+  written to again. Such reports are now kept for 30 days without the mail's content and run again each night. The Domains
+  page says how many wait.
+- **Members.** Somebody who accepted two invitations could be a member twice, and removing the member left the second
+  membership in place. A person is now a member once.
+
+All in [#228](https://github.com/gateweavehq/mail/pull/228) and [#229](https://github.com/gateweavehq/mail/pull/229).
+
+### If you run your own
+
+- Migrations `0038` and `0039` run with the deploy. If your database holds two memberships of one person, the one with the
+  most rights stays, what belonged to the other moves to it, and the other is deleted.
+- No new setting.
+
 ## [0.13.7] - 2027-01-01
 
 One press makes one: invitations, messages and webhooks.
