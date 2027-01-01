@@ -22,7 +22,8 @@ Mail that could not be handed over is seen, and confirming an address now takes 
   in the account's own session or with its password. Links already sent keep working. Resetting the password of an account
   whose address was never confirmed also removes its other sign-ins and what apps were granted.
 - **Lost mail is seen.** The Domains page says when Resend's webhook is off or gone. `/health/jobs` shows a received message
-  Mail had to give up on, and account mail the email service refuses.
+  Mail had to give up on, and account mail the email service refuses for our sender; a single refused recipient is not shown there.
+- **Signing out** starts a new page, so nothing an earlier account had loaded shows to the next one.
 - **Access stays as it was last set.** Saving an older page no longer brings back a person, a send limit or a recipient list
   that someone else changed since. What you typed stays.
 - **Invitations and approvals** count only while whoever gave them may still give them. An app approval by someone who is no
@@ -32,8 +33,8 @@ Mail that could not be handed over is seen, and confirming an address now takes 
 - **Texts.** A full mailbox says what really frees space.
 
 All in [#239](https://github.com/gateweavehq/mail/pull/239), [#240](https://github.com/gateweavehq/mail/pull/240), [#241](https://github.com/gateweavehq/mail/pull/241),
-[#242](https://github.com/gateweavehq/mail/pull/242), [#243](https://github.com/gateweavehq/mail/pull/243), [#244](https://github.com/gateweavehq/mail/pull/244) and
-[#245](https://github.com/gateweavehq/mail/pull/245).
+[#242](https://github.com/gateweavehq/mail/pull/242), [#243](https://github.com/gateweavehq/mail/pull/243), [#244](https://github.com/gateweavehq/mail/pull/244),
+[#245](https://github.com/gateweavehq/mail/pull/245) and [#247](https://github.com/gateweavehq/mail/pull/247).
 
 ### If you run your own
 
