@@ -8,6 +8,11 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.21] - 2027-01-02
+
+- Let the checks run on Depot when CI_RUNNER says so
+- Load one small browser for the tests and use half of the cores
+
 ## [0.13.20] - 2027-01-01
 
 - Search finds a thread by all its words, also when they stand in different messages, and each word finds the words it starts. The page says that the Trash and imported mail are left out and links to both.
