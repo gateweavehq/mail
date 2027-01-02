@@ -257,7 +257,7 @@ regexes = ['''^whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw$''']
 description = "mail unit test fixture: a credential-shaped test stand-in, not a provider value"
 condition = "AND"
 targetRules = ["jwt"]
-paths = '''^apps/web/test/mailbox\.test\.ts$'''
+paths = '''^apps/web/test/mailbox(?:-kit|\.test)\.ts$'''
 regexTarget = "secret"
 regexes = ['''^eyJhbGciOiJSUzI1NiJ9\.eyJzdWIiOiJvd25lciJ9\.c2lnbmF0dXJl$''']
 

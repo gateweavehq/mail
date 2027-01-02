@@ -6,9 +6,9 @@ import { startMail } from "./mail-worker";
 // stand-in for Resend's API at api.resend.com.
 
 const origin = "https://mail.test";
-// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a tenth
-// of the time (see `fastClock` in mail-worker.ts).
-const CLOCK = 10;
+// The Worker's clock runs this many times as fast, so the app's own retry delays pass in a
+// twenty-fifth of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 25;
 
 /** Keys the stand-in takes: one that may do anything, and one that may only send. */
 const FULL_KEY = "re_FullAccess_1234567890abcd";
@@ -251,8 +251,8 @@ async function statusOf(box: Box, message: Sent): Promise<Status | null> {
 /** Waits, as the object's alarm takes its time, until the message is in this state. */
 async function until(box: Box, message: Sent, state: string): Promise<Status | null> {
 	let status = await statusOf(box, message);
-	for (let waited = 0; status?.state !== state && waited < 45_000; waited += 1_000) {
-		await new Promise((resolve) => setTimeout(resolve, 1_000));
+	for (let waited = 0; status?.state !== state && waited < 45_000; waited += 100) {
+		await new Promise((resolve) => setTimeout(resolve, 100));
 		status = await statusOf(box, message);
 	}
 	return status;

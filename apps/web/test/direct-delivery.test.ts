@@ -11,8 +11,8 @@ const origin = "https://mail.test";
 /** Small, so that a mailbox fills up with one message. */
 const MAILBOX_BYTES = 400_000;
 // The Worker's clock runs this many times as fast, so the 15 seconds before a try comes again pass
-// in less than two (see `fastClock` in mail-worker.ts).
-const CLOCK = 10;
+// in a twenty-fifth of the time (see `fastClock` in mail-worker.ts).
+const CLOCK = 25;
 
 const proofs = new Map<string, string>();
 /** Where each domain's mail goes. A domain made here takes its mail through Cloudflare. */
@@ -266,8 +266,8 @@ async function deliveries(box: Box, sent: Sent) {
 /** Polls the sent message's record until it is in this state, for what the alarm does. */
 async function untilState(box: Box, sent: Sent, state: string) {
 	let now = sent.state;
-	for (let waited = 0; now !== state && waited < 45_000; waited += 250) {
-		await new Promise((resolve) => setTimeout(resolve, 250));
+	for (let waited = 0; now !== state && waited < 45_000; waited += 100) {
+		await new Promise((resolve) => setTimeout(resolve, 100));
 		const copy = (await thread(box, sent.threadId)).messages.find((one) => one.id === sent.id);
 		now = copy?.sent?.status?.state ?? "";
 	}
