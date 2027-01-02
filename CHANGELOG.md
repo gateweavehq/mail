@@ -8,6 +8,11 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.24] - 2027-01-02
+
+- Shorten the Mail check's test step
+- Skip the long check when only documents change
+
 ## [0.13.23] - 2027-01-02
 
 - Bump the dependencies group across 1 directory with 2 updates
