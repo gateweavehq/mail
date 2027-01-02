@@ -126,7 +126,10 @@ test("a test is found in any of a file's imports, and a helper is not one", () =
 	assert.equal(declaresTest(`${split}\n${declares}`, "vitest"), true);
 	assert.equal(declaresTest(`import { expect, vi } from "vitest";\n${declares}`, "vitest"), false);
 	assert.equal(declaresTest(split, "vitest"), false);
-	assert.equal(declaresTest(`import test from "node:test";\ntest("x", () => {});`, "node:test"), true);
+	assert.equal(
+		declaresTest(`import test from "node:test";\ntest("x", () => {});`, "node:test"),
+		true,
+	);
 });
 
 test("the root test script names every node:test file", () => {
