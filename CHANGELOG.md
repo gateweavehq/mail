@@ -8,6 +8,10 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.23] - 2027-01-02
+
+- Bump the dependencies group across 1 directory with 2 updates
+
 ## [0.13.22] - 2027-01-02
 
 - Run the packages' tests side by side
