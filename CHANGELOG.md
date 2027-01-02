@@ -8,6 +8,10 @@ read its entry before updating a self-hosted copy.
 Each version's [GitHub release](https://github.com/gateweavehq/mail/releases) carries the same
 notes. Publishing a release deploys it.
 
+## [0.13.22] - 2027-01-02
+
+- Run the packages' tests side by side
+
 ## [0.13.21] - 2027-01-02
 
 - Let the checks run on Depot when CI_RUNNER says so
