@@ -19,25 +19,25 @@ const files = execFileSync(
 	.split("\0")
 	.filter((path) => /\.[cm]?[jt]sx?$/.test(path));
 
-/** The files that import `module` and declare a test with it. */
-function testsOf(module) {
-	const importing = new RegExp(`^import ([^;]+) from "${module}";`, "m");
-	return files.filter((path) => {
-		const source = read(path);
-		const imported = importing.exec(source)?.[1];
-		if (!imported) return false;
-		// Helpers use expect or vi without declaring a test; those are not runner files. A default
-		// import is the test function itself, as node:test is usually imported.
-		const declares =
+/** Whether a source imports a test function of `module`, in any of its imports, and declares a test. */
+function declaresTest(source, module) {
+	const imports = source.matchAll(new RegExp(`^import ([^;]+?) from "${module}";`, "gm"));
+	// Helpers use expect or vi without declaring a test; those are not runner files. A default
+	// import is the test function itself, as node:test is usually imported.
+	const brings = [...imports].some(
+		([, imported]) =>
 			!imported.trimStart().startsWith("{") ||
 			imported
 				.replace(/^[^{]*\{([^}]*)\}.*/, "$1")
 				.split(",")
 				.map((part) => part.trim().split(/\s+as\s+/)[0])
-				.some((name) => ["describe", "it", "test"].includes(name));
-		return declares && /^\s*(?:test|it|describe)(?:\.\w+)*\(/m.test(source);
-	});
+				.some((name) => ["describe", "it", "test"].includes(name)),
+	);
+	return brings && /^\s*(?:test|it|describe)(?:\.\w+)*\(/m.test(source);
 }
+
+/** The files that import `module` and declare a test with it. */
+const testsOf = (module) => files.filter((path) => declaresTest(read(path), module));
 
 const VITEST_FILES =
 	/^(?:apps\/web\/src\/.*\.test\.tsx?|(?:apps\/web\/(?:scripts|test|smoke)|packages\/mail)\/.*\.test\.ts|apps\/web\/smoke\/checks\.ts)$/;
@@ -119,6 +119,15 @@ for (const [name, module, pattern] of RUNNERS) {
 		);
 	});
 }
+
+test("a test is found in any of a file's imports, and a helper is not one", () => {
+	const declares = 'it("works", () => {});';
+	const split = 'import { expect } from "vitest";\nimport { it } from "vitest";';
+	assert.equal(declaresTest(`${split}\n${declares}`, "vitest"), true);
+	assert.equal(declaresTest(`import { expect, vi } from "vitest";\n${declares}`, "vitest"), false);
+	assert.equal(declaresTest(split, "vitest"), false);
+	assert.equal(declaresTest(`import test from "node:test";\ntest("x", () => {});`, "node:test"), true);
+});
 
 test("the root test script names every node:test file", () => {
 	const { scripts } = JSON.parse(read("package.json"));
