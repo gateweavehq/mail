@@ -13,7 +13,12 @@ permissions:
   contents: read
 
 jobs:
+  # Skipped when a pull request changes only documents that no check reads, such as a release's
+  # changelog. A skipped job still reports, so the required check does not wait. It runs whenever
+  # the changes job did not say so plainly, and on every push to main.
   check:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code != 'false') }}
     runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || vars.CI_RUNNER == 'depot' && github.event.pull_request.head.repo.fork != true && 'depot-ubuntu-24.04-8' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
@@ -46,11 +51,12 @@ jobs:
         run: bun run --cwd packages/mail release --dry-run
 
   # Skips the browser tests when a pull request changes nothing the app is built from, such as a
-  # release's changelog. Pushes to main always run them.
+  # release's changelog, and the check job when it changes only documents. Pushes to main always run both.
   changes:
     runs-on: ${{ vars.CI_RUNNER == 'self' && fromJSON('["self-hosted","linux","x64","gw-ci"]') || vars.CI_RUNNER == 'depot' && github.event.pull_request.head.repo.fork != true && 'depot-ubuntu-24.04-8' || 'ubuntu-latest' }}
     outputs:
       app: ${{ steps.diff.outputs.app }}
+      code: ${{ steps.diff.outputs.code }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,18 +65,35 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"
+            echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A pull request checks out the merge GitHub made; its first parent is the base.
+          # A pull request checks out the merge GitHub made; its first parent is the base. A renamed file counts under
+          # its old name too: a test may read that one.
           app=false
+          # Documents no check reads: Markdown at the root, in docs/ and in .github/. The tests read
+          # docs/mcp.md and docs/self-hosting.md, and the SDK's README and the skills ship, so those count
+          # as code. So does anything else, and a pull request whose changes cannot be listed.
+          code=false
+          files=0
           while read -r file; do
             [ -z "$file" ] && continue
+            files=$((files + 1))
             case "$file" in
               apps/web/*|package.json|bun.lock|bunfig.toml|wrangler.jsonc|.node-version|.github/workflows/*) app=true ;;
             esac
-          done <<< "$(git diff --name-only HEAD^1 HEAD)"
+            case "$file" in
+              docs/mcp.md|docs/self-hosting.md) code=true ;;
+              docs/*.md|.github/*.md) ;;
+              */*) code=true ;;
+              *.md) ;;
+              *) code=true ;;
+            esac
+          done <<< "$(git diff --name-only --no-renames HEAD^1 HEAD)"
+          [ "$files" -eq 0 ] && code=true
           echo "app=$app" >> "$GITHUB_OUTPUT"
-          echo "App changed: $app."
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "App changed: $app. Code changed: $code."
 
   # What only a browser shows: sign-up, the account page, and a page a policy breaks.
   e2e:
