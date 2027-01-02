@@ -68,7 +68,8 @@ jobs:
             echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A pull request checks out the merge GitHub made; its first parent is the base.
+          # A pull request checks out the merge GitHub made; its first parent is the base. A renamed file counts under
+          # its old name too: a test may read that one.
           app=false
           # Documents no check reads: Markdown at the root, in docs/ and in .github/. The tests read
           # docs/mcp.md and docs/self-hosting.md, and the SDK's README and the skills ship, so those count
@@ -88,7 +89,7 @@ jobs:
               *.md) ;;
               *) code=true ;;
             esac
-          done <<< "$(git diff --name-only HEAD^1 HEAD)"
+          done <<< "$(git diff --name-only --no-renames HEAD^1 HEAD)"
           [ "$files" -eq 0 ] && code=true
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
