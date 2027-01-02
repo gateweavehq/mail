@@ -91,8 +91,8 @@ jobs:
         # With the system libraries it needs. When the runner can't reach Ubuntu's package mirror,
         # as happens, Chromium alone: the runner's image has Chrome, and so the same libraries.
         run: |
-          timeout 180 bun run --cwd apps/web playwright install --with-deps chromium ||
-            bun run --cwd apps/web playwright install chromium
+          timeout 180 bun run --cwd apps/web playwright install --with-deps --only-shell chromium ||
+            bun run --cwd apps/web playwright install --only-shell chromium
       - name: Build and run the browser tests
         run: bun run test:e2e
       - name: Upload the Playwright report
