@@ -328,6 +328,7 @@ async function rows(workspaceId: string) {
 beforeAll(async () => {
 	mail = await startMail(origin, {
 		isolates: 2,
+		clockScale: 25,
 		hosts: { "dns.test": dns, "api.cloudflare.com": cloudflare },
 		settings: { DNS_RESOLVER_URL: "https://dns.test/dns-query" },
 		isolateSettings: [{ EMAIL_SENDING_ACCOUNT_ID: ACCOUNT, EMAIL_SENDING_API_TOKEN: TOKEN }, {}],
@@ -536,8 +537,9 @@ describe("removing from the list", () => {
 		expect(await entries(box.slug)).toEqual([]);
 		// A send since is refused by the provider's own list, which puts each back as a refusal. The
 		// complaints come again, as a queue may hand them over, before or after it.
+		const refusedAt = await mail.now();
 		const refusal = (address: string) =>
-			event(box, "rejected", address, { payload: listRefusal() });
+			event(box, "rejected", address, { at: refusedAt, payload: listRefusal() });
 		await mail.runQueue(QUEUE, [refusal("ada@example.org"), ...complaints.slice(0, 1)]);
 		await mail.runQueue(QUEUE, complaints.slice(1));
 		await mail.runQueue(QUEUE, [refusal("bob@example.org")]);
@@ -675,6 +677,7 @@ describe("sending to an address on the list", () => {
 		expect((await entries(box.slug)).map(({ address }) => address)).toEqual(["grace@example.org"]);
 		await mail.runQueue(QUEUE, [
 			event(box, "bounced", "ada@example.org", {
+				at: await mail.now(),
 				messageId,
 				payload: hardBounce("550 5.1.1 Gone"),
 			}),
@@ -711,8 +714,8 @@ describe("sending to an address on the list", () => {
 		expect(waiting.state).toBe("waiting");
 		await mail.runQueue(QUEUE, [event(box, "rejected", busy, { payload: listRefusal() })]);
 		let status: { state: string; code: string | null } | undefined;
-		for (let waited = 0; status?.state !== "refused" && waited < 45_000; waited += 1_000) {
-			await new Promise((resolve) => setTimeout(resolve, 1_000));
+		for (let waited = 0; status?.state !== "refused" && waited < 45_000; waited += 100) {
+			await new Promise((resolve) => setTimeout(resolve, 100));
 			const response = await mail.fetch(
 				`${origin}/api/mail/${box.slug}/${box.mailboxId}/threads/${waiting.threadId}`,
 				{ headers: owner.headers },
@@ -847,19 +850,20 @@ describe("the list's page", () => {
 				.prepare(`UPDATE mail_suppression SET ${sql}`)
 				.bind(...values)
 				.run();
+		const now = await mail.now();
 		await set(
 			"expires_at = ? WHERE address IN ('ended@example.org', 'removed-ended-now@example.org')",
-			Date.now() - 1000,
+			now - 1000,
 		);
 		// Removed long ago, and nothing said since.
 		await set(
 			"first_at = ?, last_at = ?, removed_at = ? WHERE address = 'removed-long-ago@example.org'",
-			Date.now() - 17 * DAY,
-			Date.now() - 17 * DAY,
-			Date.now() - 16 * DAY,
+			now - 17 * DAY,
+			now - 17 * DAY,
+			now - 16 * DAY,
 		);
 		// Removed long ago, then said again.
-		await set("removed_at = ? WHERE address = 'relisted@example.org'", Date.now() - 16 * DAY);
+		await set("removed_at = ? WHERE address = 'relisted@example.org'", now - 16 * DAY);
 		await mail.runScheduled();
 		expect(await rows(box.workspaceId)).toEqual([
 			"live@example.org",

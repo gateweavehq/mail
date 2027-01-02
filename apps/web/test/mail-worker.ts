@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare, type V4ModuleDefinition } from "miniflare";
 
 const app = resolve(import.meta.dirname, "..");
 const serverDir = join(app, "dist/server");
+const resourceTemplate = join(app, "dist/test-resource-template");
 
 interface BuiltConfig {
 	compatibility_date: string;
@@ -378,7 +380,9 @@ export async function startMail(
 		senderCheckTests = false,
 		audienceDestroyFails = false,
 		slowAuthSetup = false,
+		realPasswords = false,
 		clockScale = 1,
+		timeoutCapMs,
 	}: {
 		isolates?: number;
 		hosts?: Record<string, (request: Request) => Response | Promise<Response>>;
@@ -397,8 +401,12 @@ export async function startMail(
 		audienceDestroyFails?: boolean;
 		/** Makes D1 slow to answer the first question Better Auth's setup asks, in each isolate. */
 		slowAuthSetup?: boolean;
+		/** Pays the production password cost. Tests use a low-cost scrypt in the harness otherwise. */
+		realPasswords?: boolean;
 		/** Runs the Worker's clock this many times as fast (see `fastClock`). */
 		clockScale?: number;
+		/** Caps long abort timeouts inside the tested Worker; production code is untouched. */
+		timeoutCapMs?: number;
 	} = {},
 ) {
 	const config = JSON.parse(readFileSync(join(serverDir, "wrangler.json"), "utf8")) as BuiltConfig;
@@ -423,23 +431,65 @@ export async function startMail(
 			path: join(serverDir, "slow-auth-setup-test.js"),
 			contents: SLOW_AUTH_SETUP,
 		});
-	const entry = modules[0];
-	if (clockScale !== 1 && entry)
+	if (!realPasswords) {
+		// Better Auth's scrypt is deliberately costly. Hundreds of tests sign someone up only as
+		// setup, so the harness keeps the same algorithm and hash shape with much smaller test
+		// parameters. Production code is untouched; password-tries passes `realPasswords`.
+		let patched = false;
+		for (const module of modules) {
+			if (patched) break;
+			if (module.type !== "ESModule") continue;
+			const source =
+				typeof module.contents === "string" ? module.contents : readFileSync(module.path, "utf8");
+			const replaced = source.replace(
+				/N:\s*16384,(\s*)r:\s*16,(\s*)p:\s*1,(\s*)dkLen:\s*64/,
+				"N: 2,$1r: 1,$2p: 1,$3dkLen: 64",
+			);
+			if (replaced !== source) {
+				module.contents = replaced;
+				patched = true;
+			}
+		}
+		if (!patched) throw new Error("Missing the password cost to reduce");
+	}
+	const entryPath = join(serverDir, "index.js");
+	const entry = modules.find((module) => module.path === entryPath);
+	if (timeoutCapMs && entry) {
+		entry.contents = `const abortTimeout = AbortSignal.timeout.bind(AbortSignal);
+AbortSignal.timeout = ms => abortTimeout(Math.min(ms, ${timeoutCapMs}));
+${typeof entry.contents === "string" ? entry.contents : readFileSync(entry.path, "utf8")}`;
+	}
+	if (clockScale !== 1) {
+		// Wrap the outermost module, not necessarily the built entry: sender-check and other test
+		// wrappers are modules of their own, and wrapping around them must not bypass them.
+		const outermost = modules[0];
+		if (!outermost) throw new Error("Missing Worker entry");
 		modules.unshift({
 			type: "ESModule",
 			path: join(serverDir, "fast-clock-test.js"),
-			contents: fastClock(relative(serverDir, entry.path), clockScale),
+			contents: fastClock(relative(serverDir, outermost.path), clockScale),
 		});
+	}
 	const secret = randomBytes(32).toString("base64url");
 	// Raw mail is sealed, as a deployment with this setting seals it. `settings` may name another.
 	const secretsKey = randomBytes(32).toString("base64");
 	const names = Array.from({ length: isolates }, (_, i) => (i === 0 ? "mail" : `mail-${i + 1}`));
+	// The empty database is migrated once in the worker tests' global setup. Copying that
+	// database state keeps every test file from paying the same 43 migrations again; an
+	// explicit `keptIn` still starts exactly where its earlier start left off.
+	let temporaryResources: string | undefined;
+	let resources = keptIn;
+	if (!resources && existsSync(resourceTemplate)) {
+		temporaryResources = mkdtempSync(join(tmpdir(), "mail-resources-"));
+		cpSync(join(resourceTemplate, "d1"), join(temporaryResources, "d1"), { recursive: true });
+		resources = temporaryResources;
+	}
 	// Miniflare 5 still takes its documented v4 options through this converter.
 	const mf = new Miniflare(
 		convertV4MiniflareOptions({
 			unsafeTriggerHandlers: true,
 			unsafeInspectDurableObjects: inspectMailboxes,
-			...(keptIn ? { resourcePersistencePath: keptIn } : {}),
+			...(resources ? { resourcePersistencePath: resources } : {}),
 			// Keep what the Worker logs for `logs`, and still show it as Miniflare would.
 			handleStructuredLogs: (log) => {
 				logs.push(log);
@@ -512,17 +562,31 @@ export async function startMail(
 	const bucket = (await mf.getR2Bucket("RAW_MAIL")) as unknown as TestBucket;
 	const migrations = join(app, "migrations");
 	// A database kept from an earlier start is migrated already.
+	if (temporaryResources) {
+		// The template was migrated in the global setup. Its copy stands for a database migrated at
+		// this start, or health checks would age that migration by the whole test run.
+		const now = Date.now();
+		await db
+			.prepare("UPDATE job_run SET started_at = ?, finished_at = ? WHERE name = 'daily'")
+			.bind(now, now)
+			.run();
+	}
 	const migrated = await db
 		.prepare("SELECT 1 AS yes FROM sqlite_master WHERE type = 'table' AND name = 'user'")
 		.first();
-	for (const file of (migrated ? [] : readdirSync(migrations))
+	const statements = (migrated ? [] : readdirSync(migrations))
 		.filter((name) => name.endsWith(".sql"))
-		.sort()) {
-		const statements = readFileSync(join(migrations, file), "utf8")
-			.split("--> statement-breakpoint")
-			.map((statement) => statement.trim())
-			.filter(Boolean);
-		await db.batch(statements.map((statement) => db.prepare(statement)));
+		.sort()
+		.flatMap((file) =>
+			readFileSync(join(migrations, file), "utf8")
+				.split("--> statement-breakpoint")
+				.map((statement) => statement.trim())
+				.filter(Boolean),
+		);
+	// SQLite keeps the order inside a batch. The chunks keep one batch small; before them,
+	// every migration file was a round trip of its own.
+	for (let at = 0; at < statements.length; at += 50) {
+		await db.batch(statements.slice(at, at + 50).map((statement) => db.prepare(statement)));
 	}
 
 	/** A `fetch` that reaches one copy of the Worker directly. Redirects are returned. */
@@ -674,6 +738,15 @@ export async function startMail(
 			});
 			return (await response.json()) as { result?: T; error?: string };
 		},
-		dispose: () => mf.dispose(),
+		dispose: async () => {
+			await mf.dispose();
+			if (temporaryResources) {
+				try {
+					rmSync(temporaryResources, { recursive: true, force: true, maxRetries: 5 });
+				} catch {
+					// workerd may still hold a file on Windows; the system's temporary folder is cleared anyway.
+				}
+			}
+		},
 	};
 }

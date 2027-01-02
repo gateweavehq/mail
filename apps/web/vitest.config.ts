@@ -1,7 +1,12 @@
 import { defineConfig } from "vitest/config";
+import MailSequencer from "./test/sequencer.js";
 
 export default defineConfig({
 	test: {
+		sequence: { sequencer: MailSequencer },
+		// Worker tests spend much of their time waiting for workerd alarms and faked remote
+		// services, so the CPU count alone leaves most of the suite's parallelism unused.
+		maxWorkers: 12,
 		projects: [
 			{
 				// The app's pure logic, in Node. The Cloudflare and TanStack Start plugins from

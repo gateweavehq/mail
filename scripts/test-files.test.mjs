@@ -21,10 +21,21 @@ const files = execFileSync(
 
 /** The files that import `module` and declare a test with it. */
 function testsOf(module) {
-	const from = new RegExp(`^import [^;]*from "${module}";`, "m");
+	const importing = new RegExp(`^import ([^;]+) from "${module}";`, "m");
 	return files.filter((path) => {
 		const source = read(path);
-		return from.test(source) && /^\s*(?:test|it|describe)(?:\.\w+)*\(/m.test(source);
+		const imported = importing.exec(source)?.[1];
+		if (!imported) return false;
+		// Helpers use expect or vi without declaring a test; those are not runner files. A default
+		// import is the test function itself, as node:test is usually imported.
+		const declares =
+			!imported.trimStart().startsWith("{") ||
+			imported
+				.replace(/^[^{]*\{([^}]*)\}.*/, "$1")
+				.split(",")
+				.map((part) => part.trim().split(/\s+as\s+/)[0])
+				.some((name) => ["describe", "it", "test"].includes(name));
+		return declares && /^\s*(?:test|it|describe)(?:\.\w+)*\(/m.test(source);
 	});
 }
 
